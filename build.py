@@ -1113,6 +1113,21 @@ def validate(site, items):
             if p.get("featured") and HOME_TRACK:
                 raise BuildError(f'{where}: "featured" needs a "slug", because a Home card '
                                  "opens the project's page.")
+            if "page" in p:  # a page of its works, not a case study (build_collection)
+                page = p["page"]
+                if not SLUG_RE.match(str(page)):
+                    raise BuildError(f'{where}: page "{page}" should use only lowercase letters, '
+                                     'numbers, and hyphens, like "editorial".')
+                if page in seen:
+                    raise BuildError(f'{where}: "{page}" is used twice.')
+                seen.add(page)
+                gallery = need(p, "gallery", where)
+                if (not isinstance(gallery, list) or not gallery
+                        or not all(isinstance(g, dict) and g.get("src") for g in gallery)):
+                    raise BuildError(f'{where}: "gallery" should list its works, like '
+                                     '[{"src": "poster.webp", "caption": "A poster", '
+                                     '"alt": "..."}].')
+                continue
             images = need(p, "images", where)
             if not isinstance(images, list) or not images:
                 raise BuildError(f'{where}: "images" should list one or more files, '
@@ -1249,6 +1264,9 @@ class Builder:
         self.site = site
         self.items = items             # everything on Work, in "order"
         self.projects = [p for p in items if "slug" in p]  # the ones with their own page
+        # every Work item with a page: the projects, and those of many works ("page",
+        # build_collection); Previous / Next run through these
+        self.pages = [p for p in items if "slug" in p or p.get("page")]
         self.featured = [p for p in self.projects if p.get("featured")]  # the ones on Home
         self.archive = archive         # the images on Archive, in the file's order
         self.written = set()           # dist-relative paths this build produced
@@ -1933,7 +1951,7 @@ class Builder:
             rel, _ = self.cover(p)
             slot, alt = "cover", p["cover"].get("alt")
         else:
-            rel, slot, alt = media_path(p["images"][0], PIECE_FOLDER), "piece", p.get("alt")
+            rel, slot, alt = media_path(self.piece_srcs(p)[0], PIECE_FOLDER), "piece", p.get("alt")
         if exists(rel):
             # Home: all eager, as the stage clips the cards, so lazy ones would only load once
             # on screen. Work's slider passes "lazy", so while the grid shows, the hidden
@@ -2159,7 +2177,7 @@ class Builder:
             meta, extra = "", ""
         else:
             folder = PIECE_FOLDER
-            rels = [media_path(src, PIECE_FOLDER) for src in p["images"]]
+            rels = [media_path(src, PIECE_FOLDER) for src in self.piece_srcs(p)]
             # a detail's "src": another image in its place on the tile (a stage still, half
             # of one on a wide tile), not one of the item's own; the lightbox keeps those
             for i, d in enumerate(details[:len(rels)]):
@@ -2186,7 +2204,10 @@ class Builder:
             # its detail is the whole image (a stage still, README's Thumbnail rule), so there is
             # nothing to pull back to: hovered, its loop keeps playing (style.css, data-whole)
             data += ' data-whole'
-        if "slug" not in p:
+        if "slug" not in p and p.get("page"):  # its works on a page of their own
+            tag, attrs = "a", f'href="{self.page_url(p)}"'
+            meta, extra = "", ""
+        elif "slug" not in p:
             tag, attrs = "button", 'type="button" data-item aria-haspopup="dialog"'
             meta = f'<span hidden data-lightbox-meta>{self.piece_meta(p)}</span>'
             extra = f'            {self.piece_images(p)}\n'
@@ -2200,8 +2221,8 @@ class Builder:
                         if end]
         cls = f' class="{" ".join(classes)}"' if classes else ""
         count = ""
-        if "slug" not in p and len(p["images"]) > 1:
-            n = len(p["images"])
+        if "slug" not in p and len(self.piece_srcs(p)) > 1:
+            n = len(self.piece_srcs(p))
             count = (f'<span class="menu-count" aria-hidden="true">({n})</span>'
                      f'<span class="visually-hidden">, {n} images</span>')
         return (f'          <li{cls} data-categories="{" ".join(p["category"])}">\n'
@@ -2352,11 +2373,22 @@ class Builder:
         """'Type · Year', leaving out what's empty."""
         return " · ".join(inline(item[k]) for k in ("type", "year") if item.get(k))
 
+    @staticmethod
+    def piece_srcs(item):
+        """The image files of an item with no case study: its "images", or with a page of its
+        works ("page"), its "gallery"'s."""
+        return item.get("images") or [g["src"] for g in item.get("gallery") or ()]
+
+    @staticmethod
+    def page_url(p):
+        """A Work item's page: a project's, or the page of an item's works ("page")."""
+        return f"/work/{p.get('slug') or p['page']}/"
+
     def piece_images(self, item):
         """The images of an item with no page, waiting in a <template> until main.js copies
         them into the lightbox. The first is also its thumbnail."""
         title, alt = item["title"], item.get("alt")
-        rels = [media_path(src, PIECE_FOLDER) for src in item["images"]]
+        rels = [media_path(src, PIECE_FOLDER) for src in self.piece_srcs(item)]
         large = "".join(
             self.img(rel, f"{alt} ({n} of {len(rels)})" if alt and len(rels) > 1 else alt,
                      "piece", title, "eager" if n == 1 else "lazy")
@@ -2395,7 +2427,8 @@ class Builder:
                       in zip(desktop, phone, desktop_ends, phone_ends)]
             grid_class = f" has-lead rest-desktop-{desktop_rest} rest-phone-{phone_rest}"
         cards = "\n".join(self.work_card(p, i, places[i]) for i, p in enumerate(self.items))
-        lightbox = render("lightbox.html") if len(self.items) > len(self.projects) else ""
+        lightbox = (render("lightbox.html")  # for the items with no page of their own
+                    if len(self.items) > len(self.pages) else "")
         opening = "" if HOME_TRACK else (
             f'{self.home_intro()}    <script src="/assets/js/intro.js'
             f'?v={file_version("assets/js/intro.js")}"></script>\n')
@@ -3467,10 +3500,10 @@ class Builder:
             visit=self.visit_link(p),
             hero=("        " + self.block(p["hero"], p, folder, hero=True)) if p.get("hero") else "",
             blocks=blocks,
-            prev_url=f"/work/{prev_p['slug']}/",
+            prev_url=self.page_url(prev_p),
             prev_title=inline(prev_p["title"]),
             prev_no=no(prev_p),
-            next_url=f"/work/{next_p['slug']}/",
+            next_url=self.page_url(next_p),
             next_title=inline(next_p["title"]),
             next_no=no(next_p),
         )
@@ -3480,6 +3513,82 @@ class Builder:
                   f"{p['oneLiner']}. A project by {s['name']}, {s['role']}.",
                   content, "page-project is-sheet" if sheet else "page-project",
                   current="project", image=self.og_image(p))
+
+    def build_collection(self, p, prev_p, next_p):
+        """The page of a Work item's many works, at /work/<its "page">/ (since 2026-11-28, the
+        user's ask, with a screenshot of gougoucore.com/4/: "editorial 을 클릭하면 이렇게 여러
+        작업물을 보여줄 수 있는 레이아웃으로 바꿔줘"): its "gallery" on Archive's grid
+        (archive_grid), edge to edge right under the header, 2 across on phones and 3 from
+        768px, a 1px line where two meet, each work filling its cell at Work's tiles' 18:25
+        (cropped round its "focus", or whole with "fit": "contain" on its "background"; "wide"
+        spans two columns, as on Archive) and opening the lightbox, where it shows whole with its
+        "caption" and the item's 'Type · Year'. Under the grid the item's bar, as its tile has on
+        Work: its number, its title (the page's heading) and 'Type · Year'; then Previous /
+        Next, as on a project's page. No other words: the works speak for it."""
+        gallery = p["gallery"]
+        rels = [media_path(g["src"], PIECE_FOLDER) for g in gallery]
+        boxes = [(exists(rel) and media_size(rel)) or PLACEHOLDER_SIZES["piece"] for rel in rels]
+        (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = (
+            self.placed_rows(boxes, [g.get("wide") for g in gallery], cols)
+            for cols in ARCHIVE_GRID_COLS)
+        meta, title = self.piece_meta(p), p["title"]
+        cells = []
+        for n, (g, rel) in enumerate(zip(gallery, rels)):
+            alt, caption = g.get("alt"), inline(g.get("caption") or title)
+            sizes = (f"(min-width: 768px) {67 if d_wide[n] else 33}vw, "
+                     f"{100 if p_wide[n] else 50}vw")
+            thumb = self.tile_image(rel, "piece", title,
+                                    "eager" if n < ARCHIVE_GRID_COLS[-1] else "lazy",
+                                    alt=alt, sizes=sizes)
+            large = ""
+            if thumb:
+                href = url_for(rel)
+            else:
+                href = url_for(placeholder_rel(rel))
+                large = (f'          <template>{self.img(rel, alt, "piece", title, "eager")}'
+                         f'</template>\n')
+            classes = [name for name, on in (
+                ("is-wide-phone", p_wide[n]), ("is-wide-desktop", d_wide[n]),
+                ("row-end-phone", p_ends[n]), ("row-end-desktop", d_ends[n])) if on]
+            cls = f' class="{" ".join(classes)}"' if classes else ""
+            style = f"--row-phone: {p_cell[n]:.4g}; --row-desktop: {d_cell[n]:.4g}"
+            for key, var in (("focus", "--focus"), ("fit", "--fit"), ("background", "--backdrop")):
+                if g.get(key):
+                    style += f"; {var}: {esc(g[key])}"
+            cells.append(
+                f'        <li{cls} style="{style}">\n'
+                f'          <a class="archive-tile" href="{href}" data-item aria-haspopup="dialog">\n'
+                f'            <span class="archive-media">{thumb}</span>\n'
+                f'            <span class="visually-hidden">{caption}</span>\n'
+                f'          </a>\n'
+                f'          <p class="archive-text"><span class="archive-name" data-lightbox-name>'
+                f'{caption}</span> <span class="archive-date" data-lightbox-meta>{meta}</span></p>\n'
+                f'{large}'
+                f'        </li>')
+        rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
+                                                           ("desktop", d_rest)) if k)
+        grid = (f'      <ol class="archive-grid is-flow is-collection{rest}">\n'
+                + "\n".join(cells) + "\n      </ol>\n")
+        content = render(
+            "collection.html",
+            number=f"{self.items.index(p) + 1:03d}",
+            title=inline(title),
+            type=meta,
+            grid=grid,
+            prev_url=self.page_url(prev_p),
+            prev_title=inline(prev_p["title"]),
+            next_url=self.page_url(next_p),
+            next_title=inline(next_p["title"]),
+            lightbox=render("lightbox.html"),
+        )
+        s = self.site
+        og = next(((rel, g.get("alt")) for g, rel in zip(gallery, rels)
+                   if rel.lower().endswith(OG_IMAGE_EXTS) and exists(rel)), None)
+        about = " · ".join(str(p[k]) for k in ("type", "year") if p.get(k))
+        self.page(f"work/{p['page']}/index.html", p["page"], self.page_url(p),
+                  f"{title} — {s['name']}",
+                  f"{title}{f' ({about})' if about else ''}: work by {s['name']}, {s['role']}.",
+                  content, "page-collection", current="project", image=og or self.og_image())
 
     def about_statement(self, about):
         """About's text as one paragraph across the page, in the display style, as Work's
@@ -4532,7 +4641,7 @@ class Builder:
         robots = ["User-agent: *", "Allow: /"]
         if base:
             paths = ["/", *(["/work/"] if HOME_TRACK else []),
-                     *(f"/work/{p['slug']}/" for p in self.projects),
+                     *(self.page_url(p) for p in self.pages),
                      "/archive/", "/about/"]
             urls = "".join(f"  <url><loc>{esc(base + path)}</loc></url>\n" for path in paths)
             self.write("sitemap.xml",
@@ -4581,9 +4690,10 @@ def build(local_url=None):
         builder.build_home()
     builder.build_work()
     builder.build_archive()
-    projects = builder.projects
-    for i, p in enumerate(projects):  # Previous / Next loop around the ends
-        builder.build_project(p, projects[i - 1], projects[(i + 1) % len(projects)])
+    pages = builder.pages
+    for i, p in enumerate(pages):  # Previous / Next loop around the ends
+        build_page = builder.build_project if "slug" in p else builder.build_collection
+        build_page(p, pages[i - 1], pages[(i + 1) % len(pages)])
     builder.build_about()
     builder.build_404()
     builder.build_redirects()

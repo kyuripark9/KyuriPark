@@ -327,6 +327,35 @@ items of this kind that the filter is showing). Its images go in `assets/images/
 - **Images:** the first one is the thumbnail. The lightbox shows all of them, one under the other.
   `alt` describes them for screen readers; with several images, each gets "(1 of 3)" and so on added.
 
+### A page of many works (`page` and `gallery`)
+
+Since 2026-11-28 (the user's ask, with a screenshot of gougoucore.com/4/: "editorial 을 클릭하면
+이렇게 여러 작업물을 보여줄 수 있는 레이아웃으로 바꿔줘") an item with no `slug` can have a page of
+its works instead of the lightbox: Editorial Collection's, at `/work/editorial/`. Give it a
+`page` (its address under `/work/`) and, in place of `images`, a `gallery`, its works in order,
+each with its own `caption` and `alt` (files in `assets/images/pieces/`):
+
+```json
+"page": "editorial",
+"gallery": [
+  { "src": "editorial-1.webp", "caption": "A dance festival poster", "alt": "What it shows" },
+  { "src": "editorial-2.webp", "caption": "An exhibition poster", "alt": "What it shows" }
+]
+```
+
+Its Work tile links to the page (the bar's count is the gallery's: `(6)`). The page
+(`build_collection` in `build.py`, `templates/collection.html`) is Archive's grid: the works
+edge to edge right under the header, 3 across from 768px and 2 on phones, 1px black lines,
+each filling an 18:25 cell (Work's tiles' shape, so the posters show whole), opening the
+lightbox, where it shows whole with its caption and the item's "Type · Year". As on Archive, a
+work can take `"focus": "50% 30%"` (where to crop round), `"fit": "contain"` with a
+`"background"`, or `"wide": true` (two columns). No other cell goes under tracing paper while one
+is hovered (as on Work). Under the grid the item's bar, as on its tile: its number, its title
+(the page's heading) and "Type · Year" in Work's columns; then Previous / Next, which run through
+the projects and these pages together, in Work's order. Six works, two full rows: the two
+festival posters, the exhibition poster, the typeface's two pages and the K on its grid
+(the mockup photos and the mascot left out, as before: the old site credited AI for those).
+
 ## Archive
 
 `/archive/` is built from `content/archive.json`, separate from the projects. Each entry is one

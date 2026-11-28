@@ -525,11 +525,38 @@
     "title": "Editorial Collection",
     "type": "Editorial design",
     "year": "2024",
-    "images": [
-      "editorial-1.webp",
-      "editorial-2.webp",
-      "editorial-5.webp",
-      "editorial-7.webp"
+    "page": "editorial",
+    "gallery": [
+      {
+        "src": "editorial-1.webp",
+        "caption": "A dance festival poster",
+        "alt": "A festival poster in red over blue, with large Chinese characters across it"
+      },
+      {
+        "src": "editorial-2.webp",
+        "caption": "An exhibition poster",
+        "alt": "An exhibition poster for Regine Schumann at MMCA Seoul, glowing pink and red"
+      },
+      {
+        "src": "editorial-3.webp",
+        "caption": "The dance festival's poster in yellow",
+        "alt": "The festival's poster in yellow, its name, Just Jerk, in large blue letters drawn back in layers"
+      },
+      {
+        "src": "editorial-7.webp",
+        "caption": "A typeface",
+        "alt": "A page of a typeface's letters, A, B, C and on, in thin, squared strokes, in rows on white"
+      },
+      {
+        "src": "editorial-5.webp",
+        "caption": "A letter drawn on its construction grid",
+        "alt": "A sheet with a large pink letter K drawn over construction lines, lying on a laptop"
+      },
+      {
+        "src": "editorial-8.webp",
+        "caption": "A typeface",
+        "alt": "The typeface's next page, its letters D, E, F and on in thin, squared strokes on white, with Wave Length at the foot"
+      }
     ],
     "detail": [
       { "src": "editorial-stage-left.jpg" },
@@ -538,6 +565,6 @@
     "motion": {
       "src": "editorial-stage.mp4"
     },
-    "alt": "Editorial work: a dance festival poster, an exhibition poster, a letter drawn on its construction grid, and a typeface's letters"
+    "alt": "Editorial work: two dance festival posters, an exhibition poster, a typeface's letters, and a letter drawn on its construction grid"
   }
 ]

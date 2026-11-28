@@ -607,6 +607,8 @@ button {
    set here by name, since h1-h3 set their own weight. */
 .work-tab,
 .work-caption,
+.collection-bar,
+.collection-bar :is(h1, p),
 .card-caption,
 .track-caption,
 .archive-text,
@@ -2998,7 +3000,7 @@ mark.placeholder {
 }
 
 @media (hover: hover) {
-  .archive-grid:has(> li:hover) > li:not(:hover) .archive-media::after,
+  .archive-grid:not(.is-collection):has(> li:hover) > li:not(:hover) .archive-media::after,
   .plan-bays:has(.plan-items > li:hover) .plan-items > li:not(:hover) .archive-media::after {
     opacity: 1;
   }
@@ -3190,6 +3192,59 @@ mark.placeholder {
     --rest: 2;
     --rest-line: 1px;
     content: "" !important;
+  }
+}
+
+/* A Work item's page of many works (since 2026-11-28, the user's ask, with gougoucore.com/4/:
+   build.py's build_collection, Editorial Collection's): Archive's grid (above) right under
+   the header, edge to edge, its works opening the lightbox, and none of the other cells
+   veiled while one is hovered (as on Work since the same day). Under the grid the item's bar,
+   as its tile has on Work, in the label style, in Work's columns: the
+   number in the first, the title (the page's heading) in the second, its type and year at
+   the right end; on phones the type and year under the title. Its heading comes first in the
+   page's order and shows under the grid, as a tile's bar comes first and shows under its
+   image. Previous / Next right under it, as on a project's page. */
+.page-collection {
+  padding-top: 0;
+}
+
+.collection {
+  display: flex;
+  flex-direction: column;
+}
+
+.collection-bar {
+  order: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: baseline;
+  row-gap: var(--step-1);
+  padding-block: 7px;
+  color: var(--color-text);
+}
+
+/* Previous / Next right under the bar, its line the bar's bottom one. */
+.page-collection .project-nav {
+  margin-top: 0;
+}
+
+.collection-bar > * {
+  margin: 0;
+  padding-inline: var(--gutter);
+}
+
+.collection-type {
+  grid-column: 2;
+}
+
+@media (min-width: 768px) {
+  .collection-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .collection-type {
+    grid-column: 3;
+    text-align: right;
   }
 }
 

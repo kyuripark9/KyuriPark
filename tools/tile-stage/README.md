@@ -10,6 +10,12 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
 - **Work that is printed** (`print.html`): the prints lying on the black table under a light
   from above, seen from above, in a stack; every so often the top one is drawn away toward
   you, out of the light, and the next lies under it.
+- **Work that is a book** (`book.html`): the book lying open on the same black table under the
+  same light, seen from above, after gougoucore.com's magazine tile. No page turns: a spread, then
+  the next, cut like a GIF's frames, each as if copied by hand on its own, so the book never lies
+  quite the same (a little moved and turned, its pages rising off the spine more or less, their
+  edges fanning out at the sides more or less; `seed` in its SETUPS picks the set). The pages are
+  the book's own print files.
 
 ```sh
 python3 tools/tile-stage/make.py typelab           # or clack, light-life, nbcu, editorial, all
@@ -28,12 +34,14 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | Light Life | the prototype (`assets/prototypes/light-life`) on a phone | Play a day, the lamp's light through 24 hours |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
 | NBCUniversal | four pitch boards, printed 16:9 | the top board drawn away, every 1.5 s |
-| Editorial Collection | two posters a column, under the grid's columns | the top poster drawn away, the two sides taking turns |
+| Editorial Collection | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, A to F, each a new copy (not W, A, V, E: the book's labels under P, V, W and X are a letter off) |
 
 What goes on the stage, and when the loop starts (its still), is set in `make.py` (TILES),
-`capture.mjs` (each app's action), and `print.html` (SETUPS: which prints, in what order).
+`capture.mjs` (each app's action), `print.html` (SETUPS: which prints, in what order), and
+`book.html` (SETUPS: which book, which spreads).
 
 Needs Google Chrome, the node in `~/Documents/Portfolio/Ai projects/TypeLab/.tools` (or set
 `NODE`), TypeLab's `tools/browser/cdp.mjs`, and an ffmpeg with libx264 (set `FFMPEG`, or
 `python3 -m pip install --user imageio-ffmpeg`). TypeLab's tile needs the internet (it's
-captured from typelab.ink); Light Life's shows the time and weather of the moment it's made.
+captured from typelab.ink); Light Life's shows the time and weather of the moment it's made;
+Editorial Collection's reads the book's pages from `~/Documents/Portfolio/Sejong/book/RGB font book`.

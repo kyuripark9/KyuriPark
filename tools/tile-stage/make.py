@@ -37,7 +37,7 @@ TILES = {
     "light-life": dict(capture=True, device="phone", glow="235,225,215", start=90,
                        out="assets/images/light-life/stage"),
     "nbcu": dict(print="nbcu", start=0, out="assets/images/nbcuniversal/stage"),
-    "editorial": dict(print="editorial", start=0, halves=True,
+    "editorial": dict(book="editorial", start=0, halves=True,
                       out="assets/images/pieces/editorial-stage"),
 }
 
@@ -91,8 +91,9 @@ def make(name, t, work, ff, out_dir):
              str(start))
     else:
         print("staging, ", end="", flush=True)
-        node(os.path.join(HERE, "render.mjs"), "print", t["print"], staged, "1")
-        node(os.path.join(HERE, "render.mjs"), "print", t["print"], still, "2", str(start))
+        kind = "book" if t.get("book") else "print"
+        node(os.path.join(HERE, "render.mjs"), kind, t[kind], staged, "1")
+        node(os.path.join(HERE, "render.mjs"), kind, t[kind], still, "2", str(start))
 
     # the loop: its first frames faded in from the frames captured past its end, then begun at
     # `start`, so it opens on the still

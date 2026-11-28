@@ -36,7 +36,9 @@ TILES = {
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
                   out="assets/images/clack/stage"),
     # Light Life's is the lamp itself in a sky since 2026-11-28 (the user's asks): lamp.py
-    "nbcu": dict(print="nbcu", start=0, out="assets/images/nbcuniversal/stage"),
+    # NBCUniversal's work is shown on request only (its page locked: README, Locked projects),
+    # so its tile is a globe on the stage, not the work (globe.html), since 2026-11-28
+    "nbcu": dict(globe="nbcu", start=0, out="assets/images/nbcuniversal/stage"),
     "editorial": dict(book="editorial", start=0, halves=True,
                       out="assets/images/pieces/editorial-stage"),
 }
@@ -91,7 +93,7 @@ def make(name, t, work, ff, out_dir):
              str(start))
     else:
         print("staging, ", end="", flush=True)
-        kind = "book" if t.get("book") else "print"
+        kind = next(k for k in ("book", "globe", "print") if t.get(k))
         node(os.path.join(HERE, "render.mjs"), kind, t[kind], staged, "1")
         node(os.path.join(HERE, "render.mjs"), kind, t[kind], still, "2", str(start))
 

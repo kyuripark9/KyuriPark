@@ -16,6 +16,13 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   quite the same (a little moved and turned, its pages rising off the spine more or less, their
   edges fanning out at the sides more or less; `seed` in its SETUPS picks the set). The pages are
   the book's own print files.
+- **Work that can't be shown** (`globe.html`; NBCUniversal's, shown on request only: the
+  site's README, Locked projects): an object on the same stage that says where the work was
+  done, drawn, not photographed. A globe of metal wire on a slim stand under the light from
+  above, a band round it with the team, the city and the year in it (no logo), the globe
+  turning slowly inside the band, the light pooled on the floor under it and the wires'
+  shadows turning there with it. A meridian every 15 degrees and a turn of 15 in the 6 s, so
+  the loop is seamless.
 - **Light Life, the lamp itself** (`lamp.py`; since 2026-11-28, the user's asks: the product, not
   its app; in a sky, as the work is about sunlight; the moving shadow under it kept): its own
   2024 render (`Portfolio/Sejong/light life/linked_1.252.avi`), keyed off its studio and
@@ -42,12 +49,13 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | TypeLab | typelab.ink on a laptop (Didone, "Galaxy") | the cursor drags Weight from 24 to 100 and back |
 | Light Life | the lamp itself, its 2024 render, in an overcast sky (`lamp.py`, not on the stage) | lit; its light out; the head turned up and set down; the base's flash; its gold coming in, the shadow under it moving with it |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
-| NBCUniversal | four pitch boards, printed 16:9 | the top board drawn away, every 1.5 s |
+| NBCUniversal | a wire globe on a stand, its band reading UNIVERSAL PRODUCTS & EXPERIENCES · SEOUL · 2025 (`globe.html`; the work is shown on request: README, Locked projects) | the globe turning inside its band, 15° in the 6 s, its shadow on the floor turning with it |
 | Editorial Collection | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, A to F, each a new copy (not W, A, V, E: the book's labels under P, V, W and X are a letter off) |
 
 What goes on the stage, and when the loop starts (its still), is set in `make.py` (TILES),
-`capture.mjs` (each app's action), `print.html` (SETUPS: which prints, in what order), and
-`book.html` (SETUPS: which book, which spreads).
+`capture.mjs` (each app's action), `print.html` (SETUPS: which prints, in what order),
+`book.html` (SETUPS: which book, which spreads), and `globe.html` (SETUPS: the band's words,
+the globe's size and place).
 
 Needs Google Chrome, the node in `~/Documents/Portfolio/Ai projects/TypeLab/.tools` (or set
 `NODE`), TypeLab's `tools/browser/cdp.mjs`, and an ffmpeg with libx264 (set `FFMPEG`, or

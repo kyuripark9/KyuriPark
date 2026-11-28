@@ -2,6 +2,7 @@
    node render.mjs screen FRAMES_DIR OUT_DIR SCALE GLOW DEVICE [only]   (stage.html)
    node render.mjs print  SETUP      OUT_DIR SCALE [only]               (print.html, 180 frames)
    node render.mjs book   SETUP      OUT_DIR SCALE [only]               (book.html, the same)
+   node render.mjs globe  SETUP      OUT_DIR SCALE [only]               (globe.html, the same)
    SCALE 1 for the loop's frames (720 x 1000, a wide tile's 1440 x 1000), 2 for the still.
    [only]: a comma list of frame numbers. Frames out as JPEGs (quality 95); the still, a PNG. */
 import { writeFileSync, readdirSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -35,7 +36,7 @@ if (mode === 'screen') {
     await shoot(p, n);
   }
   await p.close();
-} else if (mode === 'print' || mode === 'book') {
+} else if (mode === 'print' || mode === 'book' || mode === 'globe') {
   const [only] = rest;
   const W = src === 'editorial' ? 1440 : 720;
   const p = await openTab({ width: W, height: 1000 });
@@ -48,6 +49,6 @@ if (mode === 'screen') {
   }
   await p.close();
 } else {
-  console.error('node render.mjs screen|print|book ...'); process.exit(1);
+  console.error('node render.mjs screen|print|book|globe ...'); process.exit(1);
 }
 process.exit(0);

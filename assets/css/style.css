@@ -4640,6 +4640,121 @@ section.project-section.is-row {
   }
 }
 
+/* A locked project (since 2026-11-28; build.py's lock_section, lock.js): where its hero and
+   sections would be, a section like the others, On request in the title style, a sentence with
+   its link, and the password on a line under its label, as a fact in the title block sits
+   under its name: the field rules off in the text color, Open → at its end in the label style.
+   A wrong password says so under the line. Once open, the hero and sections fade in, and each
+   image as it opens. */
+.project-hero:not(:has(*)) {
+  display: none;  /* locked, its hero not open yet: no gap for it */
+}
+
+.lock-form {
+  max-width: 26rem;
+  margin-top: var(--step-4);
+}
+
+.lock-label,
+.lock-open,
+.lock-status {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.lock-label {
+  display: block;
+}
+
+.lock-field {
+  display: flex;
+  align-items: center;
+  gap: var(--step-2);
+  margin-top: var(--step-1);
+  border-bottom: var(--rule);
+}
+
+.lock-field input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--step-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-body);
+  letter-spacing: 0.08em;
+}
+
+.lock-field input:focus-visible {
+  outline: none;
+}
+
+.lock-field:focus-within {
+  box-shadow: 0 1px 0 var(--color-rule);  /* the line twice as heavy while you type */
+}
+
+.lock-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--step-1);
+  padding: var(--step-1) 0;
+  transition: color var(--fade);
+}
+
+.lock-open::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
+}
+
+.lock-open:hover,
+.lock-open:disabled {
+  color: var(--color-muted);
+}
+
+.lock-open:disabled {
+  cursor: progress;
+}
+
+.lock-status {
+  min-height: calc(var(--leading-label) * var(--size-label));
+  margin-top: var(--step-1);
+  color: var(--color-subtle);
+}
+
+.is-wrong .lock-status {
+  color: var(--color-text);
+}
+
+.is-unlocked .project-hero,
+.is-unlocked .project-blocks {
+  animation: unlock-in 600ms ease both;
+}
+
+.is-unlocked .project-hero img,
+.is-unlocked .project-blocks img {
+  transition: opacity 400ms ease;
+}
+
+.is-unlocked img.is-opening {
+  opacity: 0;
+}
+
+@keyframes unlock-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* A section told as one row (build.py's "row" block, since 2026-11-26, the user's ask: a
    recruiter won't read a page through, and nothing explained the work part by part): its number
    and label in the label style, its point in the title style under them, a few sentences, then

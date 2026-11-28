@@ -31,10 +31,8 @@
 <div class="stage" id="stage"></div>
 <script>
   const SETUPS = {
-    // NBCUniversal: four of the internship's pitch boards, printed 16:9, one stack
-    nbcu: { W: 720, H: 1000, T: 6, stacks: [
-      { cx: 360, cy: 516, w: 600, h: 337.5, offset: 0,
-        imgs: ['nbcuniversal/pitch-products.jpg', 'nbcuniversal/pitch-set.jpg', 'nbcuniversal/felix.jpg', 'nbcuniversal/little-lulu.jpg'] } ] },
+    // (NBCUniversal's four pitch boards were a stack here until 2026-11-28; its work is shown
+    // on request only now, and its tile is a globe: globe.html)
     // Editorial Collection, the wide tile: two posters, a stack under each column, taking turns
     editorial: { W: 1440, H: 1000, T: 6, stacks: [
       { cx: 360, cy: 500, w: 438, h: 620, offset: 0, imgs: ['pieces/editorial-1.webp', 'pieces/editorial-7.webp'] },
@@ -42,7 +40,7 @@
   };
   const BASE = new URL('../../assets/images/', location.href).href;  // the site's own images
   const SLIDE = 0.6;  // seconds a print takes to be drawn away
-  const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'nbcu'];
+  const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'editorial'];
   const stage = document.getElementById('stage');
   stage.style.width = S.W + 'px'; stage.style.height = S.H + 'px';
   const noise = (id) => `<svg class="tooth" width="100%" height="100%"><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="${id.length * 7}"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#${id})"/></svg>`;

@@ -4,13 +4,17 @@
     python3 build.py           build once
     python3 build.py serve     build, serve at http://localhost:8000, rebuild on refresh
     python3 build.py images    make a smaller copy of each large image, for phones (macOS)
+    python3 build.py lock nbcuniversal   seal a locked project with a password (LOCK_FOLDER)
 
 Content lives in content/*.json and page structure in templates/*.html.
 Standard library only (Python 3.8+), so there is nothing to install.
 """
 
 import argparse
+import base64
+import getpass
 import hashlib
+import hmac
 import html
 import io
 import json
@@ -24,8 +28,9 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTENT_DIR = os.path.join(ROOT, "content")
@@ -351,6 +356,28 @@ LOADING_ATTRS = {"lazy": 'loading="lazy"', "eager": "", "high": 'fetchpriority="
 REDIRECTS = {"contact": ("/about/#contact", "Contact")}
 if not HOME_TRACK:
     REDIRECTS["work"] = ("/", "Work")  # Work is the first page (HOME_TRACK)
+
+# Locked projects (since 2026-11-28, the user's ask: NBCUniversal's work is a large company's,
+# so it's shown to the recruiters who ask for it, with a password, and kept from everyone
+# else). A project with "locked": true in content/projects.json keeps its title, statement, and
+# facts on its page, and in place of its hero and sections has a password field
+# (lock_section, assets/js/lock.js). Its hero and sections, and their images, are kept out of
+# the site and its repo, in PRIVATE_DIR/<slug>/ (page.json: {"hero": ..., "blocks": [...]},
+# as they'd be in projects.json, and the images beside it); `python3 build.py lock <slug>`
+# renders them as the page would and seals them with the password into LOCK_FOLDER/<slug>/,
+# which is all the site serves: lock.json (the salt and the count), page.bin (the hero and
+# sections), and 01.bin, 02.bin... (the images). Sealed: AES-256-CTR, then HMAC-SHA256 over
+# it (encrypt-then-MAC), with two keys from the password by PBKDF2-SHA256, LOCK_ITERATIONS
+# rounds; openssl (macOS's own) and the standard library here, the browser's Web Crypto there.
+# Without the password the files say nothing, so they can be public. Run it again with
+# another password to change it.
+LOCK_FOLDER = "assets/locked"
+PRIVATE_DIR = (os.environ.get("PORTFOLIO_PRIVATE")
+               or os.path.join(os.path.dirname(ROOT), "Private"))
+LOCK_ITERATIONS = 600_000
+LOCK_MIN_PASSWORD = 10
+LOCK_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+             ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif"}
 
 PLACEHOLDER_RE = re.compile(r"\[PLACEHOLDER[^\]]*\]")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(((?:https?://|mailto:|/)[^)\s]*)\)")
@@ -3488,7 +3515,8 @@ class Builder:
 
         self.sheet = f"{self.items.index(p) + 1:03d}" if sheet else None
         self.section_no = 0
-        blocks = self.sections(p.get("blocks") or [], p, folder)
+        locked = p.get("locked") is True  # its hero and sections sealed (LOCK_FOLDER)
+        blocks = self.lock_section(p) if locked else self.sections(p.get("blocks") or [], p, folder)
         meta = self.sheet_meta(p) if sheet else self.meta_rows(p)
         self.sheet = None
         content = render(
@@ -3498,7 +3526,8 @@ class Builder:
             statement=(f'<p class="project-statement">{inline(statement)}</p>'
                        if statement else ""),
             visit=self.visit_link(p),
-            hero=("        " + self.block(p["hero"], p, folder, hero=True)) if p.get("hero") else "",
+            hero=("        " + self.block(p["hero"], p, folder, hero=True))
+            if p.get("hero") and not locked else "",
             blocks=blocks,
             prev_url=self.page_url(prev_p),
             prev_title=inline(prev_p["title"]),
@@ -3589,6 +3618,46 @@ class Builder:
                   f"{title} — {s['name']}",
                   f"{title}{f' ({about})' if about else ''}: work by {s['name']}, {s['role']}.",
                   content, "page-collection", current="project", image=og or self.og_image())
+
+    def lock_section(self, p):
+        """A locked project's page under its facts (see LOCK_FOLDER): where its hero and
+        sections go, a section in their style saying the work is shown on request, with a
+        mailto link to ask for the password, and the password field (lock.js shows the field,
+        and once the password opens the sealed files, puts the hero and sections in this
+        section's place). Without JavaScript or Web Crypto, only the sentence and the link."""
+        slug = p["slug"]
+        where = f"content/projects.json ({slug})"
+        sealed = f"{LOCK_FOLDER}/{slug}"
+        if not exists(f"{sealed}/lock.json"):
+            self.warnings.append(f"{where}: it's locked but not sealed yet, so nothing opens. "
+                                 f"Run: python3 build.py lock {slug}")
+        if p.get("hero") or p.get("blocks"):
+            self.warnings.append(f'{where}: it\'s locked, but its "hero" and "blocks" are still '
+                                 f"in the file, public. Move them to {PRIVATE_DIR}/{slug}/page.json.")
+        email = self.site.get("email")
+        ask = (f' <a href="mailto:{esc(email)}?subject={quote("Password for " + p["title"])}">'
+               "Ask me for the password</a>." if email else "")
+        return (f'        <section class="project-section lock" data-lock="{url_for(sealed)}/" '
+                'aria-labelledby="lock-heading">\n'
+                '          <div class="text-block">\n'
+                '            <h2 class="section-heading is-title" id="lock-heading">'
+                '<span>On request</span></h2>\n'
+                '            <div class="text-body">\n'
+                f'              <p>I share this work on request.{ask}</p>\n'
+                '              <form class="lock-form" hidden>\n'
+                '                <label class="lock-label" for="lock-password">Password</label>\n'
+                '                <div class="lock-field">\n'
+                '                  <input id="lock-password" name="password" type="password" '
+                'autocomplete="current-password" autocapitalize="off" spellcheck="false" required>\n'
+                '                  <button class="lock-open" type="submit">Open</button>\n'
+                '                </div>\n'
+                '                <p class="lock-status" role="status"></p>\n'
+                '              </form>\n'
+                '            </div>\n'
+                '          </div>\n'
+                '        </section>\n'
+                f'        <script src="/assets/js/lock.js?v={file_version("assets/js/lock.js")}" '
+                'defer></script>')
 
     def about_statement(self, about):
         """About's text as one paragraph across the page, in the display style, as Work's
@@ -4749,6 +4818,133 @@ def make_small_copies():
 
 
 # ---------------------------------------------------------------------------
+# Locking a project (python3 build.py lock <slug>; see LOCK_FOLDER)
+
+LOCK_IMG_RE = re.compile(r"<img\b([^>]*)>")
+
+
+def read_password():
+    """The password from a prompt, typed twice (nothing shows, and it's kept nowhere), or from
+    LOCK_PASSWORD when there's no prompt to type at. Spaces at its ends don't count (lock.js
+    drops them too, as a pasted password often brings one), and it's compared in one Unicode
+    form (NFC), so a password typed in Korean opens it however the keyboard put it together."""
+    password = os.environ.get("LOCK_PASSWORD")
+    if password is None:
+        if not sys.stdin.isatty():
+            sys.exit("Run this in Terminal, to type the password at its prompt, or set "
+                     "LOCK_PASSWORD.")
+        password = getpass.getpass("Password for the page (it won't show): ")
+        if getpass.getpass("The same again: ") != password:
+            sys.exit("The two didn't match. Nothing changed.")
+    password = unicodedata.normalize("NFC", password.strip())
+    if len(password) < LOCK_MIN_PASSWORD:
+        sys.exit(f"Make it at least {LOCK_MIN_PASSWORD} characters (anyone can download the "
+                 "sealed files and try passwords on them). Nothing changed.")
+    return password
+
+
+def seal(data, enc_key, mac_key):
+    """data sealed: its counter block (a random 8 bytes, then a count from 0, as the browser's
+    AES-CTR counts with length 64), the HMAC of the counter block and the ciphertext, then the
+    ciphertext."""
+    iv = os.urandom(8) + bytes(8)
+    result = subprocess.run(["openssl", "enc", "-aes-256-ctr", "-K", enc_key.hex(),
+                             "-iv", iv.hex(), "-nosalt"], input=data, capture_output=True)
+    if result.returncode or len(result.stdout) != len(data):
+        sys.exit("openssl couldn't encrypt: "
+                 + result.stderr.decode("utf-8", "replace").strip())
+    tag = hmac.new(mac_key, iv + result.stdout, hashlib.sha256).digest()
+    return iv + tag + result.stdout
+
+
+def lock_project(slug):
+    """Seal a locked project's hero and sections, and their images, with a password, into
+    LOCK_FOLDER/<slug>/ (replacing what's there): rendered as build_project would, from
+    PRIVATE_DIR/<slug>/page.json and the images beside it, each image's address swapped for a
+    number lock.js opens (01.bin...). The full-size image only (no smaller copy for phones), as
+    the page opens once for one reader. Then build, and push LOCK_FOLDER/<slug>/."""
+    if not shutil.which("openssl"):
+        sys.exit("This needs openssl, which comes with macOS.")
+    site, items, archive = (load_json(n) for n in ("site.json", "projects.json", "archive.json"))
+    items.sort(key=lambda p: p["order"])
+    p = next((x for x in items if x.get("slug") == slug), None)
+    if not p:
+        sys.exit(f"No project with the slug {slug!r} in content/projects.json.")
+    if p.get("locked") is not True:
+        sys.exit(f'Mark it "locked": true in content/projects.json first ({slug}).')
+    src_dir = os.path.join(PRIVATE_DIR, slug)
+    try:
+        with open(os.path.join(src_dir, "page.json"), encoding="utf-8") as f:
+            private = json.load(f)
+    except FileNotFoundError:
+        sys.exit(f"No {os.path.join(src_dir, 'page.json')}: the hero and blocks to seal, as "
+                 '{"hero": {...}, "blocks": [...]}, with their images beside it.')
+    except json.JSONDecodeError as e:
+        sys.exit(f"{os.path.join(src_dir, 'page.json')} isn't valid JSON: {e}")
+
+    builder = Builder(site, items, archive)
+    builder.write = lambda rel, text: None  # a missing image's stand-in: not written anywhere
+    full = {**p, **private}
+    folder = os.path.relpath(src_dir, ROOT).replace(os.sep, "/")
+    sheet = SHEET_PROJECTS is True or slug in (SHEET_PROJECTS or ())
+    builder.sheet = f"{items.index(p) + 1:03d}" if sheet else None
+    try:
+        hero = (builder.block(private["hero"], full, folder, hero=True)
+                if private.get("hero") else "")
+        blocks = builder.sections(private.get("blocks") or [], full, folder)
+    except BuildError as e:
+        sys.exit(f"{os.path.join(src_dir, 'page.json')}: {e}")
+    if builder.missing_media:
+        sys.exit("Not in " + src_dir + ": "
+                 + ", ".join(sorted(os.path.basename(m) for m in builder.missing_media)))
+    if re.search(r"<(?:video|source|iframe|object)\b", hero + blocks):
+        sys.exit("Only text and images can be sealed for now (no videos or embeds).")
+
+    files = {}  # absolute path -> its number
+
+    def swap(m):
+        attrs = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", m.group(1))
+        src = re.search(r'\ssrc="([^"]*)"', attrs)
+        path = os.path.normpath(os.path.join(ROOT, unquote(src.group(1)).lstrip("/")))
+        if os.path.dirname(path) != os.path.normpath(src_dir):
+            sys.exit(f"{src.group(1)} isn't in {src_dir}; keep a locked page's images there.")
+        n = files.setdefault(path, f"{len(files) + 1:02d}")
+        return f'<img{attrs[:src.start()]} data-lock="{n}"{attrs[src.end():]}>'
+
+    hero, blocks = LOCK_IMG_RE.sub(swap, hero), LOCK_IMG_RE.sub(swap, blocks)
+    password = read_password()
+    salt = os.urandom(16)
+    key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, LOCK_ITERATIONS, 64)
+    enc_key, mac_key = key[:32], key[32:]
+
+    out_dir = os.path.join(ROOT, LOCK_FOLDER, slug)
+    os.makedirs(out_dir, exist_ok=True)
+    for name in os.listdir(out_dir):
+        if name.endswith(".bin") or name == "lock.json":
+            os.remove(os.path.join(out_dir, name))
+    mime = {n: LOCK_MIME.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
+            for path, n in files.items()}
+    page = json.dumps({"hero": hero, "blocks": blocks, "images": mime}, ensure_ascii=False)
+    with open(os.path.join(out_dir, "page.bin"), "wb") as f:
+        f.write(seal(page.encode("utf-8"), enc_key, mac_key))
+    size = 0
+    for path, n in files.items():
+        with open(path, "rb") as f:
+            sealed = seal(f.read(), enc_key, mac_key)
+        with open(os.path.join(out_dir, f"{n}.bin"), "wb") as f:
+            f.write(sealed)
+        size += len(sealed)
+    with open(os.path.join(out_dir, "lock.json"), "w", encoding="utf-8") as f:
+        json.dump({"v": 1, "kdf": "PBKDF2-SHA256", "iterations": LOCK_ITERATIONS,
+                   "salt": base64.b64encode(salt).decode("ascii"),
+                   "cipher": "AES-256-CTR + HMAC-SHA256"}, f, indent=2)
+        f.write("\n")
+    rel = os.path.relpath(out_dir, ROOT)
+    print(f"Sealed {p['title']}: its page and {len(files)} images ({size / 1e6:.1f} MB) in "
+          f"{rel}/. Build, then push that folder.")
+
+
+# ---------------------------------------------------------------------------
 # Local server
 
 def source_signature():
@@ -4899,7 +5095,9 @@ def serve(port):
 
 def main():
     parser = argparse.ArgumentParser(description="Build the portfolio into dist/.")
-    parser.add_argument("command", nargs="?", choices=["build", "serve", "images"], default="build")
+    parser.add_argument("command", nargs="?", choices=["build", "serve", "images", "lock"],
+                        default="build")
+    parser.add_argument("slug", nargs="?", help="lock: the project to seal")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if args.command == "serve":
@@ -4907,6 +5105,11 @@ def main():
         return
     if args.command == "images":
         make_small_copies()
+        return
+    if args.command == "lock":
+        if not args.slug:
+            sys.exit("Which project? python3 build.py lock <slug>")
+        lock_project(args.slug)
         return
     try:
         build()

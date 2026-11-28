@@ -300,6 +300,45 @@ and so does a `row`.
   The two-part lamp, the tape, the weather icons and the `--lamp-` colors aren't in the
   system yet.
 
+## Locked projects (shown on request)
+
+A project whose work isn't only yours to show (NBCUniversal's, since 2026-11-28: a large
+company's work) can stay on Work and keep its page, its work opened only with a password you
+give the recruiters who ask. Its page shows the title, the statement, and the facts as any
+project's, and under them, in place of the hero and the sections, **On request**: "I share this
+work on request. Ask me for the password." (a mailto link to `site.json`'s `"email"`) and the
+password field. The password opens the hero and the sections in the browser; it's remembered
+for that tab.
+
+The work itself is kept out of the site and this repo: only sealed (encrypted) files are
+published, and without the password they say nothing.
+
+- **In `content/projects.json`:** `"locked": true`, and no `"hero"` or `"blocks"` (the build
+  warns if they're still there, since that file is public).
+- **The work:** in `Private/<slug>/` next to this folder (`~/Documents/Portfolio/Private/`; or
+  set `PORTFOLIO_PRIVATE`): `page.json` with the hero and blocks, written as they'd be in
+  `projects.json` (`{"hero": {...}, "blocks": [...]}`), and their images beside it. Never
+  inside this folder.
+- **Seal it, or change the password:** in Terminal,
+  `python3 build.py lock nbcuniversal`, then type the password twice (it doesn't show; at least
+  10 characters). It renders the page as the site would and writes `assets/locked/<slug>/`:
+  `lock.json`, `page.bin`, and the images as `01.bin`, `02.bin`... Build, then push that folder.
+  Run it again after editing `page.json` or its images, with the same password or a new one
+  (the old one stops working once pushed).
+- **The tile** doesn't show the work: a globe of metal wire on a stand, under the stage's one
+  light, turning slowly inside a band that reads UNIVERSAL PRODUCTS & EXPERIENCES · SEOUL ·
+  2025 (the team, the city, the year; no logo), its wires' shadows turning on the floor
+  (`tools/tile-stage/globe.html`, `make.py nbcu`; since 2026-11-28, the user's pick: a picture
+  of where the work was done, not the work). Drawn, so it needs nothing from the private folder.
+  (Earlier that day: two of its boards under a sheet of tracing paper.)
+
+How it's sealed (`LOCK_FOLDER` in `build.py`, `assets/js/lock.js`): two keys from the password
+by PBKDF2-SHA256 (600,000 rounds, a random salt), each file AES-256-CTR encrypted and then
+signed with HMAC-SHA256, so a wrong password is caught before anything is shown. Made with
+macOS's `openssl` and Python's standard library; opened with the browser's Web Crypto (https,
+or localhost). Anyone can download the sealed files and try passwords on them, so pick one
+that isn't a word or a name.
+
 ## Items with no page
 
 An item in `content/projects.json` with no `slug` has no page of its own and isn't on Home. On
@@ -667,7 +706,13 @@ images, set in `projects.json`:
   on the black under a light from above, the top print drawn away to show the next; a book lies
   open there, a spread a second, cut like a GIF's frames, each as if copied by hand on its own
   (Editorial Collection since 2026-11-28, the user's asks after gougoucore.com's magazine tile: the
-  WAVE LENGTH font book's own pages, A to F). Light Life's tile, since 2026-11-28, is the lamp
+  WAVE LENGTH font book's own pages, opened all through it, so its pages lie thick on one side,
+  then the other, and the book never lies the same way twice: since the same day, the user's ask,
+  "책의 모양과 오른쪽 왼쪽 페이지 수 비율이 똑같은데, 더 다채롭게", with a softer spine,
+  "중앙 음영을 자연스럽게"). Work shown on request only stands on the stage
+  as an object that says where it was done (NBCUniversal's since 2026-11-28, the user's pick: a
+  wire globe on a stand turning inside a band with the team, the city and the year; see Locked
+  projects). Light Life's tile, since 2026-11-28, is the lamp
   itself, not its app, and in daylight, not on the stage (the user's asks: the product; a sky,
   as the work is about sunlight; the shadow under it moving with it): its own 2024 render
   floating in an overcast sky (a CC0 photo, no credit needed), made by
@@ -687,10 +732,10 @@ sheet. `none` and `0` turn it off.
 
 Hovered or focused, a tile pulls back from its detail to the whole work. `TILE_REST` in
 `build.py` turns it round (`"life"`: the life image at rest, the detail on hover), for once every
-tile has its life image. Light Life has one (`tablet-app.webp`); TypeLab, Clack, and NBCUniversal
+tile has its life image. Light Life has one (`tablet-app.webp`); TypeLab and Clack
 still need theirs: TypeLab's letter editor on a laptop or tablet on a desk in window light;
-Clack running on a laptop, or a Cyanotype print in the sun; NBCUniversal's product concepts or
-trend report, printed or on a tablet, on a desk.
+Clack running on a laptop, or a Cyanotype print in the sun. NBCUniversal's gets none: its work
+is shown on request only (Locked projects), so its globe stays.
 
 **Video on the Work tile:** put `cover.mp4` next to the cover image (same name, `.mp4`).
 Hovering that project's tile on the Work page then plays it muted on a loop over the

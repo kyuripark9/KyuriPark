@@ -633,12 +633,16 @@ images, set in `projects.json`:
 
 - **Stage** (since 2026-11-27, every tile; the user's ask after gougoucore.com, with the digital
   work to read as digital): one black stage, one light, the work doing its one thing. Work on
-  a screen is the real app on a laptop seen straight on in a dark room, or on a phone (Light
-  Life's app), lit only by its own screen, the cursor in it where it has one; printed work lies
+  a screen is the real app on a laptop seen straight on in a dark room,
+  lit only by its own screen, the cursor in it where it has one; printed work lies
   on the black under a light from above, the top print drawn away to show the next; a book lies
   open there, a spread a second, cut like a GIF's frames, each as if copied by hand on its own
   (Editorial Collection since 2026-11-28, the user's asks after gougoucore.com's magazine tile: the
-  WAVE LENGTH font book's own pages, A to F). Each tile's
+  WAVE LENGTH font book's own pages, A to F). Light Life's tile, since 2026-11-28, is the lamp
+  itself, not its app, and in daylight, not on the stage (the user's asks: the product; a sky,
+  as the work is about sunlight; the shadow under it moving with it): its own 2024 render
+  floating in an overcast sky (a CC0 photo, no credit needed), made by
+  `tools/tile-stage/lamp.py`. Each tile's
   `"detail"` is its still, `stage.jpg` (1440 × 2000, no zoom; Editorial Collection's wide tile
   takes two halves, `editorial-stage-left.jpg` and `-right.jpg`, as `"src"`), and its `"motion"`
   the loop, `stage.mp4` (as above, opening on the still). Made by `tools/tile-stage` (its

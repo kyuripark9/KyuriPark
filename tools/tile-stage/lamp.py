@@ -1,0 +1,184 @@
+"""Makes Light Life's Work tile: the lamp itself in a sky (README.md here).
+
+    python3 tools/tile-stage/lamp.py              # assets/images/light-life/stage.jpg + .mp4
+    python3 tools/tile-stage/lamp.py --out DIR    # somewhere else, to compare
+
+Since 2026-11-28 (the user's asks: the product, not its app; then in a sky, "sunlight 에 관련된
+작업이니"; the moving shadow under it kept). The lamp is its own 2024 render, `linked_1.252.avi`
+(1500 x 844, 6 s, a light gray studio): the head turned down upright, the base's flash, its color
+coming in. It is keyed off the studio (the render draws a dark outline round the lamp, so all
+the frame's border reaches without crossing a dark pixel is studio; the base, which never moves,
+is one clean pill), and floats in an overcast sky (`light-life-sky.jpg`, below) with the
+render's own floor shadow and floor light laid on the sky under it (each pixel of the studio
+floor against the studio's unlit gray, per channel, so the base's color shows), so they move as
+the lamp does. Its sun spills a little light into the gray round the head.
+
+The loop (180 frames, 30 fps), opening on the still: lit; its light going out; the head turned
+up and set back down; the base's flash; its color coming in; lit.
+
+Sky: "Cloudy Sky (Via Andrea Costa) in 2024.01.jpg" by CAPTAIN RAJU, Wikimedia Commons, CC0
+(no credit needed), cropped to the clouds left of its streetlight and above its roofs
+(x 965 to 3699, y 0 to 3797 of 5792 x 4344) and set to 1440 x 2000.
+
+Needs numpy, Pillow, and scipy (`python3 -m pip install --user numpy pillow scipy`), an ffmpeg
+(as make.py finds one), and the render at LAMP_AVI (default below).
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage as nd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+AVI = os.environ.get("LAMP_AVI", os.path.expanduser(
+    "~/Documents/Portfolio/Sejong/light life/linked_1.252.avi"))
+SKY = os.path.join(HERE, "light-life-sky.jpg")
+OUT = "assets/images/light-life/stage"
+sys.path.insert(0, HERE)
+from make import find_ffmpeg  # noqa: E402
+
+# the render: its studio's unlit gray, the base (rows), the base's top face (seen while the
+# head is tilted), and the box the lamp is cut to
+STUDIO = 233.0
+BASE_TOP, BASE_BOT, FACE_TOP = 568, 741, 528
+BX, BY, BW, BH = 500, 20, 610, 730
+# the box's scale and place in the 720 x 1000 tile
+S0, X0, Y0 = .87, 142, 152
+
+
+def R(a, b, s=1):
+    return list(range(a, b + (1 if s > 0 else -1), s))
+
+
+SEQ = [172] * 20 + R(132, 86, -2) + R(24, 1, -1) + [1] * 6 + R(1, 24) + R(25, 47) + R(78, 132) + R(133, 136)
+assert len(SEQ) == 180
+
+
+def lum(a):
+    return a[..., 0] * .299 + a[..., 1] * .587 + a[..., 2] * .114
+
+
+def load(frames, n):
+    return np.asarray(Image.open(f"{frames}/{n:04d}.png").convert("RGB")).astype(np.float32)
+
+
+def pill(frames):
+    """The base, from a frame with its light off: every row between its outline's ends."""
+    l = lum(load(frames, 60))
+    m = np.zeros(l.shape, bool)
+    for y in range(BASE_TOP, BASE_BOT + 1):
+        d = np.where(l[y, 480:1020] < 85)[0]
+        if len(d):
+            m[y, 480 + d.min():480 + d.max() + 1] = True
+    return m
+
+
+def key(a, base):
+    """The lamp's alpha (0..1) in a studio frame, and the frame with its base's top face dimmed."""
+    l = lum(a)
+    dark = nd.binary_dilation(l < 85, iterations=1)
+    lab, _ = nd.label(~dark)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    fg = nd.binary_fill_holes(~np.isin(lab, border[border > 0]))
+    fg = nd.binary_opening(fg, iterations=2)
+    lab2, k2 = nd.label(fg)
+    if k2 > 1:
+        fg = lab2 == (1 + int(np.argmax(nd.sum(fg, lab2, range(1, k2 + 1)))))
+    fg[BASE_TOP:] = base[BASE_TOP:]
+    face = (l < 200) & ~fg
+    face[:FACE_TOP] = False
+    face[BASE_TOP + 4:] = False
+    face[:, :519] = False
+    face[:, 981:] = False
+    lab3, _ = nd.label(face)
+    touch = np.unique(lab3[nd.binary_dilation(fg, iterations=2) & face])
+    face = np.isin(lab3, touch[touch > 0])
+    a = a.copy()
+    a[face] *= .55
+    fg = nd.binary_erosion(fg | face, iterations=1)
+    return nd.gaussian_filter(fg.astype(np.float32), 0.7), a
+
+
+yy, xx = np.mgrid[0:844, 0:1500].astype(np.float32)
+# where the floor's shadow and light are kept: round the base's foot, fading out
+FLOOR = np.clip(1 - (((xx - 750) / 480) ** 2 + ((yy - 735) / 150) ** 2), 0, 1) ** 1.5 \
+    * np.clip((844 - yy) / 70, 0, 1)
+
+
+def tile(a, alpha, sky_img, W):
+    k = W / 720
+    H = round(W * 25 / 18)
+    s = S0 * k
+    sky = np.asarray(sky_img.resize((W, H), Image.LANCZOS)).astype(np.float32)
+    # the floor under it: the studio floor against its unlit gray, laid on the sky
+    ratio = 1 + (a / STUDIO - 1) * (FLOOR * (1 - alpha))[..., None]
+    m = Image.fromarray(np.clip(ratio * 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))
+    m = np.asarray(m.resize((round(1500 * s), round(844 * s)), Image.LANCZOS)).astype(np.float32)
+    ox, oy = round(X0 * k - BX * s), round(Y0 * k - BY * s)
+    r = np.full((H, W, 3), 128, np.float32)
+    x1, y1 = max(ox, 0), max(oy, 0)
+    x2, y2 = min(ox + m.shape[1], W), min(oy + m.shape[0], H)
+    r[y1:y2, x1:x2] = m[y1 - oy:y2 - oy, x1 - ox:x2 - ox]
+    r /= 128
+    sky = sky * np.minimum(r, 1) ** 2.6
+    sky = sky + (255 - sky) * np.clip(np.maximum(r - 1, 0) * 3.5, 0, 1)
+    # the lamp
+    rgba = np.dstack([a, alpha * 255]).clip(0, 255).astype(np.uint8)[BY:BY + BH, BX:BX + BW]
+    L = Image.fromarray(rgba).resize((round(BW * s), round(BH * s)), Image.LANCZOS)
+    lay = np.zeros((H, W, 4), np.float32)
+    x, y = round(X0 * k), round(Y0 * k)
+    lay[y:y + L.size[1], x:x + L.size[0]] = np.asarray(L).astype(np.float32)
+    al = lay[..., 3:] / 255
+    o = sky * (1 - al) + lay[..., :3] * al
+    # its sun's light spilling into the sky round the head
+    hot = np.where(lay[..., :3].mean(2) * al[..., 0] > 235, 255, 0).astype(np.uint8)
+    glow = np.asarray(Image.fromarray(hot).filter(ImageFilter.GaussianBlur(40 * k))).astype(np.float32)[..., None] / 255
+    o = o + (255 - o) * glow * .45
+    return Image.fromarray(o.clip(0, 255).astype(np.uint8))
+
+
+def main():
+    args = sys.argv[1:]
+    base = os.path.join(ROOT, OUT)
+    if "--out" in args:
+        d = os.path.abspath(args[args.index("--out") + 1])
+        os.makedirs(d, exist_ok=True)
+        base = os.path.join(d, "light-life-stage")
+    ff = find_ffmpeg()
+    tmp = tempfile.mkdtemp(prefix="tile-lamp-")
+    try:
+        frames, loop = os.path.join(tmp, "frames"), os.path.join(tmp, "loop")
+        os.makedirs(frames)
+        os.makedirs(loop)
+        print("reading the render, ", end="", flush=True)
+        subprocess.run([ff, "-loglevel", "error", "-i", AVI, os.path.join(frames, "%04d.png")], check=True)
+        sky = Image.open(SKY).convert("RGB")
+        base_pill = pill(frames)
+        print("keying and staging, ", end="", flush=True)
+        for n in sorted(set(SEQ)):  # each render frame once; the loop repeats some
+            alpha, a = key(load(frames, n), base_pill)
+            tile(a, alpha, sky, 720).save(os.path.join(tmp, f"t{n:04d}.jpg"), quality=95)
+            if n == SEQ[0]:
+                tile(a, alpha, sky, 1440).save(os.path.join(tmp, "still.png"))
+        for i, n in enumerate(SEQ):
+            shutil.copy(os.path.join(tmp, f"t{n:04d}.jpg"), os.path.join(loop, f"{i:04d}.jpg"))
+        print("encoding.")
+        subprocess.run([ff, "-loglevel", "error", "-y", "-framerate", "30",
+                        "-i", os.path.join(loop, "%04d.jpg"), "-c:v", "libx264", "-preset", "slow",
+                        "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+                        base + ".mp4"], check=True)
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88",
+                        os.path.join(tmp, "still.png"), "--out", base + ".jpg"],
+                       check=True, capture_output=True)
+        print(base + ".jpg", base + ".mp4")
+    finally:
+        shutil.rmtree(tmp)
+
+
+if __name__ == "__main__":
+    main()

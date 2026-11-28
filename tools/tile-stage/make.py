@@ -1,6 +1,7 @@
 """Remakes Work's stage tiles: each one's still and 6-second loop (README.md here).
 
-    python3 tools/tile-stage/make.py typelab clack light-life nbcu editorial   (or: all)
+    python3 tools/tile-stage/make.py typelab clack nbcu editorial   (or: all)
+    (Light Life's tile, the lamp itself in a sky, is made by lamp.py.)
     python3 tools/tile-stage/make.py nbcu --out /some/folder   (somewhere else, to compare)
 
 Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent) into
@@ -34,8 +35,7 @@ TILES = {
                     out="assets/images/typelab/stage"),
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
                   out="assets/images/clack/stage"),
-    "light-life": dict(capture=True, device="phone", glow="235,225,215", start=90,
-                       out="assets/images/light-life/stage"),
+    # Light Life's is the lamp itself in a sky since 2026-11-28 (the user's asks): lamp.py
     "nbcu": dict(print="nbcu", start=0, out="assets/images/nbcuniversal/stage"),
     "editorial": dict(book="editorial", start=0, halves=True,
                       out="assets/images/pieces/editorial-stage"),
@@ -138,6 +138,8 @@ def main():
         os.makedirs(out_dir, exist_ok=True)
         del args[k:k + 2]
     names = list(TILES) if args == ["all"] else args
+    if "light-life" in names:
+        sys.exit("Light Life's tile is the lamp in a sky now: python3 tools/tile-stage/lamp.py")
     unknown = [n for n in names if n not in TILES]
     if not names or unknown:
         sys.exit(f"Which tiles? {', '.join(TILES)}, or all." + (f" (Not: {', '.join(unknown)}.)" if unknown else ""))

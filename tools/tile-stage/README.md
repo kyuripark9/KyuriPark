@@ -16,9 +16,18 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   quite the same (a little moved and turned, its pages rising off the spine more or less, their
   edges fanning out at the sides more or less; `seed` in its SETUPS picks the set). The pages are
   the book's own print files.
+- **Light Life, the lamp itself** (`lamp.py`; since 2026-11-28, the user's asks: the product, not
+  its app; in a sky, as the work is about sunlight; the moving shadow under it kept): its own
+  2024 render (`Portfolio/Sejong/light life/linked_1.252.avi`), keyed off its studio and
+  floating in an overcast sky, with the render's own floor shadow and floor light laid on the
+  sky under it, so they move as the lamp does. The one tile not on the black stage. The sky,
+  `light-life-sky.jpg`, is "Cloudy Sky (Via Andrea Costa) in 2024.01.jpg" by CAPTAIN RAJU on
+  Wikimedia Commons, CC0 (no credit needed), cropped to its clouds. Needs numpy, Pillow, and
+  scipy.
 
 ```sh
-python3 tools/tile-stage/make.py typelab           # or clack, light-life, nbcu, editorial, all
+python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial, all
+python3 tools/tile-stage/lamp.py                   # Light Life's (below)
 python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to compare
 ```
 
@@ -31,7 +40,7 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | Tile | What's on the stage | Its one thing |
 |---|---|---|
 | TypeLab | typelab.ink on a laptop (Didone, "Galaxy") | the cursor drags Weight from 24 to 100 and back |
-| Light Life | the prototype (`assets/prototypes/light-life`) on a phone | Play a day, the lamp's light through 24 hours |
+| Light Life | the lamp itself, its 2024 render, in an overcast sky (`lamp.py`, not on the stage) | lit; its light out; the head turned up and set down; the base's flash; its gold coming in, the shadow under it moving with it |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
 | NBCUniversal | four pitch boards, printed 16:9 | the top board drawn away, every 1.5 s |
 | Editorial Collection | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, A to F, each a new copy (not W, A, V, E: the book's labels under P, V, W and X are a letter off) |
@@ -43,5 +52,6 @@ What goes on the stage, and when the loop starts (its still), is set in `make.py
 Needs Google Chrome, the node in `~/Documents/Portfolio/Ai projects/TypeLab/.tools` (or set
 `NODE`), TypeLab's `tools/browser/cdp.mjs`, and an ffmpeg with libx264 (set `FFMPEG`, or
 `python3 -m pip install --user imageio-ffmpeg`). TypeLab's tile needs the internet (it's
-captured from typelab.ink); Light Life's shows the time and weather of the moment it's made;
+captured from typelab.ink); Light Life's reads its render from `~/Documents/Portfolio/Sejong/light life`
+(or `LAMP_AVI`);
 Editorial Collection's reads the book's pages from `~/Documents/Portfolio/Sejong/book/RGB font book`.

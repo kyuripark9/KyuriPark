@@ -2924,9 +2924,19 @@ mark.placeholder {
    (--tile-filter), their whites taken down to the paper and the paper's grain laid on them once
    more (--tile-paper, multiplied), so a cream screen, a cobalt print, and a white poster sit in
    one light, on one sheet, as prints. "none" and 0 turn it off. */
-.work-media {
+.work-media,
+.collection-opener {
   --tile-filter: saturate(0.9) contrast(0.95) sepia(0.06);
   --tile-paper: 1;
+}
+
+/* A lighter grade, for an item whose work reads best clean ("grade": "light" in projects.json;
+   since 2026-11-28, the user's ask, of Editorial Collection's book: "책에 그레인 효과와 어두운
+   필터를 줄여줘"): a lighter touch of the filter, and less of the paper and its grain. On the
+   item's page too, its opener's band under the same grade, so its black still meets the loop's. */
+:is(.work-media, .collection-opener)[data-grade="light"] {
+  --tile-filter: saturate(0.97) contrast(0.98) sepia(0.03);
+  --tile-paper: 0.35;
 }
 
 .work-media :is(img, video) {
@@ -3246,6 +3256,47 @@ mark.placeholder {
     grid-column: 3;
     text-align: right;
   }
+}
+
+/* Over the works, the item's Work tile moving (since 2026-11-28, the user's ask: Editorial
+   Collection's book turning its spreads, build.py's collection_opener): its loop and stills in
+   the tile's shape (--opener-ratio, a wide tile's two halves), under the tiles' grade, centered
+   on a band of the stage's own black from edge to edge, as tall as the window under the header
+   allows, so the whole book shows on the first screen; on phones the tile's shape fills the
+   width. The band's black is the loop's edge, under the same grade, so no seam shows where the
+   loop ends: #000 (its video's blacks are deeper than its stills'), or with reduced motion,
+   where the stills show, theirs, #060606. The grid's line under it. */
+.collection-opener {
+  --opener-ratio: var(--tile-ratio);
+  position: relative;
+  container-type: inline-size;
+  border-bottom: 1px solid var(--color-text);
+}
+
+.collection-opener:has([data-pair]) {
+  --opener-ratio: calc(2 * var(--tile-ratio));
+}
+
+.collection-opener::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  filter: var(--tile-filter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-opener::before {
+    background: #060606;
+  }
+}
+
+.collection-opener .work-media {
+  width: auto;
+  max-width: 100%;
+  height: min(100cqw / (var(--opener-ratio)), 100svh - var(--header-h));
+  aspect-ratio: var(--opener-ratio);
+  margin-inline: auto;
 }
 
 /* Archive as a plan (since 2026-11-22, ARCHIVE_PLAN in build.py, the user's ask: the drawing

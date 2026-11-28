@@ -425,6 +425,7 @@
     "order": 5,
     "category": ["brand"],
     "wide": true,
+    "grade": "light",
     "title": "Editorial Collection",
     "type": "Editorial design",
     "year": "2024",

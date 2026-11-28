@@ -394,6 +394,11 @@ is hovered (as on Work). Under the grid the item's bar, as on its tile: its numb
 the projects and these pages together, in Work's order. Six works, two full rows: the two
 festival posters, the exhibition poster, the typeface's two pages and the K on its grid
 (the mockup photos and the mascot left out, as before: the old site credited AI for those).
+Over the works (since 2026-11-28, the user's ask: "work 페이지 editorial 의 대표 이미지인 책이
+넘어가는 gif 를 프로젝트 페이지에도 넣어줘"), the item's Work tile moving, its own `"motion"` and
+`"detail"` stills (`collection_opener`): the book turning its spreads, on a band of the stage's
+black edge to edge, as tall as fits under the header, so the whole book shows on the first screen.
+An item with no `"motion"` has none.
 
 ## Archive
 
@@ -728,7 +733,10 @@ images, set in `projects.json`:
 All of a tile's images and its loop take one grade (style.css, `--tile-filter` and
 `--tile-paper` on `.work-media`): a little calmer and warmer, the whites taken down to the paper,
 and the paper's grain laid on them once more, so the five sit in one light, as prints on one
-sheet. `none` and `0` turn it off.
+sheet. `none` and `0` turn it off. An item with `"grade": "light"` takes it lighter (a lighter
+touch of the filter, a third of the paper and its grain), on its tile and its page's opener:
+Editorial Collection's book, since 2026-11-28 (the user's ask: "책에 그레인 효과와 어두운 필터를
+줄여줘").
 
 Hovered or focused, a tile pulls back from its detail to the whole work. `TILE_REST` in
 `build.py` turns it round (`"life"`: the life image at rest, the detail on hover), for once every

@@ -1130,6 +1130,8 @@ def validate(site, items):
             raise BuildError(f'{where}: "featured" should be true or false.')
         if not isinstance(p.get("wide", False), bool):
             raise BuildError(f'{where}: "wide" should be true or false.')
+        if p.get("grade", "light") != "light":
+            raise BuildError(f'{where}: "grade" should be "light", or left out.')
         order = p.get("order")
         if isinstance(order, bool) or not isinstance(order, (int, float)):
             raise BuildError(f'{where}: "order" should be a number (lower numbers show first).')
@@ -2141,6 +2143,13 @@ class Builder:
         return img.replace("<img ", f'<img class="tile-life"{style} ', 1)
 
     @staticmethod
+    def grade_attr(p):
+        """The tiles' grade, lighter (style.css, [data-grade="light"]) for an item with
+        "grade": "light" (since 2026-11-28, the user's ask, of Editorial Collection's book:
+        "책에 그레인 효과와 어두운 필터를 줄여줘"), or nothing: the grade every tile takes."""
+        return ' data-grade="light"' if p.get("grade") == "light" else ""
+
+    @staticmethod
     def is_lead(p):
         """Whether an item is Work's tile two columns wide (WORK_LEAD, "wide" in projects.json)."""
         return WORK_LEAD and p.get("wide") is True
@@ -2223,6 +2232,7 @@ class Builder:
                                     sizes=self.detail_sizes(details[:1], sizes)),
                     details[:1])
                 data = ""
+        data += self.grade_attr(p)
         life = self.tile_life(p, folder, sizes)
         img += self.tile_motion(p, folder) + life
         if life and TILE_REST == "life":
@@ -3543,6 +3553,32 @@ class Builder:
                   content, "page-project is-sheet" if sheet else "page-project",
                   current="project", image=self.og_image(p))
 
+    def collection_opener(self, p):
+        """Over a Work item's page of works, its Work tile moving, or nothing (an item with no
+        "motion"): since 2026-11-28, the user's ask ("work 페이지 editorial 의 대표 이미지인 책이
+        넘어가는 gif 를 프로젝트 페이지에도 넣어줘"), Editorial Collection's book lying open, a
+        spread at a time. The tile's own loop and stills ("motion" and "detail"), in its shape,
+        under the same grade (.work-media), on a band of the stage's black edge to edge, as tall
+        as fits the window under the header, so the whole book shows on the first screen; the
+        still halves with reduced motion. Decorative, as on Work: the works under it carry the
+        words."""
+        motion = self.tile_motion(p, PIECE_FOLDER)
+        if not motion:
+            return ""
+        stills = [media_path(d["src"], PIECE_FOLDER)
+                  for d in self.tile_details(p) if d.get("src")][:2]
+        imgs = [self.tile_image(rel, "piece", p["title"], "eager",
+                                sizes="50vw" if len(stills) > 1 else "100vw") for rel in stills]
+        grade = self.grade_attr(p)
+        if len(imgs) > 1:
+            media = f'<span class="work-media" data-pair{grade}>' + "".join(
+                f"<span>{img}</span>" for img in imgs)
+        else:
+            media = f'<span class="work-media"{grade}>' + "".join(imgs)
+        return (f'      <div class="collection-opener"{grade}>\n'
+                f'        {media}{motion}</span>\n'
+                f'      </div>\n')
+
     def build_collection(self, p, prev_p, next_p):
         """The page of a Work item's many works, at /work/<its "page">/ (since 2026-11-28, the
         user's ask, with a screenshot of gougoucore.com/4/: "editorial 을 클릭하면 이렇게 여러
@@ -3603,6 +3639,7 @@ class Builder:
             number=f"{self.items.index(p) + 1:03d}",
             title=inline(title),
             type=meta,
+            opener=self.collection_opener(p),
             grid=grid,
             prev_url=self.page_url(prev_p),
             prev_title=inline(prev_p["title"]),

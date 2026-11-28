@@ -6,10 +6,15 @@
   /* The same black stage as the prints (print.html), for work that is a book: the book lying open
      on the black table under one light from above, seen from above, after gougoucore.com's
      magazine tile. No page turns: a spread, then the next, cut like a GIF's frames, each one as
-     if copied by hand on its own, so the book never lies quite the same: a little moved, a little
-     turned, opened a little differently (the pages rising from the spine more or less, the page
-     edges fanning out at the sides more or less). Seamless over 6 s. The pages are the book's
-     own, from its print files. */
+     if copied by hand on its own, so the book never lies the same way twice: moved, turned, held
+     closer or further, opened at another place in it, so the pages under the open ones lie
+     thick on one side, then on the other (more of them: higher, so that page shows a little
+     larger, climbs longer out of the spine, and its stack's edges fan out wider past it), and
+     pressed flatter or barely opened (the spine sunk more or less deep). A slim book, as it is (80
+     pages, about 6 mm: since 2026-11-28, the user's ask, it had read thick, its stacks, their
+     edges, the spine and the shadow under it all too deep), and lit clean (the same day, the
+     user's ask: less grain, less darkening toward its foot and corners). Seamless over 6 s. The
+     pages are the book's own, from its print files. */
   :root { --light: 255, 244, 228; }
   html, body { margin: 0; background: #050505; }
   .stage { position: relative; overflow: hidden; background: #050505; }
@@ -17,13 +22,13 @@
     background: radial-gradient(closest-side, rgba(var(--light), .10), rgba(var(--light), .045) 55%, transparent); }
   .book { position: absolute; inset: 0; }
   .foot { position: absolute; background: #0b0b0a;
-    box-shadow: 0 2px 3px rgba(0,0,0,.6), 0 14px 30px rgba(0,0,0,.55), 0 36px 70px rgba(0,0,0,.45); }
+    box-shadow: 0 1px 2px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.4), 0 18px 36px rgba(0,0,0,.3); }
   /* the edges of the pages under the open ones, fanned out past them at the sides */
   .edge { position: absolute; }
   .view { position: absolute; inset: 0; pointer-events: none; }
   .pages { position: absolute; inset: 0; transform-style: preserve-3d; }
   .strip { position: absolute; background-repeat: no-repeat; backface-visibility: hidden; }
-  .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
+  .grain { position: absolute; inset: 0; opacity: .2; mix-blend-mode: overlay; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -31,17 +36,22 @@
 <script>
   const SETUPS = {
     // Editorial Collection, the wide tile: the WAVE LENGTH font book (its print files, RGB Font
-    // Book in Portfolio/Sejong/book, 80 pages), open at its first letters, each a spread: the
-    // letter drawn on its grid on the left, set on the right. A to F, as the pages run (not
-    // W, A, V, E: the book's own labels under P, V, W and X are a letter off). seed: which
-    // set of small differences the copies get
+    // Book in Portfolio/Sejong/book, 80 pages: the cover, magenta openers, its concept and grids,
+    // A to Z a spread each, the whole alphabet, the back cover), opened all through it (since
+    // 2026-11-28, the user's ask: A to F alone, one after another, left the book lying the same
+    // way every time, as many pages to the left, as many to the right): at A, at the alphabet
+    // near the back, at the grids' opener near the front, at T, at the magenta spread right
+    // after the cover, at M. Even pages on the left, as printed; no P, V, W or X (the book's
+    // own labels under them are a letter off). seed: which set of small differences the
+    // copies get
     editorial: { W: 1440, H: 1000, T: 6, PH: 680, ratio: 1749 / 2481, pages: 80, seed: 7,
       dir: '../../../Sejong/book/RGB font book/', file: n => `19011868유영인 19011863 박규리_page-${String(n).padStart(4, '0')}.jpg`,
-      spreads: [[22, 23], [24, 25], [26, 27], [28, 29], [30, 31], [32, 33]] },
+      spreads: [[22, 23], [76, 77], [14, 15], [60, 61], [2, 3], [46, 47]] },
   };
   const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'editorial'];
-  const N = 40;              // strips each page is cut into, to bend it
+  const N = 72;              // strips each page is cut into, to bend it
   const P = 1600;            // the camera's height over the table (CSS perspective), px
+  const LEAF = 0.4;          // a leaf's thickness, px: what one more page under an open one adds
   const LIGHT = (() => { const v = [-0.15, -0.2, 1], m = Math.hypot(...v); return v.map(c => c / m); })();  // toward the light: above, a little to the left and top
   const AMBIENT = 0.3;
   const PH = S.PH, PW = Math.round(PH * S.ratio), CX = S.W / 2, CY = S.H / 2, TOP = CY - PH / 2;
@@ -59,7 +69,9 @@
   const edgeL = el('edge', {}, book), edgeR = el('edge', {}, book);
   const view = el('view', { perspective: px(P), perspectiveOrigin: `${CX}px ${CY}px` }, book);
   const pages = el('pages', {}, view);
-  const w = PW / N, ww = w + 0.8;  // each strip a little wider, so no seam shows between them
+  // each strip 2px wider, under the next one: its edge, softened as it's drawn in 3D, never lets
+  // the black table through between them (0.8px did, a line at every strip, with N doubled)
+  const w = PW / N, ww = w + 2;
   // the right-hand page's strips hang from their left edge at the spine; the left-hand page's,
   // from their right edge
   const right = [...Array(N)].map((_, i) => ({ i, e: el('strip', { left: px(CX), top: px(TOP), width: px(ww), height: px(PH), transformOrigin: '0 50% 0' }, pages) }));
@@ -70,62 +82,92 @@
   g.innerHTML = '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/>';
   stage.append(g);
 
-  // what lies on a page besides its print, as backgrounds over it: the light from above on the
-  // open book, a touch brighter at the top and falling off to the foot and corners; the deep of
-  // the spine; and how much this strip turns to or from the light. For a strip seen from `from`
+  // what lies on a page besides its print, as backgrounds over it: how much the page turns to
+  // or from the light, changing smoothly across each strip (from where it meets the strip nearer
+  // the spine to where it meets the next), so the curve shows no bands; the light from above
+  // on the open book, a touch brighter at the top and falling off to the foot and corners; and
+  // the shade of the spine, deepest in the fold and fading out softly, as light reaches less far
+  // into it: a dark crease, a soft shadow over it, a faint one wider still (since 2026-11-28,
+  // the user's ask: two straight ramps made a hard-edged band). For a strip seen from `from`
   // px into a page whose left edge stands `x` px from the spread's left (0 or PW)
-  const LIGHT_V = 'linear-gradient(rgba(255,250,240,.06), transparent 35%, rgba(0,0,0,.13))';
-  const LIGHT_R = 'radial-gradient(120% 120% at 50% 22%, transparent 55%, rgba(0,0,0,.2))';
-  const GUTTER = side => `linear-gradient(to ${side}, rgba(0,0,0,.22), rgba(0,0,0,.06) 4%, transparent 10%)`;
-  const tone = b => b >= 1 ? `linear-gradient(rgba(255,252,245,${Math.min(.1, (b - 1))}), rgba(255,252,245,${Math.min(.1, (b - 1))}))`
-                           : `linear-gradient(rgba(0,0,0,${1 - b}), rgba(0,0,0,${1 - b}))`;
-  const layers = (n, side, x, from, b) => ({
-    backgroundImage: [tone(b), LIGHT_V, LIGHT_R, GUTTER(side), css(n)].join(', '),
+  const LIGHT_V = 'linear-gradient(rgba(255,250,240,.05), transparent 35%, rgba(0,0,0,.05))';
+  const LIGHT_R = 'radial-gradient(120% 120% at 50% 22%, transparent 60%, rgba(0,0,0,.08))';
+  const GUTTER = (side, depth) => {
+    const stops = [];
+    for (let s = 0; s <= 260; s += 4) {
+      const a = depth * (0.17 * Math.exp(-s / 5) + 0.07 * Math.exp(-s / 28) + 0.025 * Math.exp(-s / 90));
+      stops.push(`rgba(0,0,0,${a.toFixed(4)}) ${s}px`);
+    }
+    return `linear-gradient(to ${side}, ${stops.join(', ')}, transparent ${PW}px)`;
+  };
+  const shadeOf = b => b >= 1 ? `rgba(255,252,245,${Math.min(0.04, (b - 1) * 0.5).toFixed(4)})`
+                              : `rgba(0,0,0,${(1 - b).toFixed(4)})`;
+  const tone = (side, b0, b1) => `linear-gradient(to ${side}, ${shadeOf(b0)}, ${shadeOf(b1)} ${w.toFixed(2)}px)`;
+  const layers = (n, side, x, from, b0, b1, gutter) => ({
+    backgroundImage: [tone(side, b0, b1), LIGHT_V, LIGHT_R, gutter, css(n)].join(', '),
     backgroundSize: ['auto', 'auto', `${2 * PW}px ${PH}px`, `${PW}px ${PH}px`, `${PW}px ${PH}px`].join(', '),
     backgroundPosition: ['0 0', '0 0', `${-(x + from)}px 0`, `${-from}px 0`, `${-from}px 0`].join(', '),
   });
   // how bright a face is, against one lying flat; nx: its normal's lean toward +x
   const lit = (nx, nz) => AMBIENT + (1 - AMBIENT) * Math.max(0, nx * LIGHT[0] + nz * LIGHT[2]) / LIGHT[2];
 
-  // a page's rise off the spine, `s` px from it: steep out of the spine, over a low crest, then
-  // lying flat on the pages under it
-  const angle = (s, o) => {
-    const c = o.reach * PW;
-    if (s < c) return o.rise * Math.pow(1 - s / c, 2);
-    if (s < c * 2.4) return -o.settle * Math.sin(Math.PI * (s - c) / (c * 1.4));
-    return 0;
+  // a page's height over the spine, `s` px from it along the page: down in the spine, climbing
+  // steeply out of it, easing onto the pages under it at `o.h` (higher, the more of them), a
+  // little swollen before it settles
+  const height = (s, o) => {
+    const u = s / (o.reach * PW);
+    const climb = u < 1 ? 1 - Math.pow(1 - u, o.k) : 1;
+    const swell = u < 1.8 ? Math.sin(Math.PI * u / 1.8) ** 2 : 0;
+    return o.h * climb + o.bump * swell;
   };
   // where a point `x` px off the spine at height `z` shows, from above
   const seen = (x, z) => x * P / (P - z);
 
-  // the small differences of each copy, the same every time for the same seed
+  // the differences of each copy, the same every time for the same seed
   const rand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const copies = S.spreads.map((sp, k) => {
     const r = rand(S.seed * 1000 + k * 17), between = (a, b) => a + (b - a) * r();
+    // the leaves under each open page: few on the left near the front, few on the right near
+    // the back
+    const under = { l: sp[0] / 2, r: (S.pages - sp[1] + 1) / 2 };
+    // how deep the spine sinks below the pages: the book pressed open flat, or barely opened
+    const deep = between(4, 12);
+    const page = n => ({
+      h: deep + n * LEAF * between(0.85, 1.1),   // its height over the spine, lying flat
+      reach: between(0.1, 0.17) + n * 0.001,      // how far from the spine it gets there
+      k: between(2, 2.8),                         // how steeply it leaves the spine
+      bump: between(0, 3),                        // how much it swells before it settles
+    });
     return {
-      sp, dx: between(-7, 7), dy: between(-6, 6), rot: between(-0.7, 0.7),
-      // each page opened a little differently: how steeply it rises off the spine, how far
-      // from it it lies flat again, how much it dips past its crest
-      l: { rise: between(0.75, 1.15), reach: between(0.14, 0.22), settle: between(0.04, 0.12) },
-      r: { rise: between(0.75, 1.15), reach: between(0.14, 0.22), settle: between(0.04, 0.12) },
+      sp, dx: between(-26, 26), dy: between(-16, 16),
+      rot: (k % 2 ? 1 : -1) * between(0.5, 2.4), scale: between(0.965, 1.03),
+      l: page(under.l), r: page(under.r),
       // the pages under the open ones fan out at the sides: more, the more pages on that side
-      fanL: (sp[0] / S.pages) * 34 + between(2, 6), fanR: ((S.pages - sp[1]) / S.pages) * 34 + between(2, 6),
+      fanL: 1.5 + under.l * between(0.3, 0.4), fanR: 1.5 + under.r * between(0.3, 0.4),
+      // the spine's shade: deeper, the deeper it sinks
+      depth: between(0.9, 1.1) * (0.75 + deep / 40),
       light: between(-0.025, 0.025),
     };
   });
 
   // lays a page's strips out along its rise; returns where its outer edge stands and how high
-  const lay = (strips, o, n, side) => {
+  const lay = (strips, o, n, side, depth) => {
+    // each strip's lean, from how much it climbs over its width (never past upright)
+    const phis = strips.map(st => Math.asin(Math.max(-0.97, Math.min(0.97,
+      (height((st.i + 1) * w, o) - height(st.i * w, o)) / w))));
+    const lean = phi => lit(side === 'right' ? -Math.sin(phi) : Math.sin(phi), Math.cos(phi));
+    // the light where two strips meet (j: the j-th meeting from the spine)
+    const at = j => lean(j === 0 ? phis[0] : j === N ? phis[N - 1] : (phis[j - 1] + phis[j]) / 2);
+    const gutter = GUTTER(side, depth);
     let x = 0, z = 0;
     for (const st of strips) {
-      const phi = angle((st.i + 0.5) * w, o);
-      const b = lit(side === 'right' ? -Math.sin(phi) : Math.sin(phi), Math.cos(phi));
+      const phi = phis[st.i];
       st.e.style.transform = side === 'right'
         ? `translate3d(${x}px, 0, ${z}px) rotateY(${-phi}rad)`
         : `translate3d(${-x}px, 0, ${z}px) rotateY(${phi}rad)`;
       Object.assign(st.e.style, side === 'right'
-        ? layers(n, 'right', PW, st.i * w, b)
-        : layers(n, 'left', 0, PW - st.i * w - ww, b));
+        ? layers(n, 'right', PW, st.i * w, at(st.i), at(st.i + 1), gutter)
+        : layers(n, 'left', 0, PW - st.i * w - ww, at(st.i), at(st.i + 1), gutter));
       x += w * Math.cos(phi); z += w * Math.sin(phi);
     }
     return { x, z };
@@ -135,7 +177,7 @@
   const edge = (e, side, x, z, fan) => {
     const k = P / (P - z), h = PH * k, top = CY - (PH / 2) * k;
     const lines = `repeating-linear-gradient(to ${side}, #e4e0d8 0 1.2px, #a9a49a 1.2px 1.7px)`;
-    const fall = `linear-gradient(to ${side}, rgba(0,0,0,.05), rgba(0,0,0,.45))`;
+    const fall = `linear-gradient(to ${side}, rgba(0,0,0,.03), rgba(0,0,0,.25))`;
     Object.assign(e.style, {
       left: px(side === 'right' ? CX + seen(x, z) - 1 : CX - seen(x, z) - fan + 1), top: px(top + 1), width: px(fan), height: px(h - 1),
       background: `${fall}, ${lines}`, borderRadius: side === 'right' ? '0 3px 3px 0' : '3px 0 0 3px',
@@ -150,9 +192,9 @@
     await ready;
     const n = copies.length, L = S.T / n, tt = ((t % S.T) + S.T) % S.T;
     const c = copies[Math.floor(tt / L) % n];
-    book.style.transform = `translate(${c.dx}px, ${c.dy}px) rotate(${c.rot}deg)`;
+    book.style.transform = `translate(${c.dx}px, ${c.dy}px) rotate(${c.rot}deg) scale(${c.scale})`;
     book.style.filter = `brightness(${1 + c.light})`;
-    const R = lay(right, c.r, c.sp[1], 'right'), Lf = lay(left, c.l, c.sp[0], 'left');
+    const R = lay(right, c.r, c.sp[1], 'right', c.depth), Lf = lay(left, c.l, c.sp[0], 'left', c.depth);
     const er = edge(edgeR, 'right', R.x, R.z, c.fanR), el_ = edge(edgeL, 'left', Lf.x, Lf.z, c.fanL);
     const x0 = CX - seen(Lf.x, Lf.z) - c.fanL, x1 = CX + seen(R.x, R.z) + c.fanR;
     Object.assign(foot.style, { left: px(x0 + 2), width: px(x1 - x0 - 4), top: px(Math.min(er.top, el_.top) + 4), height: px(Math.max(er.h, el_.h) - 6) });

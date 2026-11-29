@@ -1,9 +1,11 @@
 /* The real apps, frame by frame, for the stage tiles (make.py runs this; README.md here).
    node capture.mjs typelab|clack|light-life OUT_DIR   (CDP_PORT: a headless Chrome's port)
 
-   typelab     typelab.ink, Didone, "Galaxy" at 112px: the cursor drags Weight from 24 to 100
-               and back. 180 frames, 960 x 600 at 1.25x, and ptr.json, where the cursor was
-               (a headless screen draws none; stage.html does).
+   typelab     typelab.ink, DM Serif Display's h (the Headline Serif card) on its construction
+               grid: the cursor drags its x-height line up (Lowercase height ~97), down (~22)
+               and back, the h's shoulder and every lowercase letter with it. 180 frames,
+               1440 x 810 at 1.25x (16:9, the desktop's screen), and ptr.json, where the cursor
+               was (a headless screen draws none; stage.html does).
    clack       Clack's own page (Cyanotype) on a virtual clock: one stroke of the cursor across
                the print, then the print sinking back. 204 frames (the last 24 are crossfaded
                into the first by make.py), 960 x 600 at 1.25x, its own ring cursor on.
@@ -40,39 +42,65 @@ const tab = async (W, H, dpr) => {
 };
 
 if (which === 'typelab') {
-  const W = 960, H = 600, N = 180, A = 24, B = 100;
+  // A letter on its construction grid, one of its lines dragged (the user's asks, 2026-11-28: a
+  // letter's construction grid edited, the change dramatic enough to read on a tile's small
+  // screen; then a letter that reads at once as a font's, so the tool reads as a font tool: Block's
+  // Q didn't). The h of the Headline Serif card, DM Serif Display's, with its x-height line held
+  // and dragged up to Lowercase height ~97, the shoulder high under the ascender, then down to
+  // ~22, the shoulder low and the grid's circles swelling round it, then back; the lowercase
+  // letters in the row under it and over it (Grid G) grow and shrink with it. (R's Cap height
+  // was tried: it can't go up past the canvas's top, nor its legs and bowl's lines move without
+  // breaking it; past ~22 the h's shoulder flattens.) 1440 x 810, so the letter is as big on the
+  // screen as on the user's own. The grid's lines and the letter's outline are drawn about twice
+  // as heavy as the app draws them (1px lines go to nothing at a tile's size); nothing else is
+  // changed. The press is held from before the first frame to after
+  // the last, so the app shows the drag's state (the line lit, its Lowercase height readout) in
+  // every frame and the loop is seamless. It rests on the tall h, not the h's own 74: near 74 the
+  // grid reads the top serif's slant as a line right across the canvas, there in one frame and
+  // gone in the next, a flicker. So the drag passes over that stretch (SKIP, px from 74) from one
+  // frame to the next, in its fastest part, and a frame that would still show the line is moved
+  // on along the drag until it doesn't.
+  const W = 1440, H = 810, N = 180, UP = -45, DOWN = 100;  // px from 74 (its own): ~97, ~22
   const p = await tab(W, H, 1.25);
-  await p.go('https://typelab.ink/?style=didone&text=Galaxy&cat=weight', 6000);
-  const setNum = async (label, v) => {
-    await p.ev(`(()=>{const i=document.querySelector('input[aria-label="${label}"]'); i.focus(); i.select(); return 1})()`);
-    await sleep(100); await p.type(String(v)); await p.key('Enter', 'Enter', 13); await sleep(900);
-  };
-  await setNum('Size in px', 112);
-  await setNum('Weight value', A);
-  const b = await p.box('input[aria-label="Weight"]');
-  const xAt = v => b.x + 11 + (b.w - 22) * v / 100, y = b.y + b.h / 2 + 1;
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.construction','1')}catch{}" });
+  await p.go('https://typelab.ink/?style=headline&inspect=h&cat=curves', 7000);
+  await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.cg line,.cg ellipse{stroke-width:2.2!important}.cg-hot path{stroke-width:4!important}.i-trace{vector-effect:non-scaling-stroke;stroke-width:6px!important}'; document.head.appendChild(s); return 1})()`);
+  // the x-height line: the canvas-wide line just under its label; grabbed out right, clear of the letter
+  for (let i = 0; i < 40 && !(await p.ev(`!!document.querySelector('.insp-canvas text.i-label')`)); i++) await sleep(500);
+  const xh = await p.ev(`(()=>{const l=[...document.querySelectorAll('.insp-canvas text.i-label')].find(e=>e.textContent.trim()==='x-height'); if(!l) return null; const y=l.getBoundingClientRect().bottom;
+    const b=[...document.querySelectorAll('.i-hit.line')].map(e=>e.getBoundingClientRect()).filter(b=>b.width>600&&b.y>=y-2).sort((a,b)=>a.y-b.y)[0]; return b&&{x:b.x+b.width-110,y:b.y}})()`);
+  if (!xh) { console.error("No x-height line on h's construction grid (is typelab.ink up, and the grid on?)"); process.exit(1); }
+  const x0 = xh.x, y0 = xh.y;
   const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-  const plan = n => {  // rest, drag up, hold, drag down, rest
-    const t = n / FPS;
-    if (t < 0.6) return { v: A, down: false };
-    if (t < 2.6) return { v: A + (B - A) * ease((t - 0.6) / 2), down: true };
-    if (t < 3.2) return { v: B, down: true };
-    if (t < 5.2) return { v: B - (B - A) * ease((t - 3.2) / 2), down: true };
-    return { v: A, down: false };
+  // how far the cursor is from where it took the line, by time: [seconds, px], eased between
+  const SKIP = [-8, 16], GAP = SKIP[1] - SKIP[0];
+  const KEYS = [[0, UP], [0.5, UP], [2.3, DOWN - GAP], [3.0, DOWN - GAP], [4.8, UP], [6, UP]];
+  const plan = n => {
+    const t = n / FPS, k = KEYS.findIndex(([s]) => s > t);
+    if (k < 0) return KEYS[KEYS.length - 1][1];
+    const [s0, a] = KEYS[k - 1], [s1, b] = KEYS[k], d = a + (b - a) * ease((t - s0) / (s1 - s0));
+    return d < SKIP[0] ? d : d + GAP;
   };
-  const mouse = (type, x, extra = {}) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', ...extra });
-  await mouse('mouseMoved', xAt(A), { button: 'none' }); await sleep(500);
-  let pressed = false; const ptrs = [];
+  const mouse = (type, x, y, extra = {}) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', ...extra });
+  await mouse('mouseMoved', x0, y0, { button: 'none' }); await sleep(400);
+  await mouse('mousePressed', x0, y0, { clickCount: 1 });
+  for (let s = 1; s <= 12; s++) { await mouse('mouseMoved', x0, y0 + UP * s / 12, { buttons: 1 }); await sleep(60); }
+  await sleep(600);
+  // a line slanting right across the canvas (more than a quarter of it wide, neither level nor upright)
+  const slant = () => p.ev(`[...document.querySelectorAll('.cg line')].some(l=>{const b=l.getBoundingClientRect(); return b.width>200&&b.height>8})`);
+  const ptrs = [];
   for (let n = 0; n < N; n++) {
-    const { v, down } = plan(n), x = xAt(v);
-    if (down && !pressed) { await mouse('mousePressed', x, { clickCount: 1 }); pressed = true; }
-    if (pressed) await mouse('mouseMoved', x, { buttons: 1 });
-    if (!down && pressed) { await mouse('mouseReleased', x, { clickCount: 1 }); pressed = false; }
+    let y = y0 + plan(n);
+    const dir = Math.sign(plan(n + 1) - plan(n)) || 1;
+    await mouse('mouseMoved', x0, y, { buttons: 1 });
     await sleep(90);
+    for (let k = 0; k < 12 && await slant(); k++) { y += 2 * dir; await mouse('mouseMoved', x0, y, { buttons: 1 }); await sleep(90); }
+    if (y !== y0 + plan(n)) console.error(`  frame ${n}: moved on ${Math.round(y - y0 - plan(n))}px past the serif's slant line`);
     await save(p, n);
-    ptrs.push({ x: Math.round(x * 10) / 10, y });
+    ptrs.push({ x: Math.round(x0 * 10) / 10, y: Math.round(y * 10) / 10 });
   }
-  writeFileSync(`${OUT}/ptr.json`, JSON.stringify(ptrs));
+  await mouse('mouseReleased', x0, y0, { clickCount: 1 });
+  writeFileSync(`${OUT}/ptr.json`, JSON.stringify({ vw: W, at: ptrs }));  // vw: the screen's CSS width
   await p.close();
 } else if (which === 'clack') {
   const W = 960, H = 600, N = 204, T0 = 0.85, T1 = 3.15;  // the stroke, in seconds

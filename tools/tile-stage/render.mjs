@@ -23,7 +23,8 @@ const paint = (p) => p.ev(`new Promise(r=>requestAnimationFrame(()=>requestAnima
 if (mode === 'screen') {
   const [glow, device, only] = rest;
   const ptrFile = resolve(src, 'ptr.json');
-  const ptrs = existsSync(ptrFile) ? JSON.parse(readFileSync(ptrFile, 'utf8')) : null;
+  const P = existsSync(ptrFile) ? JSON.parse(readFileSync(ptrFile, 'utf8')) : null;
+  const ptrs = P && (Array.isArray(P) ? P : P.at), vw = (P && P.vw) || 960;
   let files = readdirSync(src).filter(f => /^\d{4}\.(png|jpg)$/.test(f)).sort();
   if (only) { const keep = new Set(only.split(',').map(Number)); files = files.filter(f => keep.has(+f.slice(0, 4))); }
   const p = await openTab({ width: 720, height: 1000 });
@@ -31,7 +32,7 @@ if (mode === 'screen') {
   await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?glow=${encodeURIComponent(glow)}&device=${device}`, 800);
   for (const f of files) {
     const n = +f.slice(0, 4);
-    await p.ev(`show(${JSON.stringify(pathToFileURL(resolve(src, f)).href)}, ${ptrs ? JSON.stringify(ptrs[n]) : 'null'})`);
+    await p.ev(`show(${JSON.stringify(pathToFileURL(resolve(src, f)).href)}, ${ptrs ? JSON.stringify(ptrs[n]) : 'null'}, ${vw})`);
     await paint(p);
     await shoot(p, n);
   }

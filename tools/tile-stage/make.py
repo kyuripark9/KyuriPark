@@ -31,7 +31,7 @@ N = 180  # frames in a loop: 6 s at 30 fps (a tile's "frames" may make it longer
 # start: the loop's first frame, and the still (the moment that shows the work best);
 # crossfade: frames past N captured to fade into the first ones (Clack's print sinking back)
 TILES = {
-    "typelab": dict(capture=True, device="laptop", glow="255,246,232", start=84,
+    "typelab": dict(capture=True, device="laptop", glow="255,246,232", start=0,
                     out="assets/images/typelab/stage"),
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
                   out="assets/images/clack/stage"),

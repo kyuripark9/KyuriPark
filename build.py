@@ -1270,6 +1270,13 @@ def validate_archive(images):
                 and isinstance(extra.get("label", ""), str)):
             raise BuildError(f'{where}: "link" should be {{ "label": "See full project", '
                              f'"url": "https://..." }}.')
+        motion = image.get("motion")  # a loop over the image in its cell (grid_cell)
+        if motion is not None:
+            if not (isinstance(motion, str) and motion.lower().endswith(COVER_VIDEO_EXTS)):
+                raise BuildError(f'{where}: "motion" should be a video\'s file name in quotes, '
+                                 f'like "026.mp4".')
+            if image.get("cycle"):
+                raise BuildError(f'{where}: an image with a "motion" can\'t have a "cycle" too.')
     # "cycle": the ids of other images that take turns in this one's cell (archive_frames).
     hosts, taken = set(), {}
     for i, image in enumerate(images, 1):
@@ -3338,7 +3345,10 @@ class Builder:
         it spans two columns, whether it ends a row, and its row's shape (--row), on phones
         and from 768px. others: the images of its "cycle", taking turns with it in the cell
         (CYCLE_SECONDS), each with its own focus, fit and background, and its own caption for
-        the lightbox (data-frame: 0 for the cell's own image, then 1, 2)."""
+        the lightbox (data-frame: 0 for the cell's own image, then 1, 2). An image's "motion" (a
+        video in the same folder, since 2026-11-29, the user's ask: Palette's walkthrough on a
+        phone, tools/tile-stage/phone.py) plays over it while it's on screen, as Work's tiles'
+        loops do (main.js), the image alone with reduced motion; the lightbox plays it large."""
         rel = media_path(item["src"], ARCHIVE_FOLDER)
         alt, title = item.get("alt") or "", f"Archive {item['id']}"
         sizes = (f"(min-width: 768px) {67 if wide[1] else 33}vw, {100 if wide[0] else 50}vw")
@@ -3363,6 +3373,18 @@ class Builder:
                             f'--focus: {esc(other.get("focus") or "50% 50%")}; '
                             f'--backdrop: {esc(other.get("background") or "transparent")}')
                     frames.append((o_img, look, other))
+        if thumb and item.get("motion"):
+            m_rel = media_path(item["motion"], ARCHIVE_FOLDER)
+            if exists(m_rel):
+                w, h = media_size(rel) or ARCHIVE_BOXES[0]
+                thumb += (f'<video class="tile-motion" src="{url_for(m_rel)}" muted loop '
+                          'playsinline preload="metadata" aria-hidden="true" tabindex="-1">'
+                          '</video>')
+                large = (f'          <template><video src="{url_for(m_rel)}" width="{w}" '
+                         f'height="{h}" muted loop playsinline aria-label="{esc(alt)}">'
+                         f'</video></template>\n')
+            else:
+                self.missing_media.add(m_rel)
         texts = [self.archive_text(item, 0 if frames else None)]
         if frames:
             thumb = thumb.replace("<img ", '<img data-frame="0" ', 1)

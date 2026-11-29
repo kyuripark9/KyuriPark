@@ -68,8 +68,24 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   the sensor's noise new each shot). Like Light Life's, not on
   the black stage. Needs numpy, Pillow, and scipy.
 
+- **Palette's cell on Archive, its walkthrough on a phone** (`phone.py`; since 2026-11-29, the
+  user's ask, with the cell of its phone among tubes in a sky, 010, and TypeLab's tile: "이 gif
+  대신에, ... 위에 비디오를 보여주는 폰 화면을 틀어줘. ... 예를 들어 이렇게"): `stage.html`'s
+  phone, redone in the black stage's light (straight on, nothing round it, its island and
+  buttons, its metal edge catching one light from the right in one white hairline all the way
+  round, brightest at the top-right corner and down the right side, fading toward the left; at
+  first each corner was an arc of its own, ending hard, and the user found them awkward: "폰
+  모서리 하이라이터가 어색해"), rendered once (`render.mjs phone`: the body, and its
+  screen's shape as a mask), and the user's whole screen recording (`Portfolio/Sejong/palette/ＵＩ
+  ｖｉｄｅｏ.mp4`, 2:08, or `PALETTE_VIDEO`) laid into the screen by ffmpeg, at the screen's
+  size so it stays sharp. It opens on Network's matching grid at 0:29.6 (`START`, no callout over
+  it) and runs round to it, the recording's intro coming last. `archive/026.jpg` (the still,
+  1080 × 1500) and `026.mp4` (the loop, 1080 × 1500, 30 fps, about 5 MB); `"motion"` in
+  archive.json plays it over the still. Not on Work, so not in `make.py`'s TILES.
+
 ```sh
 python3 tools/tile-stage/make.py typelab           # or clack, nbcu, all
+python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
 python3 tools/tile-stage/posters.py                # Editorial Collection's (below)
 python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to compare

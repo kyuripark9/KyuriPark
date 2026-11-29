@@ -267,6 +267,12 @@
       const pick = frame === null ? "" : `[data-frame="${frame}"]`;
       if (template) {
         images.replaceChildren(template.content.cloneNode(true));
+        // An Archive image's loop ("motion"), large: playing, or with reduced motion its
+        // controls, waiting for a click.
+        images.querySelectorAll("video").forEach((video) => {
+          if (reduceMotion.matches) video.controls = true;
+          else video.play().catch(() => {});
+        });
       } else {
         const image = item.querySelector(frame === null ? "img" : `.archive-media > img${pick}`)
           .cloneNode();
@@ -330,7 +336,7 @@
     lightbox.addEventListener("click", (e) => {
       const arrow = e.target.closest(".lightbox-arrow");
       if (arrow) show(current + Number(arrow.dataset.step));
-      else if (e.target === closeButton || !e.target.closest("img, .lightbox-caption")) close();
+      else if (e.target === closeButton || !e.target.closest("img, video, .lightbox-caption")) close();
     });
     document.addEventListener("keydown", (e) => {
       if (current < 0) return;

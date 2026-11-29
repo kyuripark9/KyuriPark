@@ -19,7 +19,9 @@
      4° above its deck, the eye at the deck's height, so its keyboard is only a sliver ("Clack,
      키보드 부분이 더 안보이는 각도로해줘", then "좀 더 안보이게"); both machines as wide as
      each other and standing on one baseline.
-     The phone keeps its earlier look (light round it in the air) until its tile is redone. */
+     The phone (since 2026-11-29, Palette's walkthrough in its cell on Archive: phone.py) is
+     made in the same light: straight on, nothing round it, its metal edge catching the light
+     from the right in white lines. */
   :root {
     --glow: 255, 248, 235;     /* the screen's light, r g b (set per project) */
     --elev: -20deg;            /* how far above the camera looks down */
@@ -33,6 +35,7 @@
 
   .display { position: relative; overflow: hidden; background: #000; }
   .display > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .display > img:not([src]) { visibility: hidden; }  /* no screen yet (the phone's, phone.py): no outline */
   .pix { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
     background:
       linear-gradient(90deg, rgba(0,0,0,var(--door)) 0 1px, transparent 1px) 0 0 / var(--pitch) var(--pitch),
@@ -139,31 +142,48 @@
 
   .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
 
-  /* the phone (?device=phone), as it was: standing upright, straight on, its display 296 x 640
-     (the app's 390 x 844), lit only by its own screen, its light round it in the air */
+  /* the phone (?device=phone; since 2026-11-29, Palette's walkthrough on Archive, phone.py): an
+     iPhone standing straight on in the black, its display 360 x 778 (the recording's 592 x
+     1280), its island over the screen's top, its buttons a hair proud of its sides. Nothing round
+     it; its metal edge catches one light from the right as the MacBook's does: a clean white
+     hairline round the top-right corner, a way along the top and two-thirds down the right side,
+     the side button's edge; only a faint trace of it on the left. Its place is in whole pixels
+     at 1.5x (phone.py renders it 1080 x 1500), so the video under it lines up with the screen. */
   .air, .bloom, .pool, .shadow { display: none; }
-  .phone { --PW: 296px; --PH: 640px; --ptop: 186px; background: #050505; }
+  .phone { --PW: 360px; --PH: 778px; --bz: 8px; --R: 50px; --OR: calc(var(--R) + var(--bz)); }
+  .phone :is(.pix, .grain) { display: none; }
   .phone .rig { perspective: none; }
   .phone .obj { left: 0; top: 0; inset: 0; transform: none; width: auto; height: auto; }
-  .phone .air { display: block; position: absolute; inset: 0;
-    background:
-      radial-gradient(60% 34% at 50% 50%, rgba(var(--glow), .085), transparent 70%),
-      radial-gradient(85% 22% at 50% 76%, rgba(var(--glow), .07), transparent 75%); }
-  .phone .lid { position: absolute; left: 50%; top: var(--ptop); transform: translateX(-50%);
-    width: calc(var(--PW) + 18px); padding: 9px; box-sizing: border-box; border-radius: 46px; background: #0d0d0e;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 0 0 1px #000; }
-  .phone .display { width: var(--PW); height: var(--PH); border-radius: 37px; }
-  .phone .pix { display: none; }
-  .phone .bloom { display: block; position: absolute; left: 50%; top: calc(var(--ptop) + 9px);
-    width: var(--PW); height: var(--PH); transform: translateX(-50%) scale(1.08); filter: blur(34px) saturate(1.3); opacity: .7; }
-  .phone .bloom img { width: 100%; height: 100%; display: block; }
-  .phone .pool { display: block; position: absolute; left: 50%; transform: translateX(-50%);
-    top: calc(var(--ptop) + var(--PH) + 14px); width: 560px; height: 240px;
-    background: radial-gradient(50% 46% at 50% 0%, rgba(var(--glow), .16), rgba(var(--glow), .05) 55%, transparent 100%);
-    filter: blur(6px); }
-  .phone .shadow { display: block; position: absolute; left: 50%; transform: translateX(-50%);
-    top: calc(var(--ptop) + var(--PH) + 13px); width: calc(var(--PW) + 30px); height: 10px; border-radius: 50%;
-    background: rgba(0,0,0,.9); filter: blur(4px); }
+  .phone .lid { position: absolute; left: calc((720px - var(--PW)) / 2 - var(--bz)); top: 102px;
+    padding: var(--bz); border-radius: var(--OR); background: #0a0a0b;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+  .phone .display { width: var(--PW); height: var(--PH); border-radius: var(--R); }
+  .phone .island { position: absolute; left: 50%; top: calc(var(--bz) + 10px); z-index: 2; transform: translateX(-50%);
+    width: 112px; height: 33px; border-radius: 17px; background: #000; }
+  .phone .btn { position: absolute; width: 3px; border-radius: 1.5px; background: #0c0c0d; }
+  .phone .btn.l { left: -2.5px; box-shadow: inset 1px 0 0 rgba(255,255,255,.07); }
+  .phone .btn.r { right: -2.5px; box-shadow: inset -1.25px 0 0 rgba(255,255,255,.8); }
+  /* one line all the way round, its brightness turning with the edge as it faces the light, so
+     no corner is lit as a piece of its own (since 2026-11-29, the user's ask: "폰 모서리
+     하이라이터가 어색해"; the corners were arcs of one brightness each, ending hard where the
+     sides began). The angles are round the phone's middle, clockwise from straight up: the top
+     edge is about -25° to 25°, the right side 25° to 155°, the corners round 20°, 155°, 205°
+     and 335°. Brightest from the top-right corner down the right side's upper part, a way
+     along the top; the bottom-right corner catching a little; the left a faint trace. */
+  .phone .lid::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    padding: 1.25px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    background: conic-gradient(from 0deg at 50% 50%,
+      rgba(255,255,255,.14) 0deg, rgba(255,255,255,.3) 9deg, rgba(255,255,255,.8) 20deg,
+      rgba(255,255,255,.85) 28deg, rgba(255,255,255,.8) 95deg, rgba(255,255,255,.55) 115deg,
+      rgba(255,255,255,.25) 135deg, rgba(255,255,255,.3) 155deg, rgba(255,255,255,.12) 172deg,
+      rgba(255,255,255,.1) 205deg, rgba(255,255,255,.03) 240deg, rgba(255,255,255,.03) 300deg,
+      rgba(255,255,255,.18) 338deg, rgba(255,255,255,.1) 352deg, rgba(255,255,255,.14) 360deg); }
+  /* its screen's shape alone, white on black (phone.py's mask: the video shows only there) */
+  .stage.mask .lid { background: #000; box-shadow: none; }
+  .stage.mask .lid::after, .stage.mask .btn { display: none; }
+  .stage.mask .display { background: #fff; }
+  .stage.mask .display > img { display: none; }
 </style>
 </head>
 <body>
@@ -190,7 +210,10 @@
     desktop: `<div class="neck"></div>
               <div class="flat foot"><div class="light"></div>${cast}<div class="front"></div></div>
               <div class="monitor">${screen}<div class="chin"></div></div>`,
-    phone: `<div class="lid">${screen}</div>`,
+    // its buttons by an iPhone's: the action button and volume on the left, the side button right
+    phone: `<div class="lid">${screen}<div class="island"></div>
+              <i class="btn l" style="top:130px;height:44px"></i><i class="btn l" style="top:195px;height:62px"></i>
+              <i class="btn l" style="top:276px;height:62px"></i><i class="btn r" style="top:206px;height:96px"></i></div>`,
   }[device];
 
   // a keyboard's keys: a short function row, then five rows, the space bar in the last

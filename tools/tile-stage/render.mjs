@@ -3,6 +3,7 @@
    node render.mjs print  SETUP      OUT_DIR SCALE [only]               (print.html, 180 frames)
    node render.mjs book   SETUP      OUT_DIR SCALE [only]               (book.html, the same)
    node render.mjs globe  SETUP      OUT_DIR SCALE [only]               (globe.html, its FRAMES: 720)
+   node render.mjs phone  -          OUT_DIR SCALE                      (stage.html's phone, once: phone.py)
    SCALE 1 for the loop's frames (720 x 1000, a wide tile's 1440 x 1000; TypeLab's, 2), 2 for the still.
    [only]: a comma list of frame numbers. Frames out as JPEGs (quality 95); the still, a PNG. */
 import { writeFileSync, readdirSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -53,7 +54,24 @@ if (mode === 'screen') {
     await shoot(p, n);
   }
   await p.close();
+} else if (mode === 'phone') {
+  // the phone alone, once (phone.py lays a video into it): body.png, the phone with its screen
+  // dark; mask.png, its screen's shape white on black, the island cut out of it; screen.json,
+  // the screen's box in pixels at SCALE. (src is unused.)
+  const p = await openTab({ width: 720, height: 1000 });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: 720, height: 1000, deviceScaleFactor: +scale, mobile: false });
+  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?device=phone`, 800);
+  const box = await p.box('.display');
+  writeFileSync(`${out}/screen.json`, JSON.stringify(Object.fromEntries(
+    Object.entries(box).map(([k, v]) => [k, Math.round(v * scale)]))));
+  for (const name of ['body', 'mask']) {
+    if (name === 'mask') await p.ev(`document.getElementById('stage').classList.add('mask')`);
+    await paint(p);
+    const r = await p.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(`${out}/${name}.png`, Buffer.from(r.result.data, 'base64'));
+  }
+  await p.close();
 } else {
-  console.error('node render.mjs screen|print|book|globe ...'); process.exit(1);
+  console.error('node render.mjs screen|print|book|globe|phone ...'); process.exit(1);
 }
 process.exit(0);

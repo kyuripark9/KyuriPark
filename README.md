@@ -442,7 +442,13 @@ lists the ids of the images that take turns with it, in order (`"cycle": ["025",
 own alt, caption, crop and background. A hard cut every second, every cell on the same beat
 (`CYCLE_SECONDS`, up to `CYCLE_MAX` images a cell); still with reduced motion. The lightbox
 opens on the one showing, and its arrows step through every image. An image shown whole, not cropped, takes `"fit": "contain"` and its
-`"background"`, the color round it (Palette's screens, 011, on `#323232`). With `ARCHIVE_FILE_ORDER` off,
+`"background"`, the color round it (Palette's screens, 011, on `#323232`). **A video
+over an image** (since 2026-11-29, the user's ask: in place of Palette's phone among tubes, 010,
+its walkthrough playing on a phone, as TypeLab's tile shows its app): an
+image's `"motion"` names a video in the same folder (`"motion": "026.mp4"` on 026, made by
+`tools/tile-stage/phone.py`), played over it, muted and looping, while it's on screen, the image
+alone with reduced motion; the lightbox plays it large. Not with a `"cycle"`. (010 is out of
+archive.json since then; its files are kept.) With `ARCHIVE_FILE_ORDER` off,
 `flow_rows` picks them. For an hour that morning each field was a
 section under its name, a bar under each image with its number and its project.
 

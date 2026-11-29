@@ -3119,6 +3119,20 @@ mark.placeholder {
   opacity: 0;
 }
 
+/* An image's loop over it in its cell ("motion" in archive.json, since 2026-11-29: Palette's
+   walkthrough on a phone), played while on screen as Work's tiles' loops are (main.js); the
+   image alone with reduced motion. */
+.archive-media .tile-motion {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-media .tile-motion {
+    display: none;
+  }
+}
+
 .archive-frames [data-frame="1"] { --frame: 1; }
 .archive-frames [data-frame="2"] { --frame: 2; }
 .archive-frames [data-frame="3"] { --frame: 3; }
@@ -4361,8 +4375,8 @@ mark.placeholder {
   min-height: 100%;
 }
 
-/* Each image as large as fits, never cropped. */
-.lightbox-images img {
+/* Each image as large as fits, never cropped (a loop too: an Archive image's "motion"). */
+.lightbox-images :is(img, video) {
   width: auto;
   max-height: 100cqh;
   background: var(--color-fill);

@@ -167,7 +167,11 @@ GRID_AXES = False
 # leaves with a later tile (dense), work_layout finds where each tile stands at 3 across and at 2,
 # and from that its number as seen (counting down the page at both widths) and the lines. Its
 # image is a project's "coverWide" if given, else its cover, cropped wider; an item with no page
-# shows its first two images side by side (WIDE_PAIR). False: every tile one column.
+# shows its first two images side by side (WIDE_PAIR). False: every tile one column. Since
+# 2026-11-28 no item is marked wide (the user's ask: "Editorial collection 이 지금은 두칸을
+# 차지하고 있는데, 한칸으로 줄여줘. 그리고 Universal과 위치를 바꿔줘"): Editorial Collection one
+# cell, fourth, and NBCUniversal fifth, the last row closed with an empty cell; kept on, so a
+# tile marked "wide" again spans two.
 WORK_LEAD = True
 # The wide tile of an item with no page (WORK_LEAD): its first two images side by side, each the
 # shape of one tile, so it looks like more than one work (since 2026-11-26, Editorial Collection's

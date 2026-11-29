@@ -1,12 +1,14 @@
 """Remakes Work's stage tiles: each one's still and 6-second loop (README.md here).
 
-    python3 tools/tile-stage/make.py typelab clack nbcu editorial   (or: all)
-    (Light Life's tile, the lamp itself in a sky, is made by lamp.py.)
+    python3 tools/tile-stage/make.py typelab clack nbcu   (or: all)
+    (Light Life's tile, the lamp itself in a sky, is made by lamp.py; Editorial Collection's,
+    its posters on a stone wall, by posters.py.)
     python3 tools/tile-stage/make.py nbcu --out /some/folder   (somewhere else, to compare)
 
 Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent; TypeLab's
-and Clack's 1440 x 2000, their loop_scale) into the project's image folder; Editorial Collection, its wide tile's two halves
-(editorial-stage-left.jpg, -right.jpg) and one loop for both (editorial-stage.mp4, 1440 x 1000).
+and Clack's 1440 x 2000, their loop_scale) into the project's image folder. (A wide tile, made as Editorial Collection's book was until
+2026-11-28, `halves`: its two halves, <out>-left.jpg and -right.jpg, and one loop for both,
+1440 x 1000.)
 Needs Google Chrome, the node in ~/Documents/Portfolio/Ai projects/TypeLab/.tools (or NODE),
 TypeLab's tools/browser/cdp.mjs, and an ffmpeg with libx264 (FFMPEG, or
 `python3 -m pip install --user imageio-ffmpeg`). The frames go in a temporary folder, deleted
@@ -42,8 +44,10 @@ TILES = {
     # so its tile is a globe on the stage, not the work (globe.html), since 2026-11-28
     # (frames: its loop is a whole turn, 24 s, as the land comes round only once a turn)
     "nbcu": dict(globe="nbcu", start=0, frames=720, out="assets/images/nbcuniversal/stage"),
-    "editorial": dict(book="editorial", start=0, halves=True,
-                      out="assets/images/pieces/editorial-stage"),
+    # Editorial Collection's is its posters on a stone wall since 2026-11-28 (the user's ask):
+    # posters.py. Its book (book.html) was, until then:
+    # "editorial": dict(book="editorial", start=0, halves=True,
+    #                   out="assets/images/pieces/editorial-stage"),
 }
 
 
@@ -146,6 +150,9 @@ def main():
     names = list(TILES) if args == ["all"] else args
     if "light-life" in names:
         sys.exit("Light Life's tile is the lamp in a sky now: python3 tools/tile-stage/lamp.py")
+    if "editorial" in names:
+        sys.exit("Editorial Collection's tile is its posters on a wall now: "
+                 "python3 tools/tile-stage/posters.py")
     unknown = [n for n in names if n not in TILES]
     if not names or unknown:
         sys.exit(f"Which tiles? {', '.join(TILES)}, or all." + (f" (Not: {', '.join(unknown)}.)" if unknown else ""))

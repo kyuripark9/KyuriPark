@@ -17,7 +17,8 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
 - **Work that is printed** (`print.html`): the prints lying on the black table under a light
   from above, seen from above, in a stack; every so often the top one is drawn away toward
   you, out of the light, and the next lies under it.
-- **Work that is a book** (`book.html`): the book lying open on the same black table under the
+- **Work that is a book** (`book.html`; Editorial Collection's tile until 2026-11-28, now its
+  posters, below): the book lying open on the same black table under the
   same light, seen from above, after gougoucore.com's magazine tile. No page turns: a spread, then
   the next, cut like a GIF's frames, each as if copied by hand on its own, so the book never lies
   quite the same (a little moved and turned, its pages rising off the spine more or less, their
@@ -45,18 +46,39 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   `light-life-sky.jpg`, is "Cloudy Sky (Via Andrea Costa) in 2024.01.jpg" by CAPTAIN RAJU on
   Wikimedia Commons, CC0 (no credit needed), cropped to its clouds. Needs numpy, Pillow, and
   scipy.
+- **Editorial Collection, its posters on a wall** (`posters.py`; since 2026-11-28, the user's
+  ask, with a gougoucore.com tile of a banner hung on an old stone wall: "포스터들로 ... 같은
+  배경 위에 포스터 여러개가 번갈아가며 나오게"): on an old stone wall a poster hangs from two
+  black binder clips on strings, as the user's own mockup in Archive (019) hangs theirs; every
+  1.2 s it is swapped for the next, cut like a GIF's frames, all five in the loop (one tile, the
+  wall's middle half, since that night, the user's ask: "Editorial collection 이 지금은 두칸을
+  차지하고 있는데, 한칸으로 줄여줘"; before, the wide tile, the whole wall, a poster in each half,
+  the halves taking turns), each poster hung a little differently (a little moved and turned, its top sagging
+  more or less between the clips, its paper waving a little). The posters are their print files
+  (`Portfolio/Sejong/poster`, or `POSTER_DIR`). The wall (since that evening, the user's ask:
+  "좀더 realistic한 회색 돌벽으로"; worn beige concrete for the afternoon, "좀 더 직접 찍은 것
+  같이 자연스럽고 빈티지한 배경으로"; a flat photo of a stone wall before), `editorial-wall.jpg`,
+  is Poly Haven's "Rock Wall 08" by Amal Kumar, CC0 (no credit needed), a scan of a real wall of
+  weathered stones in rough courses, 1.8 m of it across: `posters.py --bake DIR` (DIR holding
+  its 4k diffuse, normal (OpenGL) and AO maps from polyhaven.com/a/rock_wall_08) grays its
+  colors and lights each stone by its own relief from a soft daylight from the upper left, its
+  joints dark. Then the whole frame, posters and all, is graded as one phone photo (kept from the
+  afternoon's ask: an uneven light falling off to the corners, a little warm, flat, a touch soft,
+  the sensor's noise new each shot). Like Light Life's, not on
+  the black stage. Needs numpy, Pillow, and scipy.
 
 ```sh
-python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial, all
+python3 tools/tile-stage/make.py typelab           # or clack, nbcu, all
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
+python3 tools/tile-stage/posters.py                # Editorial Collection's (below)
 python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to compare
 ```
 
 Each tile gets `stage.jpg` (the still, 1440 × 2000) and `stage.mp4` (the loop: 6 s, 30 fps,
 720 × 1000, silent, seamless, opening on the still; TypeLab's and Clack's 1440 × 2000, so their
 screens stay sharp) in its project's image folder; Editorial
-Collection, its wide tile's halves (`pieces/editorial-stage-left.jpg`, `-right.jpg`) and one
-loop for both (`pieces/editorial-stage.mp4`, 1440 × 1000). `content/projects.json` points
+Collection, `pieces/editorial-posters.jpg` and `.mp4` (the wide tile's `editorial-stage-left.jpg`,
+`-right.jpg` and `.mp4` before, kept, unused). `content/projects.json` points
 each tile's `"detail"` at the still and its `"motion"` at the loop.
 
 | Tile | What's on the stage | Its one thing |
@@ -65,16 +87,19 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | Light Life | the lamp itself, its 2024 render, in an overcast sky (`lamp.py`, not on the stage) | lit; its light out; the head turned up and set down; the base's flash; its gold coming in, the shadow under it moving with it |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
 | NBCUniversal | a steel globe, its land in plates, turning inside a ring of steel letters, UNIVERSAL, on a plinth (`globe.html`; the work is shown on request: README, Locked projects) | a whole turn in the 24 s loop (a quarter turn in 6 s), the word holding still, the lattice's shadows turning on the floor |
-| Editorial Collection | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, each a new copy, from all through the book (A, the whole alphabet near the back, Grid A's opener near the front, T, the magenta spread after the cover, M), so the pages under the open ones lie thick on one side, then the other, the thicker side higher with its edges fanned wider; the spine sunk deeper or shallower, the book turned, moved, nearer or further (since 2026-11-28, the user's ask: A to F alone lay the same way every time); a slim book, as it is (80 pages, its stacks, their edges, the spine and the shadow under it shallow; less grain, less darkening toward its foot: the user's asks, the same day); a soft shade into the spine, no bands (no P, V, W or X: the book's labels under them are a letter off) |
+| Editorial Collection | its posters on an old gray stone wall, as if photographed with a phone (`posters.py`, not on the stage): Regine Schumann's and ZINO VATNAYA's for MMCA Seoul 2020, and the Just Jerk dance festival's three (節度, yellow, dark), one at a time (since 2026-11-28 night, the tile one cell; before, one in each half of the wide tile) | swapped for the next every 1.2 s: Regine Schumann, 節度, yellow Just Jerk, ZINO VATNAYA, dark Just Jerk (`SCHEDULE` in `posters.py`; the two blue ones never one after the other) |
+| Editorial Collection, until 2026-11-28 | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, each a new copy, from all through the book (A, the whole alphabet near the back, Grid A's opener near the front, T, the magenta spread after the cover, M), so the pages under the open ones lie thick on one side, then the other, the thicker side higher with its edges fanned wider; the spine sunk deeper or shallower, the book turned, moved, nearer or further (since 2026-11-28, the user's ask: A to F alone lay the same way every time); a slim book, as it is (80 pages, its stacks, their edges, the spine and the shadow under it shallow; less grain, less darkening toward its foot: the user's asks, the same day); a soft shade into the spine, no bands (no P, V, W or X: the book's labels under them are a letter off) |
 
 What goes on the stage, and when the loop starts (its still), is set in `make.py` (TILES),
 `capture.mjs` (each app's action), `print.html` (SETUPS: which prints, in what order),
-`book.html` (SETUPS: which book, which spreads), and `globe.html` (SETUPS: the turn's length;
-WORD, PLINTH and the rest: the globe's sizes; the camera and the light at its end).
+`book.html` (SETUPS: which book, which spreads), `globe.html` (SETUPS: the turn's length;
+WORD, PLINTH and the rest: the globe's sizes; the camera and the light at its end), and `posters.py` (POSTERS, SCHEDULE: which posters, when).
 
 Needs Google Chrome, the node in `~/Documents/Portfolio/Ai projects/TypeLab/.tools` (or set
 `NODE`), TypeLab's `tools/browser/cdp.mjs`, and an ffmpeg with libx264 (set `FFMPEG`, or
 `python3 -m pip install --user imageio-ffmpeg`). TypeLab's tile needs the internet (it's
 captured from typelab.ink); Light Life's reads its render from `~/Documents/Portfolio/Sejong/light life`
 (or `LAMP_AVI`);
-Editorial Collection's reads the book's pages from `~/Documents/Portfolio/Sejong/book/RGB font book`.
+Editorial Collection's reads its posters from `~/Documents/Portfolio/Sejong/poster` (or
+`POSTER_DIR`); its book, when it was the tile, read its pages from
+`~/Documents/Portfolio/Sejong/book/RGB font book`.

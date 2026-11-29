@@ -289,7 +289,7 @@
     ]
   },
   {
-    "order": 4,
+    "order": 5,
     "category": ["digital", "brand"],
     "featured": true,
     "slug": "nbcuniversal",
@@ -424,9 +424,8 @@
     ]
   },
   {
-    "order": 5,
+    "order": 4,
     "category": ["brand"],
-    "wide": true,
     "grade": "light",
     "title": "Editorial Collection",
     "type": "Editorial design",
@@ -465,11 +464,10 @@
       }
     ],
     "detail": [
-      { "src": "editorial-stage-left.jpg" },
-      { "src": "editorial-stage-right.jpg" }
+      { "src": "editorial-posters.jpg" }
     ],
     "motion": {
-      "src": "editorial-stage.mp4"
+      "src": "editorial-posters.mp4"
     },
     "alt": "Editorial work: two dance festival posters, an exhibition poster, a typeface's letters, and a letter drawn on its construction grid"
   }

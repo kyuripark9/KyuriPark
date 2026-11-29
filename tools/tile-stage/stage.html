@@ -54,7 +54,9 @@
 
   /* the MacBook: the lid leaning back as far as the camera is raised, so the screen faces us
      square; the base lying flat toward us from the hinge */
-  .laptop { --elev: -4deg; --k: .81; --at: 756px; --cast: .2; --LW: 640px; --LH: 416px; --D: 450px; }
+  /* --k, its size: both machines a little bigger, grown up from their baseline (since 2026-11-29,
+     the user's ask: "typelab과 clack의 컴퓨터 크기를 아주조금씩 더 키워줘"; .81 and .93 before) */
+  .laptop { --elev: -4deg; --k: .845; --at: 756px; --cast: .2; --LW: 640px; --LH: 416px; --D: 450px; }
   /* the eye level with the hinge, not the tile's middle: from above it, perspective alone
      would look down on the keyboard however low --elev is */
   .laptop .rig { perspective-origin: 50% var(--at); }
@@ -109,7 +111,7 @@
 
   /* the iMac: 16:9 screen in a thin black bezel over its chin, leaning back a little on its
      stand (the arm behind, the foot flat on the table), nothing in front of it */
-  .desktop { --k: .93; --at: 762px; --cast: .24; --SW: 640px; --SH: 360px; --bz: 14px; --chin: 66px; --lift: 104px; }
+  .desktop { --k: .97; --at: 762px; --cast: .24; --SW: 640px; --SH: 360px; --bz: 14px; --chin: 66px; --lift: 104px; }
   /* TypeLab's screen, clear and bright: no pixel grid and no grain over it (since 2026-11-28, the
      user's asks, of its tile: "Typelab 화면위에 그리드 효과와 어두운 효과를 줄여줘", then, with
      them only faint, "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로 보여"; a cream app

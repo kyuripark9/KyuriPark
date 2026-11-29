@@ -5,7 +5,8 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
 
 - **Work that is a screen** (`stage.html`): a MacBook seen from nearly level, the eye at its
   deck's height, its keyboard only a sliver, its metal edges catching one light from the right in crisp white lines (Clack), or an iMac seen from a little above, no keyboard (TypeLab), both as
-  wide as each other and on one baseline, straight on in a pure black room; or a phone
+  wide as each other and on one baseline (both a little bigger since 2026-11-29, the user's ask:
+  "typelab과 clack의 컴퓨터 크기를 아주조금씩 더 키워줘"; `--k` in `stage.html`), straight on in a pure black room; or a phone
   standing upright. No light hangs in the air: the screen lights only the machine itself, its
   keys and deck, its stand's foot, in the screen's own colours, and shows a faint pixel grid, so
   it reads as a lit screen without a glow round it (not on TypeLab's iMac or Clack's MacBook:

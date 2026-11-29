@@ -342,7 +342,7 @@
     var(--color-rule) 15px 18px, transparent 18px 21px);
 
   --fade: 200ms ease;           /* colors, the lightbox, the brackets on Work's filters */
-  --grow: 250ms ease;           /* Work's (and Editorial Collection's) images growing on hover, Work's videos
+  --grow: 250ms ease;           /* Editorial Collection's images growing on hover, Work's videos
                                    fading in over them */
   --pull: 700ms cubic-bezier(0.22, 1, 0.36, 1);  /* a Work tile pulling back from its detail to
                                    the whole work, on hover (quick, then a long settle) */
@@ -2831,7 +2831,7 @@ mark.placeholder {
 }
 
 /* Work's and Archive's images are cropped to fill their frame (Archive's since 2026-11-13; the
-   lightbox shows them whole); Work's and Editorial Collection's grow on hover (below). */
+   lightbox shows them whole); only Editorial Collection's grow on hover (below). */
 :is(.work-media, .archive-media) :is(img, video) {
   display: block;
   width: 100%;
@@ -2852,11 +2852,11 @@ mark.placeholder {
   opacity: 1;
 }
 
-/* Hovered, the image grows a little inside its frame: on Work and on Editorial Collection's
-   page. Archive's images stay still since 2026-11-29 (the user's ask, with the blur over the
-   others gone the same day). */
+/* Hovered, the image grows a little inside its frame: on Editorial Collection's page only.
+   Archive's and Work's images stay still since 2026-11-29 (the user's asks, with the blur over
+   the others gone the same day). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.work-card, .is-collection .archive-tile):hover :is(img, video) {
+  .is-collection .archive-tile:hover :is(img, video) {
     transform: scale(1.03);
   }
 }

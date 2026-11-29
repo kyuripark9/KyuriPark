@@ -17,12 +17,31 @@
      in about 5 s, twice), so its loop is a whole turn, 24 s (window.FRAMES, 720): the land, unlike the
      bare lattice, comes round only once a turn. One light from above, a little left
      and in front, as the stage's; its pool on the floor, the lattice's shadows turning in it.
+     Then (the user's ask, the same day: "좀 더 빈티지하고 깔끔하면서 강렬한 느낌"): cleaner, fewer
+     and bolder straps (every 30°), one leg behind (hidden by the pedestal), deep letters, a low
+     eye, nearly level with the word, as one looks up at a monument, a harder light from the
+     left; and printed as an old silver print: warm monochrome, deep blacks, the highlights
+     glowing a little into the dark (halation), the corners falling off, grain (post(), below).
+     Then (that night: the letters thinner, the finial off the north pole; and, asked why it
+     still didn't read as real, the user's pick of the answer's first four, 2026-11-29) made to
+     read as a photograph of a steel thing: its finish not even (brushed along each strap, duller
+     and brighter in patches, a little grime), so its highlights break up; the straps' edges
+     chamfered, catching thin lines of light; the land cut from sheet, with a thickness, a little
+     warped, its edges rolled, darker toward them; the straps' crossings riveted under small
+     plates; shadows that soften the further they fall from what casts them (the light has a
+     size), a little light bounced into them, and dark where parts meet (ambient occlusion); and
+     a long lens's focus, sharp on the word, the globe's far side and the nearest floor soft.
+     Then (the user's next ask, the same day): a little of the grain new each frame, and the
+     letters as cut stainless, faces brushed and weathered, returns polished, a chamfer between.
+     Then (the user's ask, the same day) the ring and its leg off, the letters bolted to the
+     globe's equator, turning with it, read whole from the front at the loop's start; then the
+     word twice, on opposite sides, so the front is never bare long.
      Data from globe-data.py (globe-data.js); three.js r147 here, its classic build (file://
      pages can't load modules). */
   html, body { margin: 0; background: #000; }
   .stage { position: relative; overflow: hidden; background: #000; }
   canvas { position: absolute; inset: 0; }
-  .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
+  .grain { position: absolute; inset: 0; opacity: .6; mix-blend-mode: overlay; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -40,71 +59,234 @@
   const SS = 1.5;  // drawn at 1.5 times the pixels and scaled down: the straps are thin
 
   // sizes: the globe's radius is 1
-  const STRAP = { depth: .05, width: .016 };    // a strap: how deep (toward the centre), how thick
+  const STRAP = { depth: .06, width: .028, bevel: .005 };  // a strap: how deep (toward the centre), how thick, its edges' chamfer
   const POLAR = 76;                              // the meridians end on a ring at this latitude
-  const WORD = { r: 1.3, base: -.15, h: .27, depth: .07, track: .035 };  // the letters
-  const RAIL = { w: .075, t: .022 };             // the ring they stand on: half its width, thickness
-  const PLINTH = { r: 1.44, top: -1.3, h: .15 };
+  const PLATE = { t: .012, bevel: .003 };        // the land's plates, lying on the straps: how thick, how far their edges roll
+  const JOINT = { s: .05, t: .005 };             // the plates riveted over the straps' crossings
+  // the letters: how far out from the globe's centre (bolted to it, a little off its face), their
+  // height, how thick (thinner since 2026-11-28 ~9pm, the user's ask), the space between them,
+  // their edges' chamfer; centred on the equator; the word twice, on opposite sides (one word
+  // covered only a third of the turn, leaving the front bare for about 8 of the 24 s: the user's
+  // pick, 2026-11-29), so a word is always going or coming round
+  const WORD = { r: 1.16, h: .25, depth: .055, track: .028, chamfer: .005, copies: 2 };
+  const BOLT = { r: .0065, nut: .012 };          // the rods holding them to the equator strap
+  const PLINTH = { r: 1.38, top: -1.3, h: .13 };
   const FLOOR = PLINTH.top - PLINTH.h;
-  const TO_LIGHT = new THREE.Vector3(-.22, 1, .28).normalize();
+  const TO_LIGHT = new THREE.Vector3(-.5, 1, .32).normalize();  // higher on the left: harder modelling
+  // the light: its cone, its shadow's depth range, and its size (a lamp's, so its shadows soften
+  // with how far they fall from what casts them), how far a shadow may fall
+  const SPOT = { angle: .22, near: 6, far: 14, size: .15, reach: 3 };
+  // contact shadows: where parts meet (small) and where one stands on another (large), radii
+  const AO = { small: .05, large: .28, strength: [1.1, .9] };
+  // the lens: in focus at the word; a point off it blurs to `aperture` page px x (its distance
+  // off the focus / its distance), at most `max`
+  const LENS = { focus: 10, aperture: 11, max: 6 };
+  const GRAIN_MOVING = .35;  // how much of the grain is new each frame
+  // ?off=pcss,ao,dof,maps,nmap: soft shadows, contact shadows, focus, the finishes' maps, the land's
+  // relief, each left out, to compare (make.py uses none of it)
+  const OFF = new Set((q.get('off') || '').split(','));
+  if (OFF.has('ao')) AO.strength = [0, 0];
+  if (OFF.has('dof')) LENS.aperture = 0;
+
+  // the light's shadows soften with the distance from what casts them to where they fall, as a
+  // real lamp's do (percentage-closer soft shadows), in place of three's even blur
+  if (!OFF.has('pcss')) {
+    const wf = (2 * Math.tan(SPOT.angle)).toFixed(5), f = v => v.toFixed(4);
+    const PCSS = `
+      float pcssZ( float d ) { return ${f(SPOT.near * SPOT.far)} / ( ${f(SPOT.far)} - ${f(SPOT.far - SPOT.near)} * d ); }
+      float pcss( sampler2D map, vec4 sc ) {
+        float zr = pcssZ( sc.z );
+        float rot = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+        float reach = min( zr - ${f(SPOT.near)}, ${f(SPOT.reach)} );
+        float search = ${f(SPOT.size)} * reach / ( zr * ( zr - reach ) * ${wf} );
+        float zb = 0.0, nb = 0.0;
+        for ( int i = 0; i < 24; i ++ ) {
+          float a = float( i ) * 2.399963 + rot;
+          vec2 uv = sc.xy + vec2( cos( a ), sin( a ) ) * sqrt( ( float( i ) + 0.5 ) / 24.0 ) * search;
+          float d = unpackRGBAToDepth( texture2D( map, uv ) );
+          if ( d < sc.z ) { zb += pcssZ( d ); nb += 1.0; }
+        }
+        if ( nb < 1.0 ) return 1.0;
+        zb /= nb;
+        float pen = max( ${f(SPOT.size)} * ( zr - zb ) / ( zb * zr * ${wf} ), 1.5 / 4096.0 );
+        float lit = 0.0;
+        for ( int i = 0; i < 32; i ++ ) {
+          float a = float( i ) * 2.399963 + rot * 1.618;
+          vec2 uv = sc.xy + vec2( cos( a ), sin( a ) ) * sqrt( ( float( i ) + 0.5 ) / 32.0 ) * pen;
+          lit += step( sc.z, unpackRGBAToDepth( texture2D( map, uv ) ) );
+        }
+        return lit / 32.0;
+      }
+    `;
+    const chunk = THREE.ShaderChunk.shadowmap_pars_fragment;
+    if (!chunk.includes('float getShadow(') || !chunk.includes('#if defined( SHADOWMAP_TYPE_PCF )'))
+      throw new Error("three's shadow chunk isn't as expected");
+    THREE.ShaderChunk.shadowmap_pars_fragment = chunk
+      .replace('float getShadow(', PCSS + '\nfloat getShadow(')
+      .replace('#if defined( SHADOWMAP_TYPE_PCF )', 'return pcss( shadowMap, shadowCoord );\n\t\t#if defined( SHADOWMAP_TYPE_PCF )');
+  }
 
   THREE.ColorManagement.legacyMode = false;
   const stage = document.getElementById('stage');
   stage.style.width = S.W + 'px'; stage.style.height = S.H + 'px';
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio((window.devicePixelRatio || 1) * SS);
   renderer.setSize(S.W, S.H);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  stage.append(renderer.domElement);
+  renderer.shadowMap.type = THREE.PCFShadowMap;  // its filter replaced by pcss(), above
+  renderer.shadowMap.autoUpdate = false;           // drawn once a frame, for the scene's first pass (draw())
+  const BUF = renderer.getDrawingBufferSize(new THREE.Vector2()), K = BUF.x / S.W;  // K: the buffer's px to a page px
+  // the render stays off the page; what shows is its print (post(), below)
+  const print = document.createElement('canvas');
+  print.width = S.W * (window.devicePixelRatio || 1); print.height = S.H * (window.devicePixelRatio || 1);
+  print.style.width = S.W + 'px'; print.style.height = S.H + 'px';
+  stage.append(print);
+  const pc = print.getContext('2d');
   const grain = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   grain.setAttribute('class', 'grain'); grain.setAttribute('width', S.W); grain.setAttribute('height', S.H);
-  grain.innerHTML = '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/>';
+  // the print's curve (post()): as contrast(1.32) through the middle, but its darks rolling into
+  // black and its lights into white, not cut off at them, so shadows keep a little in them
+  grain.innerHTML = '<filter id="tone" color-interpolation-filters="sRGB"><feComponentTransfer>' +
+    ['R', 'G', 'B'].map(c => `<feFunc${c} type="table" tableValues="0 .035 .12 .245 .38 .515 .65 .78 .9 .97 1"/>`).join('') +
+    '</feComponentTransfer></filter>' +
+    // the grain: the print's own, which holds still, and over it a little that is new each frame,
+    // as film's is (the user's ask, 2026-11-29: only a little; draw() turns its seed)
+    ['n', 'm'].map(id => `<filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`).join('') +
+    '<rect width="100%" height="100%" filter="url(#n)"/><rect width="100%" height="100%" filter="url(#m)" opacity="' + GRAIN_MOVING + '"/>';
   stage.append(grain);
+  const grainSeed = grain.querySelector('#m feTurbulence');
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);  // pure black, as the unlit floor is
 
-  // what the steel mirrors: dark all round but for the light's softbox overhead, a faint card in
-  // front (so the letters' faces read) and the lit floor's glow from under
+  // what the steel mirrors: a dark room (not a void: steel in shadow still mirrors something),
+  // the light's softbox overhead, a faint card in front (so the letters' faces read) and the lit
+  // floor's glow from under. The letters see two more: tall dim cards off to each side and a
+  // little behind, as a photographer stands by polished letters, so their returns, turned
+  // toward the ends of the ring, mirror something and the word holds to its last letter
+  let lettersEnv;
   {
     const env = new THREE.Scene();
-    env.background = new THREE.Color(0x000000);
+    env.background = new THREE.Color(.016, .015, .014);
     const panel = (w, h, v, pos, look) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(v[0], v[1], v[2]), side: THREE.DoubleSide }));
       m.position.set(...pos); m.lookAt(...look); env.add(m);
     };
-    panel(7, 7, [2.6, 2.48, 2.32], [-1.4, 7, 1.8], [0, 0, 0]);   // the light
+    panel(7, 7, [2.1, 2.0, 1.87], [-1.4, 7, 1.8], [0, 0, 0]);    // the light
     panel(12, 5, [.85, .85, .85], [0, 1.5, 9], [0, 0, 0]);       // in front
     panel(10, 10, [.07, .06, .05], [0, -6, 0], [0, 0, 0]);       // the floor
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(env, .015).texture;
+    const card = .6;
+    for (const x of [-1, 1]) panel(3, 6, [card, card, card * .95], [7 * x, .5, -2.5], [0, 0, 0]);
+    lettersEnv = pmrem.fromScene(env, .015).texture;
   }
 
-  const steel = new THREE.MeshStandardMaterial({ color: 0xdcd8d1, metalness: 1, roughness: .3 });
-  const plate = new THREE.MeshStandardMaterial({ color: 0xc4c0b9, metalness: 1, roughness: .5, side: THREE.DoubleSide });
-  const letterSteel = new THREE.MeshStandardMaterial({ color: 0xf4f0e9, metalness: 1, roughness: .36 });
-  const stone = new THREE.MeshStandardMaterial({ color: 0x1c1b19, metalness: 0, roughness: .55, envMapIntensity: .3 });
+  // the finishes, drawn here: tiling value noise, the same every load (a seed, not Math.random)
+  function noise(seed) {
+    let s = seed; const T = new Float32Array(1 << 16);
+    for (let i = 0; i < T.length; i++) T[i] = (s = (s * 16807) % 2147483647) / 2147483647;
+    const at = (i, j, px, py) => T[(i % px) + ((j % py) << 8)];
+    const v = (x, y, px, py) => {
+      const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+      const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
+      const a = at(i, j, px, py), b = at(i + 1, j, px, py), c = at(i, j + 1, px, py), d = at(i + 1, j + 1, px, py);
+      return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+    };
+    // x, y across the tile, 0 to 1; px by py cells across it (at most 256 at the finest octave)
+    return (x, y, px, py, oct = 1) => {
+      let sum = 0, amp = 1, norm = 0;
+      for (let o = 0; o < oct; o++) { sum += amp * v(x * px, y * py, px, py); norm += amp; px *= 2; py *= 2; amp /= 2; }
+      return sum / norm;
+    };
+  }
+  const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function paint(w, h, fn) {  // a gray canvas, fn(u, v) 0 to 1 at each pixel
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'), img = x.createImageData(w, h), d = img.data;
+    for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i += 4) {
+      d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, Math.round(fn(k / w, j / h) * 255))); d[i + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    return cv;
+  }
+  function texture(cv, repeat, srgb) {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = 8;
+    if (srgb) t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  const N1 = noise(7), N2 = noise(11), N3 = noise(23), N4 = noise(41), N5 = noise(57), N6 = noise(83);
+  // steel: brushed along its length (u), duller and brighter in patches; a little grime
+  const steelRough = paint(1024, 1024, (u, v) => .7 + .3 * smooth(.3, .7, N1(u, v, 4, 4, 4)) + .04 * (N2(u, v, 2, 128) - .5));
+  const steelTint = paint(512, 512, (u, v) => .86 + .14 * smooth(.25, .75, N3(u, v, 3, 3, 4)));
+  // stone: speckled, patchy
+  let seed = 99; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stoneTint = paint(512, 512, (u, v) => .84 + .16 * N5(u, v, 6, 6, 4) + .1 * (rnd() - .5));
+  const steelMaps = repeat => OFF.has('maps') ? {} : ({ map: texture(steelTint, repeat), roughnessMap: texture(steelRough, repeat) });
+
+  const steel = new THREE.MeshStandardMaterial({ color: 0xe0dcd5, metalness: 1, roughness: .4, ...steelMaps(1.5) });
+  const plateColor = 0xa29e98;
+  const capPlate = new THREE.MeshStandardMaterial({ color: plateColor, metalness: 1, roughness: .62, envMapIntensity: .5, side: THREE.DoubleSide, ...steelMaps(2) });
+  const plateEdge = new THREE.MeshStandardMaterial({ color: plateColor, metalness: 1, roughness: .45, envMapIntensity: .7, side: THREE.DoubleSide });
+  // the letters, cut from stainless plate (since 2026-11-29, the user's ask: their finish and
+  // edges more real): their faces brushed across, satin, so the light falls on them as on paint
+  // and the word reads first, weathered a little toward their feet, in runs, as outdoors; their
+  // returns (the sides) polished, so they mirror the dark round them and the faces stand out of
+  // it; between, a small flat chamfer (WORD.chamfer) catching the light in a line round each.
+  // Their maps' units: the font's, about 700 to a letter; v 0 at their feet (the canvas' foot)
+  const letterTint = paint(1024, 1024, (u, v) => {
+    const foot = smooth(.7, 1, v);
+    return (.9 + .1 * smooth(.25, .75, N3(u, v, 3, 3, 4))) * (1 - .2 * foot * (.5 + .5 * N4(u, v, 64, 2)));
+  });
+  const letterRough = paint(1024, 1024, (u, v) =>
+    .74 + .2 * smooth(.3, .7, N1(u, v, 3, 3, 4)) + .16 * (N2(u, v, 2, 96) - .5) + .12 * smooth(.75, 1, v));
+  const letterMaps = () => {
+    const m = { map: texture(letterTint, 1 / 900), roughnessMap: texture(letterRough, 1 / 900) };
+    m.map.wrapT = m.roughnessMap.wrapT = THREE.ClampToEdgeWrapping;
+    return m;
+  };
+  const letterFace = new THREE.MeshStandardMaterial({ color: 0xf2ede4, metalness: .55, roughness: .5, envMap: lettersEnv, ...letterMaps() });
+  const letterReturn = new THREE.MeshStandardMaterial({ color: 0xe8e4dc, metalness: 1, roughness: .26,
+    envMap: lettersEnv, ...steelMaps(1 / 900) });
+  // the stone and the floor take a little of the light bounced off the lit floor round them, so
+  // their shadows aren't a void (as a lit floor's are not), fading out well before the dark
+  const bounce = { value: new THREE.Color(1, .94, .86) };
+  const bounced = m => {
+    m.onBeforeCompile = sh => {
+      sh.uniforms.bounce = bounce;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;\nuniform vec3 bounce;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' +
+          'totalEmissiveRadiance += diffuseColor.rgb * bounce * ( 1.0 - smoothstep( 0.3, 2.6, length( vWorld.xz - vec2( -0.3, 0.1 ) ) ) );');
+    };
+    return m;
+  };
+  const stone = bounced(new THREE.MeshStandardMaterial({ color: 0x1c1b19, metalness: 0, roughness: .6, envMapIntensity: .3,
+    map: texture(stoneTint, 2) }));
   const mesh = (geo, mat, parent) => {
     const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
   };
 
   // a closed cross-section, [r, h] pairs (r out from the axis, h along it), swept round `axis`
-  // from angle a0 to a1, starting at `u`: flat faces across the section, smooth along the sweep
+  // from angle a0 to a1, starting at `u`: flat faces across the section, smooth along the sweep;
+  // its uv in world units, u along the sweep, v round the section
   function sweep(profile, axis, u, a0, a1, n) {
     const A = new THREE.Vector3(...axis).normalize(), U = new THREE.Vector3(...u).normalize();
     const V = new THREE.Vector3().crossVectors(A, U);
     const cr = profile.reduce((s, p) => s + p[0], 0) / profile.length;
     const ch = profile.reduce((s, p) => s + p[1], 0) / profile.length;
-    const pos = [], nor = [], idx = [];
+    const pos = [], nor = [], uv = [], idx = [];
     const at = (a, r, h) => {
       const c = Math.cos(a), s = Math.sin(a);
       return [(U.x * c + V.x * s) * r + A.x * h, (U.y * c + V.y * s) * r + A.y * h, (U.z * c + V.z * s) * r + A.z * h];
     };
+    let along = 0;
     for (let e = 0; e < profile.length; e++) {
       const p = profile[e], p2 = profile[(e + 1) % profile.length];
       let nr = p2[1] - p[1], nh = -(p2[0] - p[0]);
@@ -116,7 +298,9 @@
         const a = a0 + (a1 - a0) * i / n;
         pos.push(...at(a, p[0], p[1]), ...at(a, p2[0], p2[1]));
         const nn = at(a, nr, nh); nor.push(...nn, ...nn);
+        uv.push((a - a0) * p[0], along, (a - a0) * p2[0], along + l);
       }
+      along += l;
       // wind each quad so it faces its normal
       const P = i => new THREE.Vector3(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]);
       const f = new THREE.Vector3().crossVectors(P(base + 1).sub(P(base)), P(base + 2).sub(P(base)));
@@ -130,35 +314,61 @@
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx);
     return g;
   }
-  // a strap's section on the sphere at latitude `lat`: `w` along the surface, STRAP.depth in
+  // a strap's section on the sphere at latitude `lat` (0: a meridian's): `w` along the surface,
+  // STRAP.depth in, its four edges chamfered
   const strapAt = (lat, w) => {
-    const n = [Math.cos(lat), Math.sin(lat)], t = [-Math.sin(lat), Math.cos(lat)], d = STRAP.depth;
-    return [[n[0] - n[0] * d - t[0] * w / 2, n[1] - n[1] * d - t[1] * w / 2],
-            [n[0] - t[0] * w / 2, n[1] - t[1] * w / 2],
-            [n[0] + t[0] * w / 2, n[1] + t[1] * w / 2],
-            [n[0] - n[0] * d + t[0] * w / 2, n[1] - n[1] * d + t[1] * w / 2]];
+    const n = [Math.cos(lat), Math.sin(lat)], t = [-Math.sin(lat), Math.cos(lat)];
+    const d = STRAP.depth, c = STRAP.bevel, W = w / 2;
+    const at = (rho, tau) => [n[0] * (1 + rho) + t[0] * tau, n[1] * (1 + rho) + t[1] * tau];
+    return [at(-d + c, -W), at(-c, -W), at(0, -W + c), at(0, W - c), at(-c, W), at(-d + c, W), at(-d, W - c), at(-d, -W + c)];
   };
 
   // the globe, which turns
   const globe = new THREE.Group();
   scene.add(globe);
-  for (let k = 0; k < 24; k++) {          // the meridians, every 15°, pole ring to pole ring
-    const l = k * 15 * D, w = STRAP.width;
-    const sec = [[1 - STRAP.depth, -w / 2], [1, -w / 2], [1, w / 2], [1 - STRAP.depth, w / 2]];
-    mesh(sweep(sec, [Math.cos(l), 0, -Math.sin(l)], [Math.sin(l), 0, Math.cos(l)], -POLAR * D, POLAR * D, 120), steel, globe);
+  for (let k = 0; k < 12; k++) {          // the meridians, every 30°, pole ring to pole ring
+    const l = k * 30 * D;
+    mesh(sweep(strapAt(0, STRAP.width), [Math.cos(l), 0, -Math.sin(l)], [Math.sin(l), 0, Math.cos(l)], -POLAR * D, POLAR * D, 120), steel, globe);
   }
-  for (let lat = -60; lat <= 60; lat += 15) // the parallels
+  for (let lat = -60; lat <= 60; lat += 30) // the parallels
     mesh(sweep(strapAt(lat * D, STRAP.width), [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 160), steel, globe);
   for (const s of [1, -1]) {               // the rings at the poles, and the caps inside them
-    mesh(sweep(strapAt(s * POLAR * D, .034), [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 96), steel, globe);
+    mesh(sweep(strapAt(s * POLAR * D, .04), [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 96), steel, globe);
     const cap = new THREE.SphereGeometry(1.002, 64, 8, 0, 2 * Math.PI, 0, (90 - POLAR + .6) * D);
     if (s < 0) cap.rotateX(Math.PI);
-    mesh(cap, plate, globe);
+    mesh(cap, capPlate, globe);
   }
-  { // the land, steel plates on the straps: a sphere cut to the land's shape
+  { // where the straps cross, a small plate over the crossing, riveted at its corners
+    const b = .0012, h = JOINT.s / 2 - b, sq = new THREE.Shape();
+    sq.moveTo(-h, -h); sq.lineTo(h, -h); sq.lineTo(h, h); sq.lineTo(-h, h); sq.closePath();
+    const plateGeo = new THREE.ExtrudeGeometry(sq, { depth: JOINT.t - 2 * b, bevelEnabled: true, bevelThickness: b,
+      bevelSize: b, bevelSegments: 1 }).translate(0, 0, b);
+    const rivetGeo = new THREE.SphereGeometry(.0055, 12, 6, 0, 2 * Math.PI, 0, Math.PI / 2).scale(1, .65, 1).rotateX(Math.PI / 2);
+    const at = [];
+    for (let k = 0; k < 12; k++) for (let lat = -60; lat <= 60; lat += 30) {
+      const l = k * 30 * D, f = lat * D;
+      const P = new THREE.Vector3(Math.sin(l) * Math.cos(f), Math.sin(f), Math.cos(l) * Math.cos(f));
+      const east = new THREE.Vector3(Math.cos(l), 0, -Math.sin(l)), north = new THREE.Vector3().crossVectors(P, east);
+      at.push(new THREE.Matrix4().makeBasis(east, north, P).setPosition(P));
+    }
+    const plates = new THREE.InstancedMesh(plateGeo, steel, at.length);
+    const rivets = new THREE.InstancedMesh(rivetGeo, steel, at.length * 4);
+    const o = JOINT.s / 2 - .009;
+    at.forEach((M, i) => {
+      plates.setMatrixAt(i, M);
+      [[-o, -o], [o, -o], [o, o], [-o, o]].forEach(([x, y], j) =>
+        rivets.setMatrixAt(4 * i + j, M.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, JOINT.t))));
+    });
+    for (const m of [plates, rivets]) { m.castShadow = m.receiveShadow = true; globe.add(m); }
+  }
+  { // the land: steel plates cut from sheet, lying on the straps; a sphere cut to the land's shape
+    // (its mask), with walls round each coast for the sheet's thickness; a little warped, its
+    // edges rolled, darker toward them
+    const R = 1 + PLATE.t;
     const cv = document.createElement('canvas'); cv.width = 4096; cv.height = 2048;
     const x = cv.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
@@ -170,29 +380,89 @@
     x.fill('evenodd');
     const mask = new THREE.CanvasTexture(cv);
     mask.anisotropy = 8;
-    const m = plate.clone(); m.alphaMap = mask; m.alphaTest = .5;
-    mesh(new THREE.SphereGeometry(1.007, 256, 128), m, globe);
+    // the sheet's relief, as a normal map (2048 x 1024, equirectangular as the mask): its edges
+    // rolled over PLATE.bevel, its face warped a little between the straps
+    const W = 2048, H = 1024;
+    const blurred = px => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); g.filter = `blur(${px}px)`; g.drawImage(cv, 0, 0, W, H);
+      return g.getImageData(0, 0, W, H).data;
+    };
+    const rim = blurred(1.6), band = blurred(7);
+    const ht = new Float32Array(W * H);
+    for (let j = 0; j < H; j++) {
+      const lat = 90 - (j + .5) / H * 180, cl = Math.cos(lat * D);
+      for (let i = 0; i < W; i++) {
+        const k = j * W + i;
+        ht[k] = PLATE.bevel * rim[4 * k] / 255 + .012 * cl * (N4(i / W, j / H, 24, 12, 3) - .5);
+      }
+    }
+    const nm = document.createElement('canvas'); nm.width = W; nm.height = H;
+    const ng = nm.getContext('2d'), nimg = ng.createImageData(W, H), nd = nimg.data;
+    const alb = document.createElement('canvas'); alb.width = W; alb.height = H;
+    const ag = alb.getContext('2d'), aimg = ag.createImageData(W, H), ad = aimg.data;
+    for (let j = 0; j < H; j++) {
+      const lat = 90 - (j + .5) / H * 180, du = 2 * Math.PI * Math.max(Math.cos(lat * D), .05) / W, dv = Math.PI / H;
+      for (let i = 0; i < W; i++) {
+        const k = j * W + i, e = ht[j * W + (i + 1) % W] - ht[j * W + (i - 1 + W) % W];
+        const nth = ht[Math.max(j - 1, 0) * W + i] - ht[Math.min(j + 1, H - 1) * W + i];
+        let gx = -e / (2 * du), gy = -nth / (2 * dv);
+        const l = Math.hypot(gx, gy, 1);
+        nd[4 * k] = Math.round((gx / l * .5 + .5) * 255); nd[4 * k + 1] = Math.round((gy / l * .5 + .5) * 255);
+        nd[4 * k + 2] = Math.round((1 / l * .5 + .5) * 255); nd[4 * k + 3] = 255;
+        const a = (.84 + .16 * smooth(.25, .75, N6(i / W, j / H, 32, 16, 3))) * (1 - .3 * (1 - band[4 * k] / 255));
+        ad[4 * k] = ad[4 * k + 1] = ad[4 * k + 2] = Math.round(a * 255); ad[4 * k + 3] = 255;
+      }
+    }
+    ng.putImageData(nimg, 0, 0); ag.putImageData(aimg, 0, 0);
+    const plateRough = paint(1024, 512, (u, v) => .62 + .38 * smooth(.3, .7, N1(u, v, 16, 8, 4)));
+    const land = new THREE.MeshStandardMaterial({ color: plateColor, metalness: 1, roughness: .45, envMapIntensity: .8, side: THREE.DoubleSide,
+      alphaMap: mask, alphaTest: .5, normalMap: OFF.has('nmap') ? null : new THREE.CanvasTexture(nm),
+      ...(OFF.has('maps') ? {} : { map: texture(alb, 1), roughnessMap: texture(plateRough, 1) }) });
+    if (land.map) 
+    land.map.wrapT = land.roughnessMap.wrapT = THREE.ClampToEdgeWrapping;
+    mesh(new THREE.SphereGeometry(R, 256, 128), land, globe);
+    // the walls: each coast, from just under the straps' faces to the plates' top
+    const pos = [], nor = [];
+    const P = (lon, lat) => new THREE.Vector3(Math.cos(lat * D) * Math.cos(lon * D), Math.sin(lat * D), -Math.cos(lat * D) * Math.sin(lon * D));
+    for (const ring of DATA.land) for (let i = 0; i + 1 < ring.length; i++) {
+      const [lo0, la0] = ring[i], [lo1, la1] = ring[i + 1];
+      if ((Math.abs(lo0) === 1800 && lo0 === lo1) || Math.abs(lo0 - lo1) > 1800) continue;  // the cut at the date line: no coast
+      const a = P(lo0 / 10, la0 / 10), b = P(lo1 / 10, la1 / 10), n = Math.max(1, Math.ceil(a.angleTo(b) / D));
+      for (let s = 0; s < n; s++) {
+        const p = a.clone().lerp(b, s / n).normalize(), r = a.clone().lerp(b, (s + 1) / n).normalize();
+        const w = new THREE.Vector3().crossVectors(p, r.clone().sub(p)).normalize();
+        const pi = p.clone().multiplyScalar(.998), po = p.clone().multiplyScalar(R);
+        const ri = r.clone().multiplyScalar(.998), ro = r.clone().multiplyScalar(R);
+        pos.push(...pi.toArray(), ...po.toArray(), ...ri.toArray(), ...po.toArray(), ...ro.toArray(), ...ri.toArray());
+        for (let v = 0; v < 6; v++) nor.push(w.x, w.y, w.z);
+      }
+    }
+    const walls = new THREE.BufferGeometry();
+    walls.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    walls.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    mesh(walls, plateEdge, globe);
   }
-  // the axle's ends: a finial at the north pole; at the south, a cup on the pedestal
-  mesh(new THREE.CylinderGeometry(.022, .022, .16, 24).translate(0, 1.04, 0), steel, globe);
-  mesh(new THREE.SphereGeometry(.04, 24, 12).translate(0, 1.12, 0), steel, globe);
+  // nothing stands up from the north pole (its finial taken off, the user's ask, 2026-11-28):
+  // the cap closes it; at the south, a cup on the pedestal
 
-  // what holds still: the pedestal, the ring and its legs, the word, the plinth
-  mesh(sweep([[0, PLINTH.top], [.26, PLINTH.top], [.26, PLINTH.top + .035], [.085, PLINTH.top + .08],
-              [.06, -1.1], [.17, -1.03], [.17, -1.0], [0, -1.0]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 64), steel, scene);
-  mesh(sweep([[0, PLINTH.top], [PLINTH.r - .03, PLINTH.top], [PLINTH.r, PLINTH.top - .03],
-              [PLINTH.r, FLOOR], [0, FLOOR]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 160), stone, scene);
-  const railY = WORD.base;
-  mesh(sweep([[WORD.r - RAIL.w, railY - RAIL.t], [WORD.r + RAIL.w, railY - RAIL.t], [WORD.r + RAIL.w, railY],
-              [WORD.r - RAIL.w, railY]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 200), steel, scene);
-  for (const a of [-112, 112, 180]) {
-    const len = railY - RAIL.t - PLINTH.top;
-    const leg = new THREE.CylinderGeometry(.02, .026, len, 20).translate(0, PLINTH.top + len / 2, 0);
-    mesh(leg.translate(WORD.r * Math.sin(a * D), 0, WORD.r * Math.cos(a * D)), steel, scene);
+  // what holds still: the pedestal and the plinth (the ring the word stood on, and its leg, taken
+  // off since the word turns with the globe)
+  mesh(sweep([[0, PLINTH.top], [.26, PLINTH.top], [.26, PLINTH.top + .03], [.255, PLINTH.top + .035], [.085, PLINTH.top + .08],
+              [.06, -1.1], [.17, -1.035], [.17, -1.005], [.165, -1.0], [0, -1.0]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 64), steel, scene);
+  { // the plinth, its stone mapped flat from above (swept round it, it ran in rings, as a record's)
+    const g = mesh(sweep([[0, PLINTH.top], [PLINTH.r - .03, PLINTH.top], [PLINTH.r, PLINTH.top - .03],
+      [PLINTH.r, FLOOR], [0, FLOOR]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 160), stone, scene).geometry;
+    const P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) g.attributes.uv.setXY(i, P.getX(i), P.getZ(i) + P.getY(i));
   }
-  { // the word, its letters standing on the ring facing out, read from the front
+  { // the word, its letters bolted to the globe's equator, standing a little off its face, facing
+    // out, so they turn with it (since 2026-11-29, the user's ask, in place of the ring they stood
+    // on: "universal이 띠 위에 올려진 연출 말고, 지구본에 부착되어 함께 회전"); read from the front at
+    // the loop's start (its still). Each held by short rods from the equator strap to its back,
+    // where the letter is solid at its middle height (a V's middle is air)
     const F = DATA.font, s = WORD.h / F.capHeight;
-    const letter = ch => {
+    const letter = (ch, i) => {
       const sp = new THREE.ShapePath();
       let area = 0, best = 0, ccw = false, pts = [];
       const close = () => {
@@ -206,28 +476,71 @@
         else if (c === 'C') { sp.bezierCurveTo(v[0], v[1], v[2], v[3], v[4], v[5]); pts.push([v[4], v[5]]); }
         else if (c === 'Z' && pts.length) close();
       }
-      const depth = WORD.depth / s, bevel = .007 / s;
+      // (its faces, material 0; its returns and chamfers, 1)
+      const depth = WORD.depth / s, bevel = WORD.chamfer / s;
       const g = new THREE.ExtrudeGeometry(sp.toShapes(ccw), {
-        depth, curveSegments: 12, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
-        bevelOffset: -bevel, bevelSegments: 2 });
+        depth, curveSegments: 16, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+        bevelOffset: -bevel, bevelSegments: 1 });
+      // each letter cut from its own part of the sheet, so their finishes differ
+      const uv = g.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) + i * 1237);
       g.translate(-F.glyphs[ch].advance / 2, 0, -depth / 2);
       g.scale(s, s, s);
-      return g;
+      return { g, shapes: sp.toShapes(ccw) };
+    };
+    // where a letter is solid along the line at height y (font units): its runs, [x0, x1]
+    const solidAt = (shapes, y) => {
+      const xs = [];
+      for (const sh of shapes) {
+        const { shape, holes } = sh.extractPoints(16);
+        for (const ring of [shape, ...holes]) for (let k = 0; k < ring.length; k++) {
+          const a = ring[k], b = ring[(k + 1) % ring.length];
+          if ((a.y > y) !== (b.y > y)) xs.push(a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x));
+        }
+      }
+      xs.sort((a, b) => a - b);
+      const runs = [];
+      for (let k = 0; k + 1 < xs.length; k += 2) runs.push([xs[k], xs[k + 1]]);
+      return runs;
+    };
+    const rodGeo = new THREE.CylinderGeometry(BOLT.r, BOLT.r, 1, 12);
+    const nutGeo = new THREE.CylinderGeometry(BOLT.nut, BOLT.nut, .007, 6);
+    const Y = new THREE.Vector3(0, 1, 0);
+    const bolt = (P) => {           // a rod from P, a letter's back, in to the strap, a nut on it
+      const Q = new THREE.Vector3(P.x, 0, P.z).setLength(1.001); Q.y = P.y;
+      const dir = P.clone().sub(Q), len = dir.length(); dir.normalize();
+      const rod = mesh(rodGeo, steel, globe);
+      rod.position.copy(P).add(Q).multiplyScalar(.5); rod.scale.set(1, len, 1);
+      rod.quaternion.setFromUnitVectors(Y, dir);
+      const nut = mesh(nutGeo, steel, globe);
+      nut.position.copy(Q).addScaledVector(dir, .0035); nut.quaternion.copy(rod.quaternion);
     };
     const word = DATA.word, widths = [...word].map(ch => F.glyphs[ch].advance * s);
     const total = widths.reduce((a, b) => a + b, 0) + WORD.track * (word.length - 1);
+    for (let c = 0; c < WORD.copies; c++) {
     let along = -total / 2;
     [...word].forEach((ch, i) => {
-      const th = (along + widths[i] / 2) / WORD.r;
-      const m = mesh(letter(ch), letterSteel, scene);
-      m.position.set(WORD.r * Math.sin(th), WORD.base, WORD.r * Math.cos(th));
+      const th = (along + widths[i] / 2) / WORD.r + c * 2 * Math.PI / WORD.copies, { g, shapes } = letter(ch, i + word.length * c);
+      const m = mesh(g, [letterFace, letterReturn], globe);
+      m.position.set(WORD.r * Math.sin(th), -WORD.h / 2, WORD.r * Math.cos(th));
       m.rotation.y = th;
+      m.updateMatrix();
+      // its bolts: one in each solid run across its middle, the first and the last; a single wide
+      // run (an E's bar, joined to its stem) takes two, near its ends
+      const mid = F.capHeight / 2, runs = solidAt(shapes, mid), at = [];
+      if (runs.length === 1 && runs[0][1] - runs[0][0] > 260) at.push(runs[0][0] + 70, runs[0][1] - 70);
+      else for (const r of new Set([runs[0], runs[runs.length - 1]])) at.push((r[0] + r[1]) / 2);
+      const back = -(WORD.depth / 2 + WORD.chamfer) - .0005;
+      for (const x of at)
+        bolt(new THREE.Vector3((x - F.glyphs[ch].advance / 2) * s, mid * s, back).applyMatrix4(m.matrix));
       along += widths[i] + WORD.track;
     });
+    }
   }
   { // the floor, and a soft dark where the plinth meets it
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
-      new THREE.MeshStandardMaterial({ color: 0x141312, metalness: 0, roughness: .93, envMapIntensity: 0 }));
+      bounced(new THREE.MeshStandardMaterial({ color: 0x141312, metalness: 0, roughness: .93, envMapIntensity: 0,
+        map: texture(stoneTint, 24) })));
     floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; floor.receiveShadow = true; scene.add(floor);
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
     const x = cv.getContext('2d'), grd = x.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -235,29 +548,173 @@
     x.fillStyle = grd; x.fillRect(0, 0, 256, 256);
     const ao = new THREE.Mesh(new THREE.PlaneGeometry(PLINTH.r * 2.3, PLINTH.r * 2.3),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
-    ao.rotation.x = -Math.PI / 2; ao.position.y = FLOOR + .002; scene.add(ao);
+    ao.rotation.x = -Math.PI / 2; ao.position.y = FLOOR + .002; ao.userData.noDepth = true; scene.add(ao);
   }
 
   // the one light: from above, a little left and in front, warm
-  const light = new THREE.SpotLight(0xfff4e4, 3.2, 0, .25, .8, 0);
-  const aim = new THREE.Vector3(0, -.35, 0);
+  const light = new THREE.SpotLight(0xfff4e4, 4.2, 0, SPOT.angle, .6, 0);
+  const aim = new THREE.Vector3(-.4, -.35, -.15);  // left of the globe, so its pool falls round the plinth
   light.position.copy(TO_LIGHT).multiplyScalar(10).add(aim);
   light.target.position.copy(aim);
   light.castShadow = true;
   light.shadow.mapSize.set(4096, 4096);
-  light.shadow.camera.near = 6; light.shadow.camera.far = 14;
+  light.shadow.camera.near = SPOT.near; light.shadow.camera.far = SPOT.far;
   light.shadow.bias = -.00015; light.shadow.normalBias = .006;
   scene.add(light, light.target);
 
-  // the camera: a long lens, a little above, looking a little down
-  const camera = new THREE.PerspectiveCamera(22, S.W / S.H, .1, 100);
-  const LOOK = new THREE.Vector3(0, -.32, 0), EYE = 11 * D, DIST = 13.2;
+  // the camera: a long lens, low, nearly level with the word, as one looks up at a monument
+  const camera = new THREE.PerspectiveCamera(22, S.W / S.H, 4, 80);
+  const LOOK = new THREE.Vector3(0, -.3, 0), EYE = 4 * D, DIST = 11.2;
   camera.position.set(0, LOOK.y + DIST * Math.sin(EYE), DIST * Math.cos(EYE));
   camera.lookAt(LOOK);
 
+  // the photograph, in passes: the scene (linear, unclipped), its depth alone, the contact
+  // shadows from the depth, blurred; then the lens's focus, and the film's tone, onto the canvas
+  const beauty = new THREE.WebGLRenderTarget(BUF.x, BUF.y, { type: THREE.HalfFloatType, samples: 4 });
+  const depth = new THREE.WebGLRenderTarget(BUF.x, BUF.y);
+  depth.depthTexture = new THREE.DepthTexture(BUF.x, BUF.y, THREE.FloatType);
+  const occ = [0, 1].map(() => new THREE.WebGLRenderTarget(BUF.x, BUF.y));
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.Scene(), flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  quad.frustumCulled = false; flat.add(quad);
+  const VERT = 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
+  const lin = `uniform float near, far;
+    float lin( float d ) { return near * far / ( far - ( far - near ) * d ); }`;
+  const common = { near: { value: camera.near }, far: { value: camera.far }, size: { value: BUF.clone() },
+    tDepth: { value: depth.depthTexture } };
+  const occlusion = new THREE.ShaderMaterial({
+    uniforms: { ...common, proj: { value: camera.projectionMatrix }, projInv: { value: camera.projectionMatrixInverse },
+      radius: { value: new THREE.Vector2(AO.small, AO.large) }, strength: { value: new THREE.Vector2(...AO.strength) } },
+    vertexShader: VERT,
+    fragmentShader: `
+      uniform sampler2D tDepth; uniform vec2 size, radius, strength; uniform mat4 proj, projInv;
+      varying vec2 vUv;
+      vec3 viewAt( vec2 uv ) {
+        vec4 v = projInv * vec4( uv * 2.0 - 1.0, texture2D( tDepth, uv ).x * 2.0 - 1.0, 1.0 );
+        return v.xyz / v.w;
+      }
+      float occluded( vec3 P, vec3 N, float R, float rot ) {
+        vec2 reach = vec2( proj[0][0], proj[1][1] ) * R / -P.z * 0.5;
+        float sum = 0.0;
+        for ( int i = 0; i < 16; i ++ ) {
+          float a = float( i ) * 2.399963 + rot;
+          vec2 uv = vUv + vec2( cos( a ), sin( a ) ) * reach * ( float( i ) + 0.5 ) / 16.0;
+          if ( uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 ) continue;
+          vec3 v = viewAt( uv ) - P;
+          float vv = dot( v, v ), w = max( 1.0 - vv / ( R * R ), 0.0 );
+          sum += max( dot( v, N ) / ( sqrt( vv ) + 1e-5 ) - 0.12, 0.0 ) * w * w;
+        }
+        return sum / 16.0;
+      }
+      void main() {
+        if ( texture2D( tDepth, vUv ).x >= 1.0 ) { gl_FragColor = vec4( 1.0 ); return; }
+        vec2 px = 1.0 / size;
+        vec3 P = viewAt( vUv );
+        vec3 r = viewAt( vUv + vec2( px.x, 0.0 ) ) - P, l = P - viewAt( vUv - vec2( px.x, 0.0 ) );
+        vec3 t = viewAt( vUv + vec2( 0.0, px.y ) ) - P, b = P - viewAt( vUv - vec2( 0.0, px.y ) );
+        vec3 N = normalize( cross( abs( r.z ) < abs( l.z ) ? r : l, abs( t.z ) < abs( b.z ) ? t : b ) );
+        float rot = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+        float ao = ( 1.0 - strength.x * occluded( P, N, radius.x, rot ) ) * ( 1.0 - strength.y * occluded( P, N, radius.y, rot + 1.0 ) );
+        gl_FragColor = vec4( vec3( clamp( ao, 0.0, 1.0 ) ), 1.0 );
+      }`,
+  });
+  const smoothing = dir => new THREE.ShaderMaterial({
+    uniforms: { ...common, tAO: { value: null }, dir: { value: dir } },
+    vertexShader: VERT,
+    fragmentShader: `
+      uniform sampler2D tDepth, tAO; uniform vec2 size, dir; ${lin}
+      varying vec2 vUv;
+      void main() {
+        float zc = lin( texture2D( tDepth, vUv ).x ), sum = 0.0, tot = 0.0;
+        float zp = lin( texture2D( tDepth, vUv + dir / size ).x ) - zc, zm = zc - lin( texture2D( tDepth, vUv - dir / size ).x );
+        float slope = abs( zp ) < abs( zm ) ? zp : zm;  // the surface's depth a step along, from its nearer side
+        for ( int i = -6; i <= 6; i ++ ) {
+          vec2 uv = vUv + dir * float( i ) / size;
+          float off = lin( texture2D( tDepth, uv ).x ) - ( zc + slope * float( i ) );
+          float w = exp( - float( i * i ) / 18.0 ) * exp( - abs( off ) * 40.0 );
+          sum += texture2D( tAO, uv ).r * w; tot += w;
+        }
+        gl_FragColor = vec4( vec3( sum / tot ), 1.0 );
+      }`,
+  });
+  const smoothH = smoothing(new THREE.Vector2(K / 1.5, 0)), smoothV = smoothing(new THREE.Vector2(0, K / 1.5));
+  smoothH.uniforms.tAO.value = occ[0].texture; smoothV.uniforms.tAO.value = occ[1].texture;
+  // the lens: each point gathers its neighbours whose blur reaches it (a single-pass gather, after
+  // Dennis Gustafsson's), sharp things kept from bleeding onto what lies behind them
+  const lens = new THREE.ShaderMaterial({
+    uniforms: { ...common, tBeauty: { value: beauty.texture }, tAO: { value: occ[0].texture }, k: { value: K },
+      focus: { value: LENS.focus }, aperture: { value: LENS.aperture }, maxR: { value: LENS.max } },
+    vertexShader: VERT,
+    fragmentShader: `
+      uniform sampler2D tDepth, tBeauty, tAO; uniform vec2 size; uniform float k, focus, aperture, maxR; ${lin}
+      varying vec2 vUv;
+      float coc( float z ) { return min( abs( z - focus ) / z * aperture, maxR ); }
+      vec3 shade( vec2 uv ) { return texture2D( tBeauty, uv ).rgb * texture2D( tAO, uv ).r; }
+      void main() {
+        float zc = lin( texture2D( tDepth, vUv ).x ), cc = coc( zc ), tot = 1.0, r = 0.4;
+        vec3 col = shade( vUv );
+        for ( int i = 0; i < 256; i ++ ) {
+          if ( r >= maxR ) break;
+          vec2 uv = vUv + vec2( cos( float( i ) * 2.399963 ), sin( float( i ) * 2.399963 ) ) * r * k / size;
+          float z = lin( texture2D( tDepth, uv ).x ), sc = coc( z );
+          if ( z > zc ) sc = min( sc, cc * 2.0 );
+          col += mix( col / tot, shade( uv ), smoothstep( r - 0.4, r + 0.4, sc ) );
+          tot += 1.0; r += 0.4 / r;
+        }
+        gl_FragColor = vec4( col / tot, 1.0 );
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }`,
+  });
+  const pass = (material, target) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(flat, flatCam); };
+  // the depth pass: every solid drawn as it stands (the land cut to its mask), nothing else
+  const depthMats = new Map();
+  function depthOnly(on) {
+    scene.traverse(o => {
+      if (!o.isMesh) return;
+      if (o.userData.noDepth) { o.visible = !on; return; }
+      if (!on) { o.material = o.userData.material; return; }
+      o.userData.material = o.material;
+      const swap = m => {
+        if (!depthMats.has(m)) depthMats.set(m, new THREE.MeshBasicMaterial({ colorWrite: false,
+          side: m.side, alphaMap: m.alphaMap, alphaTest: m.alphaTest }));
+        return depthMats.get(m);
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    });
+  }
+
+  // the print: warm monochrome with deep blacks; the brightest parts glowing a little into the
+  // dark round them, as on old film; the corners falling off
+  const GRADE = 'grayscale(1) sepia(.32) url(#tone)';
+  const GLOW = 'grayscale(1) sepia(.6) brightness(.62) contrast(3.2) blur(VALUEpx)';
+  function post() {
+    const w = print.width, h = print.height, k = w / S.W;
+    pc.globalCompositeOperation = 'source-over'; pc.globalAlpha = 1;
+    pc.imageSmoothingQuality = 'high';
+    pc.filter = GRADE; pc.drawImage(renderer.domElement, 0, 0, w, h);
+    pc.globalCompositeOperation = 'screen';
+    pc.filter = GLOW.replace('VALUE', 16 * k); pc.globalAlpha = .45; pc.drawImage(renderer.domElement, 0, 0, w, h);
+    pc.filter = GLOW.replace('VALUE', 4 * k); pc.globalAlpha = .35; pc.drawImage(renderer.domElement, 0, 0, w, h);
+    pc.filter = 'none'; pc.globalAlpha = 1;
+    pc.globalCompositeOperation = 'multiply';
+    const v = pc.createRadialGradient(w / 2, h * .46, h * .22, w / 2, h * .46, h * .78);
+    v.addColorStop(0, '#fff'); v.addColorStop(1, '#3a3632');
+    pc.fillStyle = v; pc.fillRect(0, 0, w, h);
+    pc.globalCompositeOperation = 'source-over';
+  }
+
   function draw(t) {
     globe.rotation.y = (t / S.T) * 2 * Math.PI;
-    renderer.render(scene, camera);
+    grainSeed.setAttribute('seed', 5 + Math.round(t * 30) % window.FRAMES);
+    renderer.shadowMap.needsUpdate = true;
+    // (three r147 tone-maps whatever it draws, into a target too: the film's tone only at the end)
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setRenderTarget(beauty); renderer.render(scene, camera);
+    depthOnly(true); renderer.setRenderTarget(depth); renderer.render(scene, camera); depthOnly(false);
+    pass(occlusion, occ[0]); pass(smoothH, occ[1]); pass(smoothV, occ[0]);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    pass(lens, null);
+    post();
   }
   window.FRAMES = Math.round(S.T * 30);  // the loop's frames, at 30 a second (render.mjs)
   const ready = Promise.resolve();

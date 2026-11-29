@@ -38,7 +38,30 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   gougoucore.com's turning objects, then slower than their turn in about 5 s, twice), so its
   loop is a whole turn, 24 s, 720 frames (`frames` in `make.py`, `FRAMES` in the page): the
   land comes round only once a turn. Its letters and land are in `globe-data.js`, written by
-  `globe-data.py` (which says what it needs).
+  `globe-data.py` (which says what it needs). Then (the user's ask, the same day: more
+  vintage, cleaner, stronger) fewer, bolder straps (every 30°), one leg, hidden behind the
+  pedestal, deep letters with satin faces, a low eye nearly level with the word, a harder
+  light from the left; and printed as an old silver print (`post()` in the page): warm
+  monochrome, deep blacks, the highlights glowing a little into the dark, the corners falling
+  off, grain. Then (that night, the letters thinner, the north pole's finial off; and, asked why
+  it still didn't read as real, the user's pick of the answer's first four, 2026-11-29) made to
+  read as a photograph of a steel thing: its finish uneven (brushed, duller and brighter in
+  patches), the straps' edges chamfered, the land cut from sheet with a thickness, a little
+  warped, its edges rolled, the straps' crossings riveted under small plates; shadows that
+  soften the further they fall, a little light bounced into them, contact shadows where parts
+  meet; a long lens's focus on the word; the print's curve rolling into its blacks and whites,
+  not cut off at them. Drawn in passes (the scene, its depth, the contact shadows, the lens);
+  `?off=pcss,ao,dof,maps,nmap` on the page leaves any of them out, to compare. Then (the user's
+  next ask, the same day) a little of the grain new each frame, as film's, and the letters as
+  cut stainless: their faces brushed across, satin, weathered a little toward their feet, their
+  returns polished (with dim cards to each side for them to mirror, so the word holds to its
+  ends), a flat chamfer between catching the light round each letter. Then (the user's ask, the
+  same day: "universal이 띠 위에 올려진 연출 말고, 지구본에 부착되어 함께 회전하는 건 어때?") the ring
+  and its leg taken off and the letters bolted to the globe's equator, a little off its face,
+  turning with it: read whole from the front at the loop's start (its still), then carried round,
+  seen backwards through the lattice behind, coming back from the left. Then (the user's pick, the
+  same day, the front bare for about 8 s of the 24 with one word on a third of the equator) the
+  word twice, on opposite sides: one going, the other coming, every 12 s.
 - **Light Life, the lamp itself** (`lamp.py`; since 2026-11-28, the user's asks: the product, not
   its app; in a sky, as the work is about sunlight; the moving shadow under it kept): its own
   2024 render (`Portfolio/Sejong/light life/linked_1.252.avi`), keyed off its studio and
@@ -103,7 +126,7 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | TypeLab | typelab.ink on an iMac, 16:9 at 1440 × 810: DM Serif Display's h (the Headline Serif card) on its construction grid, All letters (since 2026-11-28, the user's asks: a letter's construction grid edited, in place of Weight on "Galaxy", the change dramatic for a tile's small screen; then a letter that reads at once as a font's, so the tool reads as a font tool: Block's Q, tried first, didn't) | the cursor holds the h's x-height line and drags it down from Lowercase height ~97 (the shoulder high under the ascender) to ~22 (the shoulder low, the grid's circles swelling round it) and back up; the lowercase row under it and the grid's row over it grow and shrink with it. It rests on the tall h and passes over the h's own 74 from one frame to the next, since near 74 the grid reads the top serif's slant as a line across the canvas that would flicker. The grid's lines and the letter's outline are drawn about twice as heavy as the app draws them, so they read at a tile's size |
 | Light Life | the lamp itself, its 2024 render, in an overcast sky (`lamp.py`, not on the stage) | lit; its light out; the head turned up and set down; the base's flash; its gold coming in, the shadow under it moving with it |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
-| NBCUniversal | a steel globe, its land in plates, turning inside a ring of steel letters, UNIVERSAL, on a plinth (`globe.html`; the work is shown on request: README, Locked projects) | a whole turn in the 24 s loop (a quarter turn in 6 s), the word holding still, the lattice's shadows turning on the floor |
+| NBCUniversal | a steel globe, its land in plates, steel letters, UNIVERSAL, bolted round its equator, on a plinth, seen from low, printed as an old warm silver print (`globe.html`; the work is shown on request: README, Locked projects) | a whole turn in the 24 s loop (a quarter turn in 6 s), the word, twice, on opposite sides, carried round with it, one facing front at the start and the other 12 s on, the lattice's shadows turning on the floor |
 | Editorial Collection | its posters on an old gray stone wall, as if photographed with a phone (`posters.py`, not on the stage): Regine Schumann's and ZINO VATNAYA's for MMCA Seoul 2020, and the Just Jerk dance festival's three (節度, yellow, dark), one at a time (since 2026-11-28 night, the tile one cell; before, one in each half of the wide tile) | swapped for the next every 1.2 s: Regine Schumann, 節度, yellow Just Jerk, ZINO VATNAYA, dark Just Jerk (`SCHEDULE` in `posters.py`; the two blue ones never one after the other) |
 | Editorial Collection, until 2026-11-28 | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, each a new copy, from all through the book (A, the whole alphabet near the back, Grid A's opener near the front, T, the magenta spread after the cover, M), so the pages under the open ones lie thick on one side, then the other, the thicker side higher with its edges fanned wider; the spine sunk deeper or shallower, the book turned, moved, nearer or further (since 2026-11-28, the user's ask: A to F alone lay the same way every time); a slim book, as it is (80 pages, its stacks, their edges, the spine and the shadow under it shallow; less grain, less darkening toward its foot: the user's asks, the same day); a soft shade into the spine, no bands (no P, V, W or X: the book's labels under them are a letter off) |
 

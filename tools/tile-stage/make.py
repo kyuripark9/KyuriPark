@@ -26,7 +26,7 @@ NODE = os.environ.get("NODE", os.path.expanduser(
     "~/Documents/Portfolio/Ai projects/TypeLab/.tools/node/bin/node"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PORT = int(os.environ.get("CDP_PORT", "9391"))
-N = 180  # frames in a loop: 6 s at 30 fps
+N = 180  # frames in a loop: 6 s at 30 fps (a tile's "frames" may make it longer: NBCUniversal's)
 
 # start: the loop's first frame, and the still (the moment that shows the work best);
 # crossfade: frames past N captured to fade into the first ones (Clack's print sinking back)
@@ -38,7 +38,8 @@ TILES = {
     # Light Life's is the lamp itself in a sky since 2026-11-28 (the user's asks): lamp.py
     # NBCUniversal's work is shown on request only (its page locked: README, Locked projects),
     # so its tile is a globe on the stage, not the work (globe.html), since 2026-11-28
-    "nbcu": dict(globe="nbcu", start=0, out="assets/images/nbcuniversal/stage"),
+    # (frames: its loop is a whole turn, 24 s, as the land comes round only once a turn)
+    "nbcu": dict(globe="nbcu", start=0, frames=720, out="assets/images/nbcuniversal/stage"),
     "editorial": dict(book="editorial", start=0, halves=True,
                       out="assets/images/pieces/editorial-stage"),
 }
@@ -82,7 +83,7 @@ def make(name, t, work, ff, out_dir):
     print(f"{name}: ", end="", flush=True)
     tmp = os.path.join(work, name)
     frames, staged, still = (os.path.join(tmp, d) for d in ("frames", "staged", "still"))
-    start, xf = t["start"], t.get("crossfade", 0)
+    start, xf, n = t["start"], t.get("crossfade", 0), t.get("frames", N)
     assert start >= xf, "the still can't be one of the crossfaded frames"
     if t.get("capture"):
         print("capturing, ", end="", flush=True)
@@ -106,11 +107,11 @@ def make(name, t, work, ff, out_dir):
     for i in range(xf):
         a = i / xf
         blended = os.path.join(tmp, f"blend-{i:04d}.jpg")
-        subprocess.run([ff, "-loglevel", "error", "-y", "-i", frame(i), "-i", frame(N + i),
+        subprocess.run([ff, "-loglevel", "error", "-y", "-i", frame(i), "-i", frame(n + i),
                         "-filter_complex", f"[0][1]blend=all_expr='A*{a}+B*(1-{a})'",
                         "-frames:v", "1", "-q:v", "2", blended], check=True)
-    for j in range(N):
-        i = (j + start) % N
+    for j in range(n):
+        i = (j + start) % n
         src = os.path.join(tmp, f"blend-{i:04d}.jpg") if i < xf else frame(i)
         os.symlink(src, os.path.join(seq, f"{j:04d}.jpg"))
     print("encoding", flush=True)

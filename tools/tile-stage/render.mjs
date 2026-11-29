@@ -2,7 +2,7 @@
    node render.mjs screen FRAMES_DIR OUT_DIR SCALE GLOW DEVICE [only]   (stage.html)
    node render.mjs print  SETUP      OUT_DIR SCALE [only]               (print.html, 180 frames)
    node render.mjs book   SETUP      OUT_DIR SCALE [only]               (book.html, the same)
-   node render.mjs globe  SETUP      OUT_DIR SCALE [only]               (globe.html, the same)
+   node render.mjs globe  SETUP      OUT_DIR SCALE [only]               (globe.html, its FRAMES: 720)
    SCALE 1 for the loop's frames (720 x 1000, a wide tile's 1440 x 1000), 2 for the still.
    [only]: a comma list of frame numbers. Frames out as JPEGs (quality 95); the still, a PNG. */
 import { writeFileSync, readdirSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -42,7 +42,8 @@ if (mode === 'screen') {
   const p = await openTab({ width: W, height: 1000 });
   await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: 1000, deviceScaleFactor: +scale, mobile: false });
   await p.go(`${pathToFileURL(resolve(HERE, `${mode}.html`)).href}?setup=${src}`, 2500);
-  for (const n of only ? only.split(',').map(Number) : [...Array(180).keys()]) {
+  const frames = (await p.ev('window.FRAMES')) || 180;  // a page may loop longer (globe.html)
+  for (const n of only ? only.split(',').map(Number) : [...Array(frames).keys()]) {
     await p.ev(`at(${n / 30})`);
     await paint(p);
     await shoot(p, n);

@@ -18,11 +18,18 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   the book's own print files.
 - **Work that can't be shown** (`globe.html`; NBCUniversal's, shown on request only: the
   site's README, Locked projects): an object on the same stage that says where the work was
-  done, drawn, not photographed. A globe of metal wire on a slim stand under the light from
-  above, a band round it with the team, the city and the year in it (no logo), the globe
-  turning slowly inside the band, the light pooled on the floor under it and the wires'
-  shadows turning there with it. A meridian every 15 degrees and a turn of 15 in the 6 s, so
-  the loop is seamless.
+  done. Since 2026-11-28 (the user's ask: the wire globe on a desk stand, drawn, read as a
+  drawing and not as Universal), the globe that stands at a theme park's gate, built in 3D
+  (three.js r147, its classic build, here) and lit: a lattice of flat steel straps, the land as
+  steel plates on it (Natural Earth 1:110m, public domain), caps at the poles; the word
+  UNIVERSAL in solid steel letters standing in front of it on a ring held by three legs, in
+  the site's own face (Source Serif Text 500, not the brand's lettering; no logo); a low round
+  plinth. The globe turns inside the ring, the word holds still; the light pools on the floor,
+  the lattice's shadows turning in it. A quarter turn in 6 s (the user's asks: faster, as
+  gougoucore.com's turning objects, then slower than their turn in about 5 s, twice), so its
+  loop is a whole turn, 24 s, 720 frames (`frames` in `make.py`, `FRAMES` in the page): the
+  land comes round only once a turn. Its letters and land are in `globe-data.js`, written by
+  `globe-data.py` (which says what it needs).
 - **Light Life, the lamp itself** (`lamp.py`; since 2026-11-28, the user's asks: the product, not
   its app; in a sky, as the work is about sunlight; the moving shadow under it kept): its own
   2024 render (`Portfolio/Sejong/light life/linked_1.252.avi`), keyed off its studio and
@@ -49,13 +56,13 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | TypeLab | typelab.ink on a laptop (Didone, "Galaxy") | the cursor drags Weight from 24 to 100 and back |
 | Light Life | the lamp itself, its 2024 render, in an overcast sky (`lamp.py`, not on the stage) | lit; its light out; the head turned up and set down; the base's flash; its gold coming in, the shadow under it moving with it |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
-| NBCUniversal | a wire globe on a stand, its band reading UNIVERSAL PRODUCTS & EXPERIENCES · SEOUL · 2025 (`globe.html`; the work is shown on request: README, Locked projects) | the globe turning inside its band, 15° in the 6 s, its shadow on the floor turning with it |
+| NBCUniversal | a steel globe, its land in plates, turning inside a ring of steel letters, UNIVERSAL, on a plinth (`globe.html`; the work is shown on request: README, Locked projects) | a whole turn in the 24 s loop (a quarter turn in 6 s), the word holding still, the lattice's shadows turning on the floor |
 | Editorial Collection | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, each a new copy, from all through the book (A, the whole alphabet near the back, Grid A's opener near the front, T, the magenta spread after the cover, M), so the pages under the open ones lie thick on one side, then the other, the thicker side higher with its edges fanned wider; the spine sunk deeper or shallower, the book turned, moved, nearer or further (since 2026-11-28, the user's ask: A to F alone lay the same way every time); a slim book, as it is (80 pages, its stacks, their edges, the spine and the shadow under it shallow; less grain, less darkening toward its foot: the user's asks, the same day); a soft shade into the spine, no bands (no P, V, W or X: the book's labels under them are a letter off) |
 
 What goes on the stage, and when the loop starts (its still), is set in `make.py` (TILES),
 `capture.mjs` (each app's action), `print.html` (SETUPS: which prints, in what order),
-`book.html` (SETUPS: which book, which spreads), and `globe.html` (SETUPS: the band's words,
-the globe's size and place).
+`book.html` (SETUPS: which book, which spreads), and `globe.html` (SETUPS: the turn's length;
+WORD, PLINTH and the rest: the globe's sizes; the camera and the light at its end).
 
 Needs Google Chrome, the node in `~/Documents/Portfolio/Ai projects/TypeLab/.tools` (or set
 `NODE`), TypeLab's `tools/browser/cdp.mjs`, and an ffmpeg with libx264 (set `FFMPEG`, or

@@ -325,12 +325,17 @@ published, and without the password they say nothing.
   `lock.json`, `page.bin`, and the images as `01.bin`, `02.bin`... Build, then push that folder.
   Run it again after editing `page.json` or its images, with the same password or a new one
   (the old one stops working once pushed).
-- **The tile** doesn't show the work: a globe of metal wire on a stand, under the stage's one
-  light, turning slowly inside a band that reads UNIVERSAL PRODUCTS & EXPERIENCES · SEOUL ·
-  2025 (the team, the city, the year; no logo), its wires' shadows turning on the floor
+- **The tile** doesn't show the work: the globe that stands at a theme park's gate, built in
+  3D and lit under the stage's one light: a lattice of steel straps, the land in steel plates,
+  turning inside a ring of solid steel letters, UNIVERSAL, in the site's own face (Source Serif
+  Text 500, not the brand's lettering; no logo), on a low plinth, the lattice's shadows turning
+  on the floor; a quarter turn in 6 s, so its loop is a whole turn, 24 s
   (`tools/tile-stage/globe.html`, `make.py nbcu`; since 2026-11-28, the user's pick: a picture
-  of where the work was done, not the work). Drawn, so it needs nothing from the private folder.
-  (Earlier that day: two of its boards under a sheet of tracing paper.)
+  of where the work was done, not the work; its speed the user's, after gougoucore.com's
+  turning objects, then slower, twice). Made from public map data and the site's own font, so
+  it needs nothing from the private folder. (Earlier that day: two of its boards under a sheet
+  of tracing paper; then a wire globe on a desk stand inside a band reading UNIVERSAL PRODUCTS
+  & EXPERIENCES · SEOUL · 2025, drawn, which read as a drawing and not as Universal.)
 
 How it's sealed (`LOCK_FOLDER` in `build.py`, `assets/js/lock.js`): two keys from the password
 by PBKDF2-SHA256 (600,000 rounds, a random salt), each file AES-256-CTR encrypted and then
@@ -716,7 +721,7 @@ images, set in `projects.json`:
   "책의 모양과 오른쪽 왼쪽 페이지 수 비율이 똑같은데, 더 다채롭게", with a softer spine,
   "중앙 음영을 자연스럽게"). Work shown on request only stands on the stage
   as an object that says where it was done (NBCUniversal's since 2026-11-28, the user's pick: a
-  wire globe on a stand turning inside a band with the team, the city and the year; see Locked
+  steel theme-park globe turning inside a ring of steel letters, UNIVERSAL; see Locked
   projects). Light Life's tile, since 2026-11-28, is the lamp
   itself, not its app, and in daylight, not on the stage (the user's asks: the product; a sky,
   as the work is about sunlight; the shadow under it moving with it): its own 2024 render

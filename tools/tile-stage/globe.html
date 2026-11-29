@@ -5,184 +5,264 @@
 <style>
   /* The black stage again, for work that can't be shown on it (NBCUniversal's: on request
      only, its page locked, README's Locked projects): an object that says where the work was
-     done in its place. A globe of metal wire on a slim stand, standing under the one light
-     from above, a band round it with the team's name, the city and the year set in it, as
-     words are stamped in a band of metal. The globe turns slowly inside its band, which holds
-     still; the light pools on the floor under it, and the wires' shadows turn there with it.
-     A meridian every 15 degrees and a turn of 15 in the 6 s, so the loop is seamless. Drawn,
-     not photographed: the work's own images aren't in it. */
-  @font-face { font-family: Plex; src: url("../../assets/fonts/ibm-plex-mono-latin.woff2"); }
-  html, body { margin: 0; background: #050505; }
-  .stage { position: relative; overflow: hidden; background: #050505; }
+     done in its place. Since 2026-11-28 (the user's ask, after the wire globe on a desk stand
+     read as a drawing, and not as Universal: "실물 느낌이 덜 나고, 유니버셜이라는게 잘 인식이
+     안돼", then A): the globe that stands at a theme park's gate, built in 3D (three.js) and
+     lit, not drawn. A lattice of flat steel straps, the land as steel plates on it (Natural
+     Earth's), caps at the poles; the word UNIVERSAL standing in front of it in solid steel
+     letters, in the site's own face (Source Serif Text 500, not the brand's lettering; no logo),
+     on a ring held by three legs, as a floor globe's horizon ring is; all on a low round plinth.
+     The globe turns inside the ring, the word holding still: a quarter turn in 6 s (the user's
+     asks, 2026-11-28: faster, as gougoucore.com's turning objects, then slower than their turn
+     in about 5 s, twice), so its loop is a whole turn, 24 s (window.FRAMES, 720): the land, unlike the
+     bare lattice, comes round only once a turn. One light from above, a little left
+     and in front, as the stage's; its pool on the floor, the lattice's shadows turning in it.
+     Data from globe-data.py (globe-data.js); three.js r147 here, its classic build (file://
+     pages can't load modules). */
+  html, body { margin: 0; background: #000; }
+  .stage { position: relative; overflow: hidden; background: #000; }
   canvas { position: absolute; inset: 0; }
   .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
 </style>
 </head>
 <body>
-<div class="stage" id="stage"><canvas id="c"></canvas></div>
+<div class="stage" id="stage"></div>
+<script src="three-0.147.0.min.js"></script>
+<script src="globe-data.js"></script>
 <script>
   const SETUPS = {
-    // NBCUniversal: the team (projects.json's "UP&E", Universal Products & Experiences), the
-    // city and the year (its "timeline"); no logo
-    nbcu: { W: 720, H: 1000, T: 6, R: 225, cx: 360, cy: 452,
-      words: 'UNIVERSAL PRODUCTS & EXPERIENCES  ·  SEOUL  ·  2025', gap: '  ·  ' },
+    // NBCUniversal: the employer's name, nothing of the work; its team, city and year are on
+    // the tile's card and the page
+    nbcu: { W: 720, H: 1000, T: 24 },  // T: seconds for a whole turn, the loop's length
   };
   const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'nbcu'];
-  const D = Math.PI / 180, R = S.R;
-  const LEAN = 14 * D;       // we look down on it a little
-  const TURN = 15 * D;       // in the loop's 6 s: a meridian's step, so its end is its start
-  const FLOOR = -1.34;       // the floor, under the globe's center (the globe's radius is 1)
-  const BAND = { r: 1.17, h: .085, roll: -10 * D };  // the band: radius, half its height, its slant
-  const LIGHT = '255, 244, 228';
+  const D = Math.PI / 180, DATA = window.GLOBE_DATA;
+  const SS = 1.5;  // drawn at 1.5 times the pixels and scaled down: the straps are thin
 
-  // the world: x right, y up, z toward us; the camera looks down by LEAN
-  const rotY = (p, a) => [p[0] * Math.cos(a) + p[2] * Math.sin(a), p[1], -p[0] * Math.sin(a) + p[2] * Math.cos(a)];
-  const rotX = (p, a) => [p[0], p[1] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.sin(a) + p[2] * Math.cos(a)];
-  const rotZ = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a), p[2]];
-  const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const cam = p => rotX(p, LEAN);
-  const scr = p => [S.cx + p[0] * R, S.cy - p[1] * R];
-  const TO_LIGHT = norm([-.22, 1, .28]);           // the light: above, a little left and in front
-  const L = cam(TO_LIGHT);
-  const HALF = norm([L[0], L[1], L[2] + 1]);       // for the shine toward us
-  // where a point's shadow falls on the floor, straight away from the light
-  const onFloor = w => { const t = (w[1] - FLOOR) / TO_LIGHT[1]; return [w[0] - t * TO_LIGHT[0], FLOOR, w[2] - t * TO_LIGHT[2]]; };
+  // sizes: the globe's radius is 1
+  const STRAP = { depth: .05, width: .016 };    // a strap: how deep (toward the centre), how thick
+  const POLAR = 76;                              // the meridians end on a ring at this latitude
+  const WORD = { r: 1.3, base: -.15, h: .27, depth: .07, track: .035 };  // the letters
+  const RAIL = { w: .075, t: .022 };             // the ring they stand on: half its width, thickness
+  const PLINTH = { r: 1.44, top: -1.3, h: .15 };
+  const FLOOR = PLINTH.top - PLINTH.h;
+  const TO_LIGHT = new THREE.Vector3(-.22, 1, .28).normalize();
 
-  const stage = document.getElementById('stage'), c = document.getElementById('c');
-  const dpr = window.devicePixelRatio || 1;
+  THREE.ColorManagement.legacyMode = false;
+  const stage = document.getElementById('stage');
   stage.style.width = S.W + 'px'; stage.style.height = S.H + 'px';
-  c.width = S.W * dpr; c.height = S.H * dpr;
-  c.style.width = S.W + 'px'; c.style.height = S.H + 'px';
-  const g = c.getContext('2d');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio((window.devicePixelRatio || 1) * SS);
+  renderer.setSize(S.W, S.H);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .95;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.append(renderer.domElement);
   const grain = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   grain.setAttribute('class', 'grain'); grain.setAttribute('width', S.W); grain.setAttribute('height', S.H);
   grain.innerHTML = '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/>';
   stage.append(grain);
 
-  // the wires, in the world, for a turn of `spin`: 24 meridians, 7 parallels
-  const wires = spin => {
-    const P = (lat, lon) => rotY([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)], spin);
-    const out = [];
-    for (let k = 0; k < 24; k++) { const pts = []; for (let i = 0; i <= 120; i++) pts.push(P(-90 * D + i * 1.5 * D, k * 15 * D)); out.push(pts); }
-    for (const lat of [-60, -40, -20, 0, 20, 40, 60]) { const pts = []; for (let i = 0; i <= 180; i++) pts.push(P(lat * D, i * 2 * D)); out.push(pts); }
-    return out;
-  };
-  const band = (th, h) => rotZ([BAND.r * Math.sin(th), h, BAND.r * Math.cos(th)], BAND.roll);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);  // pure black, as the unlit floor is
 
-  // an ellipse lying on the floor, centred under world (x, z)
-  const floorEllipse = (x, z, rx, rz) => {
-    const [sx, sy] = scr(cam([x, FLOOR, z]));
-    g.beginPath(); g.ellipse(sx, sy, rx * R, rz * R * Math.sin(LEAN), 0, 0, 2 * Math.PI);
-  };
-
-  function draw(t) {
-    const spin = (t / S.T) * TURN;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#050505'; g.fillRect(0, 0, S.W, S.H);
-    g.lineCap = 'round';
-
-    // the light's pool on the floor, round the foot of the globe
-    const pool = onFloor([0, 0, 0]);
-    const [px, py] = scr(cam(pool));
-    g.save(); g.translate(px, py); g.scale(1, Math.sin(LEAN));
-    let grd = g.createRadialGradient(0, 0, 0, 0, 0, 1.75 * R);
-    grd.addColorStop(0, `rgba(${LIGHT}, .16)`); grd.addColorStop(.5, `rgba(${LIGHT}, .075)`); grd.addColorStop(1, `rgba(${LIGHT}, 0)`);
-    g.fillStyle = grd; g.beginPath(); g.arc(0, 0, 1.75 * R, 0, 2 * Math.PI); g.fill(); g.restore();
-
-    // the shadows on it: the wires', the band's, soft; the globe's own a soft dark round them
-    const W = wires(spin);
-    g.save(); g.filter = `blur(${1.6 * dpr}px)`;
-    g.strokeStyle = 'rgba(0, 0, 0, .55)'; g.lineWidth = 2.2;
-    for (const pts of W) {
-      g.beginPath(); pts.forEach((w, i) => { const [x, y] = scr(cam(onFloor(w))); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
-    }
-    g.lineWidth = 3;
-    g.beginPath(); for (let i = 0; i <= 360; i += 2) { const [x, y] = scr(cam(onFloor(band(i * D, 0)))); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
-    g.restore();
-    g.save(); g.translate(px, py); g.scale(1, Math.sin(LEAN));
-    grd = g.createRadialGradient(0, 0, .2 * R, 0, 0, 1.15 * R);
-    grd.addColorStop(0, 'rgba(0, 0, 0, .28)'); grd.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    g.fillStyle = grd; g.beginPath(); g.arc(0, 0, 1.15 * R, 0, 2 * Math.PI); g.fill(); g.restore();
-
-    // the stand: a round foot on the floor, a slim post up to the south pole
-    const foot = .3, footH = .03;
-    g.save(); g.filter = `blur(${6 * dpr}px)`; g.fillStyle = 'rgba(0, 0, 0, .8)';
-    floorEllipse(0, 0, foot * 1.18, foot * 1.18); g.fill(); g.restore();
-    const [fx, fy] = scr(cam([0, FLOOR, 0])), [, ftop] = scr(cam([0, FLOOR + footH, 0]));
-    const rx = foot * R, ry = foot * R * Math.sin(LEAN);
-    let lg = g.createLinearGradient(fx - rx, 0, fx + rx, 0);
-    lg.addColorStop(0, '#121110'); lg.addColorStop(.42, '#55524d'); lg.addColorStop(1, '#0d0c0b');
-    g.fillStyle = lg;  // its rim
-    g.beginPath(); g.ellipse(fx, fy, rx, ry, 0, 0, Math.PI); g.lineTo(fx - rx, ftop); g.ellipse(fx, ftop, rx, ry, 0, Math.PI, 0, true); g.closePath(); g.fill();
-    lg = g.createLinearGradient(fx - rx, ftop - ry, fx + rx, ftop + ry);
-    lg.addColorStop(0, '#6e6b65'); lg.addColorStop(.5, '#3a3835'); lg.addColorStop(1, '#1b1a19');
-    g.fillStyle = lg; g.beginPath(); g.ellipse(fx, ftop, rx, ry, 0, 0, 2 * Math.PI); g.fill();  // its top
-    const [, poleY] = scr(cam([0, -1, 0]));
-    lg = g.createLinearGradient(fx - 5, 0, fx + 5, 0);
-    lg.addColorStop(0, '#3a3835'); lg.addColorStop(.4, '#a19d96'); lg.addColorStop(1, '#232120');
-    g.fillStyle = lg; g.fillRect(fx - 4.5, poleY - 2, 9, ftop - poleY + 2);
-
-    // the globe and its band, the far half first
-    const C = W.map(pts => pts.map(cam));
-    const wire = (pts, front) => {
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p = pts[i], q = pts[i + 1], z = (p[2] + q[2]) / 2;
-        if ((z >= 0) !== front) continue;
-        const n = norm([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z]);
-        const lit = Math.max(0, dot(n, L)), shine = Math.pow(Math.max(0, dot(HALF, n)), 30);
-        const b = front ? .14 + .86 * Math.pow(lit, 1.3) : .05 + .2 * lit;
-        const v = Math.min(255, 62 + 188 * b + 120 * shine);
-        g.strokeStyle = `rgb(${v}, ${v * .975}, ${v * .94})`;
-        g.lineWidth = front ? 2.6 : 1.5;
-        const a = scr(p), e = scr(q); g.beginPath(); g.moveTo(...a); g.lineTo(...e); g.stroke();
-      }
+  // what the steel mirrors: dark all round but for the light's softbox overhead, a faint card in
+  // front (so the letters' faces read) and the lit floor's glow from under
+  {
+    const env = new THREE.Scene();
+    env.background = new THREE.Color(0x000000);
+    const panel = (w, h, v, pos, look) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(v[0], v[1], v[2]), side: THREE.DoubleSide }));
+      m.position.set(...pos); m.lookAt(...look); env.add(m);
     };
-    const strip = front => {
-      for (let i = 0; i < 360; i++) {
-        const a0 = i * D, a1 = (i + 1.2) * D, m = cam(band((a0 + a1) / 2, 0));
-        if ((m[2] >= 0) !== front) continue;
-        const p = [band(a0, -BAND.h), band(a1, -BAND.h), band(a1, BAND.h), band(a0, BAND.h)].map(w => scr(cam(w)));
-        const lit = Math.max(0, dot(cam(rotZ([Math.sin(a0), 0, Math.cos(a0)], BAND.roll)), L));
-        const v = front ? 38 + 152 * Math.pow(lit, 1.1) : 15 + 24 * lit;
-        g.fillStyle = `rgb(${v}, ${v * .97}, ${v * .93})`;
-        g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(s => g.lineTo(...s)); g.closePath(); g.fill();
-      }
-      // its top and bottom edges, catching the light
-      if (front) for (const h of [BAND.h, -BAND.h]) {
-        for (let i = 0; i < 360; i++) {
-          const w0 = band(i * D, h), w1 = band((i + 1) * D, h), m = cam(band((i + .5) * D, 0));
-          if (m[2] < 0) continue;
-          const lit = Math.max(0, dot(cam(rotZ([Math.sin(i * D), 0, Math.cos(i * D)], BAND.roll)), L));
-          g.strokeStyle = `rgba(255, 248, 238, ${(h > 0 ? .3 : .12) * lit})`; g.lineWidth = 1;
-          g.beginPath(); g.moveTo(...scr(cam(w0))); g.lineTo(...scr(cam(w1))); g.stroke();
-        }
-      }
-    };
-    C.forEach(pts => wire(pts, false)); strip(false);
-    C.forEach(pts => wire(pts, true)); strip(true);
-
-    // the words in the band, its front: the phrase centred, the band's run of it going on round
-    const run = S.words + S.gap, step = 2.05 * D;
-    g.font = '500 17px Plex'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    const first = -Math.floor(S.words.length / 2);
-    for (let k = first - run.length * 2; k < first + run.length * 3; k++) {
-      const th = k * step; if (Math.abs(th) > 95 * D) continue;
-      const ch = run[((k - first) % run.length + run.length) % run.length]; if (ch === ' ') continue;
-      const p = cam(band(th, 0)); if (p[2] < .18) continue;
-      const s = scr(p), s2 = scr(cam(band(th + .01, 0)));
-      const ang = Math.atan2(s2[1] - s[1], s2[0] - s[0]);
-      const squash = Math.min(1, Math.hypot(s2[0] - s[0], s2[1] - s[1]) / (BAND.r * R * .01));
-      const lit = Math.max(0, dot(cam(rotZ([Math.sin(th), 0, Math.cos(th)], BAND.roll)), L));
-      const fade = Math.min(1, (p[2] - .18) / .25);
-      g.save(); g.translate(...s); g.rotate(ang); g.scale(squash, 1);
-      g.fillStyle = `rgba(14, 13, 12, ${(.5 + .45 * lit) * fade})`; g.fillText(ch, 0, .5); g.restore();
-    }
+    panel(7, 7, [2.6, 2.48, 2.32], [-1.4, 7, 1.8], [0, 0, 0]);   // the light
+    panel(12, 5, [.85, .85, .85], [0, 1.5, 9], [0, 0, 0]);       // in front
+    panel(10, 10, [.07, .06, .05], [0, -6, 0], [0, 0, 0]);       // the floor
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(env, .015).texture;
   }
 
-  let ready = document.fonts.load('500 17px Plex');
+  const steel = new THREE.MeshStandardMaterial({ color: 0xdcd8d1, metalness: 1, roughness: .3 });
+  const plate = new THREE.MeshStandardMaterial({ color: 0xc4c0b9, metalness: 1, roughness: .5, side: THREE.DoubleSide });
+  const letterSteel = new THREE.MeshStandardMaterial({ color: 0xf4f0e9, metalness: 1, roughness: .36 });
+  const stone = new THREE.MeshStandardMaterial({ color: 0x1c1b19, metalness: 0, roughness: .55, envMapIntensity: .3 });
+  const mesh = (geo, mat, parent) => {
+    const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+
+  // a closed cross-section, [r, h] pairs (r out from the axis, h along it), swept round `axis`
+  // from angle a0 to a1, starting at `u`: flat faces across the section, smooth along the sweep
+  function sweep(profile, axis, u, a0, a1, n) {
+    const A = new THREE.Vector3(...axis).normalize(), U = new THREE.Vector3(...u).normalize();
+    const V = new THREE.Vector3().crossVectors(A, U);
+    const cr = profile.reduce((s, p) => s + p[0], 0) / profile.length;
+    const ch = profile.reduce((s, p) => s + p[1], 0) / profile.length;
+    const pos = [], nor = [], idx = [];
+    const at = (a, r, h) => {
+      const c = Math.cos(a), s = Math.sin(a);
+      return [(U.x * c + V.x * s) * r + A.x * h, (U.y * c + V.y * s) * r + A.y * h, (U.z * c + V.z * s) * r + A.z * h];
+    };
+    for (let e = 0; e < profile.length; e++) {
+      const p = profile[e], p2 = profile[(e + 1) % profile.length];
+      let nr = p2[1] - p[1], nh = -(p2[0] - p[0]);
+      const l = Math.hypot(nr, nh); if (l < 1e-9) continue;
+      nr /= l; nh /= l;
+      if (nr * ((p[0] + p2[0]) / 2 - cr) + nh * ((p[1] + p2[1]) / 2 - ch) < 0) { nr = -nr; nh = -nh; }
+      const base = pos.length / 3;
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + (a1 - a0) * i / n;
+        pos.push(...at(a, p[0], p[1]), ...at(a, p2[0], p2[1]));
+        const nn = at(a, nr, nh); nor.push(...nn, ...nn);
+      }
+      // wind each quad so it faces its normal
+      const P = i => new THREE.Vector3(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]);
+      const f = new THREE.Vector3().crossVectors(P(base + 1).sub(P(base)), P(base + 2).sub(P(base)));
+      const flip = f.dot(new THREE.Vector3(nor[3 * base], nor[3 * base + 1], nor[3 * base + 2])) < 0;
+      for (let i = 0; i < n; i++) {
+        const k = base + 2 * i;
+        if (flip) idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+        else idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    return g;
+  }
+  // a strap's section on the sphere at latitude `lat`: `w` along the surface, STRAP.depth in
+  const strapAt = (lat, w) => {
+    const n = [Math.cos(lat), Math.sin(lat)], t = [-Math.sin(lat), Math.cos(lat)], d = STRAP.depth;
+    return [[n[0] - n[0] * d - t[0] * w / 2, n[1] - n[1] * d - t[1] * w / 2],
+            [n[0] - t[0] * w / 2, n[1] - t[1] * w / 2],
+            [n[0] + t[0] * w / 2, n[1] + t[1] * w / 2],
+            [n[0] - n[0] * d + t[0] * w / 2, n[1] - n[1] * d + t[1] * w / 2]];
+  };
+
+  // the globe, which turns
+  const globe = new THREE.Group();
+  scene.add(globe);
+  for (let k = 0; k < 24; k++) {          // the meridians, every 15°, pole ring to pole ring
+    const l = k * 15 * D, w = STRAP.width;
+    const sec = [[1 - STRAP.depth, -w / 2], [1, -w / 2], [1, w / 2], [1 - STRAP.depth, w / 2]];
+    mesh(sweep(sec, [Math.cos(l), 0, -Math.sin(l)], [Math.sin(l), 0, Math.cos(l)], -POLAR * D, POLAR * D, 120), steel, globe);
+  }
+  for (let lat = -60; lat <= 60; lat += 15) // the parallels
+    mesh(sweep(strapAt(lat * D, STRAP.width), [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 160), steel, globe);
+  for (const s of [1, -1]) {               // the rings at the poles, and the caps inside them
+    mesh(sweep(strapAt(s * POLAR * D, .034), [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 96), steel, globe);
+    const cap = new THREE.SphereGeometry(1.002, 64, 8, 0, 2 * Math.PI, 0, (90 - POLAR + .6) * D);
+    if (s < 0) cap.rotateX(Math.PI);
+    mesh(cap, plate, globe);
+  }
+  { // the land, steel plates on the straps: a sphere cut to the land's shape
+    const cv = document.createElement('canvas'); cv.width = 4096; cv.height = 2048;
+    const x = cv.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
+    x.fillStyle = '#fff'; x.beginPath();
+    for (const ring of DATA.land) ring.forEach(([lon, lat], i) => {
+      const px = (lon / 10 + 180) / 360 * cv.width, py = (90 - lat / 10) / 180 * cv.height;
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    });
+    x.fill('evenodd');
+    const mask = new THREE.CanvasTexture(cv);
+    mask.anisotropy = 8;
+    const m = plate.clone(); m.alphaMap = mask; m.alphaTest = .5;
+    mesh(new THREE.SphereGeometry(1.007, 256, 128), m, globe);
+  }
+  // the axle's ends: a finial at the north pole; at the south, a cup on the pedestal
+  mesh(new THREE.CylinderGeometry(.022, .022, .16, 24).translate(0, 1.04, 0), steel, globe);
+  mesh(new THREE.SphereGeometry(.04, 24, 12).translate(0, 1.12, 0), steel, globe);
+
+  // what holds still: the pedestal, the ring and its legs, the word, the plinth
+  mesh(sweep([[0, PLINTH.top], [.26, PLINTH.top], [.26, PLINTH.top + .035], [.085, PLINTH.top + .08],
+              [.06, -1.1], [.17, -1.03], [.17, -1.0], [0, -1.0]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 64), steel, scene);
+  mesh(sweep([[0, PLINTH.top], [PLINTH.r - .03, PLINTH.top], [PLINTH.r, PLINTH.top - .03],
+              [PLINTH.r, FLOOR], [0, FLOOR]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 160), stone, scene);
+  const railY = WORD.base;
+  mesh(sweep([[WORD.r - RAIL.w, railY - RAIL.t], [WORD.r + RAIL.w, railY - RAIL.t], [WORD.r + RAIL.w, railY],
+              [WORD.r - RAIL.w, railY]], [0, 1, 0], [0, 0, 1], 0, 2 * Math.PI, 200), steel, scene);
+  for (const a of [-112, 112, 180]) {
+    const len = railY - RAIL.t - PLINTH.top;
+    const leg = new THREE.CylinderGeometry(.02, .026, len, 20).translate(0, PLINTH.top + len / 2, 0);
+    mesh(leg.translate(WORD.r * Math.sin(a * D), 0, WORD.r * Math.cos(a * D)), steel, scene);
+  }
+  { // the word, its letters standing on the ring facing out, read from the front
+    const F = DATA.font, s = WORD.h / F.capHeight;
+    const letter = ch => {
+      const sp = new THREE.ShapePath();
+      let area = 0, best = 0, ccw = false, pts = [];
+      const close = () => {
+        let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], r = pts[(i + 1) % pts.length]; a += p[0] * r[1] - r[0] * p[1]; }
+        if (Math.abs(a) > best) { best = Math.abs(a); ccw = a > 0; } pts = [];
+      };
+      for (const [c, ...v] of F.glyphs[ch].cmds) {
+        if (c === 'M') { if (pts.length) close(); sp.moveTo(v[0], v[1]); pts.push(v); }
+        else if (c === 'L') { sp.lineTo(v[0], v[1]); pts.push(v); }
+        else if (c === 'Q') { sp.quadraticCurveTo(v[0], v[1], v[2], v[3]); pts.push([v[2], v[3]]); }
+        else if (c === 'C') { sp.bezierCurveTo(v[0], v[1], v[2], v[3], v[4], v[5]); pts.push([v[4], v[5]]); }
+        else if (c === 'Z' && pts.length) close();
+      }
+      const depth = WORD.depth / s, bevel = .007 / s;
+      const g = new THREE.ExtrudeGeometry(sp.toShapes(ccw), {
+        depth, curveSegments: 12, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+        bevelOffset: -bevel, bevelSegments: 2 });
+      g.translate(-F.glyphs[ch].advance / 2, 0, -depth / 2);
+      g.scale(s, s, s);
+      return g;
+    };
+    const word = DATA.word, widths = [...word].map(ch => F.glyphs[ch].advance * s);
+    const total = widths.reduce((a, b) => a + b, 0) + WORD.track * (word.length - 1);
+    let along = -total / 2;
+    [...word].forEach((ch, i) => {
+      const th = (along + widths[i] / 2) / WORD.r;
+      const m = mesh(letter(ch), letterSteel, scene);
+      m.position.set(WORD.r * Math.sin(th), WORD.base, WORD.r * Math.cos(th));
+      m.rotation.y = th;
+      along += widths[i] + WORD.track;
+    });
+  }
+  { // the floor, and a soft dark where the plinth meets it
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
+      new THREE.MeshStandardMaterial({ color: 0x141312, metalness: 0, roughness: .93, envMapIntensity: 0 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; floor.receiveShadow = true; scene.add(floor);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const x = cv.getContext('2d'), grd = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grd.addColorStop(0, 'rgba(0,0,0,.85)'); grd.addColorStop(.72, 'rgba(0,0,0,.6)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = grd; x.fillRect(0, 0, 256, 256);
+    const ao = new THREE.Mesh(new THREE.PlaneGeometry(PLINTH.r * 2.3, PLINTH.r * 2.3),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+    ao.rotation.x = -Math.PI / 2; ao.position.y = FLOOR + .002; scene.add(ao);
+  }
+
+  // the one light: from above, a little left and in front, warm
+  const light = new THREE.SpotLight(0xfff4e4, 3.2, 0, .25, .8, 0);
+  const aim = new THREE.Vector3(0, -.35, 0);
+  light.position.copy(TO_LIGHT).multiplyScalar(10).add(aim);
+  light.target.position.copy(aim);
+  light.castShadow = true;
+  light.shadow.mapSize.set(4096, 4096);
+  light.shadow.camera.near = 6; light.shadow.camera.far = 14;
+  light.shadow.bias = -.00015; light.shadow.normalBias = .006;
+  scene.add(light, light.target);
+
+  // the camera: a long lens, a little above, looking a little down
+  const camera = new THREE.PerspectiveCamera(22, S.W / S.H, .1, 100);
+  const LOOK = new THREE.Vector3(0, -.32, 0), EYE = 11 * D, DIST = 13.2;
+  camera.position.set(0, LOOK.y + DIST * Math.sin(EYE), DIST * Math.cos(EYE));
+  camera.lookAt(LOOK);
+
+  function draw(t) {
+    globe.rotation.y = (t / S.T) * 2 * Math.PI;
+    renderer.render(scene, camera);
+  }
+  window.FRAMES = Math.round(S.T * 30);  // the loop's frames, at 30 a second (render.mjs)
+  const ready = Promise.resolve();
   window.at = async (t) => { await ready; draw(t); };
-  ready.then(() => draw(+(q.get('t') || 0)));
+  draw(+(q.get('t') || 0));
 </script>
 </body>
 </html>

@@ -4,8 +4,8 @@
     (Light Life's tile, the lamp itself in a sky, is made by lamp.py.)
     python3 tools/tile-stage/make.py nbcu --out /some/folder   (somewhere else, to compare)
 
-Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent) into
-the project's image folder; Editorial Collection, its wide tile's two halves
+Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent; TypeLab's
+and Clack's 1440 x 2000, their loop_scale) into the project's image folder; Editorial Collection, its wide tile's two halves
 (editorial-stage-left.jpg, -right.jpg) and one loop for both (editorial-stage.mp4, 1440 x 1000).
 Needs Google Chrome, the node in ~/Documents/Portfolio/Ai projects/TypeLab/.tools (or NODE),
 TypeLab's tools/browser/cdp.mjs, and an ffmpeg with libx264 (FFMPEG, or
@@ -31,10 +31,12 @@ N = 180  # frames in a loop: 6 s at 30 fps (a tile's "frames" may make it longer
 # start: the loop's first frame, and the still (the moment that shows the work best);
 # crossfade: frames past N captured to fade into the first ones (Clack's print sinking back)
 TILES = {
-    "typelab": dict(capture=True, device="laptop", glow="255,246,232", start=0,
+    # loop_scale 2: its loop 1440 x 2000, not 720 x 1000, so the app's small type stays sharp on a
+    # tile (the user's ask, 2026-11-28: "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로 보여")
+    "typelab": dict(capture=True, device="desktop", glow="255,246,232", start=0, loop_scale=2,
                     out="assets/images/typelab/stage"),
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
-                  out="assets/images/clack/stage"),
+                  loop_scale=2, out="assets/images/clack/stage"),  # its screen sharp too, the same day
     # Light Life's is the lamp itself in a sky since 2026-11-28 (the user's asks): lamp.py
     # NBCUniversal's work is shown on request only (its page locked: README, Locked projects),
     # so its tile is a globe on the stage, not the work (globe.html), since 2026-11-28
@@ -89,7 +91,8 @@ def make(name, t, work, ff, out_dir):
         print("capturing, ", end="", flush=True)
         node(os.path.join(HERE, "capture.mjs"), name, frames)
         print("staging, ", end="", flush=True)
-        node(os.path.join(HERE, "render.mjs"), "screen", frames, staged, "1", t["glow"], t["device"])
+        node(os.path.join(HERE, "render.mjs"), "screen", frames, staged, str(t.get("loop_scale", 1)),
+             t["glow"], t["device"])
         node(os.path.join(HERE, "render.mjs"), "screen", frames, still, "2", t["glow"], t["device"],
              str(start))
     else:

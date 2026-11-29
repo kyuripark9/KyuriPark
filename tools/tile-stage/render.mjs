@@ -3,7 +3,7 @@
    node render.mjs print  SETUP      OUT_DIR SCALE [only]               (print.html, 180 frames)
    node render.mjs book   SETUP      OUT_DIR SCALE [only]               (book.html, the same)
    node render.mjs globe  SETUP      OUT_DIR SCALE [only]               (globe.html, its FRAMES: 720)
-   SCALE 1 for the loop's frames (720 x 1000, a wide tile's 1440 x 1000), 2 for the still.
+   SCALE 1 for the loop's frames (720 x 1000, a wide tile's 1440 x 1000; TypeLab's, 2), 2 for the still.
    [only]: a comma list of frame numbers. Frames out as JPEGs (quality 95); the still, a PNG. */
 import { writeFileSync, readdirSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -13,7 +13,10 @@ import { openTab } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLa
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [mode, src, out, scale, ...rest] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const still = +scale > 1;
+// the still (make.py asks for it by its frame number): a PNG; the loop's frames, JPEGs, at either
+// scale (TypeLab's loop is made at 2: its app's small type, blurred when a 720-wide loop is
+// stretched over a tile, the user's ask, 2026-11-28)
+const still = !!(mode === 'screen' ? rest[2] : rest[0]);
 const shoot = async (p, n) => {
   const r = await p.send('Page.captureScreenshot', still ? { format: 'png' } : { format: 'jpeg', quality: 95 });
   writeFileSync(`${out}/${String(n).padStart(4, '0')}.${still ? 'png' : 'jpg'}`, Buffer.from(r.result.data, 'base64'));

@@ -2939,6 +2939,14 @@ mark.placeholder {
   --tile-paper: 0.35;
 }
 
+/* No grade, for a lit screen that the paper and its grain dimmed and clouded ("grade": "clean";
+   since 2026-11-28, the user's ask, of TypeLab's: "여전히 화면이 침침하고 그리드가 시야를
+   방해하는 것으로 보여"): its own colors, clear. */
+:is(.work-media, .collection-opener)[data-grade="clean"] {
+  --tile-filter: none;
+  --tile-paper: 0;
+}
+
 .work-media :is(img, video) {
   filter: var(--tile-filter);
 }

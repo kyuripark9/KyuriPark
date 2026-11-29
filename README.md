@@ -741,7 +741,9 @@ and the paper's grain laid on them once more, so the five sit in one light, as p
 sheet. `none` and `0` turn it off. An item with `"grade": "light"` takes it lighter (a lighter
 touch of the filter, a third of the paper and its grain), on its tile and its page's opener:
 Editorial Collection's book, since 2026-11-28 (the user's ask: "책에 그레인 효과와 어두운 필터를
-줄여줘").
+줄여줘"). An item with `"grade": "clean"` takes none (no filter, no paper or grain): TypeLab's and
+Clack's lit screens, since 2026-11-28 (the user's ask: "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로
+보여").
 
 Hovered or focused, a tile pulls back from its detail to the whole work. `TILE_REST` in
 `build.py` turns it round (`"life"`: the life image at rest, the detail on hover), for once every

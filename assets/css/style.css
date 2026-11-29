@@ -342,7 +342,7 @@
     var(--color-rule) 15px 18px, transparent 18px 21px);
 
   --fade: 200ms ease;           /* colors, the lightbox, the brackets on Work's filters */
-  --grow: 250ms ease;           /* Work's and Archive's images growing on hover, Work's videos
+  --grow: 250ms ease;           /* Work's (and Editorial Collection's) images growing on hover, Work's videos
                                    fading in over them */
   --pull: 700ms cubic-bezier(0.22, 1, 0.36, 1);  /* a Work tile pulling back from its detail to
                                    the whole work, on hover (quick, then a long settle) */
@@ -853,8 +853,7 @@ mark.placeholder {
                     window, Base)
      tracing paper  --vellum: the paper's color, part see-through, frosted (backdrop blur):
                     what's under it shows soft. The header (a strip), the opening (a sheet over
-                    the work that lifts), the lightbox, Work's and Archive's tiles not hovered
-                    while one is (--vellum-thin)
+                    the work that lifts), the lightbox, and --vellum-thin for thinner sheets
      prints         --print: an image as a copy prints it on the paper, in grays, a little
                     flat and soft, multiplied in, in its own colors when hovered: none now
                     (Work's tiles on 2026-11-24, in their own colors since 2026-11-25);
@@ -2832,7 +2831,7 @@ mark.placeholder {
 }
 
 /* Work's and Archive's images are cropped to fill their frame (Archive's since 2026-11-13; the
-   lightbox shows them whole) and grow on hover (below). */
+   lightbox shows them whole); Work's and Editorial Collection's grow on hover (below). */
 :is(.work-media, .archive-media) :is(img, video) {
   display: block;
   width: 100%;
@@ -2853,9 +2852,11 @@ mark.placeholder {
   opacity: 1;
 }
 
-/* Hovered, the image grows a little inside its frame. */
+/* Hovered, the image grows a little inside its frame: on Work and on Editorial Collection's
+   page. Archive's images stay still since 2026-11-29 (the user's ask, with the blur over the
+   others gone the same day). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.work-card, .archive-tile):hover :is(img, video) {
+  :is(.work-card, .is-collection .archive-tile):hover :is(img, video) {
     transform: scale(1.03);
   }
 }
@@ -3000,29 +3001,10 @@ mark.placeholder {
   }
 }
 
-/* Tracing paper over the rest (since 2026-11-23, the user's moodboard): while a tile is hovered,
-   the other tiles' images go under a thin sheet of vellum (--vellum-thin), soft and pale, as seen
-   through tracing paper, and the one hovered stays sharp, as a print laid on top. Only with a
-   mouse; the sheets come and go over --grow (at once with reduced motion). Archive only since
-   2026-11-28: Work's other tiles stay sharp while one is hovered (the user's ask). */
-.archive-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--vellum-thin);
-  -webkit-backdrop-filter: blur(var(--vellum-thin-blur));
-  backdrop-filter: blur(var(--vellum-thin-blur));
-  opacity: 0;
-  transition: opacity var(--grow);
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .archive-grid:not(.is-collection):has(> li:hover) > li:not(:hover) .archive-media::after,
-  .plan-bays:has(.plan-items > li:hover) .plan-items > li:not(:hover) .archive-media::after {
-    opacity: 1;
-  }
-}
+/* No tracing paper over the rest: while a tile is hovered, the other tiles' images stay sharp.
+   From 2026-11-23 (the user's moodboard) they went under a thin blurred sheet of vellum
+   (--vellum-thin); off on Work since 2026-11-28 and on Archive since 2026-11-29 (the user's
+   asks). */
 
 /* Work's and Archive's grid lines solid black hairlines, 1px in the text color, with no + marks
    (since 2026-11-26, the user's asks, after gougoucore.com/13/: "thicker and sharper", Archive's
@@ -3593,12 +3575,6 @@ mark.placeholder {
   }
 }
 
-/* The other images go under tracing paper while one is hovered, as on Work. */
-@media (hover: hover) {
-  .sheet-items:has(> li:hover) > li:not(:hover) .archive-media::after {
-    opacity: 1;
-  }
-}
 
 /* Archive as one sequence (since 2026-11-24, ARCHIVE_SEQUENCE in build.py, the user's ask, from
    an architecture student's masterplan sequence on their Pinterest: one axis down the sheet,
@@ -4085,21 +4061,11 @@ mark.placeholder {
   }
 }
 
-/* Hovered, an image comes in its own colors, grows a little in its frame, and the others go
-   under tracing paper, as on Work. */
+/* Hovered, an image comes in its own colors; it doesn't grow and the others stay sharp (since
+   2026-11-29). */
 @media (hover: hover) {
   .seq-figure:hover img {
     filter: none;
-  }
-
-  .sequence:has(.seq-figure:hover) .seq-figure:not(:hover) .archive-media::after {
-    opacity: 1;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .seq-figure:hover img {
-    transform: scale(1.03);
   }
 }
 
@@ -4118,7 +4084,7 @@ mark.placeholder {
    The thread is drawn under the images. The images are in their own colors, laid on the paper
    (since 2026-11-25, the user's ask, as Work's: in grays multiplied into the paper before, so
    the thread, the grain and each other showed through, which left the page one washed-out
-   tone); hovered, one comes over the others and the others go under tracing paper, as on Work.
+   tone); hovered, one comes over the others, which stay sharp.
    No sentence over it since 2026-11-24 (the user's ask: the images say it), so it starts right
    under the header's line; with one (archive.statement in site.json), an ink line between. */
 .atlas {
@@ -4234,21 +4200,11 @@ mark.placeholder {
   }
 }
 
-/* Hovered, an image comes over the others, grows a little in its frame, and the others go
-   under tracing paper, as on Work. */
+/* Hovered, an image comes over the others; it doesn't grow and the others stay sharp (since
+   2026-11-29). */
 @media (hover: hover) {
   .map-fig:hover {
     z-index: 2;
-  }
-
-  .map:has(.map-fig:hover) .map-fig:not(:hover) .archive-media::after {
-    opacity: 1;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .map-fig:hover img {
-    transform: scale(1.03);
   }
 }
 

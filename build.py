@@ -282,6 +282,11 @@ ARCHIVE_FILE_ORDER = True
 # CYCLE_MAX images a cell (style.css has a rule per count).
 CYCLE_SECONDS = 1  # as 014's GIF had (2026-11-26, the user's ask)
 CYCLE_MAX = 4
+# Off since 2026-11-29 (the user's ask: "archive 페이지에 gif 처럼 여러 이미지가 번갈아 나오는 것을
+# 없애줘", then their pick: every image in its own cell): each image in archive.json gets a cell
+# of its own, in the file's order, and "cycle" there is still checked but not used. True: the
+# images of a "cycle" take turns in their cell again.
+ARCHIVE_CYCLE = False
 # About's scales (since 2026-11-22, the user's ask: About carrying the drawing system and their
 # story): under the paragraph, site.json's "scales" as a title block, a cell each, A to D, its
 # bubble and name, the field it comes from and a line of the user's own account, and a link to
@@ -3298,7 +3303,9 @@ class Builder:
         items = (list(self.archive) if ARCHIVE_FILE_ORDER
                  else [item for item, _ in self.archive_in_groups(leads_first=True)])
         by_id = {str(item["id"]): item for item in items}
-        turns = {c for item in items for c in item.get("cycle") or ()}
+        def cycle(item):
+            return (item.get("cycle") or ()) if ARCHIVE_CYCLE else ()
+        turns = {c for item in items for c in cycle(item)}
         items = [item for item in items if str(item["id"]) not in turns]
         sizes = []
         for item in items:
@@ -3315,7 +3322,7 @@ class Builder:
         cells = [self.grid_cell(item, n + 1, (p_wide[n], d_wide[n]), (p_ends[n], d_ends[n]),
                                 (p_cell[n], d_cell[n]),
                                 "eager" if n < ARCHIVE_GRID_COLS[-1] else "lazy",
-                                [by_id[c] for c in item.get("cycle") or ()])
+                                [by_id[c] for c in cycle(item)])
                  for n, item in enumerate(items)]
         rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
                                                            ("desktop", d_rest)) if k)

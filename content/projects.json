@@ -33,8 +33,10 @@
     "hero": {
       "type": "video",
       "src": "demo.mp4",
+      "autoplay": true,
+      "start": "demo-start.jpg",
       "poster": "demo-cover.jpg",
-      "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop",
+      "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop",
       "caption": "I couldn't find the font in my head, so I built a tool to make it. In the video, I make one font, from picking a starting style to installing it on my laptop."
     },
     "blocks": [

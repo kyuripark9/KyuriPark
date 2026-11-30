@@ -207,6 +207,13 @@ and so does a `row`.
 
 - `"loop": true` plays the video muted on repeat while it's on screen, like a GIF.
   Visitors with reduced motion turned on get a normal player instead.
+- `"autoplay": true` plays it muted, with its controls, as it comes on screen (it starts
+  loading with the page), from its end back to its start again (since 2026-11-30), pausing while
+  scrolled away (TypeLab's video, since 2026-11-29, the user's asks). `"start"` is its own first
+  frame, shown until it plays so nothing jumps; the `poster` comes back for visitors with reduced
+  motion or where the browser won't autoplay.
+  Write such a video with its index first (MP4 "faststart") so it starts from its first bytes:
+  `tools/typelab-figures/video.mjs` does, for TypeLab's.
 - `embed` accepts YouTube or Vimeo links.
 - **Impact numbers** count up when they scroll into view. Use only real, verifiable numbers.
   A `value` that isn't a plain number (empty, `[PLACEHOLDER]`, "TBD") is left out, and if no numbers

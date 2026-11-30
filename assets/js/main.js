@@ -362,6 +362,27 @@
     });
   }
 
+  // Videos marked "autoplay" (TypeLab's page video since 2026-11-29) play muted, with their
+  // controls, as they come on screen, from the end back to the start again (since 2026-11-30),
+  // and pause when scrolled away (going on when they come back, unless paused by hand). Until
+  // then they show their own first frame; with reduced motion, or where the browser won't play
+  // them by itself, their poster instead, for a click.
+  // (Here, before the motion below that reduced motion skips, so that its poster comes back.)
+  document.querySelectorAll("video[data-autoplay]").forEach((video) => {
+    const still = () => { if (video.dataset.still) video.poster = video.dataset.still; };
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) { still(); return; }
+    video.muted = true;
+    let resume = true;
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (resume) video.play().catch((e) => { if (e.name === "NotAllowedError") still(); });
+      } else if (video.played.length) {
+        resume = !video.paused;
+        video.pause();
+      }
+    }, { threshold: 0.25 }).observe(video);
+  });
+
   if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
 
   // Project pages (a row's image too, since 2026-11-26), and Archive's images (since 2026-11-24, its sequence's stations or its map's

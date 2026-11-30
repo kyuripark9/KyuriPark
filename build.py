@@ -1634,12 +1634,23 @@ class Builder:
         if not exists(rel):
             return self.img(rel, f"{alt} (placeholder)", "wide", title, loading)
         w, h = media_size(rel) or PLACEHOLDER_SIZES["wide"]
+        autoplay = b.get("autoplay") and not b.get("loop")
         attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"',
-                 f'aria-label="{esc(alt)}"', "playsinline", "controls", 'preload="metadata"']
-        if b.get("poster"):
-            poster = media_path(b["poster"], folder)
-            if exists(poster):
-                attrs.append(f'poster="{url_for(poster)}"')
+                 f'aria-label="{esc(alt)}"', "playsinline", "controls",
+                 'preload="auto"' if autoplay else 'preload="metadata"']
+        poster = media_path(b["poster"], folder) if b.get("poster") else None
+        start = media_path(b["start"], folder) if autoplay and b.get("start") else None
+        if start and exists(start):
+            # an autoplaying video shows its own first frame until it plays, so nothing jumps as it
+            # starts; main.js puts the poster back where it won't play (reduced motion, blocked)
+            attrs.append(f'poster="{url_for(start)}"')
+            if poster and exists(poster):
+                attrs.append(f'data-still="{url_for(poster)}"')
+        elif poster and exists(poster):
+            attrs.append(f'poster="{url_for(poster)}"')
+        if autoplay:
+            # main.js plays it muted, on repeat, while on screen (unless reduced motion is on)
+            attrs += ["muted", "loop", "data-autoplay"]
         if b.get("loop"):
             # main.js autoplays these while on screen (unless reduced motion is on)
             attrs += ["muted", "loop", "data-loop"]

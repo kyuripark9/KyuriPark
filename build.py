@@ -481,6 +481,22 @@ def archive_first_screen(n):
     return set(range(min(n, max(ARCHIVE_COLUMNS))))
 
 
+def cell_sizes(wide, cols, size=None, cell=None, fit=None):
+    """An Archive-style grid cell's image sizes attribute: its share of the window on phones
+    and from 768px, two columns' worth where it's wide. With the image's size and its row's
+    shape (cell, a column's width over its height, on phones and from 768px), an image wider
+    than its cell's shape, cropped to fill it (not "fit": "contain"), shows that much wider than
+    the cell, its height filling the cell's, and the sizes says so: told only the cell's width,
+    the browser took the 800px smaller copy, too low for the cell's height, and enlarged it
+    blurred (2026-11-30, the user's ask: Archive 007, a wide photo in a tall cell)."""
+    grow = (1, 1)
+    if size and cell and fit != "contain":
+        grow = tuple(max(1, size[0] / size[1] / (c * (2 if w else 1)))
+                     for w, c in zip(wide, cell))
+    phone, desktop = ((2 if w else 1) * 100 / c * g for w, c, g in zip(wide, cols, grow))
+    return f"(min-width: 768px) {desktop:.0f}vw, {phone:.0f}vw"
+
+
 def need(obj, key, where):
     if not isinstance(obj, dict) or obj.get(key) in (None, ""):
         raise BuildError(f'{where}: "{key}" is missing.')
@@ -3461,7 +3477,10 @@ class Builder:
         loops do (main.js), the image alone with reduced motion; the lightbox plays it large."""
         rel = media_path(item["src"], ARCHIVE_FOLDER)
         alt, title = item.get("alt") or "", f"Archive {item['id']}"
-        sizes = (f"(min-width: 768px) {67 if wide[1] else 33}vw, {100 if wide[0] else 50}vw")
+        def sizes_of(it, it_rel):
+            return cell_sizes(wide, ARCHIVE_GRID_COLS, exists(it_rel) and media_size(it_rel),
+                              cell, it.get("fit"))
+        sizes = sizes_of(item, rel)
         thumb = self.tile_image(rel, "archive", title, loading, alt=alt, sizes=sizes)
         large = ""
         if thumb:
@@ -3477,7 +3496,8 @@ class Builder:
             for other in others:
                 o_rel = media_path(other["src"], ARCHIVE_FOLDER)
                 o_img = self.tile_image(o_rel, "archive", f"Archive {other['id']}", "lazy",
-                                        alt=other.get("alt") or "", sizes=sizes)
+                                        alt=other.get("alt") or "",
+                                        sizes=sizes_of(other, o_rel))
                 if o_img:
                     look = (f'--fit: {esc(other.get("fit") or "cover")}; '
                             f'--focus: {esc(other.get("focus") or "50% 50%")}; '
@@ -3757,8 +3777,9 @@ class Builder:
         cells = []
         for n, (g, rel) in enumerate(zip(gallery, rels)):
             alt, caption = g.get("alt"), inline(g.get("caption") or title)
-            sizes = (f"(min-width: 768px) {67 if d_wide[n] else 33}vw, "
-                     f"{100 if p_wide[n] else 50}vw")
+            sizes = cell_sizes((p_wide[n], d_wide[n]), ARCHIVE_GRID_COLS,
+                               exists(rel) and media_size(rel), (p_cell[n], d_cell[n]),
+                               g.get("fit"))
             thumb = self.tile_image(rel, "piece", title,
                                     "eager" if n < ARCHIVE_GRID_COLS[-1] else "lazy",
                                     alt=alt, sizes=sizes)

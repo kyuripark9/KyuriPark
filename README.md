@@ -737,12 +737,33 @@ images, set in `projects.json`:
   tile of a banner hung on a stone wall: "포스터들로 ... 같은 배경 위에 포스터 여러개가
   번갈아가며 나오게"; the wall worn, stained concrete for that afternoon, the whole frame graded
   as a phone's photo, the user's ask: "좀 더 직접 찍은 것 같이 자연스럽고 빈티지한 배경으로";
-  since that evening a scanned gray stone wall lit by its own relief, the user's ask: "좀더
-  realistic한 회색 돌벽으로", the phone-photo grade kept): a poster hung from two black binder clips
-  on strings, swapped for the next every 1.2 s like a GIF's frames, all five in the loop, each
-  hung a little differently (one tile, the wall's middle half, since that night, when the tile
-  became one cell; a poster in each half of the wide tile before); its five posters from their print files, two of them (ZINO
-  VATNAYA, the dark Just Jerk) not among the works on its page; the wall a CC0 photo, no credit
+  that evening a scanned gray stone wall lit by its own relief, the user's ask: "좀더
+  realistic한 회색 돌벽으로"; since later that night raw cast concrete in sunlight, a window's
+  mullion shadow slanting across it, the user's ask with a photo of a poster on such a wall:
+  "이런 느낌의 배경으로", the phone-photo grade kept; since 2026-11-29 one panel of that concrete,
+  no joints, the shadow of the window's edge over the top right corner, the user's ask: "배경을
+  좀 더 깔끔한 느낌으로. 그리고 포스터가 화면에 좀더 꽉 차게. 대비감 있게"; its surface as it
+  is and its light softer and natural later that morning, the user's ask: "지금은 너무
+  뽀샤시해. 배경을 덜 매끈하게 해주고, 빛이 더 자연스럽게 연출. 사실적으로"; then every
+  setting halfway between the night before's and that morning's, the user's ask: "모든 변화에
+  있어서 처음과 지금의 중간정도로 바꿔줘"; since then the night before's wall, shadow, light and
+  photo again, the poster 62.5% of the tile's width and crisp, in its own colors, the user's ask:
+  "벽, 그림자, 빛과 사진 느낌을 다시 어젯밤 거친 콘크리트로 바꿔줘, 포스터도 빛이 번지는 느낌
+  없이 선명하[게]"; then the poster 66%, the light strong and the shade deep and sharp, the
+  user's ask: "포스터의 크기를 아주 조금만 더 키워주고, 전체적으로 빛/그림자 환경이 더 선명하고
+  강렬하고 대비감 있었으면 좋겠어"; since then a plain gray wall in soft window light, warm
+  since the user's asks: "따뜻한 색감을 조금 다시 놓어줘", "배경을 좀 더 따듯하게" (cool for an hour before), its tie hole's swirl, a void and its big pores covered since the user's ask: "벽 위에 이런 큰 구멍들과 무늬들이 어색해. 줄여줘", the photo crisp, the user's ask, with a photo of a poster on such a wall: "이 예시처럼 좀 더
+  선명하고 자연스러운 느낌으로, 배경과 빛 설정 등을 수정"): a poster pasted flat (hung from binder
+  clips on strings until then), its shadow on the wall down and left, a little deeper at its
+  lifted corners, so it reads as paper (since later on 2026-11-29, the user's ask: "포스터와 벽
+  사이의 그림자가 더 잘보이게. 지금은 포스터가 붙어있는 종이라는 느낌이 잘 안나"; a faint hairline before;
+  then lighter and tighter, little gradient in it: "그림자 그라데이션을 줄여줘. 그리고 지금보다 덜 보이게"), swapped for the next every 1.2 s like a GIF's frames, all three
+  in the loop (3.6 s), each put up a little differently (one tile since that night, when the tile
+  became one cell, the poster 62.5% of its width since 2026-11-29, 47% before, 78% that morning; a poster in each
+  half of the wide tile before); its three posters from their print files, Regine Schumann's, the
+  festival's 節度 and yellow one, all among the works on its page (since 2026-11-29, the user's
+  ask: "포스터는 이 세개만 번갈아가며 보여줘"; five before, with ZINO VATNAYA's and the
+  festival's dark one, which are not); the wall a CC0 photo, no credit
   needed; made by `tools/tile-stage/posters.py`. Each tile's
   `"detail"` is its still, `stage.jpg` (1440 × 2000, no zoom; Editorial Collection's is
   `editorial-posters.jpg`, as `"src"`), and its `"motion"`
@@ -758,9 +779,10 @@ and the paper's grain laid on them once more, so the five sit in one light, as p
 sheet. `none` and `0` turn it off. An item with `"grade": "light"` takes it lighter (a lighter
 touch of the filter, a third of the paper and its grain), on its tile and its page's opener:
 Editorial Collection's book, since 2026-11-28 (the user's ask: "책에 그레인 효과와 어두운 필터를
-줄여줘"). An item with `"grade": "clean"` takes none (no filter, no paper or grain): TypeLab's and
+줄여줘"), until its posters took the tile. An item with `"grade": "clean"` takes none (no filter, no paper or grain): TypeLab's and
 Clack's lit screens, since 2026-11-28 (the user's ask: "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로
-보여").
+보여"); Editorial Collection's posters on their wall, since 2026-11-29 (the user's ask: "대비감
+있게").
 
 Hovered or focused, a tile pulls back from its detail to the whole work. `TILE_REST` in
 `build.py` turns it round (`"life"`: the life image at rest, the detail on hover), for once every

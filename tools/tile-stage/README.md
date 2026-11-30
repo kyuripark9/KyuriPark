@@ -72,24 +72,50 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   scipy.
 - **Editorial Collection, its posters on a wall** (`posters.py`; since 2026-11-28, the user's
   ask, with a gougoucore.com tile of a banner hung on an old stone wall: "포스터들로 ... 같은
-  배경 위에 포스터 여러개가 번갈아가며 나오게"): on an old stone wall a poster hangs from two
-  black binder clips on strings, as the user's own mockup in Archive (019) hangs theirs; every
-  1.2 s it is swapped for the next, cut like a GIF's frames, all five in the loop (one tile, the
-  wall's middle half, since that night, the user's ask: "Editorial collection 이 지금은 두칸을
-  차지하고 있는데, 한칸으로 줄여줘"; before, the wide tile, the whole wall, a poster in each half,
-  the halves taking turns), each poster hung a little differently (a little moved and turned, its top sagging
-  more or less between the clips, its paper waving a little). The posters are their print files
-  (`Portfolio/Sejong/poster`, or `POSTER_DIR`). The wall (since that evening, the user's ask:
-  "좀더 realistic한 회색 돌벽으로"; worn beige concrete for the afternoon, "좀 더 직접 찍은 것
-  같이 자연스럽고 빈티지한 배경으로"; a flat photo of a stone wall before), `editorial-wall.jpg`,
-  is Poly Haven's "Rock Wall 08" by Amal Kumar, CC0 (no credit needed), a scan of a real wall of
-  weathered stones in rough courses, 1.8 m of it across: `posters.py --bake DIR` (DIR holding
-  its 4k diffuse, normal (OpenGL) and AO maps from polyhaven.com/a/rock_wall_08) grays its
-  colors and lights each stone by its own relief from a soft daylight from the upper left, its
-  joints dark. Then the whole frame, posters and all, is graded as one phone photo (kept from the
-  afternoon's ask: an uneven light falling off to the corners, a little warm, flat, a touch soft,
-  the sensor's noise new each shot). Like Light Life's, not on
-  the black stage. Needs numpy, Pillow, and scipy.
+  배경 위에 포스터 여러개가 번갈아가며 나오게"): a poster pasted flat on a raw concrete wall
+  in sunlight, 66% of the tile's width (since later on 2026-11-29, the user's ask: "포스터의
+  크기를 아주 조금만 더 키워주고"; 62.5% before, the user's ask, of everything: "처음과 지금의
+  중간정도로"; 47% the night before, 78% that morning, the user's ask:
+  "배경을 좀 더 깔끔한 느낌으로. 그리고 포스터가 화면에 좀더 꽉 차게. 대비감 있게"); every 1.2 s it is swapped for the next, cut like a GIF's frames, all three in the
+  loop (3.6 s; since 2026-11-29, the user's ask, with the tile showing each: "포스터는 이
+  세개만 번갈아가며 보여줘"; five over 6 s before), each put up a little differently (a little moved and turned, its paper lying a little
+  unevenly). One tile since that night (the user's ask: "Editorial collection 이 지금은 두칸을
+  차지하고 있는데, 한칸으로 줄여줘"; before, the wide tile, a poster in each half, the halves
+  taking turns). The posters are their print files (`Portfolio/Sejong/poster`, or `POSTER_DIR`).
+  The wall (since later that night, the user's ask, with a photo of a poster on a raw concrete
+  wall in sun: "이런 느낌의 배경으로"; that afternoon worn beige concrete, "좀 더 직접 찍은 것
+  같이 자연스럽고 빈티지한 배경으로", then a scanned gray stone wall, "좀더 realistic한 회색
+  돌벽으로", the posters hung from binder clips on strings), `editorial-wall.jpg`, is Poly
+  Haven's "Concrete" by Rob Tuytel, CC0 (no credit needed), a scan of a real cast concrete wall:
+  `posters.py --bake DIR` (DIR holding its 4k diffuse, normal (OpenGL) and AO maps from
+  polyhaven.com/a/concrete) cuts 1.4 m of it (a form joint near the left), covers the tie
+  hole's round swirl under the poster and a void by its left edge with the wall's own surface
+  from beside them (`PATCHES`), fills its big pores, the fine ones left, the joints kept (since
+  later on 2026-11-29, the user's ask: "벽 위에 이런 큰 구멍들과 무늬들이 어색해. 줄여줘"), makes it a warm gray (the user's asks, later that day: "따뜻한 색감을
+  조금 다시 놓어줘", then "배경을 좀 더 따듯하게"; cool for an hour before), its stains and bands as they are, and lights it
+  with soft daylight through a window, a hint warm, a mullion's wide, soft shade slanting down its right, right of
+  the poster (`sun_mask`, moved right by `SHIFT` as the poster grew, so none falls on it), the
+  light fading toward the lower right, its pits dark, its relief faint (since later on
+  2026-11-29, the user's ask, with a photo of a poster on such a wall,
+  pinterest.com/pin/616500636530585467: "이 예시처럼 좀 더 선명하고 자연스러운 느낌으로, 배경과
+  빛 설정 등을 수정"; a warm sun from the upper right before). As on 2026-11-28 night again since 2026-11-29
+  (the user's ask: "벽, 그림자, 빛과 사진 느낌을 다시 어젯밤 거친 콘크리트로 바꿔줘"; that day
+  for two hours a smoother, cleaner panel of the scan, the shadow over the top right corner, then
+  every setting halfway: "배경을 좀 더 깔끔한 느낌으로 ... 대비감 있게", "지금은 너무
+  뽀샤시해 ... 사실적으로", "처음과 지금의 중간정도로"). For an hour that day the light strong and
+  sharp (the user's ask: "전체적으로 빛/그림자 환경이 더 선명하고 강렬하고 대비감
+  있었으면 좋겠어"): a strong warm sun, deep, sharp shade. The poster takes the same light. It reads
+  as paper pasted on the wall (since later on 2026-11-29, the user's ask: "포스터와 벽 사이의
+  그림자가 더 잘보이게. 지금은 포스터가 붙어있는 종이라는 느낌이 잘 안나"; a faint hairline
+  shadow before; then lighter and tighter, little gradient in it, the user's ask: "그림자
+  그라데이션을 줄여줘. 그리고 지금보다 덜 보이게"): its edges a hair off the wall, its corners a
+  little more, so it throws a shadow down and left, a dark line where it meets the wall and a
+  narrow one under the lifted edge, a little deeper at the corners; its lit edges catch the light. Then the wall is graded as a good phone takes it today
+  (crisp, its tones as they are, a little sharpened, a fine noise new each shot; flat and soft,
+  then an S curve, before);
+  the poster stays crisp, in its own colors and blacks, only a faint noise (since 2026-11-29, the
+  user's ask: "포스터도 빛이 번지는 느낌 없이 선명하[게]"), and the loop is the still's full
+  size, 1440 × 2000, so it stays sharp on a 2x screen. On the site it takes no grade (`"grade": "clean"`), so its contrast stays. Like Light Life's, not on the black stage. Needs numpy, Pillow, and scipy.
 
 - **Palette's cell on Archive, its walkthrough on a phone** (`phone.py`; since 2026-11-29, the
   user's ask, with the cell of its phone among tubes in a sky, 010, and TypeLab's tile: "이 gif
@@ -116,7 +142,7 @@ python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to
 
 Each tile gets `stage.jpg` (the still, 1440 × 2000) and `stage.mp4` (the loop: 6 s, 30 fps,
 720 × 1000, silent, seamless, opening on the still; TypeLab's and Clack's 1440 × 2000, so their
-screens stay sharp) in its project's image folder; Editorial
+screens stay sharp, and Editorial Collection's, 3.6 s, so its posters do) in its project's image folder; Editorial
 Collection, `pieces/editorial-posters.jpg` and `.mp4` (the wide tile's `editorial-stage-left.jpg`,
 `-right.jpg` and `.mp4` before, kept, unused). `content/projects.json` points
 each tile's `"detail"` at the still and its `"motion"` at the loop.
@@ -127,7 +153,7 @@ each tile's `"detail"` at the still and its `"motion"` at the loop.
 | Light Life | the lamp itself, its 2024 render, in an overcast sky (`lamp.py`, not on the stage) | lit; its light out; the head turned up and set down; the base's flash; its gold coming in, the shadow under it moving with it |
 | Clack | Clack's own page (`Ai projects/Keyboard/index.html`) on a laptop | one stroke over Cyanotype, the print sinking back |
 | NBCUniversal | a steel globe, its land in plates, steel letters, UNIVERSAL, bolted round its equator, on a plinth, seen from low, printed as an old warm silver print (`globe.html`; the work is shown on request: README, Locked projects) | a whole turn in the 24 s loop (a quarter turn in 6 s), the word, twice, on opposite sides, carried round with it, one facing front at the start and the other 12 s on, the lattice's shadows turning on the floor |
-| Editorial Collection | its posters on an old gray stone wall, as if photographed with a phone (`posters.py`, not on the stage): Regine Schumann's and ZINO VATNAYA's for MMCA Seoul 2020, and the Just Jerk dance festival's three (節度, yellow, dark), one at a time (since 2026-11-28 night, the tile one cell; before, one in each half of the wide tile) | swapped for the next every 1.2 s: Regine Schumann, 節度, yellow Just Jerk, ZINO VATNAYA, dark Just Jerk (`SCHEDULE` in `posters.py`; the two blue ones never one after the other) |
+| Editorial Collection | its posters pasted on a raw concrete wall in sunlight, crisp, as if photographed with a phone (`posters.py`, not on the stage): Regine Schumann's for MMCA Seoul 2020, and the Just Jerk dance festival's 節度 and yellow one, one at a time (since 2026-11-28 night, the tile one cell; before, one in each half of the wide tile; since 2026-11-29 these three only, the user's ask: "포스터는 이 세개만 번갈아가며 보여줘"; ZINO VATNAYA's and the festival's dark one too before) | swapped for the next every 1.2 s: Regine Schumann, 節度, yellow Just Jerk (`SCHEDULE` in `posters.py`), a 3.6 s loop |
 | Editorial Collection, until 2026-11-28 | the WAVE LENGTH font book open (`Portfolio/Sejong/book/RGB font book`), a letter a spread: drawn on its grid on the left, set on the right | a spread a second, each a new copy, from all through the book (A, the whole alphabet near the back, Grid A's opener near the front, T, the magenta spread after the cover, M), so the pages under the open ones lie thick on one side, then the other, the thicker side higher with its edges fanned wider; the spine sunk deeper or shallower, the book turned, moved, nearer or further (since 2026-11-28, the user's ask: A to F alone lay the same way every time); a slim book, as it is (80 pages, its stacks, their edges, the spine and the shadow under it shallow; less grain, less darkening toward its foot: the user's asks, the same day); a soft shade into the spine, no bands (no P, V, W or X: the book's labels under them are a letter off) |
 
 What goes on the stage, and when the loop starts (its still), is set in `make.py` (TILES),

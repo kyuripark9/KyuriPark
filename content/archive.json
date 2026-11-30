@@ -11,8 +11,8 @@
   { "id": "003", "lead": true, "src": "003.webp", "scale": "space", "caption": "", "date": "", "alt": "A wooden model of a small open pavilion, with a figure for scale", "cycle": ["024"] },
   { "id": "024", "src": "024.jpg", "scale": "space", "caption": "", "date": "", "alt": "The wooden pavilion model on a stool, in front of its drawings pinned to a wall" },
   { "id": "004", "wide": true, "src": "004.webp", "scale": "space", "caption": "", "date": "", "alt": "Two wooden models of stepped landscapes on a slatted bench" },
-  { "id": "015", "wide": true, "lead": true, "src": "015.webp", "focus": "90% 50%", "project": "3D Products", "scale": "object", "caption": "3D product design: RO+A, a mobility vehicle", "date": "2025", "alt": "A render of RO+A, a small blue mobility vehicle, with a smaller view of it above", "cycle": ["021", "022"] },
-  { "id": "021", "src": "021.jpg", "scale": "object", "caption": "", "date": "", "alt": "A render of a dark room lit blue by an upright panel framed in strips of light" },
+  { "id": "015", "wide": true, "lead": true, "src": "015.jpg", "focus": "90% 50%", "project": "3D Products", "scale": "object", "caption": "3D product design: RO+A, a mobility vehicle", "date": "2025", "alt": "A render of RO+A, a small near-black mobility vehicle, warm light glowing from the gold rings round its propellers, with a smaller view of it above", "cycle": ["021", "022"] },
+  { "id": "021", "src": "021.jpg", "scale": "object", "caption": "", "date": "", "alt": "A render of a dark room lit warm white by an upright panel framed in strips of light" },
   { "id": "022", "src": "022.jpg", "scale": "object", "caption": "", "date": "", "alt": "A render of a robot animal sitting upright on a black stand, its clear body showing gears and blue and gold parts" },
   { "id": "009", "src": "009.webp", "project": "Lulu Walk", "scale": "screen", "caption": "Lulu Walk, a dog-walking app", "date": "2022", "alt": "Lulu Walk's orange start screen on a phone, lying on the ground by a dog's paws", "link": {"label": "See full project", "url": "https://drive.google.com/file/d/1o6R9End71HIpXCJwTNRutgWX-9G9chzN/view"} }
 ]

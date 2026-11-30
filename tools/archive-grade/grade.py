@@ -12,7 +12,42 @@ made from its render, ~/Documents/Portfolio/Archive/New archive/3D/pd_robot04.jp
         --sat=1.55 --white=0.88 --black=0.06 --contrast=8 --vignette=0.3 --halation=0.38
     sips -Z 800 assets/images/archive/022.jpg --out assets/images/archive/022-small.jpg
 
-The steps are functions (tone, grain, dust) so motion.py can grade a loop's frames with the same
+Archive 015 (RO+A, the delivery drone), since 2026-11-30, the user's ask ("Archive 이 이미지를 이런
+느낌이 나도록 수정해줘", with gougoucore.com/13/), made from its full-size render,
+~/Documents/Portfolio/Sejong/rota-copter/최종3-logo-01.jpg (4267 x 3200; 015.webp was it at 2048,
+kept), scaled to 2048 first so the grain is the file's own. A first, hard, blue grade (the floor
+pushed to a strong blue) was "too much" for the user, who asked for no blue and a warm look: so
+the blues taken out (--blue, the navy body now a warm near-black, the lavender floor cream-gray),
+the shadows warm (--cool=0), amber in the mids, a gentle curve (contrast 5), little halation; the
+white RO+A logo kept white over the light floor (--mark_*). Then ("이 이미지의 조명에도 효과
+적용", after 021's light spreading out) the gold rings round the propellers given 021's light
+bleeding and bloom, picked by their color (--lamp, step 0a), so the white ground doesn't bloom:
+
+    sips -Z 2048 ".../최종3-logo-01.jpg" --out /tmp/rota-2048.jpg
+    python3 tools/archive-grade/grade.py /tmp/rota-2048.jpg assets/images/archive/015.jpg \\
+        --blue=1 --cool=0 --amber=0.05 --sat=1.0 --contrast=5 --pivot=0.5 --black=0.06 \\
+        --white=0.99 --vignette=0.2 --grain=0.05 --lamp=2 --halation=1.0 --bloom=5 \\
+        --mark_x0=0.055 --mark_y0=0.85 --mark_x1=0.22 --mark_y1=0.955
+    sips -Z 800 assets/images/archive/015.jpg --out assets/images/archive/015-small.jpg
+
+Archive 021 (Slind, light panels in a dark room), the same day, the user's ask ("이 이미지도 그렇게
+해줘", after 015), the same warm look from its render, ~/Documents/Portfolio/Archive/New archive/
+3D/slind7.jpg (2048 x 1536): the room lit blue turned a dark warm room, its panels cream-white;
+the curve set lower (pivot .4, black .02, white .95), as the render is mostly dark (half of it
+under 0.05), so the sofa and the floor stay in it. Then (the user's ask: "조명에 빛이 나오는
+부분에 색감을 좀 더 살려줘") the panels' light given a warm amber color, as are the sill, the glass
+and the floor it falls on (--glow, step 4c). Then ("너무 노래. 그리고 빛이 퍼져나오는 듯한
+빛번짐을 추가") a paler, less yellow warm white (glow .35, its color 1 / .82 / .66), and the light
+spreading out round the panels: more halation and a strong bloom (step 5b; 3.5, as the panels are
+thin and the wide blur thins their light out):
+
+    python3 tools/archive-grade/grade.py ".../slind7.jpg" assets/images/archive/021.jpg \\
+        --blue=1 --cool=0 --amber=0.06 --sat=1.0 --contrast=5 --pivot=0.4 --black=0.02 \\
+        --white=0.95 --halation=0.9 --bloom=3.5 --vignette=0.2 --grain=0.05 \\
+        --glow=0.35 --glow_spill=3 --glow_g=0.82 --glow_b=0.66
+    sips -Z 800 assets/images/archive/021.jpg --out assets/images/archive/021-small.jpg
+
+The steps are functions (tone, mark, grain, dust) so motion.py can grade a loop's frames with the same
 look, its grain moving. Needs numpy and Pillow (`python3 -m pip install --user numpy pillow`).
 """
 import sys
@@ -57,6 +92,24 @@ def tone(img, P):
     a = np.asarray(img).astype(np.float32) / 255
     h, w, _ = a.shape
 
+    # 0a. Lamps by their color (--lamp, 0 by default; a gain, 1 or more): where the lights are
+    # picked by being yellow-gold (red and green well above blue, and lit), not by being bright,
+    # for a render whose lights sit in front of a white ground, as 015's gold rings round its
+    # propellers: by brightness alone the white ground would bloom over everything. The glow,
+    # the halation and the bloom then come from these alone.
+    lamp = None
+    if P.get('lamp', 0) > 0:
+        yel = np.clip((a[..., :2].min(-1) - a[..., 2] - 0.1) / 0.2, 0, 1)
+        lamp = np.clip(yel * np.clip((lum(a) - 0.3) / 0.2, 0, 1) * P['lamp'], 0, 1)
+
+    # 0. Blue out (--blue, 0 by default, up to 1): blues and lavenders (blue above red and green)
+    # turned that much toward gray before the curve, which would push them stronger; reds,
+    # oranges and yellows kept. For a warm grade of a render lit cool (015's lavender floor).
+    if P.get('blue', 0) > 0:
+        L = lum(a)[..., None]
+        bl = np.clip((a[..., 2] - a[..., :2].max(-1)) / 0.06, 0, 1)[..., None] * P['blue']
+        a = L + (a - L) * (1 - bl)
+
     # 1. Levels: the studio gray blows out to paper white, the darks drop to black.
     a = np.clip((a - P['black']) / (P['white'] - P['black']), 0, 1)
 
@@ -74,8 +127,17 @@ def tone(img, P):
     hi = np.clip((L - 0.55) / 0.45, 0, 1)[..., None] ** 1.5
     lo = np.clip((0.45 - L) / 0.45, 0, 1)[..., None] ** 1.2
     a = a + hi * np.array([0.012, -0.004, -0.045], np.float32)
-    a = a + lo * np.array([-0.008, 0.012, 0.035], np.float32)
-    a = np.maximum(a, np.array([0.025, 0.03, 0.04], np.float32))
+    # --cool (1 by default): how much of the shadows' blue-green; at 0 the shadows and the
+    # blacks are warm brown-black instead.
+    cool = P.get('cool', 1)
+    if cool == 1:
+        a = a + lo * np.array([-0.008, 0.012, 0.035], np.float32)
+        a = np.maximum(a, np.array([0.025, 0.03, 0.04], np.float32))
+    else:
+        a = a + lo * (cool * np.array([-0.008, 0.012, 0.035], np.float32)
+                      + (1 - cool) * np.array([0.012, 0.004, -0.012], np.float32))
+        a = np.maximum(a, cool * np.array([0.025, 0.03, 0.04], np.float32)
+                       + (1 - cool) * np.array([0.04, 0.032, 0.025], np.float32))
 
     # 4b. Amber (--amber, 0 by default): the mids and lit parts pushed to a warm slide-film
     # amber, the whites and the blacks left as they are.
@@ -84,9 +146,29 @@ def tone(img, P):
         warm = (np.clip(4 * L * (1 - L), 0, 1) ** 0.8)[..., None]
         a = a + P['amber'] * warm * np.array([0.9, 0.3, -0.8], np.float32)
 
+    # 4c. Glow (--glow, 0 by default, up to 1): a lamp's own color (amber) on the parts that give
+    # light and on the light they throw round them, their brightness kept; the white cores a
+    # little paler, as a lit panel is. For 021, whose panels were blown to a colorless white.
+    if P.get('glow', 0) > 0:
+        L = lum(a)
+        band = np.clip((L - 0.55) / 0.3, 0, 1) * (1 - 0.5 * np.clip((L - 0.92) / 0.08, 0, 1))
+        lit = np.clip((L - 0.75) / 0.25, 0, 1)
+        if lamp is not None:
+            band = lit = lamp
+        # the light thrown round them: near and wider (--glow_spill, 0.8 by default)
+        near = blur(lit, max(w, h) * 0.012) * 0.5 + blur(lit, max(w, h) * 0.04) * 0.5
+        k = (np.clip(band + P.get('glow_spill', 0.8) * near, 0, 1) * P['glow'])[..., None]
+        c = np.array([P.get('glow_r', 1.0), P.get('glow_g', 0.74), P.get('glow_b', 0.45)],
+                     np.float32)
+        t = a * c
+        t = t * (L / np.maximum(lum(t), 1e-4))[..., None]  # same brightness, the color only
+        a = a * (1 - k) + t * k
+
     # 5. Halation: bright light bleeding red-orange into the dark beside it, as on film.
     L = lum(a)
     bright = np.clip((L - 0.75) / 0.25, 0, 1)
+    if lamp is not None:  # the lamps alone, or the white ground's edge would bleed orange too
+        bright = lamp
     glow = blur(bright, max(w, h) * 0.006) * 0.6 + blur(bright, max(w, h) * 0.016) * 0.4
     dark = (1 - L) ** 1.5
     # --guard (0 by default, up to 1): strong colors keep that much of their own against the
@@ -101,8 +183,9 @@ def tone(img, P):
     # dark and never pushes past white.
     if P.get('bloom', 0) > 0:
         m = max(w, h)
-        wide = blur(bright, m * 0.012) * 0.45 + blur(bright, m * 0.035) * 0.35 \
-            + blur(bright, m * 0.08) * 0.2
+        src = lamp if lamp is not None else bright
+        wide = blur(src, m * 0.012) * 0.45 + blur(src, m * 0.035) * 0.35 \
+            + blur(src, m * 0.08) * 0.2
         c = np.clip(a, 0, 1)
         add = np.clip(P['bloom'] * (wide * guard)[..., None]
                       * np.array([1.0, 0.88, 0.7], np.float32), 0, 1)
@@ -131,6 +214,23 @@ def tone(img, P):
         r_ch = radial_shift(np.clip(a[..., 0], 0, 1), P['fringe'])
         b_ch = radial_shift(np.clip(a[..., 2], 0, 1), -P['fringe'] * 0.5)
         a = np.stack([r_ch, a[..., 1], b_ch], -1)
+    return a
+
+
+def mark(a, img, P):
+    """7b. A white mark kept white (--mark_x0, --mark_y0, --mark_x1, --mark_y1: its box, as
+    fractions of the width and height; off unless given): the source's white in that box, as a
+    logo printed on the render, laid back over the grade in paper white, before the grain, so it
+    reads as it did in the source instead of melting into a light floor blown out round it."""
+    if 'mark_x1' not in P:
+        return a
+    h, w, _ = a.shape
+    x0, y0 = int(P['mark_x0'] * w), int(P['mark_y0'] * h)
+    x1, y1 = int(P['mark_x1'] * w), int(P['mark_y1'] * h)
+    s = np.asarray(img.convert('RGB')).astype(np.float32)[y0:y1, x0:x1] / 255
+    m = np.clip((s[..., :2].min(-1) - 0.955) / 0.03, 0, 1)[..., None]  # white, not a light floor
+    a = a.copy()
+    a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + np.array([0.97, 0.96, 0.92], np.float32) * m
     return a
 
 
@@ -188,7 +288,7 @@ def to_image(a):
 
 def grade(img, P, seed=7):
     """The whole grade, an RGB image in, an RGB image out."""
-    a = tone(img, P)
+    a = mark(tone(img, P), img, P)
     return to_image(dust(grain(a, P, seed), P, seed))
 
 

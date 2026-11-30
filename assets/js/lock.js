@@ -2,8 +2,10 @@
 // password opens its sealed hero and sections here, in the browser, with Web Crypto: two keys
 // from the password (PBKDF2-SHA256, with lock.json's salt and count), each file's HMAC checked
 // (a wrong password fails there), then the file decrypted (AES-256-CTR). The hero and sections
-// take the lock's place, and each image comes in as it opens. Once open, the keys are kept for
-// the tab (sessionStorage), so coming back to the page in it doesn't ask again. No Web Crypto
+// take the lock's place, and each image comes in as it opens. It asks every time the page is
+// entered (since 2026-11-29, the user's ask; from 2026-11-28 the keys were kept for the tab in
+// sessionStorage, so coming back didn't ask): nothing is kept, and a page the browser brings
+// back open (Back or Forward, from its page cache) is loaded again, locked. No Web Crypto
 // (an old browser, or a page not on https), and the field stays hidden: the sentence and its
 // "Ask me for the password" link are all there is, as they are until the page is sealed (no
 // lock.json yet).
@@ -16,8 +18,8 @@
   const input = form.querySelector("input");
   const button = form.querySelector("button");
   const status = form.querySelector(".lock-status");
-  const remembered = `lock:${base}`;
-  const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+  // the keys an earlier visit kept for its tab (until 2026-11-29), let go
+  try { sessionStorage.removeItem(`lock:${base}`); } catch (e) { /* storage blocked */ }
   const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
   class WrongPassword extends Error {}
 
@@ -53,13 +55,12 @@
       keys.enc, body));
   };
 
-  // The images, in page order, three at a time; each fades in once it's open.
-  const openImages = async (keys, types) => {
-    const images = [...document.querySelectorAll("img[data-lock]")];
-    images.forEach((img) => img.classList.add("is-opening"));
+  // Images, in page order, three at a time; each fades in once it's open.
+  const openImages = async (keys, types, images) => {
     for (let i = 0; i < images.length; i += 3) {
       await Promise.all(images.slice(i, i + 3).map(async (img) => {
         const n = img.dataset.lock;
+        if (!n) return;  // already opening
         img.removeAttribute("data-lock");
         img.removeAttribute("loading");  // already here: a lazy one off screen would never decode
         try {
@@ -82,7 +83,24 @@
     blocks.innerHTML = page.blocks;
     section.replaceWith(blocks.content);
     document.documentElement.classList.add("is-unlocked");
-    openImages(keys, page.images || {});
+    document.dispatchEvent(new Event("lock:opened"));  // main.js sets up a deck's strips
+    // A deck's pages, in a chapter's strip past its cover (build.py's chapters_block), each wait
+    // until they come within a window's width of the strip's slides showing (or the lightbox
+    // steps to them, moving the strip), so a reader downloads only what they look at, and the
+    // next few, so they're there when they do.
+    const types = page.images || {};
+    const images = [...document.querySelectorAll("img[data-lock]")];
+    images.forEach((img) => img.classList.add("is-opening"));
+    const waiting = images.filter((img) => img.closest(".chapter-slide:not(:first-child)"));
+    document.querySelectorAll(".chapter-track").forEach((track) => {
+      const near = new IntersectionObserver((entries) => {
+        const come = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+        come.forEach((img) => near.unobserve(img));
+        if (come.length) openImages(keys, types, come);
+      }, { root: track, rootMargin: "0px 100%" });
+      waiting.filter((img) => track.contains(img)).forEach((img) => near.observe(img));
+    });
+    openImages(keys, types, images.filter((img) => !waiting.includes(img)));
   };
 
   // the field once there's a seal to open
@@ -99,9 +117,7 @@
     section.classList.remove("is-wrong");
     status.textContent = "Opening…";
     try {
-      const bits = await bitsFrom(password);
-      await open(await keysFrom(bits));
-      try { sessionStorage.setItem(remembered, toBase64(bits)); } catch (e) { /* private mode */ }
+      await open(await keysFrom(await bitsFrom(password)));
     } catch (error) {
       status.textContent = error instanceof WrongPassword
         ? "That password didn't open it."
@@ -113,11 +129,16 @@
     }
   });
 
-  let saved = null;
-  try { saved = sessionStorage.getItem(remembered); } catch (e) { /* storage blocked */ }
-  if (saved) {
-    keysFrom(fromBase64(saved)).then(open).catch(() => {
-      try { sessionStorage.removeItem(remembered); } catch (e) { /* storage blocked */ }
-    });
-  }
+  // Leaving it open, the work is hidden first, so a page the browser keeps to bring back on Back
+  // or Forward never shows it again; brought back, it's loaded again, locked.
+  window.addEventListener("pagehide", () => {
+    if (document.documentElement.classList.contains("is-unlocked")) {
+      document.documentElement.classList.add("is-leaving");
+    }
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && document.documentElement.classList.contains("is-unlocked")) {
+      location.reload();
+    }
+  });
 })();

@@ -81,6 +81,13 @@ PAIR_SIZES = "(min-width: 768px) 50vw, 100vw"
 ROW_SIZES = "(min-width: 768px) 67vw, 100vw"
 ROW_PAIR_SIZES = "(min-width: 768px) 33vw, 100vw"
 GRID_SIZES = PAIR_SIZES
+# A deck's slides in a "chapters" block: two and a half across from 768px, a little over one
+# on phones (since 2026-11-30); and its arrows, the lightbox's (templates/lightbox.html).
+CHAPTER_SIZES = "(min-width: 768px) 40vw, 85vw"
+ARROW_BACK = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
+              'focusable="false"><path d="M13 8H3M7 4 3 8l4 4"/></svg>')
+ARROW_ON = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
+            'focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg>')
 SMALL_SUFFIX = "-small"
 # `python3 build.py images` makes the smaller copies: 1200px wide (enough for a phone at 3x and
 # half a laptop's screen at 2x), or for Archive 800px on the long side, as its README part says;
@@ -1690,8 +1697,10 @@ class Builder:
             return self.row_block(b, p, folder, where)
         if kind == "grid":
             return self.grid_block(b, p, folder, where)
-        raise BuildError(f'{where}: unknown block type "{kind}". '
-                         'Use text, row, image, imagePair, grid, video, impact, or prototype.')
+        if kind == "chapters":
+            return self.chapters_block(b, p, folder, where)
+        raise BuildError(f'{where}: unknown block type "{kind}". Use text, row, image, '
+                         'imagePair, grid, chapters, video, impact, or prototype.')
 
     def row_block(self, b, p, folder, where):
         """A section told as one row (a "row" block, since 2026-11-26, the user's ask: a recruiter
@@ -1759,6 +1768,77 @@ class Builder:
             cells.append(f'<figure class="grid-cell">{img}{cap}</figure>')
         return f'<div class="media media-grid">{"".join(cells)}</div>'
 
+    def chapters_block(self, b, p, folder, where):
+        """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for
+        NBCUniversal: its trend reports' covers, Beauty, Food, Living, Fashion, and Events,
+        standing for the work, and the deck's pages after each cover with it). One chapter under
+        another, from the window's edge to its edge, each one strip of its slides side by side,
+        its "cover" first, then its "pages", then its "research", if any (since 2026-11-30, the
+        user's asks: a cover over a bar that opened its pages under it didn't say there were
+        pages in it, or where to click; a row of its first pages under the bar looked
+        cluttered; one slide at a time, few would turn it through; and the deck's own order put
+        trend and brand research, other brands' products, before the user's work, which in
+        Living was its last three of 37). Two and a half slides across from 768px, the third cut
+        at the window's edge (a little over one on phones), a 1px line between them; arrows at
+        either side and a sideways scroll or swipe move it (main.js). A research slide wears
+        "Research" in its corner. A slide opens large in the lightbox, whose arrows step
+        through the chapter. Under the strip a bar in the label style as under Work's tiles:
+        its number and "name" at the left, and at the right a tick for each slide, those
+        showing dark (a click brings that one to the left), research's lighter and apart, and
+        which of how many show ("1–2 / 17", the cover the first). On a locked page a slide's
+        image opens as it comes near (lock.js)."""
+        items = b.get("items") or []
+        if not items:
+            raise BuildError(f'{where}: a "chapters" block needs a list of "items".')
+        chapters = []
+        for no, c in enumerate(items, 1):
+            name = need(c, "name", where)
+            pages = c.get("pages") or []
+            if not pages:
+                raise BuildError(f'{where}: the chapter "{name}" needs a list of "pages".')
+            research = c.get("research") or []
+            # the cover's words are in its image: its alt is the chapter's name
+            images = [self.img(media_path(need(c, "cover", where), folder), name, "wide",
+                               p["title"], "lazy", sizes=CHAPTER_SIZES)]
+            images += [self.img(media_path(need(pg, "src", where), folder), pg.get("alt"),
+                                "wide", p["title"], "lazy", sizes=CHAPTER_SIZES)
+                       for pg in pages + research]
+            total = len(images)
+            first_research = total - len(research)  # the index of the first, or past the end
+            slides, ticks = [], []
+            for i, img in enumerate(images):
+                is_research = i >= first_research
+                count = f"{i + 1:02d} / {total:02d}"
+                slides.append(
+                    f'<li class="chapter-slide{" is-research" if is_research else ""}">'
+                    '<button class="chapter-open" type="button" data-item aria-haspopup="dialog">'
+                    + img
+                    + ('<span class="chapter-tag">Research</span>' if is_research else "")
+                    + f'</button><span hidden data-lightbox-name>{inline(name)}</span>'
+                    f'<span hidden data-lightbox-meta>'
+                    f'{"Research · " if is_research else ""}{count}</span></li>')
+                # mouse only: Tab goes through the slides themselves
+                ticks.append(
+                    f'<button class="chapter-tick{" is-research" if is_research else ""}" '
+                    f'type="button" tabindex="-1" aria-label="Slide {i + 1} of {total}'
+                    f'{", research" if is_research else ""}"></button>')
+            label = esc(name)
+            chapters.append(
+                f'<div class="chapter" role="region" aria-roledescription="carousel" '
+                f'aria-label="{label}"><div class="chapter-stage">'
+                f'<ol class="chapter-track" aria-label="{label}, {total} slides">'
+                f'{"".join(slides)}</ol>'
+                f'<button class="chapter-arrow" type="button" data-step="-1" '
+                f'aria-label="Previous slides" disabled>{ARROW_BACK}</button>'
+                f'<button class="chapter-arrow" type="button" data-step="1" '
+                f'aria-label="Next slides">{ARROW_ON}</button></div>'
+                f'<p class="chapter-bar"><span class="chapter-no">{no:02d}</span> '
+                f'<span class="chapter-name">{inline(name)}</span> '
+                f'<span class="chapter-ticks">{"".join(ticks)}</span> '
+                f'<span class="chapter-count" aria-live="polite"><span data-at>1</span> / '
+                f'{total}</span></p></div>')
+        return f'<div class="chapters">{"".join(chapters)}</div>'
+
     def prototype(self, b, where):
         """A working prototype: a folder in assets/prototypes/ with its own index.html, shown in
         a phone-sized frame on a gray stage (the page scales itself to the frame), and a link
@@ -1823,19 +1903,20 @@ class Builder:
         """Group blocks into sections: each text block with a heading starts a new one."""
         groups = []
         for b in blocks:
-            row = b.get("type") == "row"
-            starts = row or (b.get("type") == "text" and b.get("heading")
+            # a row and a deck's chapters are each a section of their own
+            own = b.get("type") if b.get("type") in ("row", "chapters") else None
+            starts = own or (b.get("type") == "text" and b.get("heading")
                              and b.get("variant") != "note")
             rendered = self.block(b, p, folder)
             if not rendered:  # an impact block with no real numbers
                 continue
             if starts or not groups:
-                groups.append((bool(starts), row, []))
+                groups.append((bool(starts) and own != "chapters", own, []))
             groups[-1][2].append(rendered)
         out = []
-        for headed, row, items in groups:
+        for headed, own, items in groups:
             tag = "section" if headed else "div"
-            cls = "project-section is-row" if row else "project-section"
+            cls = f"project-section is-{own}" if own else "project-section"
             body = "\n          ".join(items)
             out.append(f'        <{tag} class="{cls}">\n          {body}\n        </{tag}>')
         return "\n".join(out)
@@ -3610,6 +3691,10 @@ class Builder:
             next_url=self.page_url(next_p),
             next_title=inline(next_p["title"]),
             next_no=no(next_p),
+            # a deck's slides open in it (chapters_block); a locked page may have one, sealed
+            lightbox=render("lightbox.html")
+            if locked or any(b.get("type") == "chapters" for b in p.get("blocks") or [])
+            else "",
         )
         s = self.site
         self.page(f"work/{p['slug']}/index.html", p["slug"], f"/work/{p['slug']}/",

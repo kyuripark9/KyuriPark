@@ -2,6 +2,6 @@
   "v": 1,
   "kdf": "PBKDF2-SHA256",
   "iterations": 600000,
-  "salt": "yGft9lHzQaNvTX0Az3Hc0A==",
+  "salt": "GjmoNBdYOTs0i6JYB6aVhQ==",
   "cipher": "AES-256-CTR + HMAC-SHA256"
 }

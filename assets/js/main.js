@@ -234,7 +234,10 @@
   // outside the images and caption closes it, and focus goes back to that tile. Left/right arrow
   // keys and buttons step through the items on screen, looping at the ends. An Archive cell
   // whose images take turns (data-frame, "cycle" in archive.json) is one stop per image, each
-  // with its own caption, and opens on the one showing.
+  // with its own caption, and opens on the one showing. A deck's slides (build.py's
+  // chapters_block) are items too, each in its own <li>, the arrows stepping through its
+  // chapter only. The items are found at the click (since 2026-11-29), so ones a page puts in
+  // later open too: a locked project's, once its password opens it.
   const lightbox = document.getElementById("lightbox");
   if (lightbox) {
     document.body.append(lightbox);  // out of <main>, so the rest of the page can go inert
@@ -243,14 +246,13 @@
     const name = lightbox.querySelector(".lightbox-name");
     const meta = lightbox.querySelector(".lightbox-meta");
     const closeButton = lightbox.querySelector(".lightbox-close");
-    const allThumbs = [...document.querySelectorAll("[data-item]")];  // one per item, in order
     // A stop per item, or per image of a cell whose images take turns: { thumb, frame }.
     const stopsOf = (list) => list.flatMap((thumb) => {
       const frames = [...thumb.closest("li").querySelectorAll(".archive-media > [data-frame]")];
       return frames.length ? frames.map((img) => ({ thumb, frame: img.dataset.frame }))
                            : [{ thumb, frame: null }];
     });
-    let entries = stopsOf(allThumbs);  // the ones on screen when the lightbox opened
+    let entries = [];  // the ones on screen when the lightbox opened
     let current = -1;  // the stop shown, or -1 when closed
     let hiding;
 
@@ -274,11 +276,20 @@
           else video.play().catch(() => {});
         });
       } else {
-        const image = item.querySelector(frame === null ? "img" : `.archive-media > img${pick}`)
-          .cloneNode();
+        const original = item.querySelector(frame === null ? "img"
+                                                            : `.archive-media > img${pick}`);
+        const image = original.cloneNode();
         ["srcset", "sizes", "loading", "style", "data-frame"]
           .forEach((attr) => image.removeAttribute(attr));
+        image.classList.remove("is-opening");
         images.replaceChildren(image);
+        // A locked page's image not open yet (lock.js): shown again once it is.
+        if (!original.hasAttribute("src")) {
+          const shown = current;
+          original.addEventListener("load", () => {
+            if (current === shown) show(shown);
+          }, { once: true });
+        }
       }
       const text = frame === null ? item : item.querySelector(`.archive-text${pick}`);
       const nameSource = text.querySelector("[data-lightbox-name]");
@@ -293,6 +304,10 @@
       }
       stage.scrollTop = 0;
       fit();
+      // A deck's strip follows, its slide at the left, so the ones near it open (lock.js) and
+      // closing finds it there.
+      const strip = item.closest(".chapter-track");
+      if (strip) moveTo(strip, [...strip.children].indexOf(item), true);
     };
     const setPageInert = (inert) => {
       for (const el of document.body.children) if (el !== lightbox) el.inert = inert;
@@ -319,20 +334,25 @@
       }, reduceMotion.matches ? 0 : 200);
     };
 
-    allThumbs.forEach((thumb) => thumb.addEventListener("click", (e) => {
+    document.addEventListener("click", (e) => {
+      const thumb = e.target instanceof Element && e.target.closest("[data-item]");
+      if (!thumb || lightbox.contains(thumb)) return;
       // Archive's tiles are links to the image: with a modifier key they open it as usual.
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       // On screen: not under a filter that's off, nor in the view that's not showing (Work's
       // grid and slider each have a button per item with no page).
-      entries = stopsOf(allThumbs.filter((other) => other.getClientRects().length > 0));
+      // A deck's slide steps through its own chapter only.
+      const scope = thumb.closest(".chapter") || document;
+      entries = stopsOf([...scope.querySelectorAll("[data-item]")]  // one per item, in order
+        .filter((other) => other.getClientRects().length > 0));
       // A cell whose images take turns opens on the one showing (the cell's own, when still).
       const showing = [...thumb.querySelectorAll(".archive-media > [data-frame]")]
         .find((img) => getComputedStyle(img).opacity !== "0");
       const frame = showing ? showing.dataset.frame : null;
       open(Math.max(0, entries.findIndex((e) => e.thumb === thumb
                                               && (e.frame === null || e.frame === frame))));
-    }));
+    });
     lightbox.addEventListener("click", (e) => {
       const arrow = e.target.closest(".lightbox-arrow");
       if (arrow) show(current + Number(arrow.dataset.step));
@@ -361,6 +381,64 @@
       if (current >= 0) fit();
     });
   }
+
+  // A deck's chapters (build.py's chapters_block; on a locked page they come in once it's
+  // open, so this listens on the document, and lock.js says when with "lock:opened"): each a
+  // strip of slides, two and a half across (since 2026-11-30). Its arrows move it on or back by
+  // as many slides as show whole; a tick in its bar brings that slide to the left; it also
+  // scrolls or swipes sideways, snapping to a slide's edge. The left and right keys go from one
+  // slide to the next (each a button, opening it in the lightbox), the strip following.
+  // Wherever it comes to rest, the bar's count ("1–2 / 17"), its dark ticks, and which arrow
+  // is off (none back at the start, none on at the end) follow.
+  const chapterOf = (el) => el instanceof Element && el.closest(".chapter");
+  const slideWidth = (track) => track.firstElementChild.getBoundingClientRect().width;
+  const firstShown = (track) => Math.round(track.scrollLeft / slideWidth(track));
+  const wholeShown = (track) =>
+    Math.max(1, Math.floor((track.clientWidth + 1) / slideWidth(track)));
+  const moveTo = (track, i, now = reduceMotion.matches) => {
+    track.scrollTo({ left: Math.max(0, i) * slideWidth(track), behavior: now ? "instant" : "smooth" });
+  };
+  const follow = (chapter) => {
+    const track = chapter.querySelector(".chapter-track");
+    const first = firstShown(track);
+    const last = Math.min(track.children.length, first + wholeShown(track));
+    chapter.querySelector("[data-at]").textContent =
+      last - first > 1 ? `${first + 1}–${last}` : `${first + 1}`;
+    chapter.querySelectorAll(".chapter-tick").forEach((tick, j) => {
+      tick.classList.toggle("is-shown", j >= first && j < last);
+    });
+    const [back, on] = chapter.querySelectorAll(".chapter-arrow");
+    back.disabled = track.scrollLeft < 1;
+    on.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 1;
+  };
+  const followAll = () => document.querySelectorAll(".chapter").forEach(follow);
+  document.addEventListener("click", (e) => {
+    const chapter = chapterOf(e.target);
+    if (!chapter) return;
+    const track = chapter.querySelector(".chapter-track");
+    const arrow = e.target.closest(".chapter-arrow");
+    const tick = e.target.closest(".chapter-tick");
+    if (arrow) moveTo(track, firstShown(track) + Number(arrow.dataset.step) * wholeShown(track));
+    else if (tick) moveTo(track, [...tick.parentElement.children].indexOf(tick));
+  });
+  document.addEventListener("keydown", (e) => {
+    const slide = e.target instanceof Element && e.target.closest(".chapter-open");
+    if (!slide || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const item = slide.parentElement;
+    const to = e.key === "ArrowLeft" ? item.previousElementSibling : item.nextElementSibling;
+    if (!to) return;
+    e.preventDefault();
+    to.querySelector(".chapter-open").focus();  // the strip scrolls to it
+  });
+  document.addEventListener("scroll", (e) => {
+    if (e.target instanceof Element && e.target.matches(".chapter-track")) {
+      follow(chapterOf(e.target));
+    }
+  }, true);  // scroll doesn't bubble
+  window.addEventListener("resize", followAll);
+  document.addEventListener("lock:opened", followAll);
+  followAll();
 
   // Videos marked "autoplay" (TypeLab's page video since 2026-11-29) play muted, with their
   // controls, as they come on screen, from the end back to the start again (since 2026-11-30),

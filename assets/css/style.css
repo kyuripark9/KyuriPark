@@ -4782,6 +4782,11 @@ section.project-section.is-row {
   opacity: 0;
 }
 
+/* Left while open (lock.js): hidden, so a copy the browser keeps for Back never shows it. */
+.is-leaving :is(.project-hero, .project-blocks, .lightbox) {
+  visibility: hidden;
+}
+
 @keyframes unlock-in {
   from {
     opacity: 0;
@@ -4955,6 +4960,206 @@ section.project-section.is-row {
 
   .media-grid > * + * {
     border-top: 0;
+  }
+}
+
+/* A deck in chapters (build.py's chapters_block, since 2026-11-29, the user's ask for
+   NBCUniversal: its trend reports' covers standing for the work, the deck's pages with each).
+   Since 2026-11-30 (the user's asks: a cover that opened its pages under it said nothing of
+   them; a row of small pages under it looked cluttered; one slide at a time, few would go
+   through), each chapter is one strip of slides from the window's edge to its edge, a 1px line
+   over it as between Work's tiles: two and a half across from 768px, the third cut at the
+   window's edge to say there are more (a little over one on phones), a 1px line between
+   them, each 16:9, the cover the first, opening large in the lightbox. A research slide wears
+   "Research" in its top left corner, on paper in a 1px line. A square of paper with a 1px line
+   and the lightbox's arrow at either side, halfway up (none back at the start, none on at the
+   end), filled dark when pointed at with a mouse (a tap would leave it dark). Under it a bar as
+   under Work's tiles, in the label style: the number and name at the left, and at the right,
+   from 768px, a tick for each slide, like a ruler's, those showing dark and twice as tall,
+   research's lighter and 8px apart, then which slides show (dark) of how many (gray). */
+.chapters {
+  margin-inline: calc(50% - min(50cqw, 960px));
+}
+
+.chapter {
+  border-top: var(--rule);
+}
+
+.chapter:last-child {
+  border-bottom: var(--rule);
+}
+
+.chapter-stage {
+  position: relative;
+}
+
+.chapter-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.chapter-track::-webkit-scrollbar {
+  display: none;
+}
+
+.chapter-slide {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+}
+
+.chapter-slide + .chapter-slide {
+  border-left: var(--rule);
+}
+
+.chapter-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.chapter-open:focus-visible {
+  outline-offset: -2px;
+}
+
+.chapter-open img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-fill);
+}
+
+.chapter-tag {
+  position: absolute;
+  top: var(--step-1);
+  left: var(--step-1);
+  padding: 2px 6px;
+  border: var(--rule);
+  background: var(--color-bg);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.chapter-arrow {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: -1.125rem;
+  border: var(--rule);
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition: opacity var(--fade), background-color var(--fade), color var(--fade);
+}
+
+.chapter-arrow[data-step="1"] {
+  right: var(--gutter);
+  left: auto;
+}
+
+.chapter-arrow svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+@media (hover: hover) {
+  .chapter-arrow:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+}
+
+.chapter-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chapter-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--step-2);
+  margin: 0;
+  padding: 7px var(--gutter);
+  border-top: var(--trace-rule);
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.chapter-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter-ticks {
+  display: none;
+}
+
+.chapter-count {
+  color: var(--color-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-count [data-at] {
+  color: var(--color-text);
+}
+
+@media (min-width: 768px) {
+  .chapter-slide {
+    flex-basis: 40%;
+  }
+
+  .chapter-arrow {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: -1.375rem;
+  }
+
+  .chapter-ticks {
+    display: flex;
+    align-items: center;
+  }
+
+  .chapter-tick {
+    display: grid;
+    place-items: center;
+    width: 7px;
+    height: 1rem;
+  }
+
+  .chapter-tick::before {
+    content: "";
+    width: 1px;
+    height: 0.5rem;
+    background: var(--color-subtle);
+    transition: height var(--fade), background-color var(--fade);
+  }
+
+  .chapter-tick.is-research::before {
+    background: var(--color-trace);
+  }
+
+  .chapter-tick:not(.is-research) + .is-research {
+    margin-left: var(--step-1);
+  }
+
+  .chapter-tick:hover::before,
+  .chapter-tick.is-shown::before {
+    background: var(--color-text);
+  }
+
+  .chapter-tick.is-shown::before {
+    height: 1rem;
   }
 }
 

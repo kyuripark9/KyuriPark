@@ -154,7 +154,7 @@ Empty metadata fields are left out of the row.
 
 Blocks appear in the order you list them. The template uses Context → Explore (with a
 "What broke" note) → Build → Result → Reflection. A `text` block with a `heading` starts a new section,
-and so does a `row`.
+and so do a `row` and `chapters`.
 
 ```json
 { "type": "text", "heading": "Context", "body": ["First paragraph.", "Second paragraph."] }
@@ -189,7 +189,36 @@ and so does a `row`.
     { "src": "styles.jpg", "title": "Start from 22 original typefaces.", "caption": "Then a detail.", "alt": "..." },
     { "src": "controls.jpg", "title": "...", "caption": "...", "alt": "..." }
   ] }
+
+{ "type": "chapters", "items": [
+    { "name": "Beauty", "cover": "trend-beauty.webp", "pages": [
+        { "src": "deck-09.jpg", "alt": "..." }, { "src": "deck-10.jpg", "alt": "..." }
+      ], "research": [
+        { "src": "deck-02.jpg", "alt": "..." }
+      ] }
+  ] }
 ```
+
+- **Chapters** (since 2026-11-29, the user's ask for NBCUniversal: the trend reports' covers
+  stand for the work, and each one's pages of the deck are with it): a section of its own,
+  edge to edge, one chapter under another, each one strip of slides side by side (since
+  2026-11-30, the user's asks: a cover that opened its pages under it didn't say there were
+  pages in it, or where to click; a row of small pages under it looked cluttered; one slide at
+  a time, few would go through): its `cover` first, then its `pages`, then its `research`, if
+  any (the deck put its trend and brand research, other brands' products, before the user's own
+  work). Two and a half 16:9 slides across from 768px, the third cut at the window's edge to say
+  there are more, a little over one on phones, a 1px line between them; a square paper arrow at
+  either side moves it by as many as show whole, as does a sideways scroll or swipe (snapping
+  to a slide's edge). A research slide wears "Research" in its corner. A slide opens large in
+  the lightbox, whose arrows step through that chapter only ("Research · 12 / 17" under a
+  research one). Under the strip a bar as under Work's tiles: 01 Beauty at the left, and at the
+  right a tick for each slide like a ruler's (from 768px; those showing dark and taller,
+  research's lighter and a little apart, a click brings that one to the left) and 1–2 / 17, the
+  cover counted first. On a locked page a slide's image is only downloaded as it comes within a
+  window's width of those showing (lock.js). A locked page's sealed HTML holds its chapters, so
+  after a change to them (here or in its page.json) it's sealed again. How NBCUniversal's were
+  made from its deck, and which pages are research (the user's own split), is in `NOTES.md` in
+  its private folder, out of this public repository.
 
 - **Row** (since 2026-11-26, the user's ask: a recruiter won't read a page through, and nothing
   explained the work part by part; TypeLab is told this way): a section in one row of Work's
@@ -314,8 +343,9 @@ company's work) can stay on Work and keep its page, its work opened only with a 
 give the recruiters who ask. Its page shows the title, the statement, and the facts as any
 project's, and under them, in place of the hero and the sections, **On request**: "I share this
 work on request. Ask me for the password." (a mailto link to `site.json`'s `"email"`) and the
-password field. The password opens the hero and the sections in the browser; it's remembered
-for that tab.
+password field. The password opens the hero and the sections in the browser, and it's asked
+for every time the page is entered (since 2026-11-29, the user's ask; it was remembered for the
+tab before): reloaded, visited again, or brought back with Back or Forward.
 
 The work itself is kept out of the site and this repo: only sealed (encrypted) files are
 published, and without the password they say nothing.

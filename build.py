@@ -262,7 +262,12 @@ MAP_SIZES = "(min-width: 768px) 34vw, 66vw"
 # hour, a section a field under its name, a bar with a number and the project under each image.)
 # False: the board.
 ARCHIVE_GRID = True
-ARCHIVE_GRID_COLS = (2, 3)  # on phones, from 768px (as in style.css: Work's)
+# On phones, from 768px (set on the grid as --cols-phone / --cols-desktop for style.css). 4 from
+# 768px since 2026-11-30 (the user's ask: "한 줄에 3-4 개씩", rows had shown 2 or 3 images, a wide
+# one taking two of 3 columns); until then Work's 3.
+ARCHIVE_GRID_COLS = (2, 4)
+# A Work item's page of many works (build_collection) keeps Work's 3 from 768px.
+COLLECTION_GRID_COLS = (2, 3)
 # The shapes a row of Archive's grid can take, a cell's width over its height, each row taking
 # the one that crops its images least. One since later on 2026-11-26 (the user's ask: every cell
 # one height): Work's tiles' 18:25, so the two pages share one rhythm (18:25 to 5:4 crop about
@@ -479,6 +484,11 @@ def archive_first_screen(n):
     (rows fill from left to right since 2026-11-13; until then columns filled from top to
     bottom, so it was the top one in each column)."""
     return set(range(min(n, max(ARCHIVE_COLUMNS))))
+
+
+def grid_cols(cols):
+    """An Archive-style grid's columns (on phones, from 768px) as style.css reads them."""
+    return f"--cols-phone: {cols[0]}; --cols-desktop: {cols[1]}"
 
 
 def cell_sizes(wide, cols, size=None, cell=None, fit=None):
@@ -3459,8 +3469,8 @@ class Builder:
                  for n, item in enumerate(items)]
         rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
                                                            ("desktop", d_rest)) if k)
-        return (f'    <ol class="archive-grid is-flow{rest}">\n' + "\n".join(cells)
-                + '\n    </ol>\n')
+        return (f'    <ol class="archive-grid is-flow{rest}" style="{grid_cols(ARCHIVE_GRID_COLS)}">\n'
+                + "\n".join(cells) + '\n    </ol>\n')
 
     def grid_cell(self, item, number, wide, ends, cell, loading, others=()):
         """One image on Archive's grid (archive_grid): a link opening the lightbox, as on the
@@ -3772,16 +3782,16 @@ class Builder:
         boxes = [(exists(rel) and media_size(rel)) or PLACEHOLDER_SIZES["piece"] for rel in rels]
         (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = (
             self.placed_rows(boxes, [g.get("wide") for g in gallery], cols)
-            for cols in ARCHIVE_GRID_COLS)
+            for cols in COLLECTION_GRID_COLS)
         meta, title = self.piece_meta(p), p["title"]
         cells = []
         for n, (g, rel) in enumerate(zip(gallery, rels)):
             alt, caption = g.get("alt"), inline(g.get("caption") or title)
-            sizes = cell_sizes((p_wide[n], d_wide[n]), ARCHIVE_GRID_COLS,
+            sizes = cell_sizes((p_wide[n], d_wide[n]), COLLECTION_GRID_COLS,
                                exists(rel) and media_size(rel), (p_cell[n], d_cell[n]),
                                g.get("fit"))
             thumb = self.tile_image(rel, "piece", title,
-                                    "eager" if n < ARCHIVE_GRID_COLS[-1] else "lazy",
+                                    "eager" if n < COLLECTION_GRID_COLS[-1] else "lazy",
                                     alt=alt, sizes=sizes)
             large = ""
             if thumb:
@@ -3810,7 +3820,8 @@ class Builder:
                 f'        </li>')
         rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
                                                            ("desktop", d_rest)) if k)
-        grid = (f'      <ol class="archive-grid is-flow is-collection{rest}">\n'
+        grid = (f'      <ol class="archive-grid is-flow is-collection{rest}" '
+                f'style="{grid_cols(COLLECTION_GRID_COLS)}">\n'
                 + "\n".join(cells) + "\n      </ol>\n")
         content = render(
             "collection.html",

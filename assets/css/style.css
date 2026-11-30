@@ -3084,7 +3084,14 @@ mark.placeholder {
    lines and marks follow the cells, not the count; .rest-phone-1 / .rest-desktop-1 or -2 close
    a row nothing could fill with empty cells.
    Its lines solid black hairlines, with no + marks, as Work's (see Work's tiles); the header's
-   line is its top. */
+   line is its top.
+   Its columns are build.py's (ARCHIVE_GRID_COLS, COLLECTION_GRID_COLS), set on the grid as
+   --cols-phone and --cols-desktop: since 2026-11-30 Archive 4 from 768px (the user's ask: "한 줄에
+   3-4 개씩"), a Work item's page of works still 3. */
+.archive-grid.is-flow {
+  --cols: var(--cols-phone, 2);
+}
+
 .archive-grid.is-flow > li:nth-child(n) {
   border-right: var(--trace-rule);
 }
@@ -3189,6 +3196,10 @@ mark.placeholder {
 }
 
 @media (min-width: 768px) {
+  .archive-grid.is-flow {
+    --cols: var(--cols-desktop, 3);
+  }
+
   .archive-grid.is-flow .archive-media {
     height: calc(100cqw / var(--cols) / var(--row-desktop, 1));
   }
@@ -3210,6 +3221,13 @@ mark.placeholder {
   .archive-grid.is-flow.rest-desktop-2::after {
     --rest: 2;
     --rest-line: 1px;
+    content: "" !important;
+  }
+
+  /* Three cells left (4 across): one block, no line inside it. */
+  .archive-grid.is-flow.rest-desktop-3::after {
+    --rest: 3;
+    --rest-line: 0;
     content: "" !important;
   }
 }

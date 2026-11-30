@@ -6026,8 +6026,8 @@ html:not(.js) .orbits-figure.is-globe {
    2026-11-26, the user's ask: rather the sections stacking up as the page scrolls, after the
    globe held with its key lit part by part): the paragraph, the globe and the Q&A each stays
    as the page scrolls on, under the header or, if taller than the window, where its foot meets
-   the window's foot (main.js sets --sheet-top), and the next is laid over it: tracing paper
-   (Archive's --sheet-paper, frosted), so the one under shows through it, soft, a soft shadow
+   the window's foot (main.js sets --sheet-top), and the next is laid over it: the paper
+   (tracing paper, frosted, the one under showing through, until 2026-11-29), a soft shadow
    at its top edge and the window-wide line along it. The paragraph, at the bottom of the
    stack, is the page itself, unpainted. The Q&A starts at its line (its gap over it moved
    inside, so no strip of the globe shows over its edge), and the globe's sheet loses its
@@ -6041,10 +6041,13 @@ html:not(.js) .orbits-figure.is-globe {
     top: var(--sheet-top, var(--header-h));
   }
 
+  /* Opaque paper since 2026-11-29 (the user's pick, after the portrait went under the
+     paragraph the same day): frosted, the portrait showed through the globe's sheet as gray
+     clouds, the labels' paper pads (.orbit-label, .orbit-center) stood out as light boxes on
+     it, and at the page's foot, where the three sheets end together, a band of bare paper
+     showed under the grayed stack. */
   .js .about-sheets > :is(.scales, .about-list) {
-    background: rgb(238 237 232 / 0.86);
-    -webkit-backdrop-filter: blur(var(--vellum-blur));
-    backdrop-filter: blur(var(--vellum-blur));
+    background: var(--color-bg);
     box-shadow: 0 -14px 28px -22px rgb(22 22 22 / 0.45);
   }
 

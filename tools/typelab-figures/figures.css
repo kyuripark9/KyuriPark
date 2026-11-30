@@ -1,13 +1,14 @@
 /* TypeLab's page figures as drawing sheets in the portfolio's system (2026-11-26, the user's
    ask: the slides' taped, tilted cards and round knobs read as playful; after their moodboard, a
-   technical poster under tracing paper). The site's paper and ink, Source Serif and IBM Plex
-   Mono, 1px ink frames, construction lines in --trace with a + where they cross, numbered labels
+   technical poster under tracing paper). The site's paper and ink and its type (since
+   2026-11-29 the site's text face, Libre Franklin, for labels and text, as typed, no mono: the
+   user's asks, the site's type read as made by AI, then its serif text read poorly; IBM Plex
+   Mono in capitals and Source Serif before), 1px ink frames, construction lines in --trace with a + where they cross, numbered labels
    (01°, [01]), outline callouts with leaders, screenshots printed in grays on the paper.
    Sizes are CSS pixels on a 1080-wide sheet, shown at about 0.9 on the page. */
-@font-face { font-family: "SS Display"; src: url("FONTS/source-serif-display-300.woff2") format("woff2"); font-weight: 300; }
-@font-face { font-family: "SS Text"; src: url("FONTS/source-serif-text-400.woff2") format("woff2"); font-weight: 400; }
-@font-face { font-family: "SS Text"; src: url("FONTS/source-serif-text-500.woff2") format("woff2"); font-weight: 500; }
-@font-face { font-family: "Plex Mono"; src: url("FONTS/ibm-plex-mono-latin.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Amibes Display"; src: url("FONTS/amibes-display-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Franklin"; src: url("FONTS/libre-franklin-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Franklin"; src: url("FONTS/libre-franklin-500.woff2") format("woff2"); font-weight: 500; }
 
 :root {
   --paper: #eeede8;
@@ -15,9 +16,9 @@
   --subtle: #666561;
   --trace: rgba(22, 22, 22, 0.24);
   --hair: 1.1px;
-  --mono: "Plex Mono", ui-monospace, monospace;
-  --text: "SS Text", Georgia, serif;
-  --display: "SS Display", Georgia, serif;
+  --mono: "Libre Franklin", Arial, sans-serif;  /* the labels' face: the text face since 2026-11-29 */
+  --text: "Libre Franklin", Arial, sans-serif;
+  --display: "Amibes Display", Georgia, serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,10 +32,11 @@ svg.under, svg.over { position: absolute; inset: 0; width: 100%; height: 100%; p
 svg.under { z-index: 0; }
 svg.over { z-index: 2; }
 
-/* labels: the mono's capitals, 13.5px (12px on the page); a section's with a small ink square */
+/* labels: the text face as typed, 15px (13.5px on the page, the site's label size); a
+   section's with a small ink square (the mono's capitals at 13.5px until 2026-11-29) */
 .head, .tag, .idx, .why, .note, .k, .v, .axis, .chead, .bub, .val, .ruler span, .step, .layers {
-  font-family: var(--mono); font-size: 13.5px; line-height: 1.3; letter-spacing: 0;
-  text-transform: uppercase; font-weight: 400;
+  font-family: var(--mono); font-size: 15px; line-height: 1.3; letter-spacing: 0;
+  font-weight: 400;
 }
 .head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
 .head .sq { width: 8px; height: 8px; background: var(--ink); flex: none; }
@@ -61,10 +63,10 @@ svg.over { z-index: 2; }
 .cno { font-family: var(--mono); font-size: 12px; color: var(--subtle); }
 .spec { align-self: center; justify-self: center; line-height: 1; color: #111; white-space: nowrap; }
 .abc { font-size: 10px; line-height: 1.3; color: #333; white-space: nowrap; overflow: hidden; }
-.fname { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; color: var(--subtle); margin-top: 6px; }
-.mnote { position: absolute; z-index: 2; font-family: var(--mono); font-size: 13.5px; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.fname { font-family: var(--mono); font-size: 12px; color: var(--subtle); margin-top: 6px; }
+.mnote { position: absolute; z-index: 2; font-family: var(--mono); font-size: 15px; color: var(--ink); white-space: nowrap; }
 svg.hand { position: absolute; left: 0; top: 0; width: 1008px; height: 470px; overflow: visible; z-index: 2; }
-.bnote { position: absolute; z-index: 3; font-family: var(--mono); font-size: 13.5px; line-height: 1.35; text-transform: uppercase; white-space: pre-line; }
+.bnote { position: absolute; z-index: 3; font-family: var(--mono); font-size: 15px; line-height: 1.35; white-space: pre-line; }
 
 /* 02: the idea */
 .f2 { display: grid; grid-template-columns: 92px 318px 1fr; padding: 0 24px; }
@@ -120,7 +122,7 @@ svg.hand { position: absolute; left: 0; top: 0; width: 1008px; height: 470px; ov
 .srow2 { position: relative; display: grid; grid-template-columns: 150px 484px 308px; gap: 0 30px; align-items: center; padding: 30px 0; }
 .srow2 + .srow2 { border-top: var(--hair) solid var(--trace); }
 .lab { display: grid; gap: 6px; align-self: start; padding-top: 4px; }
-.lab .no, .lab .nm, .lab .chg { font-family: var(--mono); font-size: 13.5px; line-height: 1.3; text-transform: uppercase; }
+.lab .no, .lab .nm, .lab .chg { font-family: var(--mono); font-size: 15px; line-height: 1.3; }
 .lab .no { color: var(--subtle); }
 .lab .chg { font-size: 15px; }
 .lab .ttl { font: 400 16px/1.35 var(--text); color: var(--subtle); margin-top: 4px; }
@@ -131,7 +133,7 @@ svg.hand { position: absolute; left: 0; top: 0; width: 1008px; height: 470px; ov
 .ctlcol { display: grid; gap: 14px; align-self: center; }
 .zooms { display: flex; gap: 14px; }
 .zoom { display: grid; gap: 6px; }
-.zoom span { font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: var(--subtle); }
+.zoom span { font-family: var(--mono); font-size: 13px; color: var(--subtle); }
 
 /* a screen alone, edge to edge, its callouts on it (the grid's Points screen) */
 .fig.flush { padding: 0; }

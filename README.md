@@ -925,7 +925,44 @@ Every size, line height, and color on the site is a token at the top of
 `assets/css/style.css`; no rule sets its own. The Type comment there is the spec; this table
 repeats it, and `git log -- assets/css/style.css` has how it got here.
 
-**Since 2026-11-23** (the user's ask: type that fits the tracing-paper system and the
+**Since 2026-11-29** (the user's ask: the site's type read as made by AI, a thin serif with a
+few words in italic over small mono capitals on paper, the look a model reaches for when told
+to be tasteful) the site sets two typefaces and no mono: **Amibes Display**, the user's own
+font, made in TypeLab (the one TypeLab's case-study video makes and installs; the export is in
+`~/Downloads/TypeLab/Amibes-Display`, its Regular turned to woff2, about 20KB, SIL Open Font
+License in `assets/fonts/LICENSE-amibes-display.txt`), for display and title, at 400, upright
+only, so the site's biggest words are a font no one else has; and **Libre Franklin** for
+everything read, named, or numbered (since that evening, the user's ask: the body text read
+poorly; Source Serif 4 Text, a second serif, narrow, at 500, blurred at 16px beside the
+display's heavy serif and under the grain. Libre Franklin, a sans with open letters, reads
+clearly and stands apart from the display. Picked over Source Serif Text at 400 and 17px,
+Schibsted Grotesk, Public Sans, Atkinson Hyperlegible Next and Literata, set side by side on
+the paper. Cut from Google Fonts' variable font, `google/fonts` `ofl/librefranklin`, with
+fontTools' instancer to 400, its italic, and 500, latin only, about 16KB each, OFL in
+`assets/fonts/LICENSE-libre-franklin.txt`. It has no tabular figures, so About's question
+numbers get a fixed width; the body is at 400, links, names and a project's facts at 500). The words a sentence leans on (`*...*` in
+`content/site.json`) stay marked but are set upright, as the rest: no italic accent. Names and
+labels are as typed, not in capitals, at 13px; a label is set apart from the text by its size and gray, not by a second face.
+Amibes Display has basic Latin only (↗ and → come from the text face) and no kerning, so its
+tracking is 0; its ascenders and descenders reach 1.038em, so display's line height is 1.05
+and title's 0.93 (1.02 and 0.9 before), the lines as far apart as before.
+
+| Style | Type | Size | Line height, tracking | Used for |
+| --- | --- | --- | --- | --- |
+| display | Amibes Display 400, as typed | 41px, 51px from 1200px, 64px from 1440px (Work's sentence fills the window) | 1.05, 0 | project titles, the 404, Work's and Archive's sentences, About's paragraph |
+| title | Amibes Display 400, as typed | 18px, 23px from 768px, 29px from 1200px, 36px from 1440px | 0.93, 0 | impact numbers, Previous / Next titles, a project's section headings |
+| lead | Libre Franklin 400, as typed | 20px, growing with the window to 28px | 1.35, 0 | a project's statement |
+| body | Libre Franklin 400, as typed; links 500 | 16px | 1.5, 0 | text, captions, About's Q&A answers |
+| name | Libre Franklin 500, as typed | 13px; the opening's words 14 to 16px (`--size-opening`) | 1.5, 0 | the header's links, the footer, project names, the lightbox's Close, the opening's words |
+| label | Libre Franklin 400, as typed | 13px; Work's counts 10px | 16px, 0 | Work's tiles' numbers and titles, a project's facts and section numbers, the drawing system's words |
+
+Set where they are, in the display face: About's questions (numbered 01 to 06 in the text
+face) and the globe's line. Source Serif 4 (Display and Text) and IBM Plex Mono stay in
+`assets/fonts/` for going back; Inter and Martian Mono for the Light Life prototype. The
+figures on TypeLab's page (images drawn by `tools/typelab-figures`, `make.py`) use the same
+two faces, redrawn with them.
+
+**2026-11-23 to 2026-11-29** (the user's ask: type that fits the tracing-paper system and the
 moodboards: a journal page's serif, a drawing's mono lettering) the site sets two typefaces,
 both self-hosted from Google Fonts (Fontsource 5.3) under the SIL Open Font License: **Source
 Serif 4** for the words to read, **IBM Plex Mono** for the words that name, number, and lead

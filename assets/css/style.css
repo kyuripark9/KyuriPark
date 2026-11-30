@@ -2,42 +2,38 @@
    Quiet by design: no accent color, the project images bring the color. Drawn on tracing
    paper since 2026-11-23 (see Drawing system). */
 
-/* Two typefaces since 2026-11-23 (the user's ask: type that fits the tracing-paper system and
-   the moodboards, a journal page's serif and a drawing's mono labels): Source Serif 4 for the
-   words to read, IBM Plex Mono for the words that name and lead somewhere. Both from Google
-   Fonts (Fontsource 5.3), latin only, SIL Open Font License (LICENSE-*.txt beside them).
-   Source Serif 4 is cut with fontTools' instancer into the few static styles the site sets,
-   about 20KB each, each at the optical size it's set at: Display (opsz 60) at 300, roman and
-   italic, for the big type (display, title, the opening's name); Text (opsz 16) at 400, its
-   italic, and 500 (links) for reading. IBM Plex Mono at 400 only. (Before: Inter for
-   headings, text, and names, Martian Mono for labels, after titarvl.framer.website, and Kalnia
-   Bold for a few words, 2026-11-14 to 2026-11-23; Inter and Martian Mono stay in
-   assets/fonts/ for the Light Life prototype, Kalnia for going back.) */
+/* Two typefaces since 2026-11-29 (the user's ask: the site's type read as made by AI, a thin
+   serif with a few words in italic over small mono capitals, the look a model reaches for):
+   Amibes Display, the user's own font, made in TypeLab (the one its case study's video makes
+   and installs), for the big type (display, title), at 400, upright only; and Libre Franklin
+   for everything read, named, or numbered, with no mono and no forced capitals.
+   Amibes Display: TypeLab's export (Downloads/TypeLab/Amibes-Display), turned to woff2, about
+   20KB, SIL Open Font License (LICENSE-amibes-display.txt); basic Latin only, so the odd sign
+   it hasn't got comes from the text face.
+   Libre Franklin since that evening (the user's ask: the body text read poorly; Source Serif
+   Text, a second serif, narrow, at 500, blurred at 16px beside the display's heavy serif and
+   under the grain; a sans with open letters reads clearly and stands apart from it): Google
+   Fonts' variable font (google/fonts, ofl/librefranklin), cut with fontTools' instancer to 400,
+   its italic, and 500 (links, names), latin only, about 16KB each, OFL
+   (LICENSE-libre-franklin.txt). Picked over Source Serif Text at 400 and 17px, Schibsted
+   Grotesk, Public Sans, Atkinson Hyperlegible Next and Literata, set side by side on the paper.
+   Its figures are proportional (it has no tabular ones).
+   (2026-11-29, a few hours: Source Serif 4 Text for the text. 2026-11-23 to 2026-11-29: Source
+   Serif 4 Display at 300 and its italic for the big type, Source Serif 4 Text for the text,
+   IBM Plex Mono in capitals for names and labels; their files stay in assets/fonts/ for going
+   back. Before: Inter, Martian Mono and Kalnia Bold; Inter and Martian Mono stay for the Light
+   Life prototype.) */
 @font-face {
-  font-family: "Source Serif Display";
-  src: url("/assets/fonts/source-serif-display-300.woff2") format("woff2");
-  font-weight: 300;
+  font-family: "Amibes Display";
+  src: url("/assets/fonts/amibes-display-400.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Source Serif Display";
-  src: url("/assets/fonts/source-serif-display-300-italic.woff2") format("woff2");
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Source Serif Text";
-  src: url("/assets/fonts/source-serif-text-400.woff2") format("woff2");
+  font-family: "Libre Franklin";
+  src: url("/assets/fonts/libre-franklin-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -47,8 +43,8 @@
 }
 
 @font-face {
-  font-family: "Source Serif Text";
-  src: url("/assets/fonts/source-serif-text-400-italic.woff2") format("woff2");
+  font-family: "Libre Franklin";
+  src: url("/assets/fonts/libre-franklin-400-italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -58,8 +54,8 @@
 }
 
 @font-face {
-  font-family: "Source Serif Text";
-  src: url("/assets/fonts/source-serif-text-500.woff2") format("woff2");
+  font-family: "Libre Franklin";
+  src: url("/assets/fonts/libre-franklin-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -68,16 +64,6 @@
     U+FEFF, U+FFFD;
 }
 
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/assets/fonts/ibm-plex-mono-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
 
 /* Tokens ---------------------------------------------------------------- */
 
@@ -158,28 +144,27 @@
   --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0.5 6h10.5M6.75 1.75 11 6l-4.25 4.25'/%3E%3C/svg%3E");
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M6 0.5v11M0.5 6h11'/%3E%3C/svg%3E");
 
-  --font: "Source Serif Text", Georgia, "Times New Roman", serif;          /* 400, 500 */
-  --font-display: "Source Serif Display", "Source Serif Text", Georgia, "Times New Roman",
-    serif;                                                                   /* 300 */
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;  /* 400 */
+  --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;          /* 400, 500 */
+  --font-display: "Amibes Display", Georgia, "Times New Roman",
+    serif;                                                                   /* 400 */
 
-  /* Type: two typefaces, six styles (since 2026-11-23; see the font faces above). This table
+  /* Type: two typefaces, six styles (since 2026-11-29; see the font faces above). This table
      is the spec (README's Type and color repeats it; git log has how it got here). Each style is
      a typeface and cut, a size, a line height, a tracking, and a case (the tokens below, by the
      style's name), set once in Shared text styles; no other rule sets type, but for the few
      named where they're set (the opening's name, About's fields and questions).
 
        style    typeface                  size, px                   line    tracking  case
-       display  Source Serif Display 300  41, 51 at 1200, 64 at 1440   1.02    -0.02em   as typed
-       title    Source Serif Display 300  18, 23 at 768, 29, 36        1       -0.01em   as typed
-       lead     Source Serif Text 400     20, growing to 28 (800-1120) 1.35    0         as typed
-       body     Source Serif Text 400,    16                           1.5     0         as typed
+       display  Amibes Display 400        41, 51 at 1200, 64 at 1440   1.02    0         as typed
+       title    Amibes Display 400        18, 23 at 768, 29, 36        1       0         as typed
+       lead     Libre Franklin 400        20, growing to 28 (800-1120) 1.35    0         as typed
+       body     Libre Franklin 400,       16                           1.5     0         as typed
                 links 500
-       name     IBM Plex Mono 400         12                           1.5     0         capitals
-       label    IBM Plex Mono 400         12; 10 (Work's counts)       16px    0         capitals
+       name     Libre Franklin 500        13                           1.5     0         as typed
+       label    Libre Franklin 400        13; 10 (Work's counts)       16px    0         as typed
 
-       display  project titles, the 404, Work's and Archive's sentences, About's paragraph;
-                the words they lean on (*...*) in its italic
+       display  project titles, the 404, Work's and Archive's sentences, About's paragraph
+                (words in *...* stay upright: no italic accent, since 2026-11-29)
        title    impact numbers, Previous / Next titles, a project's section headings
        lead     Home's sentence, a project's statement
        body     text, a project's Visit link and captions, the 404's link, About's Q&A
@@ -188,14 +173,15 @@
        label    a project's facts and section numbers, the prototype's Open link,
                 the lightbox's type and year, the drawing system's words
 
-     The serif for what's read, as a journal's; the mono for what names, numbers, and leads
-     somewhere, as a drawing's lettering, so name and label are one face at one size, set apart
-     by what they say. Weights: Source Serif Display 300 (and its italic), Text 400 (and its
-     italic) and 500, Plex Mono 400. Lines: a label's is 16px, so a label line and --space-2 under
+     The user's own font for what's said big; one text face, a sans, for the rest, the label
+     set apart from the text by its size and gray, not by a second voice. Weights: Amibes
+     Display 400, Libre Franklin 400 (and its italic) and 500 (the body at 400 since 2026-11-29
+     evening; at 500 before, a leftover of Inter's, which made Source Serif dense). Lines: a label's is 16px, so a label line and --space-2 under
      it make Work's 48px (--grid-top). Phones: display and title shrink with the window under
-     342px and 328px, so a long word never breaks, even at a larger text setting. An email
-     address stays as typed, even in capitals.
-     (2026-11-11 to 2026-11-23: Inter Display 500 in capitals for display and title, Inter 500
+     342px and 328px, so a long word never breaks, even at a larger text setting.
+     (2026-11-23 to 2026-11-29: Source Serif Display 300 for display and title, its italic for
+     the words leaned on, IBM Plex Mono 400 at 12px in capitals for name and label.
+     2026-11-11 to 2026-11-23: Inter Display 500 in capitals for display and title, Inter 500
      for text and names, Martian Mono for labels, Kalnia Bold for the words leaned on.) */
   --size-display: min(2.5625rem, 12vw);  /* 41px; 51px from 1200px, 64px from 1440px (below) */
   --size-title: min(1.125rem, 5.5vw);    /* 18px; 23px from 768px, 29px from 1200px, 36px from
@@ -203,41 +189,48 @@
   --size-lead: clamp(1.25rem, 2.5vw, 1.75rem);  /* 20px, growing with the window from 800px
                                                   to 28px at 1120px */
   --size-body: 1rem;           /* 16px */
-  --size-name: 0.75rem;        /* 12px, the label's (14px, growing to 16px, in Inter until
-                                  2026-11-23) */
-  --size-label: 0.75rem;       /* 12px */
+  --size-name: 0.8125rem;      /* 13px, the label's (12px in the mono, 2026-11-23 to
+                                  2026-11-29; 14px, growing to 16px, in Inter before) */
+  --size-label: 0.8125rem;     /* 13px (12px in the mono until 2026-11-29) */
   --size-count: 0.625rem;      /* 10px, Work's counts */
   --size-identity: var(--size-name);  /* 14px, the name in the header (since 2026-11-13 only in
                                          the logo's place, while its file is missing) */
   --size-menu: var(--size-label);     /* 12px, the header's links */
-  --size-opening: clamp(0.75rem, 0.6rem + 0.25vw, 0.875rem);  /* 12px, the label's, to 14px
-                                       (about 13px at 1440px), Home's opening's words, the
-                                       name and the sentence alike (since 2026-11-25, the
-                                       user's ask: a little smaller, the label's mono, picked
-                                       over Source Serif Display at 17-21px; 14px to 18px
-                                       before, and 24px, the name alone, before that) */
+  --size-opening: clamp(0.875rem, 0.7rem + 0.25vw, 1rem);  /* 14px to 16px (about 15px at
+                                       1440px), Home's opening's words, the name and the
+                                       sentence alike, in the text face as typed since
+                                       2026-11-29, about as big to the eye as the mono's
+                                       capitals were at 12-14px (since 2026-11-25, the user's
+                                       ask: a little smaller, the label's mono, picked over
+                                       Source Serif Display at 17-21px; 14px to 18px before,
+                                       and 24px, the name alone, before that) */
 
-  --leading-display: 1.02;
+  --leading-display: 1.05;     /* 1.02 in Source Serif Display until 2026-11-29: Amibes's
+                                  ascenders and descenders reach 1.038em, so 1.05 leaves the
+                                  lines the same hair apart */
   /* Over the display style's capitals, inside its line: Inter Display's ascent less its cap
      height and half the leading at line height 1 (0.969 - 0.7275 - 0.105 = 0.1365em, measured
      0.126-0.135 after Chrome rounds the baseline): 8px at 64px, 5px at 41px. A title pulled up
      by it puts its capitals' top, not its line's, on the line an image's top is on. Change it
      with --leading-display (each 0.1 more adds 0.05em). */
   --cap-display: 0.13em;
-  --leading-title: 0.9;
+  --leading-title: 0.93;       /* 0.9 until 2026-11-29, for the same reason */
   --leading-lead: 1.35;
   --leading-body: 1.5;         /* 24px at 16px, so a paragraph reads easily */
-  --leading-name: 1.5;         /* 18px at the mono's 12px (1.3 in Inter until 2026-11-23) */
-  --leading-label: calc(16 / 12);  /* 16px at 12px */
+  --leading-name: 1.5;         /* 19.5px at 13px (1.3 in Inter until 2026-11-23) */
+  --leading-label: calc(16 / 13);  /* 16px at 13px */
 
-  --tracking-display: -0.02em;
-  --tracking-title: -0.01em;
+  /* Amibes Display has no kerning, so its letters keep their own spacing: pulled together,
+     pairs like Ty and r, touch (Source Serif Display at -0.02em and -0.01em until 2026-11-29). */
+  --tracking-display: 0;
+  --tracking-title: 0;
   --tracking-lead: 0;
   --tracking-body: 0;
   --measure-lead: 30em;        /* the lead's longest line, in its own size: 600-840px */
-  --tracking-name: 0;          /* the mono's own spacing (-0.03em in Inter until 2026-11-23) */
-  --tracking-label: 0;         /* the mono's own spacing (-0.05em in Martian Mono, 0.7em wide,
-                                  until 2026-11-23) */
+  --tracking-name: 0;          /* the text face's own spacing (-0.03em in Inter until
+                                  2026-11-23) */
+  --tracking-label: 0;         /* the text face's own spacing (-0.05em in Martian Mono until
+                                  2026-11-23) */
 
   /* Two ways things react to the pointer, both in the text color and --color-muted:
        links      in the text color, muted on hover (the header's links since 2026-11-14,
@@ -429,7 +422,7 @@ body {
   color: var(--color-text);
   font-family: var(--font);
   font-size: var(--size-body);
-  font-weight: 500;
+  font-weight: 400;
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   -webkit-font-smoothing: antialiased;
@@ -571,7 +564,7 @@ button {
 .about-statement {
   font-family: var(--font-display);
   font-size: var(--size-display);
-  font-weight: 300;
+  font-weight: 400;
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
@@ -588,14 +581,14 @@ button {
 .row-title {
   font-family: var(--font-display);
   font-size: var(--size-title);
-  font-weight: 300;
+  font-weight: 400;
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
 }
 
 /* Lead: Home's sentence, and a project's statement under its title, as typed, a step down
-   from the title and up from the text. Source Serif Text. */
+   from the title and up from the text. The text face. */
 .project-statement,
 .home-lead {
   font-size: var(--size-lead);
@@ -603,8 +596,9 @@ button {
   letter-spacing: var(--tracking-lead);
 }
 
-/* Label: Martian Mono at 12px in capitals, wherever it is, at its one weight, 400. Headings
-   set here by name, since h1-h3 set their own weight. */
+/* Label: the text face at 13px, as typed, at 400 (since 2026-11-29; IBM
+   Plex Mono, and Martian Mono before it, at 12px in capitals until then). Headings set here by
+   name, since h1-h3 set their own weight. */
 .work-tab,
 .work-caption,
 .collection-bar,
@@ -656,16 +650,16 @@ button {
 .brand-color,
 .brand-part-name,
 .brand-part-art {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-label);
   font-weight: 400;
   line-height: var(--leading-label);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
-/* Name: since 2026-11-23 IBM Plex Mono at the label's 12px in capitals, as a drawing's lettering
-   (Inter at 14-16px in capitals before), for the menu bar (the name, the links, and
+/* Name: since 2026-11-29 the text face at the label's 13px, as typed, at 500, a step up from
+   the label (IBM Plex Mono at 12px in capitals from 2026-11-23, Inter at 14-16px in capitals
+   before), for the menu bar (the name, the links, and
    the lightbox's Close, which stands in for it), the footer (since 2026-11-13, in the label
    style before), project names (Home's cards, Work's tiles,
    Archive and the lightbox), and Home's opening (the name and then the role on a black
@@ -683,12 +677,11 @@ button {
 .archive-name,
 .lightbox-name,
 .about-list {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-name);
-  font-weight: 400;
+  font-weight: 500;
   line-height: var(--leading-name);
   letter-spacing: var(--tracking-name);
-  text-transform: uppercase;
 }
 
 /* A label that names a column or a section (a project's facts, its text's headings) looks as
@@ -1045,7 +1038,7 @@ mark.placeholder {
 
 .timeline-year {
   margin-bottom: calc(var(--step-1) / 2);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-label);
   font-weight: 400;
   line-height: var(--leading-label);
@@ -1101,7 +1094,7 @@ mark.placeholder {
 /* Logo key (build.py's logo_key, inside the logo's svg): its words in the label's face and
    tracking, at the size the svg sets for 12px (the stamp, the footer). */
 .logo-key text {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-weight: 400;
   letter-spacing: var(--tracking-label);
 }
@@ -1212,7 +1205,7 @@ mark.placeholder {
 .menu-count {
   display: none;
   margin-left: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-count);
   font-weight: 400;
   line-height: 1;
@@ -1918,8 +1911,8 @@ mark.placeholder {
   pointer-events: none;
 }
 
-/* The words, both in the mono in capitals, at one size (since 2026-11-24, the user's asks: one
-   face, then one size; the name in the display face, as typed, and then at 24px over the
+/* The words, both in the name style (the text face, as typed, since 2026-11-29; the mono in
+   capitals from 2026-11-24), at one size (the user's asks: one face, then one size; the name in the display face, as typed, and then at 24px over the
    sentence's 12px, before): the name and then the sentence as two lines of one typed note,
    at --size-opening, a line's height apart. On a narrow window the sentence can wrap: it
    breaks in even lines, centered. They're typed out (since 2026-11-24, the user's ask; a
@@ -2104,7 +2097,7 @@ mark.placeholder {
    Italic and Newsreader Italic, as typed, over three words, on 2026-11-14.) */
 .work-statement em,
 .about-statement em {
-  font-style: italic;
+  font-style: normal;
 }
 
 .work-tabs {
@@ -3453,7 +3446,7 @@ mark.placeholder {
 .sheet-field {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
@@ -3518,7 +3511,7 @@ mark.placeholder {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.2;
 }
 
@@ -3723,7 +3716,7 @@ mark.placeholder {
 .seq-field {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
@@ -3817,7 +3810,7 @@ mark.placeholder {
   border-radius: 50%;
   background: var(--color-text);
   color: var(--color-bg);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-count);
   line-height: 1;
   letter-spacing: -0.02em;
@@ -3888,7 +3881,7 @@ mark.placeholder {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -4270,7 +4263,7 @@ mark.placeholder {
   font-family: var(--font-display);
   font-size: var(--size-title);
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
 }
@@ -4687,12 +4680,11 @@ section.project-section.is-row {
 .lock-label,
 .lock-open,
 .lock-status {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-label);
   font-weight: 400;
   line-height: var(--leading-label);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 .lock-label {
@@ -4853,7 +4845,7 @@ section.project-section.is-row {
   border: var(--rule);
   border-radius: 50%;
   color: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: 0.6875rem;
   line-height: 1;
 }
@@ -5378,7 +5370,7 @@ section.project-section.is-row {
 .scale-field {
   font-family: var(--font-display);
   font-size: 1.375rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -5528,12 +5520,11 @@ section.project-section.is-row {
 .orbit-label,
 .orbit-touch-label,
 .orbit-center {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-label);
   font-weight: 400;
   line-height: var(--leading-label);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 /* Space, honestly (the user's ask, 2026-11-23): the orbit they wanted, dashed, and where their
@@ -5594,7 +5585,7 @@ section.project-section.is-row {
   font-family: var(--font-display);
   font-size: 1.125rem;
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.2;
   white-space: nowrap;
   transform: translate(10px, 18px);
@@ -5825,9 +5816,9 @@ html:not(.js) .orbits-figure.is-globe {
   padding: 0 var(--step-1);
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-transform: none;
 }
 
@@ -5872,9 +5863,9 @@ html:not(.js) .orbits-figure.is-globe {
 .globe-key-label {
   font-family: var(--font-display);
   font-size: 1.375rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-wrap: pretty;
 }
 
@@ -6121,7 +6112,7 @@ html:not(.js) .orbits-figure.is-globe {
   font-family: var(--font-display);
   font-size: 1.125rem;
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.2;
 }
 
@@ -6228,9 +6219,9 @@ html:not(.js) .orbits-figure.is-globe {
   padding-block: var(--step-2);
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-transform: none;
   list-style: none;
   cursor: pointer;
@@ -6240,7 +6231,8 @@ html:not(.js) .orbits-figure.is-globe {
 .qa-q::before {
   content: counter(qa, decimal-leading-zero);
   flex: none;
-  font-family: var(--font-mono);
+  min-width: 1.6em;  /* the text face's figures are proportional: the questions start level */
+  font-family: var(--font);
   font-size: var(--size-label);
   letter-spacing: 0;
 }
@@ -6254,7 +6246,7 @@ html:not(.js) .orbits-figure.is-globe {
   margin-left: auto;
   padding-left: var(--step-2);
   color: var(--color-subtle);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-label);
 }
 
@@ -6373,7 +6365,7 @@ main:has(> .brand:last-child) + .site-footer {
   font-family: var(--font-display);
   font-size: clamp(5rem, 15vw, 15rem);
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -6628,7 +6620,7 @@ main:has(> .brand:last-child) + .site-footer {
   grid-area: specimen;
   font-family: var(--font-display);
   font-size: clamp(3.5rem, 20cqi, 8.5rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -6649,11 +6641,11 @@ main:has(> .brand:last-child) + .site-footer {
 .brand-face.is-display dt {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .brand-face.is-mono dt {
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: 1rem;
 }
 
@@ -6664,7 +6656,7 @@ main:has(> .brand:last-child) + .site-footer {
 .brand-alphabet {
   grid-area: alphabet;
   color: var(--color-subtle);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: var(--size-label);
   line-height: var(--leading-label);
   overflow-wrap: anywhere;
@@ -6679,7 +6671,7 @@ main:has(> .brand:last-child) + .site-footer {
 
 .brand-ring text {
   fill: currentColor;
-  font-family: var(--font-mono);
+  font-family: var(--font);
   font-size: 11px;
 }
 
@@ -6903,13 +6895,13 @@ main:has(> .qp:last-child) + .site-footer {
 
 .qp-mono {
   fill: currentColor;
-  font-family: var(--font-mono);
+  font-family: var(--font);
 }
 
 .qp-serif {
   fill: currentColor;
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 

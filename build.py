@@ -1402,15 +1402,10 @@ class Builder:
             head_meta=self.head_meta(path, title, description, image, noindex),
             css_version=file_version("assets/css/style.css"),
             js_version=file_version("assets/js/main.js"),
-            # The display face's italic (Kalnia until 2026-11-23) only where Work's sentence
-            # leans on words (*...*), the first screen of /, so it doesn't swap in late once the
-            # opening is skipped; and on About, whose first words are set in it, at the top.
-            accent_preload=('  <link rel="preload" '
-                           'href="/assets/fonts/source-serif-display-300-italic.woff2"'
-                           ' as="font" type="font/woff2" crossorigin>\n'
-                           if ('<p class="work-statement">' in content
-                               or '<p class="about-statement">' in content)
-                           and "<em>" in content else ""),
+            # No accent face to preload since 2026-11-29: the words Work's sentence and About's
+            # paragraph lean on (*...*) are set upright in the display face, as the rest (the
+            # display face's italic from 2026-11-23, Kalnia before, preloaded where they were).
+            accent_preload="",
             logo=self.header_logo(),
             work_count=self.menu_count(len(self.items), "project"),
             archive_count=self.menu_count(len(self.archive), "image"),

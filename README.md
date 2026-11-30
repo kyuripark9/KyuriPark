@@ -408,9 +408,16 @@ festival posters, the exhibition poster, the typeface's two pages and the K on i
 (the mockup photos and the mascot left out, as before: the old site credited AI for those).
 Over the works (since 2026-11-28, the user's ask: "work 페이지 editorial 의 대표 이미지인 책이
 넘어가는 gif 를 프로젝트 페이지에도 넣어줘"), the item's Work tile moving, its own `"motion"` and
-`"detail"` stills (`collection_opener`): its posters swapped on their wall (the book turning
-its spreads until later that day), on a band of the stage's black edge to edge, as tall as fits under the header, so the whole tile shows on the first screen.
-An item with no `"motion"` has none.
+`"detail"` stills (`collection_opener`), on a band of the stage's black edge to edge, as tall as
+fits under the header, so the whole of it shows on the first screen. An item's `"opener"` (its own
+`"motion"`, `"detail"` and `"grade"`) takes the tile's place there: Editorial Collection's book
+turning its spreads (`pieces/editorial-book.mp4`, `-left.jpg`, `-right.jpg`, the wide tile's book
+of 90ffe2c, under the light grade; its loop made again at 2880 × 2000, as its stills, the same
+day, `make.py editorial-book`: at 1440 × 1000, stretched near a window wide, its hairlines faded
+and broke and their colors ran), while Work's tile shows its posters on their wall (since
+2026-11-30, the user's ask: "이전에 만들어두었던 editorial 대표 이미지 책 넘기는 비주얼을 editorial
+페이지에서 보여줘. 지금의 대표이미지는 유지"; from later on 2026-11-28 until then the page opened
+on the posters too). An item with neither has none.
 
 ## Archive
 
@@ -786,7 +793,7 @@ and the paper's grain laid on them once more, so the five sit in one light, as p
 sheet. `none` and `0` turn it off. An item with `"grade": "light"` takes it lighter (a lighter
 touch of the filter, a third of the paper and its grain), on its tile and its page's opener:
 Editorial Collection's book, since 2026-11-28 (the user's ask: "책에 그레인 효과와 어두운 필터를
-줄여줘"), until its posters took the tile. An item with `"grade": "clean"` takes none (no filter, no paper or grain): TypeLab's and
+줄여줘"), on its page's opener alone since its posters took the tile. An item with `"grade": "clean"` takes none (no filter, no paper or grain): TypeLab's and
 Clack's lit screens, since 2026-11-28 (the user's ask: "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로
 보여"); Editorial Collection's posters on their wall, since 2026-11-29 (the user's ask: "대비감
 있게").

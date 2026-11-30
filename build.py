@@ -3626,7 +3626,14 @@ class Builder:
         under the same grade (.work-media), on a band of the stage's black edge to edge, as tall
         as fits the window under the header, so the whole book shows on the first screen; the
         still halves with reduced motion. Decorative, as on Work: the works under it carry the
-        words."""
+        words.
+        An item's "opener", if given, in place of its tile's: its own "motion", "detail" and
+        "grade", as the item's keys (since 2026-11-30, the user's ask: "이전에 만들어두었던
+        editorial 대표 이미지 책 넘기는 비주얼을 editorial 페이지에서 보여줘. 지금의 대표이미지는
+        유지": Editorial Collection's page opens on its book again, its spreads turning, while
+        Work's tile keeps its posters on their wall)."""
+        if p.get("opener"):
+            p = {**p, "grade": None, **p["opener"]}
         motion = self.tile_motion(p, PIECE_FOLDER)
         if not motion:
             return ""

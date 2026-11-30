@@ -471,6 +471,14 @@
     "motion": {
       "src": "editorial-posters.mp4"
     },
+    "opener": {
+      "detail": [
+        { "src": "editorial-book-left.jpg" },
+        { "src": "editorial-book-right.jpg" }
+      ],
+      "motion": { "src": "editorial-book.mp4" },
+      "grade": "light"
+    },
     "alt": "Editorial work: two dance festival posters, an exhibition poster, a typeface's letters, and a letter drawn on its construction grid"
   }
 ]

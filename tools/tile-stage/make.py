@@ -48,6 +48,12 @@ TILES = {
     # posters.py. Its book (book.html) was, until then:
     # "editorial": dict(book="editorial", start=0, halves=True,
     #                   out="assets/images/pieces/editorial-stage"),
+    # The book opens Editorial Collection's page since 2026-11-30 (its "opener" in projects.json),
+    # near a window wide, so its loop is made at 2 (2880 x 2000) and kept finer (crf 18): at 1440
+    # x 1000 its hairline construction lines faded and broke, and their pink and blue, kept at
+    # half that again, ran (the user's ask: "화질이 떨어져보이는 이유 분석", then "그렇게 해줘")
+    "editorial-book": dict(book="editorial", start=0, halves=True, loop_scale=2, crf=18,
+                           out="assets/images/pieces/editorial-book"),
 }
 
 
@@ -102,7 +108,7 @@ def make(name, t, work, ff, out_dir):
     else:
         print("staging, ", end="", flush=True)
         kind = next(k for k in ("book", "globe", "print") if t.get(k))
-        node(os.path.join(HERE, "render.mjs"), kind, t[kind], staged, "1")
+        node(os.path.join(HERE, "render.mjs"), kind, t[kind], staged, str(t.get("loop_scale", 1)))
         node(os.path.join(HERE, "render.mjs"), kind, t[kind], still, "2", str(start))
 
     # the loop: its first frames faded in from the frames captured past its end, then begun at
@@ -126,7 +132,7 @@ def make(name, t, work, ff, out_dir):
             else os.path.join(ROOT, t["out"]))
     subprocess.run([ff, "-loglevel", "error", "-y", "-framerate", "30",
                     "-i", os.path.join(seq, "%04d.jpg"), "-c:v", "libx264", "-preset", "slow",
-                    "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+                    "-crf", str(t.get("crf", 22)), "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
                     base + ".mp4"], check=True)
     png = os.path.join(still, f"{start:04d}.png")
     if t.get("halves"):

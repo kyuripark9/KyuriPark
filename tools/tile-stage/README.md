@@ -133,7 +133,7 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   archive.json plays it over the still. Not on Work, so not in `make.py`'s TILES.
 
 ```sh
-python3 tools/tile-stage/make.py typelab           # or clack, nbcu, all
+python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-book, all
 python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
 python3 tools/tile-stage/posters.py                # Editorial Collection's (below)
@@ -143,8 +143,11 @@ python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to
 Each tile gets `stage.jpg` (the still, 1440 × 2000) and `stage.mp4` (the loop: 6 s, 30 fps,
 720 × 1000, silent, seamless, opening on the still; TypeLab's and Clack's 1440 × 2000, so their
 screens stay sharp, and Editorial Collection's, 3.6 s, so its posters do) in its project's image folder; Editorial
-Collection, `pieces/editorial-posters.jpg` and `.mp4` (the wide tile's `editorial-stage-left.jpg`,
-`-right.jpg` and `.mp4` before, kept, unused). `content/projects.json` points
+Collection, `pieces/editorial-posters.jpg` and `.mp4` (its book, the wide tile's before, opens its
+page since 2026-11-30: `pieces/editorial-book.mp4`, `-left.jpg`, `-right.jpg`, its
+`"opener"`, `make.py editorial-book`, its loop 2880 × 2000 at crf 18 (`loop_scale`, `crf`), since
+near a window wide its 1440 × 1000 loop of 90ffe2c lost its hairlines and their colors ran;
+`editorial-stage-*` on disk were since overwritten by a first posters try). `content/projects.json` points
 each tile's `"detail"` at the still and its `"motion"` at the loop.
 
 | Tile | What's on the stage | Its one thing |

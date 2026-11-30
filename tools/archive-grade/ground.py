@@ -24,6 +24,17 @@ less (the values below), and light bleeding and spreading from the white paper a
 lit faces out over the dark bench, as on 005, 015 and 021 (halation .7, bloom .8), only half
 of the bloom over the models themselves, so their pieces stay clear.
 
+Archive 007 (the blue pencil sea drawing held up against the sea), since 2026-11-30, the
+user's ask ("아카이브의 이 이미지를 이 웹사이트와 어울리게 하는 방법"): the overcast sky and the sea
+sunk into the dark round the notebook, as 004's bench, with the same values; Vision lifts only
+the drawn page, so --fill_right=1 adds the blank right page. Its cell is framed to the left
+("focus": "30% 50%" in archive.json) so the dark sea and the page's rounded corner show:
+
+    swift tools/archive-grade/mask.swift ".../Sketch/007.webp" /tmp/007-mask.png
+    python3 tools/archive-grade/ground.py ".../Sketch/007.webp" /tmp/007-mask.png \\
+        assets/images/archive/007.webp --fill_right=1
+    sips -s format jpeg -Z 800 assets/images/archive/007.webp --out assets/images/archive/007-small.jpg
+
 Uses grade.py's blur, s-curve and grain. Needs numpy and Pillow.
 """
 import os
@@ -38,6 +49,7 @@ DEFAULTS = dict(
     ground=0.58, ground_gamma=1.15,  # 1. the ground: its light kept, and its darks deepened
     ground_sat=0.85,                 # 1. its color a little quieter
     edge=1.5,                        # 1. the mask's edge softened (px)
+    fill_right=0,                    # 1. 1: the mask carried to the right edge (007's right page)
     black=0.02, white=0.98,          # 2. levels
     contrast=3.0, pivot=0.58,        # 2. an S-curve (pivot high, for the kraft's shading)
     sat=1.08,                        # 3. the kraft's color, kept rich over the curve
@@ -52,6 +64,17 @@ def tone(img, mask, P):
     a = np.asarray(img).astype(np.float32) / 255
     h, w, _ = a.shape
     m = mask.convert('L').resize((w, h), Image.BILINEAR)
+    if P['fill_right'] > 0:
+        # The mask carried from its right edge to the image's on every row (a notebook's blank
+        # right page, which Vision leaves out), the rows over its top from its top row's edge.
+        mb = np.asarray(m) > 127
+        rows = mb.any(1)
+        right = np.where(rows, w - 1 - np.argmax(mb[:, ::-1], 1), w)
+        top = int(np.argmax(rows))
+        right[:top] = right[top]
+        arr = np.asarray(m).copy()
+        arr[np.arange(w)[None, :] >= right[:, None]] = 255
+        m = Image.fromarray(arr)
     if P['edge'] > 0:
         m = m.filter(ImageFilter.GaussianBlur(P['edge']))
     m = (np.asarray(m).astype(np.float32) / 255)[..., None]

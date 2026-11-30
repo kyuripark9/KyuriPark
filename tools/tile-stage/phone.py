@@ -5,17 +5,24 @@ sky (010) and TypeLab's tile: "이 gif 대신에, ... 위에 비디오를 보여
 
     python3 tools/tile-stage/phone.py                       (or --out /some/folder, to compare)
 
-Writes assets/images/archive/026.jpg (the still, 1080 x 1500: the screen at START) and 026.mp4 (the
-whole recording on the phone, 2:08, 1080 x 1500, 30 fps, H.264, silent, opening on the still and
-running round to it, its intro coming last). The phone is stage.html's (?device=phone), rendered
-once (render.mjs phone); the recording is laid into its screen's shape (mask.png), at the screen's
-size (540 x 1167 from the recording's 592 x 1280, so it stays sharp). Reads the recording from
-~/Documents/Portfolio/Sejong/palette (or PALETTE_VIDEO). Needs Google Chrome, the node make.py
+Writes assets/images/archive/026.jpg (the still, 1080 x 1500: the loop's first frame) and 026.mp4
+(the loop, 1080 x 1500, 30 fps, H.264, silent). The phone is stage.html's (?device=phone),
+rendered once (render.mjs phone); the recording is laid into its screen's shape (mask.png), at the
+screen's size (540 x 1167 from the recording's 592 x 1280, so it stays sharp). Reads the recording
+from ~/Documents/Portfolio/Sejong/palette (or PALETTE_VIDEO). Needs Google Chrome, the node make.py
 uses, and an ffmpeg with libx264 (as make.py finds it).
+
+Since 2026-11-30 (the user's ask: the app, made in 2024, looked dated, "유저가 그걸 못알아치게하는
+방법은 없을까?", then "추천한대로 해줘"), not the whole 2:08 but a loop of about 13 s cut from it
+(SEGMENTS): only its stretches with none of the class prototype's Korean callouts over them, none
+of its splash, loading, "It's a match" or "Task completed!" screens, and not Explore's pill-framed
+cards; the prototype's purple Reset button, in every frame, filled in from around it (RESET); the
+screen a little dimmer (DIM) and the whole frame under a fine, fixed grain, multiplied, so its
+blacks stay black (GRAIN), so it reads as a phone photographed in the dark rather than as a raw
+screen to scrutinize.
 """
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -26,7 +33,22 @@ import make  # noqa: E402  (its Chrome, node and ffmpeg)
 
 VIDEO = os.environ.get("PALETTE_VIDEO", os.path.expanduser(
     "~/Documents/Portfolio/Sejong/palette/ＵＩ ｖｉｄｅｏ.mp4"))  # "ＵＩ ｖｉｄｅｏ.mp4"
-START = 29.6  # s: Network, its matching grid (Vivid Resonance, Words We Weave), no callout over it
+# (start, end, hold): seconds of the recording (its frames' own times, at 30 fps, as trim reads them:
+# a seek with -ss lands up to 0.2 s off), each stretch without a callout over it (checked at 10 fps), its last frame held a little longer where the stretch is short; a hard cut between,
+# as a tap changes the screen. It opens on Co House, its still, and ends on Exhibition, whose
+# Co House card was tapped for it, so the loop runs round as the app does.
+SEGMENTS = [
+    (79.75, 82.45, 0),    # Co House: its photo, scrolled down to its floor plan, Hall b lit
+    (85.35, 87.25, 0),    # Hall b: its size, daily rental fee and images
+    (29.4, 30.1, 0.9),    # Network: artists' works (Vivid Resonance, Words We Weave)
+    (61.2, 62.0, 0.7),    # Message: partnering and following
+    (64.05, 66.0, 0),     # Serena Woods' chat, down to the project invitation
+    (67.05, 67.7, 0.85),  # Seoul Craftsmans' schedule, Oct 20 2024
+    (77.65, 78.35, 0.8),  # Exhibition: spaces to rent
+]
+RESET = (16, 16, 98, 46)  # x, y, w, h in the recording: the prototype's Reset button, filled in
+DIM = 0.95                # the screen's light
+GRAIN = (0xF8, 14)        # the grain's paper and its spread: a fine, fixed grain, multiplied
 SCALE = 1.5   # stage.html's 720 x 1000 at 1.5: 1080 x 1500
 OUT = "assets/images/archive/026"
 
@@ -53,25 +75,39 @@ def main():
         with open(os.path.join(work, "screen.json")) as f:
             s = json.load(f)
         body, mask = (os.path.join(work, n) for n in ("body.png", "mask.png"))
-        # the recording at the screen's size, begun at START and run round to it; laid on the
-        # phone through the screen's shape
-        graph = (f"[2:v]fps=30,scale={s['w']}:{s['h']}:flags=lanczos,setsar=1,split[a][b];"
-                 f"[a]trim=start={START},setpts=PTS-STARTPTS[a1];"
-                 f"[b]trim=end={START},setpts=PTS-STARTPTS[b1];"
-                 f"[a1][b1]concat=n=2:v=1:a=0,pad=iw+{s['x']}:ih+{s['y']}:{s['x']}:{s['y']}:black,"
-                 f"pad=1080:1500:0:0:black[v];"
-                 f"[1:v]format=gray[m];[v][m]alphamerge=shortest=1[va];"
-                 f"[0:v][va]overlay=0:0:shortest=1:format=auto,format=yuv420p[out]")
+        # the recording, its Reset filled in, at the screen's size and a little dimmer, cut to
+        # SEGMENTS; laid on the phone through the screen's shape, and the grain over it all
+        n = len(SEGMENTS)
+        rx, ry, rw, rh = RESET
+        graph = (f"[2:v]fps=30,delogo=x={rx}:y={ry}:w={rw}:h={rh},"
+                 f"scale={s['w']}:{s['h']}:flags=lanczos,setsar=1,"
+                 f"colorchannelmixer=rr={DIM}:gg={DIM}:bb={DIM},split={n}"
+                 + "".join(f"[s{i}]" for i in range(n)) + ";")
+        for i, (a, b, hold) in enumerate(SEGMENTS):
+            graph += f"[s{i}]trim=start={a}:end={b},setpts=PTS-STARTPTS"
+            if hold:  # in frames (its stop_duration is passed over after a trim)
+                graph += f",tpad=stop_mode=clone:stop={round(hold * 30)}"
+            graph += f"[c{i}];"
+        paper, spread = GRAIN
+        graph += ("".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,"
+                  # numbered afresh, frame by frame: the held frames' times otherwise
+                  # repeat, and the overlay below keeps only one of each
+                  f"setpts=N/(30*TB),"
+                  f"pad=iw+{s['x']}:ih+{s['y']}:{s['x']}:{s['y']}:black,"
+                  f"pad=1080:1500:0:0:black[v];"
+                  f"[1:v]format=gray[m];[v][m]alphamerge=shortest=1[va];"
+                  f"[0:v][va]overlay=0:0:shortest=1:format=auto,format=gbrp[ph];"
+                  f"color=c=0x{paper:02x}{paper:02x}{paper:02x}:s=1080x1500:r=30,format=gray,"
+                  f"noise=alls={spread}:allf=u,format=gbrp[g];"
+                  f"[ph][g]blend=all_mode=multiply:shortest=1,format=yuv420p[out]")
         inputs = ["-framerate", "30", "-loop", "1", "-i", body,
                   "-framerate", "30", "-loop", "1", "-i", mask, "-i", VIDEO]
-        # the phone's images loop forever: the loop ends with the recording, frame for frame
-        probe = subprocess.run([ff, "-hide_banner", "-i", VIDEO], capture_output=True, text=True)
-        h, m, sec = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe.stderr).groups()
-        frames = int((int(h) * 3600 + int(m) * 60 + float(sec)) * 30)
+        # the phone's images and the grain run forever: the loop ends with its cuts
+        frames = round(sum(b - a + hold for a, b, hold in SEGMENTS) * 30)
         print(f"encoding {frames} frames, ", end="", flush=True)
         subprocess.run([ff, "-loglevel", "error", "-y", *inputs, "-filter_complex", graph,
                         "-map", "[out]", "-frames:v", str(frames), "-c:v", "libx264",
-                        "-preset", "slow", "-crf", "24", "-movflags", "+faststart", "-an",
+                        "-preset", "slow", "-crf", "20", "-movflags", "+faststart", "-an",
                         base + ".mp4"], check=True)
         print("still", flush=True)
         png = os.path.join(work, "still.png")

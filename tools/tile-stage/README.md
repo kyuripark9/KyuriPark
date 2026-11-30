@@ -125,12 +125,22 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   round, brightest at the top-right corner and down the right side, fading toward the left; at
   first each corner was an arc of its own, ending hard, and the user found them awkward: "폰
   모서리 하이라이터가 어색해"), rendered once (`render.mjs phone`: the body, and its
-  screen's shape as a mask), and the user's whole screen recording (`Portfolio/Sejong/palette/ＵＩ
+  screen's shape as a mask), and the user's screen recording (`Portfolio/Sejong/palette/ＵＩ
   ｖｉｄｅｏ.mp4`, 2:08, or `PALETTE_VIDEO`) laid into the screen by ffmpeg, at the screen's
-  size so it stays sharp. It opens on Network's matching grid at 0:29.6 (`START`, no callout over
-  it) and runs round to it, the recording's intro coming last. `archive/026.jpg` (the still,
-  1080 × 1500) and `026.mp4` (the loop, 1080 × 1500, 30 fps, about 5 MB); `"motion"` in
-  archive.json plays it over the still. Not on Work, so not in `make.py`'s TILES.
+  size so it stays sharp. Since 2026-11-30 (the user's ask: the app, made in 2024, looked dated,
+  "유저가 그걸 못알아치게하는 방법은 없을까?", then "추천한대로 해줘"), not the whole recording
+  but a loop of about 13 s cut from it (`SEGMENTS`, hard cuts, as taps): Co House's page
+  scrolled down to its floor plan, Hall b's details, Network's works, Message, a chat down to its
+  project invitation, a schedule, and Exhibition, whose Co House card leads round to the start;
+  only stretches with none of the class prototype's Korean callouts over them (checked at 10 fps
+  on the frames' own times, as trim reads them: a seek with `-ss` lands up to 0.2 s off), none of
+  its splash, loading, "It's a match" or "Task completed!" screens, and not Explore's pill-framed
+  cards. The prototype's purple Reset button, in every frame, is filled in from around it
+  (`RESET`, ffmpeg's delogo); the screen a little dimmer (`DIM`) and the whole frame under a
+  fine, fixed grain, multiplied, so its blacks stay black (`GRAIN`). `archive/026.jpg` (the still,
+  the loop's first frame, 1080 × 1500) and `026.mp4` (the loop, 1080 × 1500, 30 fps, about
+  1.2 MB); `"motion"` in archive.json plays it over the still. Not on Work, so not in `make.py`'s
+  TILES.
 
 ```sh
 python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-book, all

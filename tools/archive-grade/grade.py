@@ -21,12 +21,17 @@ the blues taken out (--blue, the navy body now a warm near-black, the lavender f
 the shadows warm (--cool=0), amber in the mids, a gentle curve (contrast 5), little halation; the
 white RO+A logo kept white over the light floor (--mark_*). Then ("이 이미지의 조명에도 효과
 적용", after 021's light spreading out) the gold rings round the propellers given 021's light
-bleeding and bloom, picked by their color (--lamp, step 0a), so the white ground doesn't bloom:
+bleeding and bloom, picked by their color (--lamp, step 0a), so the white ground doesn't bloom.
+Then ("이 이미지 너무 누런 느낌이야. 그런 느낌을 없애줘") the yellow cast taken out: no amber, no
+split tone (--split=0: the cream floor a neutral light gray, the body a neutral near-black, the
+logo plain white), the bloom a near-white (--bloom_g, --bloom_b); the gold rings and their light,
+and the brown parcel, keep their own color:
 
     sips -Z 2048 ".../최종3-logo-01.jpg" --out /tmp/rota-2048.jpg
     python3 tools/archive-grade/grade.py /tmp/rota-2048.jpg assets/images/archive/015.jpg \\
-        --blue=1 --cool=0 --amber=0.05 --sat=1.0 --contrast=5 --pivot=0.5 --black=0.06 \\
+        --blue=1 --cool=0 --amber=0 --split=0 --sat=1.0 --contrast=5 --pivot=0.5 --black=0.06 \\
         --white=0.99 --vignette=0.2 --grain=0.05 --lamp=2 --halation=1.0 --bloom=5 \\
+        --bloom_g=0.95 --bloom_b=0.9 \\
         --mark_x0=0.055 --mark_y0=0.85 --mark_x1=0.22 --mark_y1=0.955
     sips -Z 800 assets/images/archive/015.jpg --out assets/images/archive/015-small.jpg
 
@@ -123,21 +128,26 @@ def tone(img, P):
     a = np.clip(L[..., None] + (a - L[..., None]) * sat, 0, 1)
 
     # 4. Split tone: warm cream highlights, cool blue-green shadows, blacks a hair off black.
+    # --split (1 by default, down to 0): how much of this split tone; at 0 the whites, the
+    # shadows and the blacks stay neutral gray (for 015, whose cream floor read as yellow).
+    split = P.get('split', 1)
     L = lum(a)
     hi = np.clip((L - 0.55) / 0.45, 0, 1)[..., None] ** 1.5
     lo = np.clip((0.45 - L) / 0.45, 0, 1)[..., None] ** 1.2
-    a = a + hi * np.array([0.012, -0.004, -0.045], np.float32)
+    a = a + split * hi * np.array([0.012, -0.004, -0.045], np.float32)
     # --cool (1 by default): how much of the shadows' blue-green; at 0 the shadows and the
     # blacks are warm brown-black instead.
     cool = P.get('cool', 1)
     if cool == 1:
-        a = a + lo * np.array([-0.008, 0.012, 0.035], np.float32)
-        a = np.maximum(a, np.array([0.025, 0.03, 0.04], np.float32))
+        tint = np.array([-0.008, 0.012, 0.035], np.float32)
+        floor = np.array([0.025, 0.03, 0.04], np.float32)
     else:
-        a = a + lo * (cool * np.array([-0.008, 0.012, 0.035], np.float32)
-                      + (1 - cool) * np.array([0.012, 0.004, -0.012], np.float32))
-        a = np.maximum(a, cool * np.array([0.025, 0.03, 0.04], np.float32)
-                       + (1 - cool) * np.array([0.04, 0.032, 0.025], np.float32))
+        tint = (cool * np.array([-0.008, 0.012, 0.035], np.float32)
+                + (1 - cool) * np.array([0.012, 0.004, -0.012], np.float32))
+        floor = (cool * np.array([0.025, 0.03, 0.04], np.float32)
+                 + (1 - cool) * np.array([0.04, 0.032, 0.025], np.float32))
+    a = a + split * lo * tint
+    a = np.maximum(a, split * floor + (1 - split) * floor.mean())
 
     # 4b. Amber (--amber, 0 by default): the mids and lit parts pushed to a warm slide-film
     # amber, the whites and the blacks left as they are.
@@ -187,8 +197,10 @@ def tone(img, P):
         wide = blur(src, m * 0.012) * 0.45 + blur(src, m * 0.035) * 0.35 \
             + blur(src, m * 0.08) * 0.2
         c = np.clip(a, 0, 1)
+        # its color: --bloom_g, --bloom_b (0.88, 0.7 by default, a warm white; 1, 1 is white)
         add = np.clip(P['bloom'] * (wide * guard)[..., None]
-                      * np.array([1.0, 0.88, 0.7], np.float32), 0, 1)
+                      * np.array([1.0, P.get('bloom_g', 0.88), P.get('bloom_b', 0.7)],
+                                 np.float32), 0, 1)
         a = 1 - (1 - c) * (1 - add)
 
     # 6. Lens falloff round the subject (a flash's light, not a frame).
@@ -230,7 +242,9 @@ def mark(a, img, P):
     s = np.asarray(img.convert('RGB')).astype(np.float32)[y0:y1, x0:x1] / 255
     m = np.clip((s[..., :2].min(-1) - 0.955) / 0.03, 0, 1)[..., None]  # white, not a light floor
     a = a.copy()
-    a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + np.array([0.97, 0.96, 0.92], np.float32) * m
+    split = P.get('split', 1)  # a warm paper white, or (--split=0) a plain white
+    white = split * np.array([0.97, 0.96, 0.92], np.float32) + (1 - split) * 0.97
+    a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + white * m
     return a
 
 

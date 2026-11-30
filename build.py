@@ -339,6 +339,26 @@ ABOUT_POSTER = False
 # (since 2026-11-25 night, the user's ask, in place of the Q&A poster, whose under-the-paper
 # logo it keeps; about_qa). False: none.
 QA_LOGO = True
+# Under About's paragraph, the user's portrait, the opening's photo, filling the first sheet
+# edge to edge, a window tall, the words over it (since 2026-11-29, the user's asks: About was
+# all one paper, light from top to bottom; a black sheet for the globe, tried the same day,
+# turned the drawing into something else; the photo beside the words, then under them, then
+# filling the sheet). The opening shows them under tracing paper; About, the paper lifted.
+# site.json's about "portrait" and "portraitAlt" (about_portrait, style.css .about-portrait):
+# assets/images/about/portrait.webp, the opening's photo (1200 x 1600, the largest there is)
+# made WIDE, 3600 x 1600 (WebP, 0.95), so a window's width is filled without blowing the photo
+# up (the user's asks, the same day: blown up to the window's width it looked poor, its grain
+# grown into blotches, and smoothed it still did, soft; and its bottom was cut): the photo at
+# its own size in the middle, all of its height, in grays, its grain smoothed ALONG the motion
+# (a gaussian of 4px across, 1px down, so the streaks stay), and its left and right edges
+# carried on outward as the motion's own streaks (each row's outer 24 columns, softened down
+# the farther they go: 1 + distance/25 px), crossfaded into the photo over its outer 140px.
+# A wide window shows the whole figure about at the photo's own size (1600 px tall into ~840:
+# a pixel for each of a Retina screen's), and from 768px style.css draws it 1.3 times that,
+# grown up from its foot (--portrait-zoom; the user's ask: too much empty wall over the head,
+# the words may overlap it), with a fine grain over it drawn at the screen's own size. (Made in
+# Chrome's canvas from opening.jpg.) False: none.
+ABOUT_PORTRAIT = True
 # The opening's words take on the tracing paper as ink does (since 2026-11-24 night, the user's
 # ask, from a photocopied sheet of heavy type and a typewriter's mono printed over a photo): one
 # SVG filter, #intro-ink, on the words (style.css, "Home intro"), in CSS pixels at the opening's
@@ -3764,6 +3784,15 @@ class Builder:
             return ""
         return f'      <p class="about-statement">{" ".join(parts)}</p>'
 
+    def about_portrait(self, about):
+        """The user's portrait under the paragraph (ABOUT_PORTRAIT): about's "portrait" (a
+        path, the opening's photo) with "portraitAlt". None, nothing."""
+        rel = about.get("portrait") if ABOUT_PORTRAIT else None
+        if not rel:
+            return ""
+        img = self.img(rel, about.get("portraitAlt") or "", "opening", "Portrait", loading="high")
+        return f'      <figure class="about-portrait">{img}</figure>\n'
+
     def about_qa(self, about):
         """About's Q&A, under the paragraph, in the row Experience had (since 2026-11-14, the
         user's ask: a few questions that make a visitor curious, the answers from the user's
@@ -4750,6 +4779,7 @@ class Builder:
             scales += (f'    <script src="/assets/js/globe.js'
                        f'?v={file_version("assets/js/globe.js")}" defer></script>\n')
         content = render("about.html", statement=self.about_statement(about),
+                         portrait=self.about_portrait(about),
                          scales=scales, experience=experience,
                          qa=self.about_qa(about), identity=self.about_identity(),
                          poster=self.about_poster())

@@ -35,6 +35,8 @@
       "An app, a brand, or an object: different scales, same subject.",
       "I connect them, and use AI to rework the design process itself."
     ],
+    "portrait": "assets/images/about/portrait.webp",
+    "portraitAlt": "Kyuri Park in a black-and-white photo, blurred by movement",
     "qa": [
       {
         "q": "What did you want to be as a kid?",

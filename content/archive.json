@@ -1,6 +1,6 @@
 [
   { "id": "018", "wide": true, "src": "018.jpg", "scale": "space", "caption": "", "date": "", "alt": "A sunlit field and a white car far off, seen from the shade of dark trees" },
-  { "id": "006", "src": "006.webp", "scale": "page", "caption": "", "date": "", "alt": "A sheet of pink and orange marks on paper, held over a tiled floor", "cycle": ["007"] },
+  { "id": "006", "src": "006.webp", "scale": "page", "caption": "", "date": "", "alt": "A pad of purple, peach and yellow pastel marks, its pastels lying on it, on a sunlit sidewalk crossed by a fence's shadow, blue sneakers at the bottom", "cycle": ["007"] },
   { "id": "007", "src": "007.webp", "scale": "page", "caption": "", "date": "", "alt": "A blue ink drawing of a coast, held up against the sea" },
   { "id": "001", "src": "001.jpg", "scale": "space", "caption": "", "date": "", "alt": "A waterfall falling under a stone footbridge in a green forest" },
   { "id": "026", "lead": true, "src": "026.jpg", "motion": "026.mp4", "project": "Palette", "scale": "screen", "caption": "Palette, a collaboration platform for solo artists", "date": "2024", "alt": "Palette on a phone in the dark: a gallery's page and its floor plan, a hall's size and daily rental fee, artists' works, messages, a project invitation, a shared schedule, and spaces to rent", "link": {"label": "See full project", "url": "https://drive.google.com/file/d/1cmAMP3_V5kGIQoAjJ__f_v-lWGYw7xB1/view"} },

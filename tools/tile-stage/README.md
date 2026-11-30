@@ -137,7 +137,15 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   its splash, loading, "It's a match" or "Task completed!" screens, and not Explore's pill-framed
   cards. The prototype's purple Reset button, in every frame, is filled in from around it
   (`RESET`, ffmpeg's delogo); the screen a little dimmer (`DIM`) and the whole frame under a
-  fine, fixed grain, multiplied, so its blacks stay black (`GRAIN`). `archive/026.jpg` (the still,
+  fine, fixed grain, multiplied, so its blacks stay black (`GRAIN`). Since later on 2026-11-30
+  (the user's ask: "이 영상을 흑백으로 만들고, 보라색 위에 있는 흰색 글자가 안보이는 부분의 대비감을
+  조절해서 글자가 잘 보이게 해줘"), in black and white (`GRAY`, ffmpeg's geq): a plain gray made the
+  app's lavender nearly as light as the white type on it, so each pixel's gray is cut by how
+  purple it is (blue's lead over green, out of its blue; pinks and reds left alone), with the
+  square of it, so the lavender (the Project pill, chat bubbles, Join, unread dots, the calendar's
+  20, Hall b) goes a mid gray, still lighter than the dark pills and cards round it, and the
+  Meeting card's deeper purple goes dark while its pale lavender line stays light; white type
+  stays white. `archive/026.jpg` (the still,
   the loop's first frame, 1080 × 1500) and `026.mp4` (the loop, 1080 × 1500, 30 fps, about
   1.2 MB); `"motion"` in archive.json plays it over the still. Not on Work, so not in `make.py`'s
   TILES.

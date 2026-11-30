@@ -20,6 +20,19 @@ cards; the prototype's purple Reset button, in every frame, filled in from aroun
 screen a little dimmer (DIM) and the whole frame under a fine, fixed grain, multiplied, so its
 blacks stay black (GRAIN), so it reads as a phone photographed in the dark rather than as a raw
 screen to scrutinize.
+
+Since later on 2026-11-30 (the user's ask, with the loop on Network's screen: "이 영상을 흑백으로
+만들고, 보라색 위에 있는 흰색 글자가 안보이는 부분의 대비감을 조절해서 글자가 잘 보이게 해줘"), in black
+and white (GRAY): the app's lavender, about (203, 180, 243), comes out of a plain gray nearly as
+light as the white type on it (its Project pill, chat bubbles, Join, unread dots, Hall b on the
+floor plan, the Meeting card), so a pixel's gray is darkened by how purple it is (blue over green,
+red not far over green, so its pinks and reds keep their own gray): the lavender a mid gray, still
+lighter than the dark gray of the pills and cards round it, so a picked tab still reads as
+picked, and the white type on it bright against it. How purple a pixel is goes by blue's lead
+over green out of its blue, so a deep purple and a light one of the same hue are cut alike, and
+the cut goes with its square, so a paler, grayer purple is cut much less: the Meeting card's
+pale lavender line ("Team Task Of Ideation 1") stays light over the card's deeper purple, which
+goes dark; type's soft edges, part purple, darken only in part, so it stays smooth.
 """
 import json
 import os
@@ -49,6 +62,9 @@ SEGMENTS = [
 RESET = (16, 16, 98, 46)  # x, y, w, h in the recording: the prototype's Reset button, filled in
 DIM = 0.95                # the screen's light
 GRAIN = (0xF8, 14)        # the grain's paper and its spread: a fine, fixed grain, multiplied
+GRAY = (0.26, 0.55)       # black and white: a purple's gray cut by this much from this purple
+                          # (blue's lead over green, out of blue: the lavender's), less by its
+                          # square below it
 SCALE = 1.5   # stage.html's 720 x 1000 at 1.5: 1080 x 1500
 OUT = "assets/images/archive/026"
 
@@ -89,17 +105,28 @@ def main():
                 graph += f",tpad=stop_mode=clone:stop={round(hold * 30)}"
             graph += f"[c{i}];"
         paper, spread = GRAIN
+        # its gray (Rec. 709's weights), less where it is purple: p, blue over green (out of
+        # blue, below); w, how far it is a purple and not a pink or magenta (red well under
+        # blue's lead over green)
+        full, most = GRAY
+        gray = ("st(0,r(X,Y));st(1,g(X,Y));st(2,b(X,Y));"
+                "st(3,max(ld(2)-ld(1),0));"
+                "st(4,clip((0.7*ld(3)-(ld(0)-ld(1)))/8,0,1));"
+                "(0.2126*ld(0)+0.7152*ld(1)+0.0722*ld(2))"
+                f"*(1-{most}*pow(min(ld(3)*ld(4)/max(ld(2),1)/{full},1),2))")
         graph += ("".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,"
                   # numbered afresh, frame by frame: the held frames' times otherwise
                   # repeat, and the overlay below keeps only one of each
                   f"setpts=N/(30*TB),"
+                  f"format=gbrp,geq=r='{gray}':g='{gray}':b='{gray}',"
                   f"pad=iw+{s['x']}:ih+{s['y']}:{s['x']}:{s['y']}:black,"
                   f"pad=1080:1500:0:0:black[v];"
                   f"[1:v]format=gray[m];[v][m]alphamerge=shortest=1[va];"
                   f"[0:v][va]overlay=0:0:shortest=1:format=auto,format=gbrp[ph];"
                   f"color=c=0x{paper:02x}{paper:02x}{paper:02x}:s=1080x1500:r=30,format=gray,"
                   f"noise=alls={spread}:allf=u,format=gbrp[g];"
-                  f"[ph][g]blend=all_mode=multiply:shortest=1,format=yuv420p[out]")
+                  # the phone's body in black and white too
+                  f"[ph][g]blend=all_mode=multiply:shortest=1,hue=s=0,format=yuv420p[out]")
         inputs = ["-framerate", "30", "-loop", "1", "-i", body,
                   "-framerate", "30", "-loop", "1", "-i", mask, "-i", VIDEO]
         # the phone's images and the grain run forever: the loop ends with its cuts

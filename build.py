@@ -1159,8 +1159,9 @@ def validate(site, items):
             raise BuildError(f'{where}: "featured" should be true or false.')
         if not isinstance(p.get("wide", False), bool):
             raise BuildError(f'{where}: "wide" should be true or false.')
-        if p.get("grade", "light") not in ("light", "clean"):
-            raise BuildError(f'{where}: "grade" should be "light" or "clean", or left out.')
+        if p.get("grade", "light") not in ("light", "clean", "grain"):
+            raise BuildError(f'{where}: "grade" should be "light", "clean" or "grain", '
+                             'or left out.')
         order = p.get("order")
         if isinstance(order, bool) or not isinstance(order, (int, float)):
             raise BuildError(f'{where}: "order" should be a number (lower numbers show first).')
@@ -2190,9 +2191,11 @@ class Builder:
         "grade": "light" (since 2026-11-28, the user's ask, of Editorial Collection's book:
         "책에 그레인 효과와 어두운 필터를 줄여줘"), none at all ([data-grade="clean"]) for one with
         "grade": "clean" (since 2026-11-28, the user's ask, of TypeLab's screen: "여전히 화면이
-        침침하고 그리드가 시야를 방해하는 것으로 보여"), or nothing: the grade every tile takes."""
+        침침하고 그리드가 시야를 방해하는 것으로 보여"), only a fine grain ([data-grade="grain"])
+        for one with "grade": "grain" (since 2026-11-30, the user's ask, of Editorial
+        Collection's posters: "아주 약간의 그레인을 넣어줘"), or nothing: the grade every tile takes."""
         g = p.get("grade")
-        return f' data-grade="{g}"' if g in ("light", "clean") else ""
+        return f' data-grade="{g}"' if g in ("light", "clean", "grain") else ""
 
     @staticmethod
     def is_lead(p):

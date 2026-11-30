@@ -13,7 +13,11 @@ from its file as it was, kept in ~/Documents/Portfolio/Archive/New archive/Photo
 contrast 4.5, falloff .8, sharpen .6, grain .075 in clumps of 1.5) was "too much" for the user
 ("너무 과해"); then one about halfway between the photo and it (contrast 2.5, falloff .45,
 grain .065) was "still too much" ("여전히 과해"): now about a quarter of the way, near the photo,
-a little quieter, a light falloff and a fine grain:
+a little quieter, a light falloff and a fine grain. Then ("좀 더 빛번짐 추가") light bleeding and
+spreading from the falling water and the sunlit leaves (step 4b, halation .4, bloom 1.4, a
+near-white, from .55 of white up; the old grade is --halation=0 --bloom=0). The light rays,
+about .4-.5 of white, spread little: from lower down the cliff behind them (about .4) would
+haze over too:
 
     python3 tools/archive-grade/shade.py ".../Photograph/001.webp" assets/images/archive/001.jpg
     sips -Z 800 assets/images/archive/001.jpg --out assets/images/archive/001-small.jpg
@@ -41,6 +45,8 @@ DEFAULTS = dict(
     slate=0.15,                  # 3. blues (the haze, the rays) that much toward slate gray
     teal=0.3,                    # 4. the blue-teal of the darks taken to 018's green-black
     lime=0.3,                    # 4. the lit greens a lime, the whites cream
+    halation=0.4, bloom=1.4,     # 4b. light bleeding and spreading from the brightest
+    bloom_lo=0.55, bloom_g=0.96, bloom_b=0.88,  # 4b. where it starts, its color
     vignette=0.22, vx=0.5, vy=0.6, vw=0.58, vh=0.72,  # 5. the shade round the light
     pool=0.0,                    # 5. the light in the middle a little brighter
     sharpen=0.15,                # 6. crisp
@@ -81,6 +87,25 @@ def tone(img, P):
     green = np.clip((a[..., 1] - a[..., 2]) / 0.15, 0, 1)[..., None]  # leaves, not the rays
     a = a + P['lime'] * hi * (green * np.array([0.03, 0.02, -0.09], np.float32)
                               + (1 - green) * np.array([0.01, 0.005, -0.03], np.float32))
+
+    # 4b. Light bleeding (halation, at the bright edges into the dark beside them) and spreading
+    # (bloom, near and far, laid on as a screen so it lifts the dark and never passes white), as
+    # grade.py's 5 and 5b, from the brightest parts: the falling water and the sunlit leaves
+    # (from --bloom_lo up, lower than grade.py's .75, as this photo has little near white). Its
+    # color a near-white, a touch warm (--bloom_g, --bloom_b), so the greens don't turn yellow.
+    if P['bloom'] > 0 or P['halation'] > 0:
+        m_ = max(w, h)
+        L = lum(np.clip(a, 0, 1))
+        bright = np.clip((L - P['bloom_lo']) / (0.9 - P['bloom_lo']), 0, 1) ** 1.5
+        c = np.array([1.0, P['bloom_g'], P['bloom_b']], np.float32)
+        if P['halation'] > 0:
+            near = blur(bright, m_ * 0.006) * 0.6 + blur(bright, m_ * 0.016) * 0.4
+            a = a + (P['halation'] * near * (1 - L) ** 1.5)[..., None] * c
+        if P['bloom'] > 0:
+            wide = blur(bright, m_ * 0.012) * 0.45 + blur(bright, m_ * 0.035) * 0.35 \
+                + blur(bright, m_ * 0.08) * 0.2
+            add = np.clip(P['bloom'] * wide[..., None] * c, 0, 1)
+            a = 1 - (1 - np.clip(a, 0, 1)) * (1 - add)
 
     # 5. The shade round the light: a strong falloff toward the edges and corners (018's are
     # near black), and the middle a little brighter, so the light falls there as a pool.

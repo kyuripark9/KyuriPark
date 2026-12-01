@@ -496,6 +496,28 @@ archive.json since then; its files are kept.) With `ARCHIVE_FILE_ORDER` off,
 `flow_rows` picks them. For an hour that morning each field was a
 section under its name, a bar under each image with its number and its project.
 
+**Since 2026-12-01, every image one cell, 3 across, and each thing filling its cell** (the user's
+asks, after an analysis of why Archive didn't feel like gougoucore.com/13/, then "너가 보고
+판단해서 해줘"). Measured cell by cell, the tone already matched gougoucore's (as bright, as much
+black, as saturated); what didn't: rows of wide and narrow cells, each row laid out its own way,
+at 4 across (2026-11-30 to 12-01); the paper's grain over every image; and most cells showing a
+thing set in the middle of its backdrop, a product shot, where gougoucore's images fill their
+frame and run off its edges. So: 3 across again (`ARCHIVE_GRID_COLS`), no `"wide"` in
+archive.json, and a short last row closes on an empty cell (`ARCHIVE_FILL_LAST_ROW` False; True
+has its last image span two, as before). **A closer framing in the cell**: an image's `"cell"`
+names a box of it in the cell's 18:25 (`"cell": "003-cell.jpg"`), cut by
+`tools/archive-grade/crop.py` (its notes list the boxes), shown in the cell in its place; the
+link and the lightbox still open the whole `"src"` (`data-full`, main.js). With a `"motion"`,
+`"cellMotion"` names the same box of the loop, playing in the cell, the whole loop in the
+lightbox. On 011, 002, 005, 003 and 004, each thing kept whole and brought up to fill its cell,
+zoom about 1.1-1.4 (Palette's board, its right end off the edge, on its own black, after
+"크롭 줄여줘" and "조금만 더 크롭해줘"; the poster with a rim of table; the row of shapes; the
+pavilion and its figure; both models): close details first (zoom up to 2.5: one screen, the
+poster's four columns), then "확대한거 너무 과해". 026 (Palette's phone) had one too, until it
+was taken out of Archive the same day. 011's `"fit"` and `"background"` show only if its `"cell"` is taken out. Each box is cut from
+its file as it was, so it's cut again if the file is made again. **The grain on the paper, not
+over the images**, on Archive only (style.css): under the grid, over the header as its own.
+
 **Since 2026-11-25 the map is a board of groups** (`ARCHIVE_MAP_BOARD` with
 `ARCHIVE_MAP_GROUPS`, the user's asks that day: the same field and the same project together,
 then, with a moodboard page of collages each under its handwritten title and circled in pencil,

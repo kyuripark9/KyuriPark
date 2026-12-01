@@ -262,10 +262,16 @@ MAP_SIZES = "(min-width: 768px) 34vw, 66vw"
 # hour, a section a field under its name, a bar with a number and the project under each image.)
 # False: the board.
 ARCHIVE_GRID = True
-# On phones, from 768px (set on the grid as --cols-phone / --cols-desktop for style.css). 4 from
-# 768px since 2026-11-30 (the user's ask: "한 줄에 3-4 개씩", rows had shown 2 or 3 images, a wide
-# one taking two of 3 columns); until then Work's 3.
-ARCHIVE_GRID_COLS = (2, 4)
+# On phones, from 768px (set on the grid as --cols-phone / --cols-desktop for style.css). Work's 3
+# again since 2026-12-01, every image one cell, none wide (the user's ask, after an analysis
+# against gougoucore.com/13/, whose Lab is 3 across, every cell alike: rows of wide and narrow
+# cells, each row laid out its own way, read busy; a cell a quarter of the window, small; "너가
+# 보고 판단해서 해줘"); 4 from 2026-11-30 (the user's ask: "한 줄에 3-4 개씩"), Work's 3 before.
+ARCHIVE_GRID_COLS = (2, 3)
+# Where Archive's last row is one cell short, its last image spans two (placed_rows) when True;
+# False since 2026-12-01 (with the 3 columns above): the row closes on an empty cell instead, as
+# Work's does, so every cell stays one shape.
+ARCHIVE_FILL_LAST_ROW = False
 # A Work item's page of many works (build_collection) keeps Work's 3 from 768px.
 COLLECTION_GRID_COLS = (2, 3)
 # The shapes a row of Archive's grid can take, a cell's width over its height, each row taking
@@ -1331,6 +1337,18 @@ def validate_archive(images):
                                  f'like "026.mp4".')
             if image.get("cycle"):
                 raise BuildError(f'{where}: an image with a "motion" can\'t have a "cycle" too.')
+        # A detail of the image for its cell, and of its loop (grid_cell, crop.py).
+        detail, detail_motion = image.get("cell"), image.get("cellMotion")
+        if detail is not None and not (isinstance(detail, str) and detail != src):
+            raise BuildError(f'{where}: "cell" should be the file name of a detail of the image, '
+                             f'in quotes, like "{os.path.splitext(src)[0]}-cell.jpg".')
+        if detail_motion is not None:
+            if not (detail and motion):
+                raise BuildError(f'{where}: "cellMotion" goes with a "cell" and a "motion".')
+            if not (isinstance(detail_motion, str)
+                    and detail_motion.lower().endswith(COVER_VIDEO_EXTS)):
+                raise BuildError(f'{where}: "cellMotion" should be a video\'s file name in '
+                                 f'quotes, like "026-cell.mp4".')
     # "cycle": the ids of other images that take turns in this one's cell (archive_frames).
     hosts, taken = set(), {}
     for i, image in enumerate(images, 1):
@@ -3400,15 +3418,15 @@ class Builder:
         return flags, ends, [shapes[i] for i in range(n)], 0 if best else (-n) % cols
 
     @staticmethod
-    def placed_rows(sizes, wide, cols):
+    def placed_rows(sizes, wide, cols, fill_last=True):
         """flow_rows' answer for wide images chosen in archive.json ("wide": true, with
         ARCHIVE_FILE_ORDER): the images placed as the browser places them, in order, left to
         right and down, a wide one spanning two columns, so on phones a row to itself. One
         that finds a single cell left in its row takes just that cell (since 2026-11-27: the
         user's rows of three, wide ones in the middle of a row, left holes on phones), and
-        where the last row would end one cell short, its last image spans two if it's wide
-        enough (WIDE_MIN_PX). Each row the shape of ARCHIVE_ROW_RATIOS that crops its images
-        least."""
+        with fill_last, where the last row would end one cell short, its last image spans two
+        if it's wide enough (WIDE_MIN_PX). Each row the shape of ARCHIVE_ROW_RATIOS that crops
+        its images least."""
         def loss(ratio, cell):
             return 1 - min(ratio, cell) / max(ratio, cell)
 
@@ -3423,7 +3441,8 @@ class Builder:
                 ends[i] = True
                 rows.append(row)
                 row, col = [], 0
-        if row and cols - col == 1 and not wide[row[-1]] and sizes[row[-1]][0] >= WIDE_MIN_PX:
+        if (fill_last and row and cols - col == 1 and not wide[row[-1]]
+                and sizes[row[-1]][0] >= WIDE_MIN_PX):
             wide[row[-1]], ends[row[-1]], col = True, True, 0
         if row:
             rows.append(row)
@@ -3458,7 +3477,8 @@ class Builder:
         leads = [bool(item.get("lead")) for item in items]
         chosen = [bool(item.get("wide")) for item in items]
         if ARCHIVE_FILE_ORDER:
-            layouts = (self.placed_rows(sizes, chosen, cols) for cols in ARCHIVE_GRID_COLS)
+            layouts = (self.placed_rows(sizes, chosen, cols, ARCHIVE_FILL_LAST_ROW)
+                       for cols in ARCHIVE_GRID_COLS)
         else:
             layouts = (self.flow_rows(sizes, leads, cols) for cols in ARCHIVE_GRID_COLS)
         (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = layouts
@@ -3484,14 +3504,35 @@ class Builder:
         the lightbox (data-frame: 0 for the cell's own image, then 1, 2). An image's "motion" (a
         video in the same folder, since 2026-11-29, the user's ask: Palette's walkthrough on a
         phone, tools/tile-stage/phone.py) plays over it while it's on screen, as Work's tiles'
-        loops do (main.js), the image alone with reduced motion; the lightbox plays it large."""
+        loops do (main.js), the image alone with reduced motion; the lightbox plays it large.
+        An image's "cell" (since 2026-12-01, the user's ask, after an analysis against
+        gougoucore.com/13/: a thing set in the middle of its backdrop read as a product shot) is
+        a detail of it in the cell's shape, tools/archive-grade/crop.py, shown in the cell in
+        its place; the link and the lightbox still open the whole ("src": data-full, main.js),
+        and its "cellMotion", the same detail of its "motion", plays in the cell, the whole
+        "motion" in the lightbox."""
         rel = media_path(item["src"], ARCHIVE_FOLDER)
         alt, title = item.get("alt") or "", f"Archive {item['id']}"
         def sizes_of(it, it_rel):
             return cell_sizes(wide, ARCHIVE_GRID_COLS, exists(it_rel) and media_size(it_rel),
                               cell, it.get("fit"))
-        sizes = sizes_of(item, rel)
-        thumb = self.tile_image(rel, "archive", title, loading, alt=alt, sizes=sizes)
+        def detail(key):
+            """The file an image's "cell" or "cellMotion" names, if it's there."""
+            if not item.get(key):
+                return None
+            d_rel = media_path(item[key], ARCHIVE_FOLDER)
+            if exists(d_rel):
+                return d_rel
+            self.missing_media.add(d_rel)
+            return None
+        c_rel = detail("cell") if exists(rel) else None
+        shown = c_rel or rel
+        sizes = sizes_of(item, shown)
+        thumb = self.tile_image(shown, "archive", title, loading, alt=alt, sizes=sizes)
+        if thumb and c_rel:
+            w, h = media_size(rel)
+            thumb = thumb.replace("<img ", f'<img data-full="{url_for(rel)}" '
+                                           f'data-full-width="{w}" data-full-height="{h}" ', 1)
         large = ""
         if thumb:
             href = url_for(rel)
@@ -3517,7 +3558,8 @@ class Builder:
             m_rel = media_path(item["motion"], ARCHIVE_FOLDER)
             if exists(m_rel):
                 w, h = media_size(rel) or ARCHIVE_BOXES[0]
-                thumb += (f'<video class="tile-motion" src="{url_for(m_rel)}" muted loop '
+                cm_rel = detail("cellMotion") if c_rel else None
+                thumb += (f'<video class="tile-motion" src="{url_for(cm_rel or m_rel)}" muted loop '
                           'playsinline preload="metadata" aria-hidden="true" tabindex="-1">'
                           '</video>')
                 large = (f'          <template><video src="{url_for(m_rel)}" width="{w}" '

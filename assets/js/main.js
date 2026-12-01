@@ -281,6 +281,15 @@
         const image = original.cloneNode();
         ["srcset", "sizes", "loading", "style", "data-frame"]
           .forEach((attr) => image.removeAttribute(attr));
+        // A cell showing a closer framing of its image (Archive's "cell", since 2026-12-01): the
+        // lightbox shows the whole.
+        if (original.dataset.full) {
+          image.src = original.dataset.full;
+          image.width = Number(original.dataset.fullWidth);
+          image.height = Number(original.dataset.fullHeight);
+          ["data-full", "data-full-width", "data-full-height"]
+            .forEach((attr) => image.removeAttribute(attr));
+        }
         image.classList.remove("is-opening");
         images.replaceChildren(image);
         // A locked page's image not open yet (lock.js): shown again once it is.

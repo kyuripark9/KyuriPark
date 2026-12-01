@@ -3086,8 +3086,8 @@ mark.placeholder {
    Its lines solid black hairlines, with no + marks, as Work's (see Work's tiles); the header's
    line is its top.
    Its columns are build.py's (ARCHIVE_GRID_COLS, COLLECTION_GRID_COLS), set on the grid as
-   --cols-phone and --cols-desktop: since 2026-11-30 Archive 4 from 768px (the user's ask: "한 줄에
-   3-4 개씩"), a Work item's page of works still 3. */
+   --cols-phone and --cols-desktop: Archive 3 from 768px again since 2026-12-01, every image one
+   cell (4 from 2026-11-30, the user's ask: "한 줄에 3-4 개씩"), as a Work item's page of works. */
 .archive-grid.is-flow {
   --cols: var(--cols-phone, 2);
 }
@@ -3115,6 +3115,37 @@ mark.placeholder {
 .archive-grid.is-flow .archive-media img {
   object-fit: var(--fit, cover);
   object-position: var(--focus, 50% 50%);
+}
+
+/* Archive's grain on its paper, not over its images (since 2026-12-01, the user's ask, after an
+   analysis against gougoucore.com/13/, whose images lie on its page clean): the paper's grain
+   over every image doubled the grain the images have of their own and grayed their whites (on
+   022's light panel, 253 of 255 to 249, its noise twice as strong). Here the grain lies under
+   the grid, whose images are opaque, so it shows only where the paper does (an empty cell, the
+   footer), and over the header, as before, as the header's own; the lightbox, under the grain
+   until then, is clean too. Every other page keeps the grain over all (body::after). */
+body[data-page="archive"]::after {
+  z-index: 0;
+}
+
+body[data-page="archive"] .archive-grid {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-page="archive"] .site-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  opacity: var(--grain-strength);
+  pointer-events: none;
+}
+
+@media (forced-colors: active), print {
+  body[data-page="archive"] .site-header::after {
+    display: none;
+  }
 }
 
 /* Images taking turns in one cell, like a GIF (since 2026-11-27, the user's ask, with their

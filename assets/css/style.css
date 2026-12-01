@@ -5958,31 +5958,46 @@ html:not(.js) .orbits-figure.is-globe {
   stroke-dasharray: 1 3;
 }
 
-/* The globe a step heavier than the page's other lines (since 2026-11-26, the user's go-ahead:
-   drawn in the same 1px as the window-wide lines between the sections and the Q&A's lines, the
-   page's middle didn't stand out): from 768px its orbits' near halves 2px, its rim and ticks,
-   the middle's circle and cross and the ways' near parts 1.5px; the orbits' far halves, the
-   globe's lines and the axes stay 1px, so its near side comes forward. Under 768px, where the
-   globe is a phone's width, 1.5px and 1.25px. Its dots bigger too (build.py's globe, r 5.5,
-   4 before). */
-.is-globe .orbit-line:not(.is-back) {
-  stroke-width: 1.5;
+/* The globe in hairlines, printed as an old copy (since 2026-11-30, the user's asks, with an
+   orbit diagram run off on a photocopier and filmed: "선을 더 얇게", "이 예시처럼 빈티지한
+   느낌"): every line 1px, the orbits' near halves as their far ones, the rim, the middle and the
+   ways (from 2026-11-26 until then a step heavier, the near halves 2px and the rest 1.5px, so
+   the page's middle stood out), the dots smaller (build.py's globe, r 3.5; 5.5 since
+   2026-11-26, 4 before). Then, the same day (the user's go-ahead, after asking why it still
+   read as AI-made beside the diagram: an effect laid on a clean drawing, where the diagram's
+   age came from being printed and filmed, its lines and words worn alike), the drawing and its
+   words one print: one warm dark gray (--globe-ink); one filter over all of it, words too
+   (#globe-print, made by globe.js), its edges wavering a little and soft, as a copy's toner
+   sits; the names with no paper round them, so the lines run through them as the diagram's
+   do; two kinds of line, solid and dotted (the way ahead dotted too, dashed until then), with
+   the globe's own faint lines under them; and it turns as film runs, 12 frames a second, the
+   edges wavering anew each frame it moves (globe.js). (A still noise masking the lines into
+   specks, tried first that day, read as a filter: the lines shimmered through it as they
+   turned, and the words stayed crisp web type.) */
+.orbits-figure.is-globe {
+  --globe-ink: #2b2a27;
+  color: var(--globe-ink);
+  filter: url(#globe-print);
 }
 
-.is-globe :is(.globe-rim, .orbit-middle circle, .orbit-middle path:not(.orbit-ray),
-              .globe-path-line:not(.is-back), .orbit.is-dashed .orbit-dot) {
-  stroke-width: 1.25;
+.orbits-figure.is-globe :is(.globe-rim, .orbit-line, .orbit-middle circle,
+                            .orbit-middle path, .orbit-ray, .globe-axis, .globe-path-line,
+                            .orbit.is-dashed .orbit-dot) {
+  stroke: var(--globe-ink);
 }
 
-@media (min-width: 768px) {
-  .is-globe .orbit-line:not(.is-back) {
-    stroke-width: 2;
-  }
+.orbits-figure.is-globe :is(.orbit-dot, .globe-path-head, .globe-path-stop) {
+  fill: var(--globe-ink);
+}
 
-  .is-globe :is(.globe-rim, .orbit-middle circle, .orbit-middle path:not(.orbit-ray),
-                .globe-path-line:not(.is-back), .orbit.is-dashed .orbit-dot) {
-    stroke-width: 1.5;
-  }
+.orbits-figure.is-globe .orbit.is-dashed .orbit-dot {
+  fill: var(--color-bg);
+}
+
+/* Every dotted line one dot: the axes, the lines out to the dots, the ways. */
+.orbits-figure.is-globe :is(.orbit-ray, .globe-axis, .globe-path .globe-path-line) {
+  stroke-dasharray: 1 3;
+  stroke-linecap: butt;
 }
 
 /* The orbits' far halves in ink as their near halves are, as the diagram's are (since
@@ -6030,10 +6045,9 @@ html:not(.js) .orbits-figure.is-globe {
   padding: 3px 4px;  /* a little more to point at than the word */
   background: none;
   letter-spacing: 0.04em;
-  /* No box: the lines run up to the letters and go under a thin edge of the paper's color
-     round each, so a line crossing a name doesn't cut it. */
-  text-shadow: 0 0 2px var(--color-bg), 0 0 2px var(--color-bg), 0 0 4px var(--color-bg),
-               0 0 6px var(--color-bg);
+  /* No box and, since 2026-11-30, no paper round the letters: the lines run through a name,
+     printed with it (see the globe in hairlines; a thin edge of the paper's color kept them
+     off it until then). */
   opacity: var(--near, 1);
   transform: translate(calc((var(--ax, 1) - 1) * 50% + var(--ux, 1) * var(--gap) + var(--shift, 0px)),
                        calc((var(--ay, 0) - 1) * 50% + var(--uy, 0) * var(--gap)));

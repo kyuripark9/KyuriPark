@@ -92,6 +92,27 @@
   const BEHIND = 0.65;              // how strongly a name shows while its dot is round the back
                                     // (ink at this is about 5.5:1 on the paper, still easy to read)
 
+  // Printed as an old copy, filmed (since 2026-11-30, the user's asks, with the diagram run off
+  // on a photocopier: style.css, the globe in hairlines): the drawing and its words through one
+  // filter, its edges pushed about a little by a fine noise (WAVER, in px) and softened (SOFT),
+  // as a copy's toner sits on the paper; turning, it runs as film does, FPS frames a second, and
+  // each frame it has moved the noise is drawn anew (its seed), so the edges waver a little
+  // from frame to frame; held still, they hold still.
+  const FPS = 12;
+  const WAVER = 1.4;
+  const SOFT = 0.45;
+  const NS = "http://www.w3.org/2000/svg";
+  const defs = document.createElementNS(NS, "defs");
+  defs.innerHTML =
+    `<filter id="globe-print" color-interpolation-filters="sRGB">` +
+    `<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="1" result="n"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="n" scale="${WAVER}" ` +
+    `xChannelSelector="R" yChannelSelector="G" result="d"/>` +
+    `<feGaussianBlur in="d" stdDeviation="${SOFT}"/></filter>`;
+  svg.prepend(defs);
+  const noise = defs.querySelector("feTurbulence");
+  let seed = 1;
+
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const f = (v) => v.toFixed(1);
   const pt = (p) => `${f(p[0])} ${f(p[1])}`;
@@ -446,7 +467,7 @@
     const dy = Math.max(a.top - b.bottom, b.top - a.bottom);
     return dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
   };
-  function settle(spots, snap) {
+  function settle(spots, snap, ticks = 1) {
     const kept = [...bounds.fixed];
     spots.forEach((s, i) => (s.i = i));
     const showing = (it) => (it.clear === undefined ? 1 : it.clear);
@@ -457,7 +478,7 @@
       for (const o of kept) room = Math.min(room, smooth(apart(b, o) / ROOM));
       // Out as fast as the room goes, so never over another; back in over a moment.
       const was = showing(it);
-      it.clear = snap ? room : Math.min(room, was + (1 - was) * 0.12);
+      it.clear = snap ? room : Math.min(room, was + (1 - was) * (1 - 0.88 ** ticks));
       if (it.clear > 0.01) kept.push(b);
       const shown = (isLit(it) ? 1 : BEHIND + (1 - BEHIND) * near) * it.clear;
       it.label.style.setProperty("--near", shown.toFixed(2));
@@ -465,7 +486,7 @@
     }
   }
 
-  function draw(snap = still.matches) {
+  function draw(snap = still.matches, ticks = 1) {
     for (const it of orbits) spin(it);
     const spots = [];
     const avoid = {};
@@ -487,7 +508,7 @@
       it.ray.style.opacity = fade;
       if (it.label) spots.push(place(it, p, avoid[it.n]));
     }
-    settle(spots, snap);
+    settle(spots, snap, ticks);
   }
 
   // What's lit: the parts of the drawing under the pointer (a name on the globe, or a part or
@@ -536,6 +557,8 @@
   let hold = false;
   let drag = null;
 
+  let shown = -1;      // the film's frame last drawn (FPS)...
+  let shownAt = theta; // ...and where the globe stood in it
   function frame(now) {
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
@@ -547,7 +570,17 @@
         theta += speed * dt;
       }
     }
-    draw();
+    // Drawn a film's frame at a time: it keeps turning between, and shows where it's got to.
+    const n = Math.floor((now / 1000) * FPS);
+    if (n !== shown) {
+      shown = n;
+      if (Math.abs(theta - shownAt) > 1e-4) {  // moved (slowing to a hold never quite stops)
+        shownAt = theta;
+        seed = (seed % 97) + 1;
+        noise.setAttribute("seed", String(seed));
+      }
+      draw(still.matches, 60 / FPS);
+    }
     raf = 0;
     if (onScreen && !document.hidden && (!still.matches || drag)) {
       raf = requestAnimationFrame(frame);

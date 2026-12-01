@@ -4156,7 +4156,7 @@ class Builder:
             backs.append(f'<g class="orbit{dashed}" data-orbit="{n}">'
                          '<path class="orbit-line is-back"/></g>')
             fronts.append(f'<g class="orbit{dashed}" data-orbit="{n}"><path class="orbit-line"/>'
-                          '<path class="orbit-ray"/><circle class="orbit-dot" r="5.5"/></g>')
+                          '<path class="orbit-ray"/><circle class="orbit-dot" r="3.5"/></g>')
             # On the globe the name alone, in the label style, as the example's are (the
             # user's ask, the same day: easy to read and tidy).
             words.append(f'<span class="orbit-label{dashed}" data-orbit="{n}">'

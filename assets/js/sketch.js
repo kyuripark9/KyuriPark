@@ -1,0 +1,142 @@
+/* Pencil marks over a row's pictures (build.py's row "sketch", style.css .sketch), since 2026-12-01: on TypeLab's
+   page, a loose ring round AMIBES in the editor, another round the Work page's sentence in the small picture beside
+   it, and an arrow from the one to the other, so the eye sees the same letters made there and used here (the user's
+   asks: "화살표 너무 어색해! 자연스럽게 잘 알아볼 수 있게 스케치 느낌으로 폰트가 같은 폰트라는 걸 느껴지게!").
+
+   A row's data-sketch names its two pictures ("image", the row's large one; "aside", the small one under its words)
+   and a box on each in percent of the picture (x0, y0, x1, y1), so the marks stay on the words at any size. The
+   pictures move against each other as the page reflows (side by side from 768px, one over the other on phones),
+   so the marks are drawn here, from where the pictures sit in the layout (offsets, not the screen: the images
+   rise into place as they come on screen), again on every resize: one SVG over the row, in the ink, a little
+   uneven as a hand is (a seeded wobble, the same on every visit), each line over a thin line of the paper so it
+   reads on a dark picture too. A ring hugs its words as a rounded box, as one rings a phrase on a page: an oval
+   round a long line cuts its first and last letters. No motion. */
+(() => {
+  const rows = [...document.querySelectorAll(".row[data-sketch]")];
+  if (!rows.length) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const f = (n) => n.toFixed(1);
+
+  // a seeded random, so a mark is drawn alike every time
+  const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // where an element sits in the row's layout (transforms left out)
+  function place(el, row) {
+    let x = 0, y = 0, e = el;
+    while (e && e !== row) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+
+  // a smooth path through points (Catmull-Rom as cubic Béziers)
+  function through(pts) {
+    let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+      d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ` +
+           `${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+    }
+    return d;
+  }
+
+  // a hand-drawn ring round a box: a rounded box a little more than once round, its ends passing each other,
+  // drifting outward as it goes and wobbling a touch
+  function ring(b, rnd) {
+    const px = Math.max(8, (b.y1 - b.y0) * 0.35), py = Math.max(4, (b.y1 - b.y0) * 0.16);
+    const x0 = b.x0 - px, y0 = b.y0 - py, x1 = b.x1 + px, y1 = b.y1 + py;
+    const w = x1 - x0, h = y1 - y0, r = Math.min(h / 2, 18);
+    const sides = [w - 2 * r, (Math.PI * r) / 2, h - 2 * r, (Math.PI * r) / 2, w - 2 * r, (Math.PI * r) / 2, h - 2 * r, (Math.PI * r) / 2];
+    const per = sides.reduce((a, c) => a + c, 0);
+    // a point on the box's edge s along it from its top left (after the corner), and the way out from it
+    function at(s) {
+      s = ((s % per) + per) % per;
+      const arcs = [[x1 - r, y0 + r, -Math.PI / 2], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, Math.PI / 2], [x0 + r, y0 + r, Math.PI]];
+      const lines = [[x0 + r, y0, 1, 0, 0, -1], [x1, y0 + r, 0, 1, 1, 0], [x1 - r, y1, -1, 0, 0, 1], [x0, y1 - r, 0, -1, -1, 0]];
+      for (let i = 0; i < 4; i++) {
+        const L = lines[i];
+        if (s <= sides[2 * i]) return [[L[0] + L[2] * s, L[1] + L[3] * s], [L[4], L[5]]];
+        s -= sides[2 * i];
+        if (s <= sides[2 * i + 1]) {
+          const A = arcs[i], a = A[2] + s / r;
+          return [[A[0] + Math.cos(a) * r, A[1] + Math.sin(a) * r], [Math.cos(a), Math.sin(a)]];
+        }
+        s -= sides[2 * i + 1];
+      }
+      return [[x0 + r, y0], [0, -1]];
+    }
+    const start = per - (h - 2 * r) * 0.35 - (Math.PI * r) / 2;   // on the left side, low: the overlap falls there
+    const n = 64, phase = rnd() * 6.28, pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, [p, nrm] = at(start + per * 1.07 * t);
+      const out = 1.2 * Math.sin(phase + t * 9.4) + 3.2 * t - 1.2;   // a wobble, and drifting outward as it goes round
+      pts.push([p[0] + nrm[0] * out, p[1] + nrm[1] * out]);
+    }
+    return { d: through(pts), x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  }
+
+  // a curved arrow from one ring to the other, with an open head of two strokes at its end; pic, where the first
+  // ring's picture sits, for a way round the words over that ring
+  function arrow(a, b, side, pic) {
+    let d, s, e, c2;
+    if (side) {   // side by side: leave the large picture's ring low on its near side, come in level to the other's far side
+      s = [a.x0 - 3, a.cy + (a.y1 - a.cy) * 0.55];
+      e = [b.x1 + 7, b.cy];
+      const dx = s[0] - e[0], dy = e[1] - s[1];
+      const c1 = [s[0] - dx * 0.3, s[1] + dy * 0.6 + 18];
+      c2 = [e[0] + dx * 0.42, e[1] + 3];
+      d = `M${f(s[0])} ${f(s[1])}C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`;
+    } else {      // one over the other: leave the lower ring on its right, out past the line over it (70% across its
+                  // picture, still in the editor's empty page), then up into the upper ring's foot
+      s = [a.x1 + 3, a.cy];
+      const p = [pic.x + pic.w * 0.7, a.y0 - (a.y1 - a.y0) * 0.9];
+      e = [b.x0 + (b.x1 - b.x0) * 0.6, b.y1 + 7];
+      const up = p[1] - e[1];
+      const c1 = [s[0] + 40, s[1] + 2], c1b = [p[0], p[1] + 30];
+      const c3 = [p[0], p[1] - up * 0.45];
+      c2 = [e[0] + 30, e[1] + up * 0.35];
+      d = `M${f(s[0])} ${f(s[1])}C${f(c1[0])} ${f(c1[1])} ${f(c1b[0])} ${f(c1b[1])} ${f(p[0])} ${f(p[1])}` +
+          `C${f(c3[0])} ${f(c3[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`;
+    }
+    const ang = Math.atan2(e[1] - c2[1], e[0] - c2[0]), len = 12;
+    const wing = (w) => [e[0] - Math.cos(ang + w) * len, e[1] - Math.sin(ang + w) * len];
+    const w1 = wing(0.52), w2 = wing(-0.44);
+    return [d, `M${f(w1[0])} ${f(w1[1])}L${f(e[0])} ${f(e[1])}L${f(w2[0])} ${f(w2[1])}`];
+  }
+
+  function draw(row) {
+    const spec = JSON.parse(row.dataset.sketch);
+    const pics = { image: row.querySelector(".row-media img"), aside: row.querySelector(".row-aside img") };
+    const pa = pics[spec.from.on], pb = pics[spec.to.on];
+    row.querySelector(":scope > .sketch")?.remove();
+    if (!pa || !pb || !pa.offsetWidth || !pb.offsetWidth) return;
+    const box = (img, p) => {
+      const q = place(img, row);
+      return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
+    };
+    const rnd = seeded(20261201);
+    const a = ring(box(pa, spec.from.box), rnd), b = ring(box(pb, spec.to.box), rnd);
+    const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "sketch");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("width", row.offsetWidth);
+    svg.setAttribute("height", row.offsetHeight);
+    const ds = [a.d, b.d, ...arrow(a, b, side, place(pa, row))];
+    for (const cls of ["sketch-under", "sketch-line"]) {
+      for (const d of ds) {
+        const p = document.createElementNS(NS, "path");
+        p.setAttribute("class", cls);
+        p.setAttribute("d", d);
+        svg.append(p);
+      }
+    }
+    row.append(svg);
+  }
+
+  const redraw = () => rows.forEach(draw);
+  const ro = new ResizeObserver(() => requestAnimationFrame(redraw));
+  rows.forEach((row) => {
+    ro.observe(row);
+    row.querySelectorAll("img").forEach((img) => img.complete || img.addEventListener("load", redraw, { once: true }));
+  });
+  redraw();
+})();

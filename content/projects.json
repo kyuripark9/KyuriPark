@@ -73,6 +73,10 @@
           "label": "In TypeLab",
           "src": "demo-cover.jpg",
           "alt": "TypeLab's editor with the font named Amibes Display, from Didone, setting NOUVELLES AMIBES DOMESTIQUES 302 in its sharp, high-contrast capitals"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [17.97, 28.15, 41.15, 34.35] },
+          "to": { "on": "aside", "box": [2.33, 8.83, 96.91, 26.67] }
         }
       },
       {

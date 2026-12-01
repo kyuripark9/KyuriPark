@@ -5117,55 +5117,34 @@ section.project-section.is-row {
   border: var(--rule);
 }
 
-/* An arrow in the site's 1px line from the row's large image to the small picture (the user's ask,
-   2026-12-01: "화살표하던지 약간의 표시로 직관적으로"): made there, used here. On phones, where the
-   picture stands over the image, it rises from below to the picture; from 768px it crosses the
-   gutter from the image to the picture's right edge, at the picture's middle. */
-.row-aside-pic {
+/* Pencil marks over a row's pictures (build.py's row "sketch", assets/js/sketch.js, since
+   2026-12-01: a loop round the same letters in the large picture and the small one and an arrow
+   between, TypeLab's own font on this site): one SVG over the row, in the ink, a hand's line. */
+.row[data-sketch] {
   position: relative;
-  display: block;
 }
 
-.row-aside-pic::before,
-.row-aside-pic::after {
-  content: "";
+.sketch {
   position: absolute;
-  left: 50%;
-  top: 100%;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.row-aside-pic::before {   /* the line */
-  height: var(--space-2);
-  border-left: var(--rule);
+.sketch-under {   /* a thin line of the paper under each, so it reads on a dark picture too */
+  stroke: var(--color-bg);
+  stroke-width: 4.5;
+  opacity: 0.85;
 }
 
-.row-aside-pic::after {    /* its head, pointing at the picture */
-  width: 7px;
-  height: 7px;
-  border-top: var(--rule);
-  border-left: var(--rule);
-  transform: translate(-3px, 1px) rotate(45deg);
-}
-
-@media (min-width: 768px) {
-  .row-aside-pic::before,
-  .row-aside-pic::after {
-    top: 50%;
-    left: 100%;
-  }
-
-  .row-aside-pic::before {
-    width: var(--gutter);
-    height: 0;
-    border-left: 0;
-    border-top: var(--rule);
-  }
-
-  .row-aside-pic::after {
-    border-top: 0;
-    border-bottom: var(--rule);
-    transform: translate(1px, -50%) rotate(45deg);
-  }
+.sketch-line {
+  stroke: var(--color-text);
+  stroke-width: 1.7;
 }
 
 /* A row's images each under a short name ("label" on an image, build.py's row_block, since

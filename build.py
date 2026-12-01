@@ -1783,11 +1783,10 @@ class Builder:
             # own font on this site, beside the editor that made it, the user's ask to see it at once)
             name = (f'<span class="row-image-label">{inline(aside["label"])}</span>'
                     if aside.get("label") else "")
-            # (in a span the arrow from the row's image hangs on: style.css, .row-aside-pic)
-            text += (f'<figure class="row-aside">{name}<span class="row-aside-pic">'
+            text += (f'<figure class="row-aside">{name}'
                      + self.img(media_path(need(aside, "src", where), folder), aside.get("alt"),
                                 "wide", p["title"], "lazy", sizes=ROW_PAIR_SIZES)
-                     + "</span></figure>")
+                     + "</figure>")
         out = [f'<h2 class="row-heading">{"".join(parts)}</h2>']
         if text:
             out.append(f'<div class="row-body text-body">{text}</div>')
@@ -1812,6 +1811,20 @@ class Builder:
             out.append(f'<figure class="{cls}"><div class="row-images">{imgs}</div>{cap}</figure>')
         elif b.get("chart"):
             out.append(self.row_chart(b["chart"], where))
+        sketch = b.get("sketch")
+        if sketch:
+            # pencil marks over the row's pictures, drawn by assets/js/sketch.js from where they are (since
+            # 2026-12-01: a loop on each and an arrow between, TypeLab's own font on this site): "from" and
+            # "to", each {"on": "image" or "aside", "box": [x0, y0, x1, y1] in percent of that picture}
+            for end in ("from", "to"):
+                e = sketch.get(end) or {}
+                if e.get("on") not in ("image", "aside") or len(e.get("box") or []) != 4:
+                    raise BuildError(f'{where}: a "sketch" needs "{end}": {{"on": "image" or "aside", '
+                                     '"box": [x0, y0, x1, y1]}.')
+            js = file_version("assets/js/sketch.js")
+            out.append(f'<script src="/assets/js/sketch.js?v={js}" defer></script>')
+            return (f"<div class=\"row\" data-sketch='{esc(json.dumps(sketch))}'>"
+                    f'{"".join(out)}</div>')
         return f'<div class="row">{"".join(out)}</div>'
 
     # Where a dot chart's dots may sit in a cell (their centers, a dot's width in from the walls,

@@ -14,7 +14,11 @@ noise .022, vignette .12, JPEG 78) was a little strong for the user ("효과를 
 each step about a quarter lighter. Then ("채도는 조금 낮추고 하이라이트는 더해줘") saturation
 down a little (1.12 to 1.04) and the lights pushed on toward white (--lights, step 2b, the same
 lift on all three channels, so the pastels on the lit paper keep their color), the darks left
-as they were. The values used are its DEFAULTS:
+as they were. Then ("이 이미지 대비감을 준 효과 줄여줘. 대신 좀 더 부드럽게") less contrast and
+softer: the curve 3 to 1.6, no black point (.02 to 0), exposure 1.04 to 1.03, the lights' push
+.4 to .2 (about 2% of the frame clipped, from 8.5%), the sharpening .65 to .25 (its halos and the
+concrete's grit gentler), the noise .017 to .013, falloff .09 to .06, JPEG 82 to 88. The values
+used are its DEFAULTS:
 
     python3 tools/archive-grade/digicam.py ".../Sketch/006.webp" assets/images/archive/006.webp
     sips -s format jpeg -Z 800 assets/images/archive/006.webp --out assets/images/archive/006-small.jpg
@@ -32,18 +36,18 @@ from grade import parse, lum, blur, s_curve, to_image  # noqa: E402
 
 DEFAULTS = dict(
     res=0.7,                      # 1. the sensor: down to this share of the size and back up
-    exposure=1.04,                # 2. a touch bright, so the sunlit lights clip
-    black=0.02,                   # 2. levels: the black point
-    contrast=3.0, pivot=0.48,     # 2. the S-curve
-    lights=0.4,                   # 2b. the lights pushed on toward white (0 = none)
+    exposure=1.03,                # 2. a touch bright
+    black=0.0,                    # 2. levels: the black point
+    contrast=1.6, pivot=0.48,     # 2. the S-curve
+    lights=0.2,                   # 2b. the lights pushed on toward white (0 = none)
     sat=1.04,                     # 3. in-camera color
     cool=0.035,                   # 3. cyan-blue in the shadows (0 = none)
     warm=0.015,                   # 3. a little warmth in the lights
-    sharpen=0.65, sharpen_r=1.4,  # 4. in-camera sharpening, its halos
-    noise=0.017,                  # 5. digital noise (luma), strongest in the darks
+    sharpen=0.25, sharpen_r=1.4,  # 4. in-camera sharpening, its halos
+    noise=0.013,                  # 5. digital noise (luma), strongest in the darks
     chroma=0.5,                   # 5. its color blotches, against the luma's 1
-    vignette=0.09,                # 6. lens falloff
-    jpeg=82,                      # 7. the camera's JPEG (0 = none)
+    vignette=0.06,                # 6. lens falloff
+    jpeg=88,                      # 7. the camera's JPEG (0 = none)
 )
 
 

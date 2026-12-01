@@ -1777,6 +1777,17 @@ class Builder:
         notes = "".join(f"<li>{inline(n)}</li>" for n in b.get("notes") or [])
         if notes:
             text += f'<ol class="row-notes">{notes}</ol>'
+        aside = b.get("aside")
+        if aside:
+            # a small picture under the words, its short name over it (since 2026-12-01: TypeLab's
+            # own font on this site, beside the editor that made it, the user's ask to see it at once)
+            name = (f'<span class="row-image-label">{inline(aside["label"])}</span>'
+                    if aside.get("label") else "")
+            # (in a span the arrow from the row's image hangs on: style.css, .row-aside-pic)
+            text += (f'<figure class="row-aside">{name}<span class="row-aside-pic">'
+                     + self.img(media_path(need(aside, "src", where), folder), aside.get("alt"),
+                                "wide", p["title"], "lazy", sizes=ROW_PAIR_SIZES)
+                     + "</span></figure>")
         out = [f'<h2 class="row-heading">{"".join(parts)}</h2>']
         if text:
             out.append(f'<div class="row-body text-body">{text}</div>')
@@ -1785,6 +1796,14 @@ class Builder:
             sizes = ROW_SIZES if len(images) == 1 else ROW_PAIR_SIZES
             imgs = "".join(self.img(media_path(need(i, "src", where), folder), i.get("alt"),
                                     "wide", p["title"], "lazy", sizes=sizes) for i in images)
+            if any(i.get("label") for i in images):
+                # each image under a short name of its own, as a before and after: "Early draft",
+                # "Final" (since 2026-12-01, TypeLab's usability test, the user's ask to read at once)
+                imgs = "".join(
+                    f'<div class="row-image"><span class="row-image-label">{inline(i.get("label") or "")}</span>'
+                    + self.img(media_path(need(i, "src", where), folder), i.get("alt"), "wide",
+                               p["title"], "lazy", sizes=sizes) + "</div>"
+                    for i in images)
             cls = "row-media is-pair" if len(images) > 1 else "row-media"
             if b.get("print"):  # screenshots or pages, printed in grays into the paper
                 cls += " is-print"

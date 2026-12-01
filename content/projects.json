@@ -60,13 +60,19 @@
       {
         "type": "row",
         "label": "Reshape",
-        "heading": "Change it with 55 controls.",
+        "heading": "I made the font in these headings with it.",
         "body": [
-          "Each one is named for what it does, like Make strokes thicker."
+          "This is Amibes Display, the font of every heading on this site. It began as TypeLab's Didone, and I reshaped it with the controls and Points."
         ],
+        "aside": {
+          "label": "On this site",
+          "src": "screen-site.jpg",
+          "alt": "The top of this portfolio's Work page: the sentence I'm Kyuri, a designer working where digital meets everyday life, set large in Amibes Display, over the project tiles"
+        },
         "image": {
-          "src": "screen-reshape.jpg",
-          "alt": "TypeLab's editor on the Weight page, Make strokes thicker, with a Didone setting the line If you can design one thing, you can design everything"
+          "label": "In TypeLab",
+          "src": "demo-cover.jpg",
+          "alt": "TypeLab's editor with the font named Amibes Display, from Didone, setting NOUVELLES AMIBES DOMESTIQUES 302 in its sharp, high-contrast capitals"
         }
       },
       {
@@ -143,6 +149,18 @@
         "heading": "13 problems found. 12 fixed two days later.",
         "body": [
           "I walked through eight tasks as a first-time user would, at three screen widths. Next, I'll test with three to five real users."
+        ],
+        "images": [
+          {
+            "label": "Early draft",
+            "src": "screen-draft.jpg",
+            "alt": "TypeLab's editor on the day of the usability test, 2 October 2026, at 1440 by 900 pixels: gray and white, a list of pages on the left, the line If you can design one thing, you can design everything, and the Weight panel on the right"
+          },
+          {
+            "label": "Final",
+            "src": "screen-final.jpg",
+            "alt": "TypeLab's editor now at the same size, on the same page with the same line: warm paper colors, the pages with icons on the left, the panel Make strokes thicker on the right, and a yellow Export button"
+          }
         ]
       }
     ]

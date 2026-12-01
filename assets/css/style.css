@@ -5099,6 +5099,89 @@ section.project-section.is-row {
   }
 }
 
+/* A small picture under a row's words ("aside", build.py's row_block, since 2026-12-01: TypeLab's
+   own font on this site's Work page, beside the editor that made it): the column's width, a 1px
+   rule round it as the site's lines, so a screen of the paper-colored site reads apart from the
+   page; its short name over it, as a row image's. */
+.row-aside {
+  margin: var(--space-2) 0 0;
+}
+
+.row-aside .row-image-label {
+  padding-inline: 0;
+}
+
+.row-aside img {
+  display: block;
+  width: 100%;
+  border: var(--rule);
+}
+
+/* An arrow in the site's 1px line from the row's large image to the small picture (the user's ask,
+   2026-12-01: "화살표하던지 약간의 표시로 직관적으로"): made there, used here. On phones, where the
+   picture stands over the image, it rises from below to the picture; from 768px it crosses the
+   gutter from the image to the picture's right edge, at the picture's middle. */
+.row-aside-pic {
+  position: relative;
+  display: block;
+}
+
+.row-aside-pic::before,
+.row-aside-pic::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+}
+
+.row-aside-pic::before {   /* the line */
+  height: var(--space-2);
+  border-left: var(--rule);
+}
+
+.row-aside-pic::after {    /* its head, pointing at the picture */
+  width: 7px;
+  height: 7px;
+  border-top: var(--rule);
+  border-left: var(--rule);
+  transform: translate(-3px, 1px) rotate(45deg);
+}
+
+@media (min-width: 768px) {
+  .row-aside-pic::before,
+  .row-aside-pic::after {
+    top: 50%;
+    left: 100%;
+  }
+
+  .row-aside-pic::before {
+    width: var(--gutter);
+    height: 0;
+    border-left: 0;
+    border-top: var(--rule);
+  }
+
+  .row-aside-pic::after {
+    border-top: 0;
+    border-bottom: var(--rule);
+    transform: translate(1px, -50%) rotate(45deg);
+  }
+}
+
+/* A row's images each under a short name ("label" on an image, build.py's row_block, since
+   2026-12-01: TypeLab's usability test, Early draft and Final side by side, the user's ask to
+   read at once): the label's 13px, in the text color, in from the gutter as the caption. */
+.row-image-label {
+  display: block;
+  padding: 0 var(--gutter) var(--space-1);
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text);
+}
+
 @media (min-width: 768px) {
   .row {
     grid-template-columns: repeat(3, minmax(0, 1fr));

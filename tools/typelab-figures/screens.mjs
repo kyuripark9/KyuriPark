@@ -1,14 +1,16 @@
-/* TypeLab's page, its seven plain screens (2026-12-01, the user's ask: the figures read as AI-made, so the page
+/* TypeLab's page, its plain screens (2026-12-01, the user's ask: the figures read as AI-made, so the page
    shows TypeLab's own screens instead, as they are, no marks, pins or drawn lines). Each is the whole window at
    1280 x 800, twice the pixels (2560 x 1600), the app's scrollbars hidden and the pointer out of the way:
 
      screen-style    the Style page, Start with a style
-     screen-reshape  a new Didone design on Make strokes thicker, the sample text at 80 px
      screen-points   Ink Trap Display's Q (the user's own design) with its construction grid
      screen-pen      the same Q in Points mode with Only Q on, its 45 points (the grid off)
      screen-effects  Poster (Wood Type) with the Halftone fill, the sample text at 80 px
      screen-library  My designs with twelve saved fonts
      screen-export   Vogue's Export window, five styles picked
+
+   (Row 03 shows the demo video's cover, demo-cover.jpg; row 10's Early draft and Final are compare.mjs's. A Didone
+   on Make strokes thicker, screen-reshape, was row 03's until 2026-12-01.)
 
    The designs come from the LinkedIn kit's list (ad/linkedin/source/designs.mts: four of the user's own fonts from
    TypeLab's opening card, eight looks from its cards), saved into a test server of TypeLab's own with a database of
@@ -65,12 +67,9 @@ await seed.close();
 
 await shot(await tab(`${APP}/?cat=style`), 'style');
 
-let p = await tab(`${APP}/?style=didone&text=${TEXT}&cat=weight`);
-await size(p, 80);
-await shot(p, 'reshape');
 
 // a saved design opens after the address's own ?inspect would apply, so the Q is clicked in the glyph strip
-p = await tab(`${APP}/d/${ids['Ink Trap Display']}?cat=size`);
+let p = await tab(`${APP}/d/${ids['Ink Trap Display']}?cat=size`);
 const q = await p.ev(`(()=>{const e=[...document.querySelectorAll('footer[aria-label=Glyphs] button')].find(b=>(b.getAttribute('aria-label')||b.title||'').startsWith('Inspect Q')); e.scrollIntoView({inline:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
 await sleep(500); await p.click(q.x, q.y); await sleep(2000);
 // the grid's switch is remembered by the browser: switch it on only if it's off

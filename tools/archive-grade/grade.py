@@ -28,6 +28,7 @@ logo plain white), the bloom a near-white (--bloom_g, --bloom_b); the gold rings
 and the brown parcel, keep their own color:
 
     sips -Z 2048 ".../최종3-logo-01.jpg" --out /tmp/rota-2048.jpg
+    # since 2026-12-01 the propellers spun first (rotor.py), and this grade run on its output
     python3 tools/archive-grade/grade.py /tmp/rota-2048.jpg assets/images/archive/015.jpg \\
         --blue=1 --cool=0 --amber=0 --split=0 --sat=1.0 --contrast=5 --pivot=0.5 --black=0.06 \\
         --white=0.99 --vignette=0.2 --grain=0.05 --lamp=2 --halation=1.0 --bloom=5 \\

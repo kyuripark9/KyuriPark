@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""TypeLab's page figures, drawn as drawing sheets in the portfolio's system (2026-11-26; README,
+"""Not on the page since 2026-12-01 (the user's ask: these figures read as AI-made; the page shows
+TypeLab's own screens instead, screens.mjs), and its files there were deleted; kept to make them again.
+
+TypeLab's page figures, drawn as drawing sheets in the portfolio's system (2026-11-26; README,
 Block types, "Row"), from real things: the user's own Illustrator file and sheet (Fonts ai/), a
 moodboard of real typefaces on this Mac, typelab.ink's own screens (capture.mjs, in screens/), and the
 LinkedIn slides' screenshots of My designs and Export (~/Documents/Portfolio/Ai projects/TypeLab/

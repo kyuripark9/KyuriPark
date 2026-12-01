@@ -1791,7 +1791,75 @@ class Builder:
             cap = (f'<figcaption class="caption">{inline(b["caption"])}</figcaption>'
                    if b.get("caption") else "")
             out.append(f'<figure class="{cls}"><div class="row-images">{imgs}</div>{cap}</figure>')
+        elif b.get("chart"):
+            out.append(self.row_chart(b["chart"], where))
         return f'<div class="row">{"".join(out)}</div>'
+
+    # Where a dot chart's dots may sit in a cell (their centers, a dot's width in from the walls,
+    # under the count), as wide as tall: of twelve cells, about 59 x 278px at 1440 (style.css's
+    # .chart, 2026-12-01), about 20 x 295px on a 390px phone.
+    CHART_DOT_FIELDS = {"wide": 0.21, "tall": 0.067}
+
+    @staticmethod
+    def chart_dots(n, aspect, seed):
+        """n dots scattered over a field `aspect` wide and 1 tall, as a hand sets them out on a
+        drawing: none on top of another, evenly enough, not in rows (each a random spot at least
+        0.7 of the even spacing from the others, or, once those run out, the best of 30 tries).
+        The same each build (seeded): positions as fractions of the field, x then y."""
+        import random
+        rnd = random.Random(seed)
+        far = 0.7 * math.sqrt(aspect / n) if n else 0
+        pts = []
+        for _ in range(n):
+            best, best_d = None, -1.0
+            for i in range(430):
+                x, y = rnd.random() * aspect, rnd.random()
+                d = min((math.hypot(x - px, y - py) for px, py in pts), default=far)
+                if d >= far:
+                    best = (x, y)
+                    break
+                if i >= 400 and d > best_d:  # past 400 darts, keep the best of 30 more
+                    best, best_d = (x, y), d
+            pts.append(best)
+        return [(x / aspect, y) for x, y in pts]
+
+    def row_chart(self, c, where):
+        """A row's dot chart, in place of its image ("chart", since 2026-12-01: TypeLab's broken
+        designs by test round; first a column chart, then, the user's ask with a mid-century
+        chart of dots in ruled cells, "이런 감각적인 그래프 비주얼로 내 웹사이트와 어울리게"):
+        one dot for each, scattered over a ruled cell a column, so the first round reads as a
+        dark field and the last as a dot or two. Drawn in the page, as wide as a row's image, the
+        dots and the cells' height in the chart's width (cqw), so it scales as an image does,
+        while its words stay the page's 13px: each cell's count in its top corner, as a ruled
+        table's, the cells open at the top, standing on the 1px rule, which runs on into an
+        arrowhead (time goes on). "values" one a cell (whole numbers: one dot each), "labels" under
+        them (1, 2, 3 ... by default), "axis" the arrow's name, "key" what a dot is, "alt" what it
+        shows, for screen readers. On phones the cells are taller, each dot set out again for it."""
+        values = c.get("values")
+        if not (isinstance(values, list) and values
+                and all(isinstance(v, int) and v >= 0 for v in values)):
+            raise BuildError(f'{where}: a "chart" needs "values", a list of whole numbers.')
+        if not c.get("alt"):
+            self.warnings.append(f"{where}: a chart has no alt text.")
+        labels = c.get("labels") or [str(n) for n in range(1, len(values) + 1)]
+        cells = []
+        for n, v in enumerate(values, 1):
+            wide = self.chart_dots(v, self.CHART_DOT_FIELDS["wide"], f"wide {n} {v}")
+            tall = self.chart_dots(v, self.CHART_DOT_FIELDS["tall"], f"tall {n} {v}")
+            dots = "".join(f'<i style="--x:{x:.3f};--y:{y:.3f};--tx:{tx:.3f};--ty:{ty:.3f}"></i>'
+                           for (x, y), (tx, ty) in zip(wide, tall))
+            cells.append(f'<span class="chart-cell"><span class="chart-value">{v}</span>'
+                         f'<span class="chart-dots">{dots}</span></span>')
+        axis = "".join(f"<span>{esc(str(t))}</span>" for t in labels)
+        foot = ""
+        if c.get("key") or c.get("axis"):
+            key = (f'<span class="chart-key"><i></i>{inline(c["key"])}</span>' if c.get("key") else "<span></span>")
+            name = f'<span class="chart-name">{inline(c["axis"])}</span>' if c.get("axis") else ""
+            foot = f'<span class="chart-foot" aria-hidden="true">{key}{name}</span>'
+        return (f'<figure class="row-media row-chart"><div class="chart" role="img" '
+                f'aria-label="{esc(c.get("alt") or "")}" style="--n: {len(values)}">'
+                f'<span class="chart-plot" aria-hidden="true">{"".join(cells)}</span>'
+                f'<span class="chart-axis" aria-hidden="true">{axis}</span>{foot}</div></figure>')
 
     def grid_block(self, b, p, folder, where):
         """Images in a grid, each with its own words under it (a "grid" block, since 2026-11-26,

@@ -129,7 +129,13 @@
         "heading": "Built with AI in a month.",
         "body": [
           "Most of the month went into making sure letters never break. TypeLab tested itself with 5,000 random setting mixes per round, from 149 broken designs down to a handful. Then I checked every letter by eye."
-        ]
+        ],
+        "chart": {
+          "values": [149, 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, 1],
+          "key": "One broken design",
+          "axis": "Test round",
+          "alt": "A dot chart of the broken designs found in each of 12 test rounds, one dot for each, in a ruled cell for each round: 149 dots fill round 1's cell, then 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, and 1 dot in round 12's"
+        }
       },
       {
         "type": "row",

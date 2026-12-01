@@ -4938,6 +4938,167 @@ section.project-section.is-row {
   padding-inline: var(--gutter);
 }
 
+/* A row's dot chart (build.py's row_chart, since 2026-12-01: TypeLab's broken designs by test
+   round; a column chart until the user's ask that day, with a mid-century chart of dots in ruled
+   cells, for one in that spirit in the site's own design): one dot a broken design, scattered over
+   a cell a round, so the first reads as a dark field and the last as a dot or two. The cells are
+   ruled in the site's 1px line, open at the top, and stand on the rule, which runs on past the last
+   into an arrowhead (time goes on) whose tip is a gutter in from the window's edge, as the header's
+   last word ends. The dots and the cells' height go with the chart's width (cqw), so it scales as an
+   image does; its words stay the label's 13px: each cell's count in its top corner, as a ruled
+   table's, the rounds under in the subtle gray, then what a dot is and the arrow's name. On phones
+   the cells are taller and each dot has a place set out for them (--tx, --ty); in from the gutter. */
+.chart {
+  --chart-band: 2rem;          /* the counts' band, at the top of the cells */
+  --chart-tail: 2.5rem;        /* how far the rule runs on past the last cell */
+  --chart-field: 30cqw;        /* the dots' field, under the band */
+  --chart-dot: 0.7cqw;
+  container-type: inline-size;
+  padding-top: var(--space-1);
+}
+
+.chart-plot,
+.chart-axis {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin-right: calc(var(--chart-tail) + var(--gutter));
+}
+
+.chart-plot {
+  position: relative;
+  height: calc(var(--chart-band) + var(--chart-field));
+  border-bottom: var(--rule);
+}
+
+/* the rule on past the last cell, and its arrowhead */
+.chart-plot::after,
+.chart-plot::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  background: var(--color-text);
+}
+
+.chart-plot::after {
+  bottom: -1px;
+  width: var(--chart-tail);
+  height: 1px;
+}
+
+.chart-plot::before {
+  bottom: -4px;
+  width: 10px;
+  height: 7px;
+  margin-left: calc(var(--chart-tail) - 10px);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.chart-cell {
+  position: relative;
+  border-left: var(--rule);
+}
+
+.chart-dots {
+  position: absolute;
+  inset: var(--chart-band) var(--chart-dot) var(--chart-dot);
+}
+
+.chart-dots > i,
+.chart-key > i {
+  width: var(--chart-dot);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+.chart-dots > i {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  translate: -50% -50%;
+}
+
+/* a whole number of pixels wide and tall, set back by half that, so each dot is painted the
+   same round dot wherever it falls (a fraction of a pixel wide, each was rounded its own way:
+   some smaller, some oval) */
+@supports (width: round(1.5px, 1px)) {
+  .chart-dots > i,
+  .chart-key > i {
+    width: round(var(--chart-dot), 1px);
+    height: round(var(--chart-dot), 1px);
+  }
+
+  .chart-dots > i {
+    margin: calc(round(var(--chart-dot), 1px) / -2) 0 0 calc(round(var(--chart-dot), 1px) / -2);
+    translate: none;
+  }
+}
+
+.chart-value,
+.chart-axis,
+.chart-foot {
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-value {
+  position: absolute;
+  top: 0.375rem;
+  left: 0.375rem;
+  color: var(--color-text);
+}
+
+.chart-axis {
+  padding-top: 0.5rem;
+  text-align: center;
+  color: var(--color-subtle);
+}
+
+.chart-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--step-2);
+  margin-top: var(--space-1);
+  margin-right: var(--gutter);
+  color: var(--color-subtle);
+}
+
+.chart-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chart-key > i {
+  flex: none;
+}
+
+@media (max-width: 767px) {
+  .chart {
+    --chart-tail: 1.25rem;
+    --chart-field: 80cqw;
+    --chart-dot: 1cqw;
+    padding-left: var(--gutter);
+  }
+
+  .chart-dots > i {
+    left: calc(var(--tx) * 100%);
+    top: calc(var(--ty) * 100%);
+  }
+
+  /* a cell is about as narrow as 149: the counts at the notes' pin size (11px), over the middle
+     of their cells */
+  .chart-value {
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.6875rem;
+  }
+}
+
 @media (min-width: 768px) {
   .row {
     grid-template-columns: repeat(3, minmax(0, 1fr));

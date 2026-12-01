@@ -53,6 +53,22 @@ thin and the wide blur thins their light out):
         --glow=0.35 --glow_spill=3 --glow_g=0.82 --glow_b=0.66
     sips -Z 800 assets/images/archive/021.jpg --out assets/images/archive/021-small.jpg
 
+Archive 030 (the self-checkout screen on a black chrome ring), since 2026-12-01, the user's ask
+("이 이미지를 아카이브에 어울리게 수정해서 올려줘"), from their mockup, ~/Documents/Portfolio/
+Self Checkout/11677015.png (4608 x 3456), scaled to 2048 first so the grain is the file's own.
+Gently, so the design stays readable: no levels (lifting the whites washed out the screen's
+light gray panels), a soft curve, a little less color, the whites near neutral (--split=0.3: the
+user found warm whites yellow on 015 and 021), a little halation (warm where the screen meets
+the black bezel; more tinted the text), lens falloff, a fine grain. The red Pay Now button is
+the one color. The cell's 18:25 cut of the 4:3 file, from its middle, holds the whole tablet
+and the ring's arch; the lightbox shows the whole frame:
+
+    sips -Z 2048 ".../Self Checkout/11677015.png" --out /tmp/checkout-2048.png
+    python3 tools/archive-grade/grade.py /tmp/checkout-2048.png assets/images/archive/030.jpg \\
+        --black=0 --white=1 --contrast=3.6 --pivot=0.45 --sat=0.9 --split=0.3 --halation=0.15 \\
+        --vignette=0.24 --fringe=0.8 --soften=0.45 --grain=0.04
+    sips -Z 800 assets/images/archive/030.jpg --out assets/images/archive/030-small.jpg
+
 The steps are functions (tone, mark, grain, dust) so motion.py can grade a loop's frames with the same
 look, its grain moving. Needs numpy and Pillow (`python3 -m pip install --user numpy pillow`).
 """

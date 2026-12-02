@@ -2,13 +2,15 @@
 the cell's 18:25, scaled to 1080 x 1500. The cell shows the box; the lightbox still shows the
 whole file ("cell" and "cellMotion" in content/archive.json, grid_cell in build.py).
 
-    python3 tools/archive-grade/crop.py SRC OUT X Y W H [CRF] [--black]
+    python3 tools/archive-grade/crop.py SRC OUT X Y W H [CRF] [--black | --extend]
 
 X, Y, W, H: the box in SRC's pixels, W / H the cell's 18 / 25. SRC an image, or a video (.mp4),
 cut frame by frame into an H.264 loop (silent, moov first, as the cells' loops are; CRF 20
 unless given), with the ffmpeg motion.py finds (FFMPEG, imageio-ffmpeg, or one on the PATH).
 --black lets an image's box run past its edges, the part past them black (for a thing on black,
-as 011's board).
+as 011's board). --extend lets it run past the top and bottom edges of a landscape image whose
+things sit on a plain studio backdrop, the backdrop carried on there (carry_on), so a wide
+picture's things can all be in a tall cell without being cut (015).
 
 Since 2026-12-01, the user's asks, after an analysis of why Archive didn't feel like
 gougoucore.com/13/ ("감각적이고 깔끔한, 개성있는 느낌이 안나는 이유 분석"): the tone already matched
@@ -39,12 +41,31 @@ board shown whole), the black above and below it its own ground carried on; then
 026, Palette on a phone, had one too (026.jpg and 026.mp4, 97 135 887 1232: the phone top to
 foot), until it was taken out of Archive the same day; its files not kept.
 
+015 (RO+A), the same day ("이 이미지 왼쪽에 있는 물체가 안잘리게, 두 물체 모두 화면에 들어오게",
+the user, with the cell, which was the parked drone alone, "focus" 90% 50%): both drones whole,
+the flying one and the parked one. The render is 4:3, so the cell's 18:25 of their width is
+taller than the file, carried on above and below by --extend. First the RO+A logo was kept whole
+in the box too (57 -560 1872 2600); then "이 로고를 좀 더 하단으로 옮겨줘" moved it down into the
+cell's corner (mark.py); then "물체들이 좀 더 화면에 꽉차게": the box cut to the drones, 43 px
+round them (the flying drone's parcel at x 303, the parked drone's right side at 1765; past it
+only its shadow on the floor), the drones a fifth bigger. That box cuts through the logo's
+place, so the logo is lifted off the render first (mark.py --lift) and laid in the cell's
+corner, 43 px in from its left and up from its foot, scaled as the render is (1080 / 1548).
+Nothing else in the render is moved or painted over:
+
+    python3 tools/archive-grade/mark.py $A/015.jpg /tmp/rota-nologo.jpg 105 1300 455 1470 \\
+        --lift /tmp/rota-mark.npz
+    python3 tools/archive-grade/crop.py /tmp/rota-nologo.jpg $A/015-cell.jpg 260 -338 1548 2150 --extend
+    python3 tools/archive-grade/mark.py $A/015-cell.jpg $A/015-cell.jpg --lay /tmp/rota-mark.npz \\
+        43 1367 0.69767
+    sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-cell.jpg --out $A/015-cell-small.jpg
+
 005's cell was first cut here from its graded loop and still (CRF 25: its grain, enlarged, made
 CRF 20 heavier than the whole loop, 5.9 MB to 3.6). Cut so, its grain was enlarged 1.35 times
 with the picture, coarse and heavy (the user: "그레인이 너무 크고 심해"); since later that day
 motion.py cuts the same box before the grain (--box, its notes give the commands).
 
-Needs Pillow; a video needs ffmpeg with libx264.
+Needs Pillow (--extend numpy and scipy too); a video needs ffmpeg with libx264.
 """
 import os
 import shutil
@@ -54,6 +75,77 @@ import sys
 from PIL import Image
 
 SIZE = (1080, 1500)  # the cells' files' size (026.jpg, 005.jpg)
+
+# carry_on: the rows at the edge it reads, the distance over which the backdrop's slope there
+# (the grade's lens falloff, mostly) eases off, and over which the edge's own mottling fades
+BAND, EASE, MIRROR = 56, 250, 48
+EDGE = 2  # the file's outermost rows, left out and carried on over: darker (grade.py's blurs
+          # at the edge: 015's first and last rows 1 and 2 % under the next), a line otherwise
+
+
+def carry_on(a, n, seed):
+    """n rows of a plain studio backdrop carried on past an image's edge: a (float, 0 to 1) the
+    image's rows from that edge inward, the result's rows from it outward. Each column keeps the
+    edge's color and its slope, easing off, so the falloff goes on as it was; the backdrop
+    softer the farther out (blurred across, as a floor or a wall out of focus), so the edge's
+    soft shadows and reflections fade out rather than run on as stripes; the edge's own mottling
+    (not its grain) mirrored over the first rows, fading out, so there is no seam; and a fresh
+    grain, grade.py's, as strong as the edge's own."""
+    import numpy as np
+    from scipy.ndimage import gaussian_filter, gaussian_filter1d
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from grade import grain
+
+    e = a[:BAND]
+    t = np.arange(BAND, dtype=np.float32)
+    mean = e.mean(0)
+    k = (((t - t.mean())[:, None, None] * (e - mean)).sum(0) / ((t - t.mean()) ** 2).sum())
+    c = mean - k * t.mean()  # each column's color at the edge
+    k = gaussian_filter1d(k, 150, axis=0, mode='nearest')  # its change a row, inward
+    d = np.arange(1, n + 1, dtype=np.float32)  # rows out from the edge
+
+    levels = np.array([24, 48, 96, 192, 384], np.float32)
+    soft = np.stack([gaussian_filter1d(c, s, axis=0, mode='nearest') for s in levels])
+    at = np.interp(np.log(24 + 0.6 * d), np.log(levels), np.arange(len(levels)))
+    lo = np.floor(at).astype(int)
+    hi = np.minimum(lo + 1, len(levels) - 1)
+    f = (at - lo)[:, None, None]
+    out = soft[lo] * (1 - f) + soft[hi] * f
+    out -= k[None] * (EASE * (1 - np.exp(-d / EASE)))[:, None, None]
+
+    m = min(MIRROR, n, BAND)
+    w = np.zeros(m, np.float32)
+    w[:m] = 0.5 * (1 + np.cos(np.pi * np.arange(m) / m))
+    inside = soft[0][None] + k[None] * np.arange(m, dtype=np.float32)[:, None, None]
+    # the mottling only, its grain blurred away: a mirrored grain doubles the edge row's (a line)
+    out[:m] += w[:m, None, None] * gaussian_filter(e[:m] - inside, (3, 3, 0), mode='nearest')
+
+    def fine(x):
+        L = x.mean(-1)
+        return float((L - gaussian_filter(L, 1.5)).std())
+    # clumps a little bigger than grade.py's default, so the grain keeps up with the file's own
+    # when the cell is scaled down (measured on 015: as strong at 1, .58 and .4 of its size)
+    grained = grain(out, {'grain': 0.05, 'grain_size': 1.1}, seed) - out
+    scale = fine(e) / max(fine(grained + 0.5), 1e-6)
+    return out + grained * scale
+
+
+def extend(im, top, bottom, seed=15):
+    """im with top and bottom rows of its backdrop carried on (carry_on) above and below it."""
+    import numpy as np
+    a = np.asarray(im, np.float32) / 255
+    if top:
+        a = a[EDGE:]
+    if bottom:
+        a = a[:-EDGE]
+    parts = []
+    if top:
+        parts.append(carry_on(a, top + EDGE, seed)[::-1])
+    parts.append(a)
+    if bottom:
+        parts.append(carry_on(a[::-1], bottom + EDGE, seed + 1))
+    out = np.concatenate(parts)
+    return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
 def find_ffmpeg():
@@ -73,7 +165,8 @@ def find_ffmpeg():
 
 if __name__ == '__main__':
     black = '--black' in sys.argv
-    args = [a for a in sys.argv[1:] if a != '--black']
+    extend_on = '--extend' in sys.argv
+    args = [a for a in sys.argv[1:] if a not in ('--black', '--extend')]
     src, out = args[0], args[1]
     x, y, w, h = (int(v) for v in args[2:6])
     crf = args[6] if len(args) > 6 else '20'
@@ -86,6 +179,12 @@ if __name__ == '__main__':
                         '-an', '-movflags', '+faststart', out], check=True)
     else:
         im = Image.open(src).convert('RGB')
+        if extend_on:
+            if x < 0 or x + w > im.width:
+                sys.exit(f'--extend carries the backdrop on above and below: the box\'s sides '
+                         f'must be in {src} ({im.width} wide).')
+            top, bottom = max(0, -y), max(0, y + h - im.height)
+            im, y = extend(im, top, bottom), y + top
         if not black and (x < 0 or y < 0 or x + w > im.width or y + h > im.height):
             sys.exit(f'The box runs off {src} ({im.width} x {im.height}); --black to allow it.')
         im.crop((x, y, x + w, y + h)).resize(SIZE, Image.LANCZOS).save(

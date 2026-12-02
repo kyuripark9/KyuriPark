@@ -69,6 +69,27 @@ and the ring's arch; the lightbox shows the whole frame:
         --vignette=0.24 --fringe=0.8 --soften=0.45 --grain=0.04
     sips -Z 800 assets/images/archive/030.jpg --out assets/images/archive/030-small.jpg
 
+Archive 032 (Palette's calendar on a phone lying on a tufted leather sofa), since 2026-12-01, the
+user's ask ("여기 있는 이미지들을 활용해 하나의 감각적인 이미지를 제작해 아카이브에 어울리게
+올려줘", pointing at ~/Documents/Portfolio/Sejong/palette/palette). First the real photo of
+Palette's booth at its exhibition was used (exhibit.py); the user wasn't sure it was a sensory
+image that sat with Archive ("내 아카이브에 잘 어울리는 감각적인 이미지인지 잘 모르겠어"): beside
+Archive's cells, each one subject under one light, it was the one picture of a whole place under
+flat gallery light. Of four shown side by side (the booth, a hand holding the app, a closer cut of
+the booth, this), the user picked this: one object, one hard light from the upper right, deep
+blacks, the leather's grain, and the app small and at an angle (the user found its screens
+dated). From the mockup ~/Documents/Portfolio/Sejong/palette/palette/11772826.jpg (7000 x 4667,
+the app's What's On? screen on a phone on the sofa): the cell's 18:25 cut round the phone, the
+file's whole height, scaled to 1600 x 2222 first, so the grain is the file's own; then 030's
+gentle grade, a little less color (--sat=0.85), so the leather stays warm without going orange:
+
+    python3 -c "from PIL import Image; Image.open('.../palette/palette/11772826.jpg').crop(
+        (1600, 0, 4960, 4667)).resize((1600, 2222), Image.LANCZOS).save('/tmp/sofa.png')"
+    python3 tools/archive-grade/grade.py /tmp/sofa.png assets/images/archive/032.jpg \\
+        --black=0 --white=1 --contrast=3.6 --pivot=0.45 --sat=0.85 --split=0.3 --halation=0.15 \\
+        --vignette=0.24 --fringe=0.8 --soften=0.45 --grain=0.04
+    sips -Z 800 assets/images/archive/032.jpg --out assets/images/archive/032-small.jpg
+
 The steps are functions (tone, mark, grain, dust) so motion.py can grade a loop's frames with the same
 look, its grain moving. Needs numpy and Pillow (`python3 -m pip install --user numpy pillow`).
 """

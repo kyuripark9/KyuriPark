@@ -2,7 +2,7 @@
 its poster (the first frame).
 
     python3 tools/archive-grade/motion.py SRC.gif OUT.mp4 POSTER.jpg [--size=WxH] [--fps=N]
-        [--crf=N] [--boil=N] [--tune=NAME] [grade.py's --name=value ...] [--seed=N]
+        [--crf=N] [--boil=N] [--tune=NAME] [--box=X,Y,W,H] [grade.py's --name=value ...] [--seed=N]
 
 Fit: the GIF scaled to the frame's width or height, whichever it meets first, so nothing of it is
 cut, and centered; the rest of the frame carries on its outer rows (or columns), so its black
@@ -15,14 +15,27 @@ every N video frames instead, moving as on film, but grain is what costs an MP4 
 (every frame: 18 MB at crf 20, 5.8 at crf 26; every 3rd: 5.2 at crf 24, with an earlier, lighter
 grain), and at crf 28 without -tune grain x264 smoothed it off the black.
 
+Box (--box=X,Y,W,H, in the fitted frame's pixels, W / H the frame's own shape): a closer framing
+for an Archive cell, cut out of each graded frame before its grain and scaled back up to the
+frame's size, so the grain is laid on at the output's own pixels. Cutting the finished loop
+instead (crop.py) enlarges its grain with the picture: 005's cell, 1.35 times, read as coarse
+and heavy (the user, 2026-12-01: "그레인이 너무 크고 심해").
+
 Archive 005 (white shapes with blue dots, squeezing and stretching), since 2026-11-30, the
 user's ask ("이 영상을 양쪽이 짤리지 않게 Fit 하게 만들어주고, 영상에 이 예시처럼 효과를 넣어줘", with
 gougoucore.com/13/), from its GIF, 848 x 848, into Archive's 18:25 cell (it was cropped at both
 sides there), 1080 x 1500, 4.3 s, LOOK's grade (strong light bleeding since later that day):
 
-    python3 tools/archive-grade/motion.py assets/images/archive/005.gif \\
-        assets/images/archive/005.mp4 assets/images/archive/005.jpg --crf=27
-    sips -Z 800 assets/images/archive/005.jpg --out assets/images/archive/005-small.jpg
+    A=assets/images/archive
+    python3 tools/archive-grade/motion.py $A/005.gif $A/005.mp4 $A/005.jpg --crf=27
+    sips -Z 800 $A/005.jpg --out $A/005-small.jpg
+
+and its cell ("cell", "cellMotion"), the row of shapes brought up 1.35 times, its ends off the
+edges (the box crop.py's notes give, since 2026-12-01):
+
+    python3 tools/archive-grade/motion.py $A/005.gif $A/005-cell.mp4 $A/005-cell.jpg --crf=27 \\
+        --box=118,194,800,1111
+    sips -s format jpeg -s formatOptions 82 -Z 800 $A/005-cell.jpg --out $A/005-cell-small.jpg
 
 Needs numpy and Pillow (as grade.py) and an ffmpeg with libx264 (FFMPEG, or
 `python3 -m pip install --user imageio-ffmpeg`, as tools/tile-stage/make.py finds it).
@@ -47,9 +60,11 @@ import grade  # noqa: E402
 # (halation 1.1, bloom 0.7) and a grain that shows on the black (grain_ends .7, the white shapes
 # left cleaner, .35), fine, grade.py's own size: a coarser one (grain_size 2, grain .14, ends
 # .85) was tried just before and was too rough for it (the user: "그레인이 미세하게 들어가야하는데
-# 지금은 너무 거칠고 안어울려").
+# 지금은 너무 거칠고 안어울려"). 2026-12-01 (the user, on the cell: "그레인이 너무 크고 심해") a
+# lighter grain, less of it on the black (grain .13 → .08, ends .7 → .55, lights .35 → .3), and
+# the cell cut before the grain (--box) rather than from the finished loop.
 LOOK = dict(grade.DEFAULTS, soften=1.3, halation=1.1, bloom=0.7, guard=0.85, fringe=3.0,
-            vignette=0.32, grain=0.13, grain_ends=0.7, grain_lights=0.35)
+            vignette=0.32, grain=0.08, grain_ends=0.55, grain_lights=0.3)
 
 
 def find_ffmpeg():
@@ -88,9 +103,17 @@ def fit(img, W, H):
     return Image.fromarray(a)
 
 
+def cut(a, box, W, H):
+    """The box (x, y, w, h) of a graded frame (a float array), scaled up to W x H."""
+    x, y, w, h = box
+    a = a[y:y + h, x:x + w]
+    return np.stack([np.asarray(Image.fromarray(np.ascontiguousarray(a[..., k], np.float32))
+                                .resize((W, H), Image.LANCZOS)) for k in range(3)], -1)
+
+
 def main():
     src, out, poster = sys.argv[1:4]
-    W, H, fps, crf, boil, tune = 1080, 1500, 30, 24, 0, "grain"
+    W, H, fps, crf, boil, tune, box = 1080, 1500, 30, 24, 0, "grain", None
     rest = []
     for arg in sys.argv[4:]:
         k, _, v = arg.lstrip("-").partition("=")
@@ -104,13 +127,16 @@ def main():
             boil = int(v)
         elif k == "tune":
             tune = v
+        elif k == "box":
+            box = tuple(int(n) for n in v.split(","))
         else:
             rest.append(arg)
     P, seed = grade.parse(rest, LOOK)
 
     toned, plan = [], []  # each GIF frame graded but for grain; the video's frames, in order
     for i, (img, ms) in enumerate(frames(src)):
-        toned.append(grade.tone(fit(img, W, H), P))
+        a = grade.tone(fit(img, W, H), P)
+        toned.append(cut(a, box, W, H) if box else a)
         plan += [i] * max(1, round(ms * fps / 1000))
 
     grade.to_image(grade.dust(grade.grain(toned[0], P, seed), P, seed)).save(

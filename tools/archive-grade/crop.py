@@ -24,11 +24,10 @@ they were that day (each re-cut if its file is made again):
     python3 tools/archive-grade/crop.py $A/011.webp $A/011-cell.jpg   90  -87 1600 2222 --black  # Palette's
                                                                      #   board, its right end off the edge
     python3 tools/archive-grade/crop.py $A/002.jpg  $A/002-cell.jpg   82  99 1636 2272     # the poster, whole, a rim of table
-    python3 tools/archive-grade/crop.py $A/005.jpg  $A/005-cell.jpg  118 194  800 1111     # the row of shapes,
-    python3 tools/archive-grade/crop.py $A/005.mp4  $A/005-cell.mp4  118 194  800 1111 25  #   its ends off the edges
+    # 005, the row of shapes, its ends off the edges: 118 194 800 1111, cut by motion.py --box
     python3 tools/archive-grade/crop.py $A/003.webp $A/003-cell.jpg  401 129 1303 1810     # the pavilion and its figure
     python3 tools/archive-grade/crop.py $A/004.webp $A/004-cell.jpg  343 200  962 1336     # both models, the hedge cut
-    for f in 011 002 005 003 004; do
+    for f in 011 002 003 004; do
         sips -s format jpeg -s formatOptions 82 -Z 800 $A/$f-cell.jpg --out $A/$f-cell-small.jpg
     done
 
@@ -40,8 +39,10 @@ board shown whole), the black above and below it its own ground carried on; then
 026, Palette on a phone, had one too (026.jpg and 026.mp4, 97 135 887 1232: the phone top to
 foot), until it was taken out of Archive the same day; its files not kept.
 
-005's loop at CRF 25: its GIF's grain, enlarged, made CRF 20 heavier than the whole loop (5.9 MB
-to 3.6); at 25 it is 3.9 MB and looks the same.
+005's cell was first cut here from its graded loop and still (CRF 25: its grain, enlarged, made
+CRF 20 heavier than the whole loop, 5.9 MB to 3.6). Cut so, its grain was enlarged 1.35 times
+with the picture, coarse and heavy (the user: "그레인이 너무 크고 심해"); since later that day
+motion.py cuts the same box before the grain (--box, its notes give the commands).
 
 Needs Pillow; a video needs ffmpeg with libx264.
 """

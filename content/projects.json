@@ -96,7 +96,7 @@
         ],
         "image": {
           "src": "screen-points.jpg",
-          "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, beside the panel Make letters narrow or wide"
+          "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, the pointer, a move cursor, on the circle that rounds its lower left corner: the circle drawn bolder, its middle crossed, the points on it marked, and TypeLab's tip Drag to move this circle and the curve on it, in S too, which share it"
         },
         "sketch": {
           "from": { "on": "image", "box": [17.08, 85.33, 36.25, 86.93] },
@@ -113,7 +113,7 @@
         ],
         "image": {
           "src": "screen-pen.jpg",
-          "alt": "The Q of Ink Trap Display in Points mode with Only Q on: its 45 points over the letter, under TypeLab's note Only Q changes here, weight, width and heights still move it"
+          "alt": "The Q of Ink Trap Display in Points mode with Only Q on: its 45 points over the letter, the 14 on its tail picked and filled red with their handles, the pointer on one of them, under TypeLab's note Only Q changes here, weight, width and heights still move it"
         },
         "sketch": {
           "from": { "on": "image", "box": [50.33, 8.53, 56.33, 11.2] },

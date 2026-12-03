@@ -1,0 +1,32 @@
+"""Lay macOS's own cursor on a TypeLab screen where the pointer rested (2026-12-04, the user's ask: show the tool as it
+is in use, the cursor changing over a circle, the points going red). A screenshot never has the pointer in it, so
+screens.mjs writes <name>.cursor.json beside <name>.png, the pointer's place in CSS pixels and the cursor TypeLab sets
+there (CSS `move` over a grid circle's middle, `default` over a point), and this lays cursor.swift's picture of that
+cursor there, its hot spot on the place, the screen being at twice the pixels. The PNG is written over:
+
+    python3 tools/typelab-figures/cursor.py <name>.png <cursors folder>
+
+The arrow's picture has its own shadow; the move cursor gets the one the window server gives it (HIServices'
+info.plist for it: black at .65, blurred 1.8 pt, 1 pt down)."""
+import json
+import sys
+
+from PIL import Image, ImageFilter
+
+png, folder = sys.argv[1], sys.argv[2]
+at = json.load(open(png[:-4] + ".cursor.json"))
+kind = "move" if at["cursor"] == "move" else "arrow"
+cur = Image.open(f"{folder}/{kind}.png").convert("RGBA")
+hot = (8, 8) if kind == "arrow" else (cur.width / 2, cur.height / 2)   # NSCursor.arrow's hot spot, (4, 4) pt
+pad = 12
+layer = Image.new("RGBA", (cur.width + 2 * pad, cur.height + 2 * pad), (0, 0, 0, 0))
+if kind == "move":
+    shadow = Image.new("RGBA", cur.size, (0, 0, 0, 0))
+    shadow.putalpha(cur.getchannel("A").point(lambda v: int(v * 0.65)))
+    layer.alpha_composite(shadow, (pad, pad + 2))
+    layer = layer.filter(ImageFilter.GaussianBlur(1.8))
+layer.alpha_composite(cur, (pad, pad))
+im = Image.open(png).convert("RGBA")
+im.alpha_composite(layer, (round(at["x"] * 2 - hot[0] - pad), round(at["y"] * 2 - hot[1] - pad)))
+im.convert("RGB").save(png)
+print(png, kind, at["x"], at["y"])

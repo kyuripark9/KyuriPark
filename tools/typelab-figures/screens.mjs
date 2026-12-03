@@ -3,8 +3,11 @@
    1280 x 800, twice the pixels (2560 x 1600), the app's scrollbars hidden and the pointer out of the way:
 
      screen-style    the Style page, Start with a style
-     screen-points   Ink Trap Display's Q (the user's own design) with its construction grid
-     screen-pen      the same Q in Points mode with Only Q on, its 45 points (the grid off)
+     screen-points   Ink Trap Display's Q (the user's own design) with its construction grid, the pointer resting on
+                     the middle of the circle at its lower left: the circle lit, its middle crossed, the points on it
+                     marked, TypeLab's tip (Drag to move this circle and the curve on it), the move cursor
+     screen-pen      the same Q in Points mode with Only Q on, its 45 points (the grid off), the tail's 14 picked
+                     (red) by a box dragged round them with Direct selection, the arrow pointer on one of them
      screen-effects  Poster (Wood Type) with the Halftone fill, the sample text at 80 px
      screen-library  My designs with twelve saved fonts
      screen-export   Vogue's Export window, five styles picked
@@ -14,7 +17,11 @@
 
    The designs come from the LinkedIn kit's list (ad/linkedin/source/designs.mts: four of the user's own fonts from
    TypeLab's opening card, eight looks from its cards), saved into a test server of TypeLab's own with a database of
-   its own, never typelab.ink's. Writes PNGs to the folder given, turned into the page's JPEGs with sips:
+   its own, never typelab.ink's. A screenshot has no pointer in it, so where the pointer rests (points and pen, since
+   2026-12-04, the user's ask: "실제 툴을 사용할때 원형에 커서를 올리면 움직임을 할 수 있는 아이콘으로 커서가 바뀐다거나,
+   점이 빨간색으로 바뀌는 등, 실제로 사용할때의 표시를 보여줘") it writes <name>.cursor.json beside the PNG, the
+   pointer's place and the cursor TypeLab sets there, and cursor.py lays macOS's own cursor on it (cursor.swift
+   exports them). Writes PNGs to the folder given, turned into the page's JPEGs with sips:
 
      cd ~/Documents/Portfolio/"Ai projects/TypeLab"
      S=$(mktemp -d); ln -s "$PWD/data/free-fonts" $S/free-fonts
@@ -23,6 +30,8 @@
      CDP_PORT=9388 sh tools/browser/chrome.sh
      CDP_PORT=9388 APP=http://127.0.0.1:5287 DESIGNS=$S/designs.json \
        .tools/node/bin/node "<portfolio>/tools/typelab-figures/screens.mjs" $S/raw
+     swift "<portfolio>/tools/typelab-figures/cursor.swift" $S/cursors                 # arrow.png, move.png
+     for n in points pen; do python3 "<portfolio>/tools/typelab-figures/cursor.py" $S/raw/$n.png $S/cursors; done
      for f in $S/raw/*.png; do sips -s format jpeg -s formatOptions 86 $f \
        --out "<portfolio>/assets/images/typelab/screen-$(basename $f .png).jpg"; done
      CDP_PORT=9388 sh tools/browser/chrome.sh stop; kill %1
@@ -43,13 +52,23 @@ async function tab(url) {
   await p.go(url, 6000);
   return p;
 }
-async function shot(p, name) {
+// (at, where the pointer rests: it is moved there, from a little off, so what it is on lights up as under a hand, and
+// its place and cursor written beside the PNG; without, it is moved out of the way)
+async function shot(p, name, at) {
   await p.ev(NOBAR);
-  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: W - 2, y: H / 2 });
+  if (at) {
+    await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x - 20, y: at.y + 25 });
+    await sleep(150);
+  }
+  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at ? at.x : W - 2, y: at ? at.y : H / 2 });
   await sleep(1000);
   await p.send('Page.bringToFront');
   const r = await p.send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64'));
+  if (at) {
+    const cursor = await p.ev(`getComputedStyle(document.elementFromPoint(${at.x}, ${at.y})).cursor`);
+    writeFileSync(`${OUT}/${name}.cursor.json`, JSON.stringify({ x: at.x, y: at.y, cursor }));
+  }
   await p.close();
   console.log(name);
 }
@@ -75,9 +94,12 @@ await sleep(500); await p.click(q.x, q.y); await sleep(2000);
 // the grid's switch is remembered by the browser: switch it on only if it's off
 const on = await p.ev(`[...document.querySelectorAll('label')].find(e=>e.textContent.trim()==='Construction grid').querySelector('input').checked`);
 if (!on) { await p.clickText('Construction grid', 'label'); await sleep(1200); }
-await shot(p, 'points');
+// the pointer on the middle of the circle at the Q's lower left (the one that rounds its corner)
+const mids = await p.ev(`[...document.querySelectorAll('.i-hit.mid')].map(e=>{const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}})`);
+const mid = mids.sort((a, b) => Math.hypot(a.x - 476, a.y - 507) - Math.hypot(b.x - 476, b.y - 507))[0];
+await shot(p, 'points', mid);
 
-// the same Q in Points with Only Q, the grid off so its points read, one point picked (its X and Y show)
+// the same Q in Points with Only Q, the grid off so its points read, the tail's points picked
 p = await tab(`${APP}/d/${ids['Ink Trap Display']}?cat=size`);
 const q2 = await p.ev(`(()=>{const e=[...document.querySelectorAll('footer[aria-label=Glyphs] button')].find(b=>(b.getAttribute('aria-label')||b.title||'').startsWith('Inspect Q')); e.scrollIntoView({inline:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
 await sleep(500); await p.click(q2.x, q2.y); await sleep(2000);
@@ -85,13 +107,14 @@ const gridOn = await p.ev(`[...document.querySelectorAll('label')].find(e=>e.tex
 if (gridOn) { await p.clickText('Construction grid', 'label'); await sleep(1000); }
 await p.clickText('Points', 'button'); await sleep(1200);
 await p.clickText('Only Q', 'button'); await sleep(1200);
+// a box dragged with Direct selection round the tail, below the baseline (from its top right, outside the Q, as a
+// drag that starts on a fill moves it), and the pointer then on the point at the tail's foot
 const pts = await p.ev(`[...document.querySelectorAll('.pen-pt')].map(e=>{const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}})`);
-console.log('pen: points', pts.length);
-if (process.env.PICK_POINT !== 'none' && pts.length) {
-  const at = pts[Number(process.env.PICK_POINT || 0)] || pts[0];
-  await p.click(at.x, at.y); await sleep(800);
-}
-await shot(p, 'pen');
+await p.clickSel('.pen-tools button[title^="Direct selection"]'); await sleep(400);
+await p.drag(760, 490, 630, 570, 16); await sleep(600);
+const tail = pts.filter(q => q.x > 630 && q.x < 760 && q.y > 490 && q.y < 570);
+console.log('pen: points', pts.length, 'picked', await p.ev(`document.querySelectorAll('.pen-pt.on').length`), 'of', tail.length);
+await shot(p, 'pen', tail.sort((a, b) => b.y - a.y || a.x - b.x).find(q => q.x > 700) || tail[0]);
 
 p = await tab(`${APP}/d/${ids['Poster']}?text=${TEXT}&cat=effects`);
 await size(p, 80);

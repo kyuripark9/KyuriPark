@@ -93,6 +93,32 @@ falls under the drone. The parked drone is not moved; nothing else is painted ov
         --lay /tmp/rota-mark.npz 43 1367 0.69767 --glow 0.4 --opacity 0.65
     sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-cell.jpg --out $A/015-cell-small.jpg
 
+Then, the same day ("Rota copter 드론의 기능에 맞게 회전, 이동, 날개 움직임 등에 있어서 빛 번짐이나
+움직임 흔적 등의 효과를 넣어줘", the user, with a drag-shutter portrait and a long exposure of
+street lights): a long exposure of what the drone does, trail.py's notes. The flying drone flies
+in from the upper right, its ghost and its lights' lines behind it, sharp where it is; the
+parked drone's turning face's rings sweep a quarter round its axis; the propellers spin farther,
+lines of light in the dark discs; the rings' light bleeds. trail.py lays the drone, so it takes
+regroup.py --lay's place in the chain. Then, the same day ("카메라로 찍은 것처럼 초점과 블러 효과를
+추가해줘"): a camera's focus, focus.py's notes: the parked drone's front sharp, the rest out of
+focus as it is far from it (the flying drone and its ghost, the parked drone's left and back,
+the far floor, a little of the near floor); then ("이 메인 물체 안에서도 초점과 포커싱을
+적용") the parked drone part by part: its front column, front ring and right side sharp, its
+center a little soft, its left side, its back and what is seen inside its frame out of focus.
+It needs the cell before trail.py, to tell the flying drone. The logo is laid after it, sharp:
+
+    python3 tools/archive-grade/mark.py $A/015.jpg /tmp/rota-nologo.jpg 105 1300 455 1470 \\
+        --lift /tmp/rota-mark.npz
+    python3 tools/archive-grade/regroup.py /tmp/rota-nologo.jpg /tmp/rota-clean.jpg \\
+        --lift /tmp/rota-drone.npz 280 40 810 520 250 590 850 920
+    python3 tools/archive-grade/crop.py /tmp/rota-clean.jpg /tmp/rota-cell.jpg 637 -256 1228 1706 --extend
+    python3 tools/archive-grade/trail.py /tmp/rota-cell.jpg /tmp/rota-trail.jpg \\
+        --lay /tmp/rota-drone.npz 434 -217 434 0 --into 637 -256 1228
+    python3 tools/archive-grade/focus.py /tmp/rota-trail.jpg /tmp/rota-cell.jpg /tmp/rota-focus.jpg
+    python3 tools/archive-grade/mark.py /tmp/rota-focus.jpg $A/015-cell.jpg \\
+        --lay /tmp/rota-mark.npz 43 1367 0.69767 --glow 0.4 --opacity 0.65
+    sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-cell.jpg --out $A/015-cell-small.jpg
+
 005's cell was first cut here from its graded loop and still (CRF 25: its grain, enlarged, made
 CRF 20 heavier than the whole loop, 5.9 MB to 3.6). Cut so, its grain was enlarged 1.35 times
 with the picture, coarse and heavy (the user: "그레인이 너무 크고 심해"); since later that day

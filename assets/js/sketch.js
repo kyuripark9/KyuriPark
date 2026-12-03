@@ -10,7 +10,13 @@
    rise into place as they come on screen), again on every resize: one SVG over the row, in the ink, a little
    uneven as a hand is (a seeded wobble, the same on every visit), each line over a thin line of the paper so it
    reads on a dark picture too. A ring hugs its words as a rounded box, as one rings a phrase on a page: an oval
-   round a long line cuts its first and last letters. No motion. */
+   round a long line cuts its first and last letters. No motion.
+
+   Since 2026-12-04 both ends may sit on the one picture (TypeLab's other rows: the control rung, an arrow, the
+   letters or button it changes; the user's ask: "Typelab 03에 화살표나 줄 등으로 표시한 것처럼, 다른 섹션들에도
+   설명하는 주요 기능들을 표시/강조/가이드 등을 추가해줘"): then the arrow runs straight from ring to ring, bowed to
+   one side by the row's "bend" (a share of its length, to the left of its way; less than 0, to the right). An end's
+   "round": true rings a round thing (a grid's circle, a square tile) with a circle, close round it. */
 (() => {
   const rows = [...document.querySelectorAll(".row[data-sketch]")];
   if (!rows.length) return;
@@ -40,10 +46,10 @@
 
   // a hand-drawn ring round a box: a rounded box a little more than once round, its ends passing each other,
   // drifting outward as it goes and wobbling a touch
-  function ring(b, rnd) {
-    const px = Math.max(8, (b.y1 - b.y0) * 0.35), py = Math.max(4, (b.y1 - b.y0) * 0.16);
+  function ring(b, rnd, round) {
+    const px = round ? 6 : Math.max(8, (b.y1 - b.y0) * 0.35), py = round ? 6 : Math.max(4, (b.y1 - b.y0) * 0.16);
     const x0 = b.x0 - px, y0 = b.y0 - py, x1 = b.x1 + px, y1 = b.y1 + py;
-    const w = x1 - x0, h = y1 - y0, r = Math.min(h / 2, 18);
+    const w = x1 - x0, h = y1 - y0, r = round ? Math.min(w, h) / 2 : Math.min(h / 2, 18);
     const sides = [w - 2 * r, (Math.PI * r) / 2, h - 2 * r, (Math.PI * r) / 2, w - 2 * r, (Math.PI * r) / 2, h - 2 * r, (Math.PI * r) / 2];
     const per = sides.reduce((a, c) => a + c, 0);
     // a point on the box's edge s along it from its top left (after the corner), and the way out from it
@@ -70,7 +76,32 @@
       const out = 1.2 * Math.sin(phase + t * 9.4) + 3.2 * t - 1.2;   // a wobble, and drifting outward as it goes round
       pts.push([p[0] + nrm[0] * out, p[1] + nrm[1] * out]);
     }
-    return { d: through(pts), x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    return { d: through(pts), x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: round ? r : 0 };
+  }
+
+  // the open head of two strokes at e, coming in from c
+  function head(e, c) {
+    const ang = Math.atan2(e[1] - c[1], e[0] - c[0]), len = 12;
+    const wing = (w) => [e[0] - Math.cos(ang + w) * len, e[1] - Math.sin(ang + w) * len];
+    const w1 = wing(0.52), w2 = wing(-0.44);
+    return `M${f(w1[0])} ${f(w1[1])}L${f(e[0])} ${f(e[1])}L${f(w2[0])} ${f(w2[1])}`;
+  }
+
+  // a curved arrow between two rings on the one picture: from where the line between their middles leaves the
+  // first ring to where it meets the second, a little off each, bowed to its left by bend
+  function along(a, b, bend) {
+    const dx = b.cx - a.cx, dy = b.cy - a.cy, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    const out = (q, sx, sy, gap) => {
+      const tx = sx ? Math.abs(((sx > 0 ? q.x1 : q.x0) - q.cx) / sx) : Infinity;
+      const ty = sy ? Math.abs(((sy > 0 ? q.y1 : q.y0) - q.cy) / sy) : Infinity;
+      const t = (q.r || Math.min(tx, ty)) + gap;
+      return [q.cx + sx * t, q.cy + sy * t];
+    };
+    const s = out(a, ux, uy, 5), e = out(b, -ux, -uy, 8);
+    const ex = e[0] - s[0], ey = e[1] - s[1], bow = bend * Math.hypot(ex, ey), nx = ey / Math.hypot(ex, ey), ny = -ex / Math.hypot(ex, ey);
+    const c1 = [s[0] + ex * 0.28 + nx * bow, s[1] + ey * 0.28 + ny * bow];
+    const c2 = [s[0] + ex * 0.78 + nx * bow * 0.8, s[1] + ey * 0.78 + ny * bow * 0.8];
+    return [`M${f(s[0])} ${f(s[1])}C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`, head(e, c2)];
   }
 
   // a curved arrow from one ring to the other, with an open head of two strokes at its end; pic, where the first
@@ -112,15 +143,15 @@
       const q = place(img, row);
       return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
     };
-    const rnd = seeded(20261201);
-    const a = ring(box(pa, spec.from.box), rnd), b = ring(box(pb, spec.to.box), rnd);
+    const rnd = seeded(pa === pb ? 20261204 + 7 * rows.indexOf(row) : 20261201);   // each row its own hand; 03's as it was
+    const a = ring(box(pa, spec.from.box), rnd, spec.from.round), b = ring(box(pb, spec.to.box), rnd, spec.to.round);
     const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "sketch");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("width", row.offsetWidth);
     svg.setAttribute("height", row.offsetHeight);
-    const ds = [a.d, b.d, ...arrow(a, b, side, place(pa, row))];
+    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2) : arrow(a, b, side, place(pa, row)))];
     for (const cls of ["sketch-under", "sketch-line"]) {
       for (const d of ds) {
         const p = document.createElementNS(NS, "path");

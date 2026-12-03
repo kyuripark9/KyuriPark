@@ -1815,7 +1815,9 @@ class Builder:
         if sketch:
             # pencil marks over the row's pictures, drawn by assets/js/sketch.js from where they are (since
             # 2026-12-01: a loop on each and an arrow between, TypeLab's own font on this site): "from" and
-            # "to", each {"on": "image" or "aside", "box": [x0, y0, x1, y1] in percent of that picture}
+            # "to", each {"on": "image" or "aside", "box": [x0, y0, x1, y1] in percent of that picture}; both
+            # may be on the one picture (since 2026-12-04, TypeLab's other screens: the control, then what it
+            # changes), with the row's "bend" and an end's "round" (sketch.js says how)
             for end in ("from", "to"):
                 e = sketch.get(end) or {}
                 if e.get("on") not in ("image", "aside") or len(e.get("box") or []) != 4:

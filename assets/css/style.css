@@ -5119,7 +5119,8 @@ section.project-section.is-row {
 
 /* Pencil marks over a row's pictures (build.py's row "sketch", assets/js/sketch.js, since
    2026-12-01: a loop round the same letters in the large picture and the small one and an arrow
-   between, TypeLab's own font on this site): one SVG over the row, in the ink, a hand's line. */
+   between, TypeLab's own font on this site; since 2026-12-04 also on one picture, a control and
+   what it changes, TypeLab's other screens): one SVG over the row, in the ink, a hand's line. */
 .row[data-sketch] {
   position: relative;
 }

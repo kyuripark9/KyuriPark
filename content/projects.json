@@ -55,6 +55,11 @@
         "image": {
           "src": "screen-style.jpg",
           "alt": "TypeLab's Style page, Start with a style: typeface cards that read Design everything, with filters by category and feeling"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [20.33, 50.67, 30.5, 52.53] },
+          "to": { "on": "image", "box": [64.67, 95.07, 70.83, 96.93] },
+          "bend": 0.42
         }
       },
       {
@@ -86,6 +91,11 @@
         "image": {
           "src": "screen-points.jpg",
           "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, beside the panel Make letters narrow or wide"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [17.08, 85.33, 36.25, 86.93] },
+          "to": { "on": "image", "box": [31.75, 54.67, 42.58, 72], "round": true },
+          "bend": 0.2
         }
       },
       {
@@ -98,6 +108,11 @@
         "image": {
           "src": "screen-pen.jpg",
           "alt": "The Q of Ink Trap Display in Points mode with Only Q on: its 45 points over the letter, under TypeLab's note Only Q changes here, weight, width and heights still move it"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [50.33, 8.53, 56.33, 11.2] },
+          "to": { "on": "image", "box": [49.83, 61.6, 58.75, 70.27] },
+          "bend": 0.55
         }
       },
       {
@@ -110,6 +125,11 @@
         "image": {
           "src": "screen-effects.jpg",
           "alt": "TypeLab's Effects page with the Halftone fill on a wood type design, setting If you can design one thing, you can design everything"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [92.33, 28.93, 97.92, 38.67], "round": true },
+          "to": { "on": "image", "box": [19, 17.07, 47.92, 26] },
+          "bend": -0.24
         }
       },
       {
@@ -119,6 +139,11 @@
         "image": {
           "src": "screen-library.jpg",
           "alt": "My designs with twelve saved fonts, each shown in its own letters: Ink Trap Display, Extended, Hand Hex, Octagon, Couture Inline, Nodes, Pixels, Vogue, My Chunky Rounded, Orbital Outline, Groovy and Poster"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [16.92, 11.6, 20.75, 13.47] },
+          "to": { "on": "image", "box": [21.75, 43.47, 22.92, 45.47], "round": true },
+          "bend": -0.2
         }
       },
       {
@@ -131,6 +156,11 @@
         "image": {
           "src": "screen-export.jpg",
           "alt": "TypeLab's Export window for the font Vogue, with five styles picked, upright and italic, and Download 5 fonts"
+        },
+        "sketch": {
+          "from": { "on": "image", "box": [23.42, 66.13, 65, 71.33] },
+          "to": { "on": "image", "box": [71.25, 37.33, 81.42, 39.6] },
+          "bend": -0.25
         }
       },
       {

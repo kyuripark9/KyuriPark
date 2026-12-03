@@ -1805,27 +1805,15 @@ class Builder:
         images = b.get("images") or ([b["image"]] if b.get("image") else [])
         if images:
             sizes = ROW_SIZES if len(images) == 1 else ROW_PAIR_SIZES
-            imgs = "".join(self.img(media_path(need(i, "src", where), folder), i.get("alt"),
-                                    "wide", p["title"], "lazy", sizes=sizes) for i in images)
-            box, style = "row-images", ""
-            if b.get("fit") == "height" and len(images) > 1:
-                # screens of different shapes side by side at one height, each as wide as its shape
-                # asks (since 2026-12-04, TypeLab's usability test: the editor now in a laptop's
-                # window and on a phone, the widths the test found it didn't fit)
-                ratios = []
-                for i in images:
-                    size = media_size(media_path(need(i, "src", where), folder))
-                    if not size:
-                        raise BuildError(f'{where}: "fit": "height" needs to read the size of {i["src"]}.')
-                    ratios.append(size[0] / size[1])
-                imgs = "".join(
-                    self.img(media_path(i["src"], folder), i.get("alt"), "wide", p["title"], "lazy",
-                             sizes=f"(min-width: 768px) {67 * r / sum(ratios):.0f}vw, {100 * r / sum(ratios):.0f}vw")
-                    for i, r in zip(images, ratios))
-                box += " is-height"
-                style = f' style="--cols: {" ".join(f"{r:.4f}fr" for r in ratios)}"'
-            elif b.get("fit"):
-                raise BuildError(f'{where}: "fit" can only be "height", on a row of "images".')
+            def one(i):
+                if i.get("src", "").endswith(".mp4"):
+                    # a short silent loop in place of a picture, played while on screen (main.js's
+                    # data-loop) over its still ("poster"); since 2026-12-04, TypeLab's usability
+                    # test: its Work tile's iMac and the same drag on a phone
+                    return self.video({**i, "loop": True}, folder, p["title"], "lazy", where)
+                return self.img(media_path(need(i, "src", where), folder), i.get("alt"),
+                                "wide", p["title"], "lazy", sizes=sizes)
+            imgs = "".join(one(i) for i in images)
             if any(i.get("label") for i in images):
                 # each image under a short name of its own, as a before and after: "Early draft",
                 # "Final" (since 2026-12-01, TypeLab's usability test, the user's ask to read at once)
@@ -1839,7 +1827,7 @@ class Builder:
                 cls += " is-print"
             cap = (f'<figcaption class="caption">{inline(b["caption"])}</figcaption>'
                    if b.get("caption") else "")
-            out.append(f'<figure class="{cls}"><div class="{box}"{style}>{imgs}</div>{cap}</figure>')
+            out.append(f'<figure class="{cls}"><div class="row-images">{imgs}</div>{cap}</figure>')
         elif b.get("chart"):
             out.append(self.row_chart(b["chart"], where))
         sketch = b.get("sketch")

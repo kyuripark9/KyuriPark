@@ -12,13 +12,10 @@
      screen-effects  Poster (Wood Type) with the Halftone fill, the sample text at 80 px
      screen-library  My designs with twelve saved fonts
      screen-export   Vogue's Export window, five styles picked, the pointer, a pointing hand, on Download 5 fonts
-     screen-laptop   Vogue on Make strokes thicker in a 1024 x 700 window, twice the pixels, and
-     screen-phone    the same on a 390 x 844 phone, three times the pixels: two of the usability test's widths, where
-                     it found the editor didn't fit (Export cut off; no use on a phone) and the fix made it fit (row
-                     10, since 2026-12-04, the user's ask: "글자보다는 비주얼 위주로", after the report's own table)
 
-   (Row 03 shows the demo video's cover, demo-cover.jpg; row 10's were compare.mjs's and report.py's, in git history. A Didone
-   on Make strokes thicker, screen-reshape, was row 03's until 2026-12-01.)
+   (Row 03 shows the demo video's cover, demo-cover.jpg; row 10 plays the Work tile's iMac loop and the same on a
+   phone, tools/tile-stage's phone.py typelab. A Didone on Make strokes thicker, screen-reshape, was row 03's until
+   2026-12-01.)
 
    The designs come from the LinkedIn kit's list (ad/linkedin/source/designs.mts: four of the user's own fonts from
    TypeLab's opening card, eight looks from its cards), saved into a test server of TypeLab's own with a database of
@@ -51,23 +48,21 @@ mkdirSync(OUT, { recursive: true });
 const TEXT = encodeURIComponent('If you can design one thing, you can design everything.');
 const NOBAR = `(()=>{const s=document.createElement('style');s.textContent='*::-webkit-scrollbar{display:none!important}*{scrollbar-width:none!important}';document.head.appendChild(s);return 1})()`;
 
-async function tab(url, w = W, h = H, phone = false) {
-  const p = await openTab({ width: w, height: h });
-  await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: phone ? 3 : 2, mobile: phone });
-  if (phone) await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+async function tab(url) {
+  const p = await openTab({ width: W, height: H });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: false });
   await p.go(url, 6000);
   return p;
 }
 // (at, where the pointer rests: it is moved there, from a little off, so what it is on lights up as under a hand, and
 // its place and cursor written beside the PNG; without, it is moved out of the way)
 async function shot(p, name, at) {
-  const { w, h } = await p.ev(`({w: innerWidth, h: innerHeight})`);
   await p.ev(NOBAR);
   if (at) {
     await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x - 20, y: at.y + 25 });
     await sleep(150);
   }
-  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at ? at.x : w - 2, y: at ? at.y : h / 2 });
+  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at ? at.x : W - 2, y: at ? at.y : H / 2 });
   await sleep(1000);
   await p.send('Page.bringToFront');
   const r = await p.send('Page.captureScreenshot', { format: 'png' });
@@ -141,8 +136,4 @@ await sleep(800);
 // the pointer on Download 5 fonts, past its words at the right (the row's pencil arrow comes in at its foot, left of it)
 const dl = await p.ev(`(()=>{const b=[...document.querySelectorAll('[role=dialog] button, dialog button')].find(b=>b.textContent.trim().startsWith('Download')); const r=b.getBoundingClientRect(); return {x:r.x+r.width*0.86,y:r.y+r.height*0.5}})()`);
 await shot(p, 'export', dl);
-
-// the editor at two of the usability test's widths, as it fits them now
-await shot(await tab(`${APP}/d/${ids['Vogue']}?text=${TEXT}&cat=weight`, 1024, 700), 'laptop');
-await shot(await tab(`${APP}/d/${ids['Vogue']}?text=${TEXT}&cat=weight`, 390, 844, true), 'phone');
 process.exit(0);

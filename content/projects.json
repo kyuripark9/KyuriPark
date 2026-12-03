@@ -196,15 +196,16 @@
         ],
         "images": [
           {
-            "src": "screen-laptop.jpg",
-            "alt": "TypeLab's editor now in a 1024 by 700 window, a small laptop's, where the usability test found Export cut off: the page list folded behind a menu button, Save and the yellow Export in view at the top right, the font Vogue setting If you can design one thing, you can design everything, the panel Make strokes thicker beside it and the letters along the foot"
+            "src": "stage.mp4",
+            "poster": "stage.jpg",
+            "alt": "TypeLab on a desktop screen, as on its Work tile: DM Serif Display's h on its construction grid, the pointer dragging its x-height line down and back up, the h's shoulder and every lowercase letter growing and shrinking with it"
           },
           {
-            "src": "screen-phone.jpg",
-            "alt": "The same editor on a 390 by 844 phone, where the test found it couldn't be used: Save and Export at the top, the line set large above the panel Make strokes thicker, the letters at the foot"
+            "src": "stage-phone.mp4",
+            "poster": "stage-phone.jpg",
+            "alt": "The same on a phone, in TypeLab's phone layout: a finger dragging the h's x-height line down and back up, Lowercase height from 98 to 22, Save and Export in view at the top"
           }
-        ],
-        "fit": "height"
+        ]
       }
     ]
   },

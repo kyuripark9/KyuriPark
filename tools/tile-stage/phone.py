@@ -1,4 +1,20 @@
-"""Palette's cell on Archive: its walkthrough playing on a phone on the black stage (README.md here,
+"""Phones on the black stage: Palette's cell on Archive, and TypeLab's page's phone (below).
+
+    python3 tools/tile-stage/phone.py                       Palette's (or --out /some/folder, to compare)
+    python3 tools/tile-stage/phone.py typelab               TypeLab's
+
+TypeLab's (since 2026-12-04, TypeLab's page, row 10, its usability test, the user's ask, with the
+Work tile's iMac: "이 대표 썸네일 영상과 모바일 버전 영상을 넣는게 어때?"): the tile's drag on a phone,
+in step with it, captured from typelab.ink by touch (capture.mjs typelab-phone, 390 x 797 at 2x).
+An iPhone's screen is 390 x 844 with its status bar over the top 47, and TypeLab leaves no room for
+it (no safe-area inset), so the page goes in under a band of its header's own color, where the
+island sits, nothing in it (no clock or battery drawn), as the app on a home screen. A headless
+phone draws no finger, so a touch mark is drawn where it held the line (TOUCH), a soft gray disc,
+as iOS shows touches. No grain and no grade, as the iMac's screen on the tile. Writes
+assets/images/typelab/stage-phone.jpg (the still, the loop's first frame) and stage-phone.mp4 (6 s,
+30 fps, 1080 x 1500, as Palette's). Needs the internet (typelab.ink).
+
+Palette's cell on Archive: its walkthrough playing on a phone on the black stage (README.md here,
 Palette's phone). Since 2026-11-29, the user's ask, with the cell of its phone among tubes in a
 sky (010) and TypeLab's tile: "이 gif 대신에, ... 위에 비디오를 보여주는 폰 화면을 틀어줘. ...
 예를 들어 이렇게".
@@ -68,9 +84,84 @@ GRAY = (0.26, 0.55)       # black and white: a purple's gray cut by this much fr
 SCALE = 1.5   # stage.html's 720 x 1000 at 1.5: 1080 x 1500
 OUT = "assets/images/archive/026"
 
+TYPELAB_OUT = "assets/images/typelab/stage-phone"
+STATUS = 47        # an iPhone's status bar, CSS px over the page: 390 x 844 less the 797 captured
+TOUCH = (16, 0.2, 0.55)   # the touch mark: its radius in CSS px, its gray's opacity, its rim's (white)
+
+
+def typelab(args):
+    base = os.path.join(make.ROOT, TYPELAB_OUT)
+    if "--out" in args:
+        folder = os.path.abspath(args[args.index("--out") + 1])
+        os.makedirs(folder, exist_ok=True)
+        base = os.path.join(folder, os.path.basename(TYPELAB_OUT))
+    from PIL import Image, ImageDraw
+    ff = make.find_ffmpeg()
+    work = tempfile.mkdtemp(prefix="tile-phone-")
+    frames = os.path.join(work, "frames")
+    chrome = make.start_chrome(work)
+    try:
+        print("phone, ", end="", flush=True)
+        make.node(os.path.join(make.HERE, "render.mjs"), "phone", "-", work, str(SCALE))
+        print("frames, ", end="", flush=True)
+        make.node(os.path.join(make.HERE, "capture.mjs"), "typelab-phone", frames)
+    finally:
+        chrome.kill()
+        chrome.wait()
+    try:
+        with open(os.path.join(work, "screen.json")) as f:
+            s = json.load(f)
+        with open(os.path.join(frames, "touch.json")) as f:
+            touch = json.load(f)
+        shots = os.path.join(work, "shots")
+        os.makedirs(shots)
+        r, gray, rim = TOUCH
+        for n, at in enumerate(touch["at"]):
+            im = Image.open(os.path.join(frames, f"{n:04d}.jpg")).convert("RGB")
+            k = im.width / touch["vw"]                       # the capture's pixels to a CSS px
+            band = round(STATUS * k)
+            # the header's color, from its corner above the menu button
+            px = sorted(im.crop((0, 0, round(12 * k), round(4 * k))).getdata())
+            screen = Image.new("RGB", (im.width, im.height + band), px[len(px) // 2])
+            screen.paste(im, (0, band))
+            # the finger: a soft gray disc with a light rim, drawn at 4x and brought down
+            q = 4
+            mark = Image.new("RGBA", (round(2 * r * k * q) + 8 * q,) * 2, (0, 0, 0, 0))
+            d = ImageDraw.Draw(mark)
+            m = 4 * q
+            d.ellipse((m, m, mark.width - m, mark.height - m), fill=(40, 40, 40, round(255 * gray)),
+                      outline=(255, 255, 255, round(255 * rim)), width=round(1.2 * k * q))
+            mark = mark.resize((mark.width // q, mark.height // q), Image.LANCZOS)
+            cx, cy = at["x"] * k, (at["y"] + STATUS) * k
+            screen.paste(mark, (round(cx - mark.width / 2), round(cy - mark.height / 2)), mark)
+            screen.resize((s["w"], s["h"]), Image.LANCZOS).save(os.path.join(shots, f"{n:04d}.png"))
+        graph = (f"[2:v]format=rgb24,pad=iw+{s['x']}:ih+{s['y']}:{s['x']}:{s['y']}:black,"
+                 f"pad=1080:1500:0:0:black[v];"
+                 f"[1:v]format=gray[m];[v][m]alphamerge=shortest=1[va];"
+                 f"[0:v][va]overlay=0:0:shortest=1:format=auto,format=yuv420p[out]")
+        inputs = ["-framerate", "30", "-loop", "1", "-i", os.path.join(work, "body.png"),
+                  "-framerate", "30", "-loop", "1", "-i", os.path.join(work, "mask.png"),
+                  "-framerate", "30", "-i", os.path.join(shots, "%04d.png")]
+        n = len(touch["at"])
+        print(f"encoding {n} frames, ", end="", flush=True)
+        subprocess.run([ff, "-loglevel", "error", "-y", *inputs, "-filter_complex", graph,
+                        "-map", "[out]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "slow",
+                        "-crf", "18", "-movflags", "+faststart", "-an", base + ".mp4"], check=True)
+        print("still", flush=True)
+        png = os.path.join(work, "still.png")
+        subprocess.run([ff, "-loglevel", "error", "-y", *inputs, "-filter_complex",
+                        graph.replace(",format=yuv420p[out]", "[out]"),
+                        "-map", "[out]", "-frames:v", "1", png], check=True)
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88", png,
+                        "--out", base + ".jpg"], check=True, capture_output=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
 
 def main():
     args = sys.argv[1:]
+    if args[:1] == ["typelab"]:
+        return typelab(args[1:])
     base = os.path.join(make.ROOT, OUT)
     if "--out" in args:
         folder = os.path.abspath(args[args.index("--out") + 1])

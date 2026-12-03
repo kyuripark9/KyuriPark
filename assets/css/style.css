@@ -4920,7 +4920,8 @@ section.project-section.is-row {
   margin: var(--step-2) calc(-1 * var(--gutter)) 0;
 }
 
-.row-media img {
+.row-media img,
+.row-media video {
   width: 100%;
   background: var(--color-fill);
 }
@@ -4931,14 +4932,6 @@ section.project-section.is-row {
   align-items: start;
   gap: 1px;
   background: linear-gradient(var(--color-rule), var(--color-rule)) 50% 0 / 1px 100% no-repeat;
-}
-
-/* screens of different shapes at one height, each column as wide as its screen's shape (the row's
-   "fit": "height", build.py gives --cols; since 2026-12-04, TypeLab's usability test: the editor in
-   a laptop's window and on a phone), the 1px line between them */
-.row-media.is-pair .row-images.is-height {
-  grid-template-columns: var(--cols);
-  background: var(--color-rule);
 }
 
 .row-media .caption {

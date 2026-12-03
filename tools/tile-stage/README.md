@@ -117,6 +117,15 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   user's ask: "포스터도 빛이 번지는 느낌 없이 선명하[게]"), and the loop is the still's full
   size, 1440 × 2000, so it stays sharp on a 2x screen. On the site it takes no grade (`"grade": "clean"`), so its contrast stays. Like Light Life's, not on the black stage. Needs numpy, Pillow, and scipy.
 
+- **TypeLab's phone, on its page** (`phone.py typelab`; since 2026-12-04, the user's ask, with the
+  Work tile's iMac: "이 대표 썸네일 영상과 모바일 버전 영상을 넣는게 어때?"): beside the tile's loop in
+  TypeLab's row 10 (its usability test, at three screen widths), the same drag on Palette's phone
+  below, in step with it: typelab.ink in its phone layout, captured by touch (`capture.mjs
+  typelab-phone`, 390 × 797 at 2x, the line held at its left so the app's readout stays on the
+  screen), under a band of the header's own color where an iPhone's status bar is (TypeLab leaves
+  no safe-area room; nothing drawn in it), a soft gray touch mark where the finger is. No grain or
+  grade, as the iMac's screen. `typelab/stage-phone.jpg` and `.mp4`, 1080 × 1500, 6 s. Not a tile,
+  so not in `make.py`.
 - **Palette's cell on Archive, its walkthrough on a phone** (`phone.py`; since 2026-11-29, the
   user's ask, with the cell of its phone among tubes in a sky, 010, and TypeLab's tile: "이 gif
   대신에, ... 위에 비디오를 보여주는 폰 화면을 틀어줘. ... 예를 들어 이렇게"): `stage.html`'s
@@ -153,6 +162,7 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
 ```sh
 python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-book, all
 python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
+python3 tools/tile-stage/phone.py typelab          # TypeLab's phone, on its page (below)
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
 python3 tools/tile-stage/posters.py                # Editorial Collection's (below)
 python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to compare

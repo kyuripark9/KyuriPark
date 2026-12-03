@@ -1,11 +1,15 @@
 /* The real apps, frame by frame, for the stage tiles (make.py runs this; README.md here).
-   node capture.mjs typelab|clack|light-life OUT_DIR   (CDP_PORT: a headless Chrome's port)
+   node capture.mjs typelab|typelab-phone|clack|light-life OUT_DIR   (CDP_PORT: a headless Chrome's port)
 
    typelab     typelab.ink, DM Serif Display's h (the Headline Serif card) on its construction
                grid: the cursor drags its x-height line up (Lowercase height ~97), down (~22)
                and back, the h's shoulder and every lowercase letter with it. 180 frames,
                1440 x 810 at 1.25x (16:9, the desktop's screen), and ptr.json, where the cursor
                was (a headless screen draws none; stage.html does).
+   typelab-phone  the same on a phone, by touch: typelab.ink at 390 x 797 at 2x (an iPhone's 390 x 844
+               under its status bar, which phone.py lays over it), the x-height line held by a finger at
+               its left and dragged as above, in step with it, 180 frames, and touch.json, where the
+               finger was (phone.py draws it).
    clack       Clack's own page (Cyanotype) on a virtual clock: one stroke of the cursor across
                the print, then the print sinking back. 204 frames (the last 24 are crossfaded
                into the first by make.py), 960 x 600 at 1.25x, its own ring cursor on.
@@ -102,6 +106,55 @@ if (which === 'typelab') {
   await mouse('mouseReleased', x0, y0, { clickCount: 1 });
   writeFileSync(`${OUT}/ptr.json`, JSON.stringify({ vw: W, at: ptrs }));  // vw: the screen's CSS width
   await p.close();
+} else if (which === 'typelab-phone') {
+  // The h on its grid as above, on a phone (since 2026-12-04, TypeLab's page, row 10, the user's ask:
+  // "이 대표 썸네일 영상과 모바일 버전 영상을 넣는게 어때?"): the tile's drag in step with it, the line
+  // held by a finger (touch events, as a phone sends them) at its left, clear of the x-height label and the
+  // letter, so the app's Lowercase height readout, which opens to the finger's right, stays on the screen
+  // (out right it ran off the edge). Here a px moves the line about 0.7, not 0.52: up 33 is ~97, down 72
+  // ~22, and the serif's slant line's stretch is SKIP's in these px.
+  const W = 390, H = 797, N = 180, UP = -33, DOWN = 72, X = 95;
+  const p = await openTab({ width: W, height: H });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.construction','1')}catch{}" });
+  await p.go('https://typelab.ink/?style=headline&inspect=h&cat=curves', 8000);
+  await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.cg line,.cg ellipse{stroke-width:2.2!important}.cg-hot path{stroke-width:4!important}.i-trace{vector-effect:non-scaling-stroke;stroke-width:6px!important}'; document.head.appendChild(s); return 1})()`);
+  for (let i = 0; i < 40 && !(await p.ev(`!!document.querySelector('.insp-canvas text.i-label')`)); i++) await sleep(500);
+  const xh = await p.ev(`(()=>{const l=[...document.querySelectorAll('.insp-canvas text.i-label')].find(e=>e.textContent.trim()==='x-height'); if(!l) return null; const y=l.getBoundingClientRect().bottom;
+    const b=[...document.querySelectorAll('.i-hit.line')].map(e=>e.getBoundingClientRect()).filter(b=>b.width>300&&b.y>=y-2).sort((a,b)=>a.y-b.y)[0];
+    return b&&{y:b.y+b.height/2, on:document.elementFromPoint(${X}, b.y+b.height/2).matches('.i-hit.line')}})()`);
+  if (!xh || !xh.on) { console.error("No x-height line to hold at the h's left (is typelab.ink up, and the grid on?)"); process.exit(1); }
+  const x0 = X, y0 = xh.y;
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const SKIP = [-6, 12], GAP = SKIP[1] - SKIP[0];
+  const KEYS = [[0, UP], [0.5, UP], [2.3, DOWN - GAP], [3.0, DOWN - GAP], [4.8, UP], [6, UP]];
+  const plan = n => {
+    const t = n / FPS, k = KEYS.findIndex(([s]) => s > t);
+    if (k < 0) return KEYS[KEYS.length - 1][1];
+    const [s0, a] = KEYS[k - 1], [s1, b] = KEYS[k], d = a + (b - a) * ease((t - s0) / (s1 - s0));
+    return d < SKIP[0] ? d : d + GAP;
+  };
+  const touch = (type, x, y) => p.send('Input.dispatchTouchEvent',
+    { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, radiusX: 9, radiusY: 9, force: 1 }] });
+  await touch('touchStart', x0, y0);
+  for (let s = 1; s <= 12; s++) { await touch('touchMove', x0, y0 + UP * s / 12); await sleep(60); }
+  await sleep(600);
+  const slant = () => p.ev(`[...document.querySelectorAll('.cg line')].some(l=>{const b=l.getBoundingClientRect(); return b.width>150&&b.height>8})`);
+  const at = [];
+  for (let n = 0; n < N; n++) {
+    let y = y0 + plan(n);
+    const dir = Math.sign(plan(n + 1) - plan(n)) || 1;
+    await touch('touchMove', x0, y);
+    await sleep(90);
+    for (let k = 0; k < 12 && await slant(); k++) { y += 2 * dir; await touch('touchMove', x0, y); await sleep(90); }
+    if (y !== y0 + plan(n)) console.error(`  frame ${n}: moved on ${Math.round(y - y0 - plan(n))}px past the serif's slant line`);
+    await save(p, n);
+    at.push({ x: x0, y: Math.round(y * 10) / 10 });
+  }
+  await touch('touchEnd');
+  writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at }));
+  await p.close();
 } else if (which === 'clack') {
   const W = 960, H = 600, N = 204, T0 = 0.85, T1 = 3.15;  // the stroke, in seconds
   const p = await tab(W, H, 1.25);
@@ -141,6 +194,6 @@ if (which === 'typelab') {
   }
   await p.close();
 } else {
-  console.error('node capture.mjs typelab|clack|light-life OUT_DIR'); process.exit(1);
+  console.error('node capture.mjs typelab|typelab-phone|clack|light-life OUT_DIR'); process.exit(1);
 }
 process.exit(0);

@@ -26,7 +26,12 @@ Then (the user's ask: "뒤에 있는 종이들은 뒤집혀 있기도 하고 불
 the top one lie each its own way: one upside down, one face down (its print mirrored, and soft,
 seen through its own paper), one face down and upside down, the lowest the right way up but
 turned well off; set further apart and turned more, not in a regular back and forth. The top
-sheet is the only one that reads the right way.
+sheet is the only one that reads the right way. Then ("겹쳐져 있는 여러 종이들이 삐죽 삐죽
+튀어나와 있는데 좀 더 정갈하게 정리해달라"; turning them a third less alone was tried first and
+taken back) a tidy pile: the sheets moved off the top one by about a quarter as much (1-1.6% of
+the frame, from 2-6%) and turned 1.3-2.8 degrees (from 3.4-9), each still lying its own way, so
+their edges show as thin, even strips round the top sheet; the sheets a little bigger (76% of the
+frame's width to 78%) to fill the cell as before.
 
 --gray=1 makes it black and white, as the pin is.
 
@@ -43,7 +48,7 @@ import grade  # noqa: E402  (grain, parse)
 
 DEFAULTS = dict(
     W=1800, H=2500,      # the file, 18:25
-    size=0.76,           # a sheet's width, of the frame's
+    size=0.78,           # a sheet's width, of the frame's
     rise=0.0,            # the stack's middle above the frame's, of the height
     R=0.30,              # what one sheet gives back of the light (linear)
     T=0.66,              # what it lets through, each way
@@ -64,11 +69,11 @@ DEFAULTS = dict(
 # degrees; how it lies: "up" (face up, the right way), "turned" (face up, upside down), "down" (face
 # down, mirrored left to right), "down-turned" (face down and upside down: mirrored top to bottom)
 SHEETS = [
-    (0.046, 0.052, 6.0, "up"),
-    (-0.048, -0.030, -5.0, "turned"),
-    (-0.022, -0.058, 9.0, "down"),
-    (0.038, 0.034, -3.4, "down-turned"),
-    (0.004, 0.000, -0.6, "up"),
+    (0.012, 0.014, 2.2, "up"),
+    (-0.014, -0.009, -1.8, "turned"),
+    (-0.007, -0.016, 2.8, "down"),
+    (0.011, 0.008, -1.3, "down-turned"),
+    (0.000, 0.000, -0.4, "up"),
 ]
 
 

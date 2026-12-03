@@ -151,11 +151,12 @@
         "label": "Export",
         "heading": "Export real fonts you can install.",
         "body": [
-          "Pick weights and italics, then download .otf files."
+          "Pick weights and italics, then download .otf files.",
+          "Or download every letter as an .svg to edit in Illustrator or Figma, and the design file (.json) to open again and keep editing."
         ],
         "image": {
           "src": "screen-export.jpg",
-          "alt": "TypeLab's Export window for the font Vogue, with five styles picked, upright and italic, and Download 5 fonts"
+          "alt": "TypeLab's Export window for the font Vogue, with five styles picked, upright and italic, and Download 5 fonts; under it, All letters (.svg), Design file (.json) and Open design file"
         },
         "sketch": {
           "from": { "on": "image", "box": [23.42, 66.13, 65, 71.33] },

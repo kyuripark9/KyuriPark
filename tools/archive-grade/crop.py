@@ -104,7 +104,8 @@ regroup.py --lay's place in the chain. Then, the same day ("카메라로 찍은 
 focus as it is far from it (the flying drone and its ghost, the parked drone's left and back,
 the far floor, a little of the near floor); then ("이 메인 물체 안에서도 초점과 포커싱을
 적용") the parked drone part by part: its front column, front ring and right side sharp, its
-center a little soft, its left side, its back and what is seen inside its frame out of focus.
+center a little soft, its left side, its back and what is seen inside its frame out of focus;
+then ("이 메인 물체 다시 선명하게 해줘") the parked drone all sharp again, the rest as it was.
 It needs the cell before trail.py, to tell the flying drone. The logo is laid after it, sharp:
 
     python3 tools/archive-grade/mark.py $A/015.jpg /tmp/rota-nologo.jpg 105 1300 455 1470 \\

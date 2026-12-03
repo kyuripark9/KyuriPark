@@ -1,6 +1,6 @@
-"""A camera's focus on Archive 015's cell (RO+A): the parked drone's front sharp, and everything
-else, the drone's own far parts too, as out of focus as it is far from it, as a lens with its
-aperture open would show it.
+"""A camera's focus on Archive 015's cell (RO+A): the parked drone sharp, and everything else as
+out of focus as it is far from its front, as a lens with its aperture open would show it (with
+DRONE_SHARP off, the drone's own far parts too).
 
     python3 tools/archive-grade/focus.py SRC PLAIN OUT
 
@@ -32,9 +32,10 @@ Archive 015, 2026-12-04, the user's asks: "카메라로 찍은 것처럼 초점�
 after trail.py's long exposure; then, with the parked drone, "이 메인 물체 안에서도 초점과
 포커싱을 적용" (at first the drone was blurred only a little toward its left, by x alone, and
 it read as all in focus; then, at 0.0189 px a px, the left side 5.6 px, the back 5.8, the flying
-drone 8.5: "조금 과해", so about two thirds of that). The render had a little depth of field of
-its own (the flying drone
-soft); this one is shallower, as a camera's. The RO+A logo is laid after (mark.py), so it stays
+drone 8.5: "조금 과해", so about two thirds of that); then "이 메인 물체 다시 선명하게 해줘":
+the parked drone all sharp again (DRONE_SHARP), as trail.py leaves it, while the floor round it,
+the backdrop and the flying drone keep their blur. The render had a little depth of field of
+its own (the flying drone soft); this one is shallower, as a camera's. The RO+A logo is laid after (mark.py), so it stays
 sharp. The commands are in crop.py's notes. Needs numpy, scipy and Pillow.
 """
 import os
@@ -82,6 +83,9 @@ EASE = 90  # px: how far a point's blur reaches before the next one's takes over
 NEAR = [(640, 698), (1010, 760), (1030, 820), (1025, 1300), (995, 1352), (840, 1392),
         (790, 1412), (650, 1412), (600, 1396), (556, 1342), (578, 1288), (624, 1280),
         (626, 900), (502, 792), (600, 782)]
+# The parked drone all in focus, every part sharp (the user, after the part-by-part focus:
+# "이 메인 물체 다시 선명하게 해줘"); False gives the part-by-part focus of PARTS back.
+DRONE_SHARP = True
 LEVELS = (0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.5, 6.5)
 STRETCH = (0.9, 3.0)  # lights past this (linear) stretched up to this much more before the blur
 
@@ -214,8 +218,11 @@ def focus(src, plain):
     F = flying(src, plain)
     floor = np.minimum(floor_blur(xx, yy), MOST)
     air = floor * (1 - F) + MOST * F
-    c_near = eased(PARTS['near'], xx, yy)
-    c_far = eased(PARTS['far'], xx, yy)
+    if DRONE_SHARP:  # the parked drone as trail.py left it, all of it
+        c_near = c_far = np.zeros((H, W), np.float32)
+    else:
+        c_near = eased(PARTS['near'], xx, yy)
+        c_far = eased(PARTS['far'], xx, yy)
 
     hdr = stretch(lin(src))
     w = 1 - P

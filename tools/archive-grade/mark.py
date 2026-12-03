@@ -3,7 +3,8 @@ it was with the floor round it, and lay it down again elsewhere, on the floor th
 
     python3 tools/archive-grade/mark.py SRC OUT X0 Y0 X1 Y1 DX DY          # move it DX, DY
     python3 tools/archive-grade/mark.py SRC OUT X0 Y0 X1 Y1 --lift MARK    # lift it off only
-    python3 tools/archive-grade/mark.py SRC OUT --lay MARK X Y [SCALE]     # lay a lifted one
+    python3 tools/archive-grade/mark.py SRC OUT --lay MARK X Y [SCALE] [--glow S] [--opacity O]
+                                                                           # lay a lifted one
 
 X0 Y0 X1 Y1: a box round the mark in SRC's pixels, with only the floor round it (no other
 thing). The mark is told from the floor by being lighter than it; its letters' edges keep
@@ -14,13 +15,22 @@ the floor there, the floor's own grain over its white, as grade.py's grain lies 
 it lays back on a render (mark, --mark_*), as thin over its white as it was. --lift saves the
 mark (MARK, a .npz) and --lay lays it on another image: X, Y its top left corner there, SCALE
 its size against the image it was lifted from (for a mark that has to leave the picture before
-it's cropped, and go back into the crop, scaled with it).
+it's cropped, and go back into the crop, scaled with it). --glow S lights it: its light
+bleeding out over the floor round it (glow), S the bleed's strength. --opacity O lays it fainter,
+O of the way from the floor to its white (its glow fainter with it).
 
 Archive 015 (RO+A), since 2026-12-01, the user's asks, with the cell: "이 로고를 좀 더 하단으로
 옮겨줘", the logo moved down into the cell's corner, as far up from its foot as in from its left
 (43 px), as it sits in the render's corner; then "물체들이 좀 더 화면에 꽉차게", the cell cropped
 to the two drones (crop.py), which cuts through the logo's place in the render: so the logo is
 lifted off the render first and laid in the new cell's corner, scaled as the render is in it.
+Since 2026-12-04 ("로고 부분에 빛 번짐 효과를 추가해줘", the user, with the logo in the cell) it is laid
+with --glow 0.9: .6 was faint on the light floor; at 1.2 the bleed filled the gaps between
+RO+A's bars and dots, the plus one solid shape. Then the same day "로고가 너무 눈에 띄지 않게
+자연스럽게 해줘": at .9 its letters went pure white, a near halo round them, and it stood out of
+the picture. Now --glow 0.4 --opacity 0.65: the bleed wide and faint (GLOW), its letters not
+lit past their own white, the logo laid at 65%; at 80% it was as bright as before the glow, at
+50% its ·copter all but gone.
 The cell only: the lightbox's 015.jpg keeps the logo where it was. The commands are in
 crop.py's docstring.
 
@@ -118,15 +128,30 @@ def lift(a, box, seed=15):
     return out, dict(alpha=cut, wrgb=wrgb, keep=keep, x=xs.min() + rx0, y=ys.min() + ry0)
 
 
-def lay(a, mark, x, y, scale=1.0):
+GLOW = ((10, .35), (32, .45), (70, .35))  # the bleed: blurs of the mark (radius px, weight)
+
+
+def glow(a, alpha, x, y, strength):
+    """a with the light of a mark (its alpha, top left at x, y) bleeding out round it: blurs of
+    it, near and far, screened over the floor. The letters' own edges stay as they were, so the
+    gaps between its parts stay (a strong near bleed fills them)."""
+    h, w = alpha.shape
+    A = np.zeros(a.shape[:2], np.float32)
+    A[y:y + h, x:x + w] = alpha
+    g = np.clip(sum(k * gaussian_filter(A, r) for r, k in GLOW) * strength, 0, 1)[..., None]
+    return 1 - (1 - a) * (1 - g)
+
+
+def lay(a, mark, x, y, scale=1.0, lit=0.0, opacity=1.0):
     """a with mark laid on it, its top left at x, y: its white over the floor there, with the
-    floor's grain there, as thin over the white as it was where it was lifted."""
+    floor's grain there, as thin over the white as it was where it was lifted; lit > 0, glowing
+    that strong (glow); opacity < 1, fainter."""
     alpha = np.asarray(mark['alpha'], np.float32)
     if scale != 1:
         h, w = alpha.shape
         alpha = np.asarray(Image.fromarray(alpha).resize(
             (max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS))
-    alpha = np.clip(alpha, 0, 1)
+    alpha = np.clip(alpha, 0, 1) * opacity
     h, w = alpha.shape
     H, W, _ = a.shape
     if not (0 <= x and x + w <= W and 0 <= y and y + h <= H):
@@ -137,7 +162,7 @@ def lay(a, mark, x, y, scale=1.0):
     k = alpha[..., None]
     out[y:y + h, x:x + w] = (under + k * (np.asarray(mark['wrgb']) - base)
                              + k * (float(mark['keep']) - 1) * (under - base))
-    return out
+    return glow(out, alpha, x, y, lit) if lit > 0 else out
 
 
 def move(a, box, dx, dy):
@@ -161,10 +186,17 @@ if __name__ == '__main__':
         sys.exit(__doc__)
     src, dst = args[0], args[1]
     if args[2] == '--lay':
+        opts = {'--glow': 0.0, '--opacity': 1.0}
+        for flag in opts:
+            if flag in args:
+                i = args.index(flag)
+                opts[flag] = float(args[i + 1])
+                del args[i:i + 2]
+        lit, opacity = opts['--glow'], opts['--opacity']
         path, x, y = args[3], int(args[4]), int(args[5])
         scale = float(args[6]) if len(args) > 6 else 1.0
         mark = dict(np.load(path))
-        save(lay(load(src), mark, x, y, scale), dst)
+        save(lay(load(src), mark, x, y, scale, lit, opacity), dst)
     elif len(args) == 8 and args[6] == '--lift':
         out, mark = lift(load(src), tuple(int(v) for v in args[2:6]))
         np.savez(args[7], **mark)

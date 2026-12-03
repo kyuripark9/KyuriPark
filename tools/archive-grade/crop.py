@@ -51,13 +51,46 @@ round them (the flying drone's parcel at x 303, the parked drone's right side at
 only its shadow on the floor), the drones a fifth bigger. That box cuts through the logo's
 place, so the logo is lifted off the render first (mark.py --lift) and laid in the cell's
 corner, 43 px in from its left and up from its foot, scaled as the render is (1080 / 1548).
+Since 2026-12-04 ("로고 부분에 빛 번짐 효과를 추가해줘") it is laid glowing (mark.py --glow), then
+fainter, its glow too ("로고가 너무 눈에 띄지 않게 자연스럽게 해줘": --glow 0.4 --opacity 0.65).
 Nothing else in the render is moved or painted over:
 
     python3 tools/archive-grade/mark.py $A/015.jpg /tmp/rota-nologo.jpg 105 1300 455 1470 \\
         --lift /tmp/rota-mark.npz
     python3 tools/archive-grade/crop.py /tmp/rota-nologo.jpg $A/015-cell.jpg 260 -338 1548 2150 --extend
     python3 tools/archive-grade/mark.py $A/015-cell.jpg $A/015-cell.jpg --lay /tmp/rota-mark.npz \\
-        43 1367 0.69767
+        43 1367 0.69767 --glow 0.4 --opacity 0.65
+    sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-cell.jpg --out $A/015-cell-small.jpg
+
+Then, 2026-12-04 ("이 이미지 두 물체가 화면 밖으로 짤리지 않되, 둘다 크기를 더 키워줘. 물체 배치
+위치나 구도가 바뀌어도 돼", the user, with the cell): the drones were as close as the render had
+them, side by side, and the cell's 18:25 of that width held them small. So the flying drone is
+moved (regroup.py): 320 px right, over the parked one's left side, and up, its top 43 px under
+the cell's top as its left is in from the side; its shadow 320 px right with it, at the same
+depth on the floor (so the drone is as far off and the same size, only higher in the air),
+going behind the parked drone, which hides its right side. The box then cut to them as before,
+43 px round them, the parked drone's foot and its reflection on the floor a little over the
+cell's foot: 580 -241 1228 1706, the drones a quarter bigger again (1548 / 1228). The logo as it
+was in the cell, the same place and size, glowing as above. Three moves were compared, 260,
+320 and 380 px (the drones 1.20, 1.26 and 1.33 times as big): at 380 the shadow was all but
+hidden, a smudge at the parked drone's side, and the flying drone read as pasted on, not in
+the air; 320 keeps the shadow's near end in view. Then, the same day ("두 물체들을 좀 더 중앙에 배치해줘", the user):
+the two pulled in from the cell's sides, as big as they were: the flying drone 434 px right
+(over the parked one) and 217 up, its top 100 px under the cell's top; the box moved so the
+flying drone's left and the parked drone's right are each 100 px in from the sides, and the
+parked drone's foot 100 px over the cell's foot (637 -256 1228 1706). Its shadow 434 px right
+with it: all but its near end behind the parked drone (and in view through its frame), as it
+falls under the drone. The parked drone is not moved; nothing else is painted over:
+
+    python3 tools/archive-grade/mark.py $A/015.jpg /tmp/rota-nologo.jpg 105 1300 455 1470 \\
+        --lift /tmp/rota-mark.npz
+    python3 tools/archive-grade/regroup.py /tmp/rota-nologo.jpg /tmp/rota-clean.jpg \\
+        --lift /tmp/rota-drone.npz 280 40 810 520 250 590 850 920
+    python3 tools/archive-grade/crop.py /tmp/rota-clean.jpg /tmp/rota-cell.jpg 637 -256 1228 1706 --extend
+    python3 tools/archive-grade/regroup.py /tmp/rota-cell.jpg /tmp/rota-cell.jpg \\
+        --lay /tmp/rota-drone.npz 434 -217 434 0 --into 637 -256 1228
+    python3 tools/archive-grade/mark.py /tmp/rota-cell.jpg $A/015-cell.jpg \\
+        --lay /tmp/rota-mark.npz 43 1367 0.69767 --glow 0.4 --opacity 0.65
     sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-cell.jpg --out $A/015-cell-small.jpg
 
 005's cell was first cut here from its graded loop and still (CRF 25: its grain, enlarged, made

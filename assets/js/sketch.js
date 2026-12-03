@@ -16,7 +16,14 @@
    letters or button it changes; the user's ask: "Typelab 03에 화살표나 줄 등으로 표시한 것처럼, 다른 섹션들에도
    설명하는 주요 기능들을 표시/강조/가이드 등을 추가해줘"): then the arrow runs straight from ring to ring, bowed to
    one side by the row's "bend" (a share of its length, to the left of its way; less than 0, to the right). An end's
-   "round": true rings a round thing (a grid's circle, a square tile) with a circle, close round it. */
+   "round": true rings a round thing (a grid's circle, a square tile) with a circle, close round it.
+
+   An end's "mark": "point" (2026-12-04, the user's ask, of the rings round Download 5 fonts, the Q's tail and the
+   grid's circle: "이 부분들은 동그라미 대신에 다른 더 자연스러운 방법으로 표시해줘") draws no ring: the arrow
+   comes on to the thing and its head touches it, as one points at a shape that has its own outline (a button, a
+   contour, a circle) rather than ringing it again; on a "round" box the head touches the circle, on a box its edge,
+   on a box of no size that very point. Words keep their rings. (A pencil line under the button was tried and read
+   as two marks for one thing.) */
 (() => {
   const rows = [...document.querySelectorAll(".row[data-sketch]")];
   if (!rows.length) return;
@@ -79,6 +86,16 @@
     return { d: through(pts), x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: round ? r : 0 };
   }
 
+  // an end's mark: a ring round it, or with "mark": "point" none, the arrow's head touching it instead (on a round
+  // box's circle, else on the box's edge, or on the box itself when it is a point)
+  function mark(b, rnd, end) {
+    if (end.mark === "point") {
+      const r = end.round ? Math.min(b.x1 - b.x0, b.y1 - b.y0) / 2 : 0;
+      return { d: null, point: true, ...b, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, r };
+    }
+    return ring(b, rnd, end.round);
+  }
+
   // the open head of two strokes at e, coming in from c
   function head(e, c) {
     const ang = Math.atan2(e[1] - c[1], e[0] - c[0]), len = 12;
@@ -97,7 +114,7 @@
       const t = (q.r || Math.min(tx, ty)) + gap;
       return [q.cx + sx * t, q.cy + sy * t];
     };
-    const s = out(a, ux, uy, 5), e = out(b, -ux, -uy, 8);
+    const s = out(a, ux, uy, a.point ? 3 : 5), e = out(b, -ux, -uy, b.point ? 3 : 8);   // a head touching, or off a mark
     const ex = e[0] - s[0], ey = e[1] - s[1], bow = bend * Math.hypot(ex, ey), nx = ey / Math.hypot(ex, ey), ny = -ex / Math.hypot(ex, ey);
     const c1 = [s[0] + ex * 0.28 + nx * bow, s[1] + ey * 0.28 + ny * bow];
     const c2 = [s[0] + ex * 0.78 + nx * bow * 0.8, s[1] + ey * 0.78 + ny * bow * 0.8];
@@ -144,14 +161,14 @@
       return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
     };
     const rnd = seeded(pa === pb ? 20261204 + 7 * rows.indexOf(row) : 20261201);   // each row its own hand; 03's as it was
-    const a = ring(box(pa, spec.from.box), rnd, spec.from.round), b = ring(box(pb, spec.to.box), rnd, spec.to.round);
+    const a = mark(box(pa, spec.from.box), rnd, spec.from), b = mark(box(pb, spec.to.box), rnd, spec.to);
     const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "sketch");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("width", row.offsetWidth);
     svg.setAttribute("height", row.offsetHeight);
-    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2) : arrow(a, b, side, place(pa, row)))];
+    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
     for (const cls of ["sketch-under", "sketch-line"]) {
       for (const d of ds) {
         const p = document.createElementNS(NS, "path");

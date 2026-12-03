@@ -11,7 +11,7 @@
                      (red) by a box dragged round them with Direct selection, the arrow pointer on one of them
      screen-effects  Poster (Wood Type) with the Halftone fill, the sample text at 80 px
      screen-library  My designs with twelve saved fonts
-     screen-export   Vogue's Export window, five styles picked
+     screen-export   Vogue's Export window, five styles picked, the pointer, a pointing hand, on Download 5 fonts
 
    (Row 03 shows the demo video's cover, demo-cover.jpg; row 10's Early draft and Final are compare.mjs's. A Didone
    on Make strokes thicker, screen-reshape, was row 03's until 2026-12-01.)
@@ -31,8 +31,8 @@
      CDP_PORT=9388 sh tools/browser/chrome.sh
      CDP_PORT=9388 APP=http://127.0.0.1:5287 DESIGNS=$S/designs.json \
        .tools/node/bin/node "<portfolio>/tools/typelab-figures/screens.mjs" $S/raw
-     swift "<portfolio>/tools/typelab-figures/cursor.swift" $S/cursors                 # arrow, move, nwse .png
-     for n in points pen; do python3 "<portfolio>/tools/typelab-figures/cursor.py" $S/raw/$n.png $S/cursors; done
+     swift "<portfolio>/tools/typelab-figures/cursor.swift" $S/cursors                 # arrow, hand, move, nwse
+     for n in points pen export; do python3 "<portfolio>/tools/typelab-figures/cursor.py" $S/raw/$n.png $S/cursors; done
      for f in $S/raw/*.png; do sips -s format jpeg -s formatOptions 86 $f \
        --out "<portfolio>/assets/images/typelab/screen-$(basename $f .png).jpg"; done
      CDP_PORT=9388 sh tools/browser/chrome.sh stop; kill %1
@@ -132,5 +132,7 @@ await size(p, 80);
 await p.clickText('Export', 'button'); await sleep(2200);
 for (const s of ['Light', 'Bold', 'Italic', 'Bold Italic']) { await p.ev(`${dialogButton(s)}.click()`); await sleep(300); }
 await sleep(800);
-await shot(p, 'export');
+// the pointer on Download 5 fonts, past its words at the right (the row's pencil arrow comes in at its foot, left of it)
+const dl = await p.ev(`(()=>{const b=[...document.querySelectorAll('[role=dialog] button, dialog button')].find(b=>b.textContent.trim().startsWith('Download')); const r=b.getBoundingClientRect(); return {x:r.x+r.width*0.86,y:r.y+r.height*0.5}})()`);
+await shot(p, 'export', dl);
 process.exit(0);

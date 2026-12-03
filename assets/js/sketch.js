@@ -28,7 +28,12 @@
    comes on to the thing and its head touches it, as one points at a shape that has its own outline (a button, a
    contour, a circle) rather than ringing it again; on a "round" box the head touches the circle, on a box its edge,
    on a box of no size that very point. Words keep their rings. (A pencil line under the button was tried and read
-   as two marks for one thing.) */
+   as two marks for one thing.)
+
+   A row of two images, each under its name, takes "between": "names" instead of "from" and "to" (2026-12-04, row 10,
+   the user's ask: "10 번에도 before -> after 인 걸 알아볼 수 있게 화살표 추가"): one arrow along the names' line,
+   from just past the first name to just before the second, Early draft ⟶ Final, bowed up a touch, over no picture
+   (the two meet at a 1px line, with no room between them, at every width). */
 (() => {
   const rows = [...document.querySelectorAll(".row[data-sketch]")];
   if (!rows.length) return;
@@ -164,26 +169,53 @@
     return [d, `M${f(w1[0])} ${f(w1[1])}L${f(e[0])} ${f(e[1])}L${f(w2[0])} ${f(w2[1])}`];
   }
 
+  // an arrow along the line of the two images' names, from just past the first to just before the second, bowed up
+  // a touch (a before and after: Early draft, then Final); null until both names are laid out
+  function names(row) {
+    const spans = [...row.querySelectorAll(".row-image .row-image-label")];
+    if (spans.length < 2) return null;
+    // the words' own extent, in the row's layout (their boxes run the column's width)
+    const words = (el) => {
+      const q = place(el, row), cs = getComputedStyle(el), range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect(), x = q.x + parseFloat(cs.paddingLeft), y = q.y + parseFloat(cs.paddingTop);
+      return { x0: x, x1: x + r.width, cy: y + r.height / 2 };
+    };
+    const a = words(spans[0]), b = words(spans[1]);
+    if (!(b.x0 > a.x1)) return null;
+    const gap = Math.min(14, (b.x0 - a.x1) / 6);
+    const s = [a.x1 + gap, a.cy + 1], e = [b.x0 - gap, b.cy];
+    const ex = e[0] - s[0], ey = e[1] - s[1], bow = Math.min(7, 0.05 * Math.hypot(ex, ey));
+    const c1 = [s[0] + ex * 0.3, s[1] + ey * 0.3 - bow], c2 = [s[0] + ex * 0.75, s[1] + ey * 0.75 - bow * 0.9];
+    return [`M${f(s[0])} ${f(s[1])}C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`, head(e, c2)];
+  }
+
   function draw(row) {
     const spec = JSON.parse(row.dataset.sketch);
-    const pics = { image: row.querySelector(".row-media img"), aside: row.querySelector(".row-aside img") };
-    const pa = pics[spec.from.on], pb = pics[spec.to.on];
     row.querySelector(":scope > .sketch")?.remove();
-    if (!pa || !pb || !pa.offsetWidth || !pb.offsetWidth) return;
-    const box = (img, p) => {
-      const q = place(img, row);
-      return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
-    };
-    const rnd = seeded(pa === pb ? 20261204 + 7 * rows.indexOf(row) : 20261201);   // each row its own hand; 03's as it was
-    const a = mark(box(pa, spec.from.box), rnd, spec.from), b = mark(box(pb, spec.to.box), rnd, spec.to);
-    const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
+    let ds;
+    if (spec.between === "names") {
+      ds = names(row);
+      if (!ds) return;
+    } else {
+      const pics = { image: row.querySelector(".row-media img"), aside: row.querySelector(".row-aside img") };
+      const pa = pics[spec.from.on], pb = pics[spec.to.on];
+      if (!pa || !pb || !pa.offsetWidth || !pb.offsetWidth) return;
+      const box = (img, p) => {
+        const q = place(img, row);
+        return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
+      };
+      const rnd = seeded(pa === pb ? 20261204 + 7 * rows.indexOf(row) : 20261201);   // each row its own hand; 03's as it was
+      const a = mark(box(pa, spec.from.box), rnd, spec.from), b = mark(box(pb, spec.to.box), rnd, spec.to);
+      const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
+      const c = spec.curve && box(pa, spec.curve), ctrl = c && [[c.x0, c.y0], [c.x1, c.y1]];   // (the handles, as a box's corners)
+      ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2, ctrl) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
+    }
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "sketch");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("width", row.offsetWidth);
     svg.setAttribute("height", row.offsetHeight);
-    const c = spec.curve && box(pa, spec.curve), ctrl = c && [[c.x0, c.y0], [c.x1, c.y1]];   // (the handles, as a box's corners)
-    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2, ctrl) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
     for (const cls of ["sketch-under", "sketch-line"]) {
       for (const d of ds) {
         const p = document.createElementNS(NS, "path");

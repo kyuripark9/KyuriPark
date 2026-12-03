@@ -205,7 +205,8 @@
             "src": "screen-final.jpg",
             "alt": "TypeLab's editor now at the same size, on the same page with the same line: warm paper colors, the pages with icons on the left, the panel Make strokes thicker on the right, and a yellow Export button"
           }
-        ]
+        ],
+        "sketch": { "between": "names" }
       }
     ]
   },

@@ -194,26 +194,17 @@
         "body": [
           "I went through eight tasks as a first-time user would, at three screen widths. Next, I'll test with three to five real users."
         ],
-        "image": {
-          "src": "test-report.jpg",
-          "alt": "TypeLab's usability test report, 2 October 2026: its table All problems by severity, the 13 problems it found, three High, six Medium and four Low, each with where it was found, a pencil tick beside the 12 fixed two days later; 9, Tour cards cover the controls they describe, has none"
-        },
-        "sketch": {
-          "ticks": [
-            [3.4, 20.41],
-            [3.4, 26.51],
-            [3.4, 32.61],
-            [3.4, 38.71],
-            [3.4, 44.81],
-            [3.4, 50.91],
-            [3.4, 57.01],
-            [3.4, 63.11],
-            [3.4, 75.31],
-            [3.4, 81.41],
-            [3.4, 87.51],
-            [3.4, 93.61]
-          ]
-        }
+        "images": [
+          {
+            "src": "screen-laptop.jpg",
+            "alt": "TypeLab's editor now in a 1024 by 700 window, a small laptop's, where the usability test found Export cut off: the page list folded behind a menu button, Save and the yellow Export in view at the top right, the font Vogue setting If you can design one thing, you can design everything, the panel Make strokes thicker beside it and the letters along the foot"
+          },
+          {
+            "src": "screen-phone.jpg",
+            "alt": "The same editor on a 390 by 844 phone, where the test found it couldn't be used: Save and Export at the top, the line set large above the panel Make strokes thicker, the letters at the foot"
+          }
+        ],
+        "fit": "height"
       }
     ]
   },

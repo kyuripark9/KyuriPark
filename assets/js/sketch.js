@@ -28,13 +28,7 @@
    comes on to the thing and its head touches it, as one points at a shape that has its own outline (a button, a
    contour, a circle) rather than ringing it again; on a "round" box the head touches the circle, on a box its edge,
    on a box of no size that very point. Words keep their rings. (A pencil line under the button was tried and read
-   as two marks for one thing.)
-
-   A row's "ticks" (2026-12-04, TypeLab's row 10, the user's ask: "10번 draft, final 보여주는 대신, 10번의 내용에
-   어울리는 비주얼로"): its picture is the usability test report's table of the 13 problems it found, and each of
-   the 12 fixed two days later gets a pencil tick in the margin beside it, as one ticks off a list; the one left
-   open has none. Each tick is [x, y] in percent of the row's large picture, where its foot sits; its size goes
-   with the picture's width, and each comes out a little different, as by hand. */
+   as two marks for one thing.) */
 (() => {
   const rows = [...document.querySelectorAll(".row[data-sketch]")];
   if (!rows.length) return;
@@ -170,45 +164,26 @@
     return [d, `M${f(w1[0])} ${f(w1[1])}L${f(e[0])} ${f(e[1])}L${f(w2[0])} ${f(w2[1])}`];
   }
 
-  // a pencil tick, its foot at (x, y), L tall: a short stroke down into the foot and a long one up and out, each
-  // tick a little tilted, sized and drawn otherwise than the last
-  function tick(x, y, L, rnd) {
-    const j = () => rnd() - 0.5, t = j() * 0.18, k = L * (1 + j() * 0.14), c = Math.cos(t), sn = Math.sin(t);
-    const pt = (dx, dy) => [x + (dx * c - dy * sn) * k, y + (dx * sn + dy * c) * k];
-    const a = pt(-0.38 + j() * 0.06, -0.4 + j() * 0.1), ca = pt(-0.16, -0.17), v = pt(0, 0);
-    const cb = pt(0.19 + j() * 0.04, -0.57), b = pt(0.52 + j() * 0.08, -1 + j() * 0.08);   // the long one bows a touch
-    return `M${f(a[0])} ${f(a[1])}Q${f(ca[0])} ${f(ca[1])} ${f(v[0])} ${f(v[1])}` +
-           `Q${f(cb[0])} ${f(cb[1])} ${f(b[0])} ${f(b[1])}`;
-  }
-
   function draw(row) {
     const spec = JSON.parse(row.dataset.sketch);
+    const pics = { image: row.querySelector(".row-media img"), aside: row.querySelector(".row-aside img") };
+    const pa = pics[spec.from.on], pb = pics[spec.to.on];
     row.querySelector(":scope > .sketch")?.remove();
-    let ds;
-    if (spec.ticks) {
-      const img = row.querySelector(".row-media img");
-      if (!img || !img.offsetWidth) return;
-      const q = place(img, row), rnd = seeded(20261205), L = Math.max(10, 0.026 * q.w);
-      ds = spec.ticks.map(([x, y]) => tick(q.x + q.w * x / 100, q.y + q.h * y / 100, L, rnd));
-    } else {
-      const pics = { image: row.querySelector(".row-media img"), aside: row.querySelector(".row-aside img") };
-      const pa = pics[spec.from.on], pb = pics[spec.to.on];
-      if (!pa || !pb || !pa.offsetWidth || !pb.offsetWidth) return;
-      const box = (img, p) => {
-        const q = place(img, row);
-        return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
-      };
-      const rnd = seeded(pa === pb ? 20261204 + 7 * rows.indexOf(row) : 20261201);   // each row its own hand; 03's as it was
-      const a = mark(box(pa, spec.from.box), rnd, spec.from), b = mark(box(pb, spec.to.box), rnd, spec.to);
-      const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
-      const c = spec.curve && box(pa, spec.curve), ctrl = c && [[c.x0, c.y0], [c.x1, c.y1]];   // (the handles, as a box's corners)
-      ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2, ctrl) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
-    }
+    if (!pa || !pb || !pa.offsetWidth || !pb.offsetWidth) return;
+    const box = (img, p) => {
+      const q = place(img, row);
+      return { x0: q.x + q.w * p[0] / 100, y0: q.y + q.h * p[1] / 100, x1: q.x + q.w * p[2] / 100, y1: q.y + q.h * p[3] / 100 };
+    };
+    const rnd = seeded(pa === pb ? 20261204 + 7 * rows.indexOf(row) : 20261201);   // each row its own hand; 03's as it was
+    const a = mark(box(pa, spec.from.box), rnd, spec.from), b = mark(box(pb, spec.to.box), rnd, spec.to);
+    const side = Math.abs(a.cx - b.cx) > Math.abs(a.cy - b.cy);
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "sketch");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("width", row.offsetWidth);
     svg.setAttribute("height", row.offsetHeight);
+    const c = spec.curve && box(pa, spec.curve), ctrl = c && [[c.x0, c.y0], [c.x1, c.y1]];   // (the handles, as a box's corners)
+    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2, ctrl) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
     for (const cls of ["sketch-under", "sketch-line"]) {
       for (const d of ds) {
         const p = document.createElementNS(NS, "path");

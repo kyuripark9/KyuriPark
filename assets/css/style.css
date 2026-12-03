@@ -4934,6 +4934,19 @@ section.project-section.is-row {
   background: linear-gradient(var(--color-rule), var(--color-rule)) 50% 0 / 1px 100% no-repeat;
 }
 
+/* each picture in a frame of its own shape, all at one height, a column as wide as its frame
+   (build.py's "frame" on a row's images gives --cols and each one's aspect-ratio and fit; since
+   2026-12-04, TypeLab's usability test: the iMac's loop wide, the phone's narrow and smaller), the
+   1px line between; a picture fit whole sits on black, as on the stage it was shot on */
+.row-media.is-pair .row-images.is-frames {
+  grid-template-columns: var(--cols);
+  background: var(--color-rule);
+}
+
+.row-images.is-frames :is(img, video) {
+  background: #000;
+}
+
 .row-media .caption {
   margin-top: var(--space-1);
   padding-inline: var(--gutter);

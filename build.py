@@ -1814,6 +1814,26 @@ class Builder:
                 return self.img(media_path(need(i, "src", where), folder), i.get("alt"),
                                 "wide", p["title"], "lazy", sizes=sizes)
             imgs = "".join(one(i) for i in images)
+            box, style = "row-images", ""
+            if any(i.get("frame") for i in images):
+                # each shown in a frame of its own shape, [w, h], all at one height, so a column is as
+                # wide as its frame asks; "fit" "cover" (cut to the frame, round "focus") or
+                # "contain" (whole, smaller, on black: they are the black stage's loops). Since
+                # 2026-12-04, TypeLab's usability test, the user's ask: the iMac wider than the
+                # phone, the phone smaller ("모니터가 모바일보다 크니, 왼쪽 이미지를 더 넓게,
+                # 오른쪽이미지를 더 작게")
+                parts, ratios = [], []
+                for i, html in zip(images, re.findall(r"<(?:video|img) .*?>(?:</video>)?", imgs)):
+                    fw, fh = need(i, "frame", where)
+                    if i.get("fit", "cover") not in ("cover", "contain"):
+                        raise BuildError(f'{where}: an image\'s "fit" is "cover" or "contain".')
+                    ratios.append(fw / fh)
+                    css = (f"aspect-ratio: {fw} / {fh}; object-fit: {i.get('fit', 'cover')}; "
+                           f"object-position: {i.get('focus', '50% 50%')}")
+                    parts.append(re.sub(r"^<(video|img) ", lambda m: f'<{m[1]} style="{css}" ', html))
+                imgs = "".join(parts)
+                box += " is-frames"
+                style = f' style="--cols: {" ".join(f"{r:.4f}fr" for r in ratios)}"'
             if any(i.get("label") for i in images):
                 # each image under a short name of its own, as a before and after: "Early draft",
                 # "Final" (since 2026-12-01, TypeLab's usability test, the user's ask to read at once)
@@ -1827,7 +1847,7 @@ class Builder:
                 cls += " is-print"
             cap = (f'<figcaption class="caption">{inline(b["caption"])}</figcaption>'
                    if b.get("caption") else "")
-            out.append(f'<figure class="{cls}"><div class="row-images">{imgs}</div>{cap}</figure>')
+            out.append(f'<figure class="{cls}"><div class="{box}"{style}>{imgs}</div>{cap}</figure>')
         elif b.get("chart"):
             out.append(self.row_chart(b["chart"], where))
         sketch = b.get("sketch")

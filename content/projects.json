@@ -198,11 +198,15 @@
           {
             "src": "stage.mp4",
             "poster": "stage.jpg",
+            "frame": [6, 5],
+            "focus": "50% 53%",
             "alt": "TypeLab on a desktop screen, as on its Work tile: DM Serif Display's h on its construction grid, the pointer dragging its x-height line down and back up, the h's shoulder and every lowercase letter growing and shrinking with it"
           },
           {
             "src": "stage-phone.mp4",
             "poster": "stage-phone.jpg",
+            "frame": [61, 120],
+            "fit": "contain",
             "alt": "The same on a phone, in TypeLab's phone layout: a finger dragging the h's x-height line down and back up, Lowercase height from 98 to 22, Save and Export in view at the top"
           }
         ]

@@ -11,7 +11,6 @@
   { "id": "028", "src": "028.jpg", "scale": "object", "caption": "Hanbok, made with Midjourney", "date": "2026", "alt": "A figure in a pale blue hanbok with pink ruffles and long-stemmed roses, a tall black gat with a pink ruffled brim over the eyes, standing on a green lawn under a blue sky; made with Midjourney" },
   { "id": "003", "lead": true, "src": "003.webp", "cell": "003-cell.jpg", "scale": "space", "caption": "", "date": "", "alt": "A wooden model of a small open pavilion, with a figure for scale" },
   { "id": "018", "src": "018.jpg", "scale": "space", "caption": "", "date": "", "alt": "A sunlit field and a white car far off, seen from the shade of dark trees" },
-  { "id": "005", "src": "005.jpg", "motion": "005.mp4", "cell": "005-cell.jpg", "cellMotion": "005-cell.mp4", "scale": "screen", "caption": "", "date": "", "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching" },
   { "id": "029", "src": "029.jpg", "focus": "22% 50%", "scale": "object", "caption": "Robot meerkat, made with Midjourney", "date": "2026", "alt": "A close view of a robot meerkat sitting upright in profile, its head cut off by the top of the frame, a near-black silhouette against a light gray sky, the gears and links inside its body glowing coral, their light bleeding into the black, its tail running out of the frame on the right; made with Midjourney" },
   { "id": "007", "src": "007.webp", "focus": "30% 50%", "scale": "page", "caption": "", "date": "", "alt": "A blue ink drawing of a coast, held up against the sea" }
 ]

@@ -1225,6 +1225,18 @@ def validate(site, items):
                     raise BuildError(f'{where}: "gallery" should list its works, like '
                                      '[{"src": "poster.webp", "caption": "A poster", '
                                      '"alt": "..."}].')
+                for k, g in enumerate(gallery, 1):  # a work's loop, as on Archive (grid_cell)
+                    at = f'{where}, "gallery" work {k} ("{g["src"]}")'
+                    for key in ("motion", "cellMotion"):
+                        if key in g and not (isinstance(g[key], str)
+                                             and g[key].lower().endswith(COVER_VIDEO_EXTS)):
+                            raise BuildError(f'{at}: "{key}" should be a video\'s file name in '
+                                             f'quotes, like "editorial-dots.mp4".')
+                    if "cell" in g and not (isinstance(g["cell"], str) and g["cell"] != g["src"]):
+                        raise BuildError(f'{at}: "cell" should be the file name of a detail of '
+                                         f'the work, in quotes, like "editorial-dots-cell.jpg".')
+                    if "cellMotion" in g and not (g.get("cell") and g.get("motion")):
+                        raise BuildError(f'{at}: "cellMotion" goes with a "cell" and a "motion".')
                 continue
             images = need(p, "images", where)
             if not isinstance(images, list) or not images:
@@ -3920,8 +3932,22 @@ class Builder:
         spans two columns, as on Archive) and opening the lightbox, where it shows whole with its
         "caption" and the item's 'Type · Year'. Under the grid the item's bar, as its tile has on
         Work: its number, its title (the page's heading) and 'Type · Year'; then Previous /
-        Next, as on a project's page. No other words: the works speak for it."""
+        Next, as on a project's page. No other words: the works speak for it. A work's "motion",
+        "cell" and "cellMotion" (since 2026-12-04, the user's ask: Archive 005's loop moved here)
+        are as an Archive image's (grid_cell): its loop plays in its cell while on screen, the
+        still alone with reduced motion; "cell", a detail of the work in the cell's shape, and
+        "cellMotion", the same detail of its loop, show in the cell, and the lightbox opens the
+        whole loop."""
         gallery = p["gallery"]
+        def detail(g, key):
+            """The file a work's "cell" or "cellMotion" names, if it's there."""
+            if not g.get(key):
+                return None
+            d_rel = media_path(g[key], PIECE_FOLDER)
+            if exists(d_rel):
+                return d_rel
+            self.missing_media.add(d_rel)
+            return None
         rels = [media_path(g["src"], PIECE_FOLDER) for g in gallery]
         boxes = [(exists(rel) and media_size(rel)) or PLACEHOLDER_SIZES["piece"] for rel in rels]
         (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = (
@@ -3931,12 +3957,18 @@ class Builder:
         cells = []
         for n, (g, rel) in enumerate(zip(gallery, rels)):
             alt, caption = g.get("alt"), inline(g.get("caption") or title)
+            c_rel = detail(g, "cell") if exists(rel) else None
+            shown = c_rel or rel
             sizes = cell_sizes((p_wide[n], d_wide[n]), COLLECTION_GRID_COLS,
-                               exists(rel) and media_size(rel), (p_cell[n], d_cell[n]),
+                               exists(shown) and media_size(shown), (p_cell[n], d_cell[n]),
                                g.get("fit"))
-            thumb = self.tile_image(rel, "piece", title,
+            thumb = self.tile_image(shown, "piece", title,
                                     "eager" if n < COLLECTION_GRID_COLS[-1] else "lazy",
                                     alt=alt, sizes=sizes)
+            if thumb and c_rel:
+                w, h = media_size(rel)
+                thumb = thumb.replace("<img ", f'<img data-full="{url_for(rel)}" '
+                                               f'data-full-width="{w}" data-full-height="{h}" ', 1)
             large = ""
             if thumb:
                 href = url_for(rel)
@@ -3944,6 +3976,19 @@ class Builder:
                 href = url_for(placeholder_rel(rel))
                 large = (f'          <template>{self.img(rel, alt, "piece", title, "eager")}'
                          f'</template>\n')
+            if thumb and g.get("motion"):
+                m_rel = media_path(g["motion"], PIECE_FOLDER)
+                if exists(m_rel):
+                    w, h = media_size(rel)
+                    cm_rel = detail(g, "cellMotion") if c_rel else None
+                    thumb += (f'<video class="tile-motion" src="{url_for(cm_rel or m_rel)}" muted '
+                              'loop playsinline preload="metadata" aria-hidden="true" '
+                              'tabindex="-1"></video>')
+                    large = (f'          <template><video src="{url_for(m_rel)}" width="{w}" '
+                             f'height="{h}" muted loop playsinline aria-label="{esc(alt or "")}">'
+                             f'</video></template>\n')
+                else:
+                    self.missing_media.add(m_rel)
             classes = [name for name, on in (
                 ("is-wide-phone", p_wide[n]), ("is-wide-desktop", d_wide[n]),
                 ("row-end-phone", p_ends[n]), ("row-end-desktop", d_ends[n])) if on]

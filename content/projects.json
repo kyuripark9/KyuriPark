@@ -486,6 +486,13 @@
         "wide": true,
         "caption": "Two posters, museum of scale",
         "alt": "Two posters hung on a concrete wall: stacked black shapes with a blue dot, and white looping lines on black"
+      },
+      {
+        "src": "editorial-dots.jpg",
+        "motion": "editorial-dots.mp4",
+        "cell": "editorial-dots-cell.jpg",
+        "cellMotion": "editorial-dots-cell.mp4",
+        "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching"
       }
     ],
     "detail": [

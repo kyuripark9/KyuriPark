@@ -30,10 +30,11 @@
    on a box of no size that very point. Words keep their rings. (A pencil line under the button was tried and read
    as two marks for one thing.)
 
-   A row of two images, each under its name, takes "between": "names" instead of "from" and "to" (2026-12-04, row 10,
-   the user's ask: "10 번에도 before -> after 인 걸 알아볼 수 있게 화살표 추가"): one arrow along the names' line,
-   from just past the first name to just before the second, Early draft ⟶ Final, bowed up a touch, over no picture
-   (the two meet at a 1px line, with no room between them, at every width). */
+   A row's "ticks" (2026-12-04, TypeLab's row 10, the user's ask: "10번 draft, final 보여주는 대신, 10번의 내용에
+   어울리는 비주얼로"): its picture is the usability test report's table of the 13 problems it found, and each of
+   the 12 fixed two days later gets a pencil tick in the margin beside it, as one ticks off a list; the one left
+   open has none. Each tick is [x, y] in percent of the row's large picture, where its foot sits; its size goes
+   with the picture's width, and each comes out a little different, as by hand. */
 (() => {
   const rows = [...document.querySelectorAll(".row[data-sketch]")];
   if (!rows.length) return;
@@ -169,34 +170,26 @@
     return [d, `M${f(w1[0])} ${f(w1[1])}L${f(e[0])} ${f(e[1])}L${f(w2[0])} ${f(w2[1])}`];
   }
 
-  // an arrow along the line of the two images' names, from just past the first to just before the second, bowed up
-  // a touch (a before and after: Early draft, then Final); null until both names are laid out
-  function names(row) {
-    const spans = [...row.querySelectorAll(".row-image .row-image-label")];
-    if (spans.length < 2) return null;
-    // the words' own extent, in the row's layout (their boxes run the column's width)
-    const words = (el) => {
-      const q = place(el, row), cs = getComputedStyle(el), range = document.createRange();
-      range.selectNodeContents(el);
-      const r = range.getBoundingClientRect(), x = q.x + parseFloat(cs.paddingLeft), y = q.y + parseFloat(cs.paddingTop);
-      return { x0: x, x1: x + r.width, cy: y + r.height / 2 };
-    };
-    const a = words(spans[0]), b = words(spans[1]);
-    if (!(b.x0 > a.x1)) return null;
-    const gap = Math.min(14, (b.x0 - a.x1) / 6);
-    const s = [a.x1 + gap, a.cy + 1], e = [b.x0 - gap, b.cy];
-    const ex = e[0] - s[0], ey = e[1] - s[1], bow = Math.min(7, 0.05 * Math.hypot(ex, ey));
-    const c1 = [s[0] + ex * 0.3, s[1] + ey * 0.3 - bow], c2 = [s[0] + ex * 0.75, s[1] + ey * 0.75 - bow * 0.9];
-    return [`M${f(s[0])} ${f(s[1])}C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`, head(e, c2)];
+  // a pencil tick, its foot at (x, y), L tall: a short stroke down into the foot and a long one up and out, each
+  // tick a little tilted, sized and drawn otherwise than the last
+  function tick(x, y, L, rnd) {
+    const j = () => rnd() - 0.5, t = j() * 0.18, k = L * (1 + j() * 0.14), c = Math.cos(t), sn = Math.sin(t);
+    const pt = (dx, dy) => [x + (dx * c - dy * sn) * k, y + (dx * sn + dy * c) * k];
+    const a = pt(-0.38 + j() * 0.06, -0.4 + j() * 0.1), ca = pt(-0.16, -0.17), v = pt(0, 0);
+    const cb = pt(0.19 + j() * 0.04, -0.57), b = pt(0.52 + j() * 0.08, -1 + j() * 0.08);   // the long one bows a touch
+    return `M${f(a[0])} ${f(a[1])}Q${f(ca[0])} ${f(ca[1])} ${f(v[0])} ${f(v[1])}` +
+           `Q${f(cb[0])} ${f(cb[1])} ${f(b[0])} ${f(b[1])}`;
   }
 
   function draw(row) {
     const spec = JSON.parse(row.dataset.sketch);
     row.querySelector(":scope > .sketch")?.remove();
     let ds;
-    if (spec.between === "names") {
-      ds = names(row);
-      if (!ds) return;
+    if (spec.ticks) {
+      const img = row.querySelector(".row-media img");
+      if (!img || !img.offsetWidth) return;
+      const q = place(img, row), rnd = seeded(20261205), L = Math.max(10, 0.026 * q.w);
+      ds = spec.ticks.map(([x, y]) => tick(q.x + q.w * x / 100, q.y + q.h * y / 100, L, rnd));
     } else {
       const pics = { image: row.querySelector(".row-media img"), aside: row.querySelector(".row-aside img") };
       const pa = pics[spec.from.on], pb = pics[spec.to.on];

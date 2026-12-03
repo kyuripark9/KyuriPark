@@ -1830,18 +1830,20 @@ class Builder:
             # "to", each {"on": "image" or "aside", "box": [x0, y0, x1, y1] in percent of that picture}; both
             # may be on the one picture (since 2026-12-04, TypeLab's other screens: the control, then what it
             # changes), with the row's "bend" and an end's "round" (sketch.js says how)
-            # (or "between": "names", since 2026-12-04, on a row of two images each under its name: an arrow
-            # from the first name to the second, a before and after)
-            if sketch.get("between") == "names":
-                if len(images) != 2 or not all(i.get("label") for i in images):
-                    raise BuildError(f'{where}: a "sketch" with "between": "names" needs two "images", '
-                                     'each with its "label".')
+            # (or "ticks", since 2026-12-04, TypeLab's usability test: [[x, y], ...] in percent of the row's
+            # one image, a pencil tick with its foot at each, as one ticks off a list)
+            if "ticks" in sketch:
+                t = sketch["ticks"]
+                if (len(images) != 1 or not isinstance(t, list) or not t
+                        or not all(isinstance(p, list) and len(p) == 2 for p in t)):
+                    raise BuildError(f'{where}: a "sketch" with "ticks" needs one "image" and '
+                                     '"ticks": [[x, y], ...].')
             else:
                 for end in ("from", "to"):
                     e = sketch.get(end) or {}
                     if e.get("on") not in ("image", "aside") or len(e.get("box") or []) != 4:
                         raise BuildError(f'{where}: a "sketch" needs "{end}": {{"on": "image" or "aside", '
-                                         '"box": [x0, y0, x1, y1]}, or "between": "names".')
+                                         '"box": [x0, y0, x1, y1]}, or "ticks".')
             js = file_version("assets/js/sketch.js")
             out.append(f'<script src="/assets/js/sketch.js?v={js}" defer></script>')
             return (f"<div class=\"row\" data-sketch='{esc(json.dumps(sketch))}'>"

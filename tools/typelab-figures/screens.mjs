@@ -13,7 +13,7 @@
      screen-library  My designs with twelve saved fonts
      screen-export   Vogue's Export window, five styles picked, the pointer, a pointing hand, on Download 5 fonts
 
-   (Row 03 shows the demo video's cover, demo-cover.jpg; row 10's Early draft and Final are compare.mjs's. A Didone
+   (Row 03 shows the demo video's cover, demo-cover.jpg; row 10's report table is report.py's. A Didone
    on Make strokes thicker, screen-reshape, was row 03's until 2026-12-01.)
 
    The designs come from the LinkedIn kit's list (ad/linkedin/source/designs.mts: four of the user's own fonts from

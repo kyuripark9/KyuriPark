@@ -194,19 +194,26 @@
         "body": [
           "I went through eight tasks as a first-time user would, at three screen widths. Next, I'll test with three to five real users."
         ],
-        "images": [
-          {
-            "label": "Early draft",
-            "src": "screen-draft.jpg",
-            "alt": "TypeLab's editor on the day of the usability test, 2 October 2026, at 1440 by 900 pixels: gray and white, a list of pages on the left, the line If you can design one thing, you can design everything, and the Weight panel on the right"
-          },
-          {
-            "label": "Final",
-            "src": "screen-final.jpg",
-            "alt": "TypeLab's editor now at the same size, on the same page with the same line: warm paper colors, the pages with icons on the left, the panel Make strokes thicker on the right, and a yellow Export button"
-          }
-        ],
-        "sketch": { "between": "names" }
+        "image": {
+          "src": "test-report.jpg",
+          "alt": "TypeLab's usability test report, 2 October 2026: its table All problems by severity, the 13 problems it found, three High, six Medium and four Low, each with where it was found, a pencil tick beside the 12 fixed two days later; 9, Tour cards cover the controls they describe, has none"
+        },
+        "sketch": {
+          "ticks": [
+            [3.4, 20.41],
+            [3.4, 26.51],
+            [3.4, 32.61],
+            [3.4, 38.71],
+            [3.4, 44.81],
+            [3.4, 50.91],
+            [3.4, 57.01],
+            [3.4, 63.11],
+            [3.4, 75.31],
+            [3.4, 81.41],
+            [3.4, 87.51],
+            [3.4, 93.61]
+          ]
+        }
       }
     ]
   },

@@ -4,8 +4,9 @@
 
      screen-style    the Style page, Start with a style
      screen-points   Ink Trap Display's Q (the user's own design) with its construction grid, the pointer resting on
-                     the middle of the circle at its lower left: the circle lit, its middle crossed, the points on it
-                     marked, TypeLab's tip (Drag to move this circle and the curve on it), the move cursor
+                     the line of the circle at its lower left, up and a little left of its middle (where only that
+                     line runs, in the Q's stem): the circle lit, its middle crossed, the points on it marked, TypeLab's tip
+                     (Drag to resize this circle and the curve on it), the resize cursor
      screen-pen      the same Q in Points mode with Only Q on, its 45 points (the grid off), the tail's 14 picked
                      (red) by a box dragged round them with Direct selection, the arrow pointer on one of them
      screen-effects  Poster (Wood Type) with the Halftone fill, the sample text at 80 px
@@ -30,7 +31,7 @@
      CDP_PORT=9388 sh tools/browser/chrome.sh
      CDP_PORT=9388 APP=http://127.0.0.1:5287 DESIGNS=$S/designs.json \
        .tools/node/bin/node "<portfolio>/tools/typelab-figures/screens.mjs" $S/raw
-     swift "<portfolio>/tools/typelab-figures/cursor.swift" $S/cursors                 # arrow.png, move.png
+     swift "<portfolio>/tools/typelab-figures/cursor.swift" $S/cursors                 # arrow, move, nwse .png
      for n in points pen; do python3 "<portfolio>/tools/typelab-figures/cursor.py" $S/raw/$n.png $S/cursors; done
      for f in $S/raw/*.png; do sips -s format jpeg -s formatOptions 86 $f \
        --out "<portfolio>/assets/images/typelab/screen-$(basename $f .png).jpg"; done
@@ -94,10 +95,14 @@ await sleep(500); await p.click(q.x, q.y); await sleep(2000);
 // the grid's switch is remembered by the browser: switch it on only if it's off
 const on = await p.ev(`[...document.querySelectorAll('label')].find(e=>e.textContent.trim()==='Construction grid').querySelector('input').checked`);
 if (!on) { await p.clickText('Construction grid', 'label'); await sleep(1200); }
-// the pointer on the middle of the circle at the Q's lower left (the one that rounds its corner)
-const mids = await p.ev(`[...document.querySelectorAll('.i-hit.mid')].map(e=>{const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}})`);
-const mid = mids.sort((a, b) => Math.hypot(a.x - 476, a.y - 507) - Math.hypot(b.x - 476, b.y - 507))[0];
-await shot(p, 'points', mid);
+// the pointer on the line of the circle at the Q's lower left (the one that rounds its corner), up and a little left
+// of its middle (at 120°, clear of the pink line across it at 135°, which a pointer there takes instead), where a drag
+// resizes it (not on the middle, which moves it: the user's ask, 2026-12-04, "원 중앙이 아니라
+// 원 선 위에 드래그 할 수 있는 표시로"); the circles' lines and middles come in the same order
+const rounds = await p.ev(`(()=>{const mids=[...document.querySelectorAll('.i-hit.mid')], rims=[...document.querySelectorAll('.i-hit.rim')];
+  return mids.map((e,i)=>{const m=e.getBoundingClientRect(), r=rims[i].getBoundingClientRect(); return {x:m.x+m.width/2, y:m.y+m.height/2, rx:r.width/2, ry:r.height/2}})})()`);
+const o = rounds.sort((a, b) => Math.hypot(a.x - 476, a.y - 507) - Math.hypot(b.x - 476, b.y - 507))[0];
+await shot(p, 'points', { x: o.x - o.rx * 0.5, y: o.y - o.ry * Math.sqrt(3) / 2 });
 
 // the same Q in Points with Only Q, the grid off so its points read, the tail's points picked
 p = await tab(`${APP}/d/${ids['Ink Trap Display']}?cat=size`);

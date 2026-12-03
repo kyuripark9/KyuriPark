@@ -61,8 +61,8 @@
         },
         "sketch": {
           "from": { "on": "image", "box": [20.33, 50.67, 30.5, 52.53] },
-          "to": { "on": "image", "box": [64.67, 95.07, 70.83, 96.93] },
-          "bend": 0.42
+          "to": { "on": "image", "box": [63.63, 96, 63.63, 96], "mark": "point" },
+          "curve": [42.19, 62.5, 42.97, 97.5]
         }
       },
       {
@@ -96,7 +96,7 @@
         ],
         "image": {
           "src": "screen-points.jpg",
-          "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, the pointer, a move cursor, on the circle that rounds its lower left corner: the circle drawn bolder, its middle crossed, the points on it marked, and TypeLab's tip Drag to move this circle and the curve on it, in S too, which share it"
+          "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, the pointer, a resize cursor, on the line of the circle that rounds its lower left corner: the circle drawn bolder, the points on it marked, and TypeLab's tip Drag to resize this circle and the curve on it, in S too, which share it, In smaller, Out larger"
         },
         "sketch": {
           "from": { "on": "image", "box": [17.08, 85.33, 36.25, 86.93] },

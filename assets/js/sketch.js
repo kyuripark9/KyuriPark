@@ -15,7 +15,12 @@
    Since 2026-12-04 both ends may sit on the one picture (TypeLab's other rows: the control rung, an arrow, the
    letters or button it changes; the user's ask: "Typelab 03에 화살표나 줄 등으로 표시한 것처럼, 다른 섹션들에도
    설명하는 주요 기능들을 표시/강조/가이드 등을 추가해줘"): then the arrow runs straight from ring to ring, bowed to
-   one side by the row's "bend" (a share of its length, to the left of its way; less than 0, to the right). An end's
+   one side by the row's "bend" (a share of its length, to the left of its way; less than 0, to the right), or, where
+   one bow would cross the picture's words, along the row's "curve": its two Bézier handles, [x1, y1, x2, y2] in
+   percent of the picture, the arrow leaving its first ring towards the one and coming in to its end from the other
+   (02, the user's ask, 2026-12-04: "이 화살표 모양을 자연스럽게 수정", of a bow that rose over the cards and came
+   down across their words: now it runs down past the Industrial card's words and under the Superellipse card into
+   Customize, from its left). An end's
    "round": true rings a round thing (a grid's circle, a square tile) with a circle, close round it.
 
    An end's "mark": "point" (2026-12-04, the user's ask, of the rings round Download 5 fonts, the Q's tail and the
@@ -105,19 +110,28 @@
   }
 
   // a curved arrow between two rings on the one picture: from where the line between their middles leaves the
-  // first ring to where it meets the second, a little off each, bowed to its left by bend
-  function along(a, b, bend) {
-    const dx = b.cx - a.cx, dy = b.cy - a.cy, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
-    const out = (q, sx, sy, gap) => {
+  // first ring to where it meets the second, a little off each, bowed to its left by bend; or, given its two
+  // handles (ctrl, the row's "curve"), leaving the first ring towards the one and coming in to the second from the
+  // other, for a way round what lies between
+  function along(a, b, bend, ctrl) {
+    const out = (q, toward, gap) => {
+      const dx = toward[0] - q.cx, dy = toward[1] - q.cy, l = Math.hypot(dx, dy) || 1, sx = dx / l, sy = dy / l;
       const tx = sx ? Math.abs(((sx > 0 ? q.x1 : q.x0) - q.cx) / sx) : Infinity;
       const ty = sy ? Math.abs(((sy > 0 ? q.y1 : q.y0) - q.cy) / sy) : Infinity;
       const t = (q.r || Math.min(tx, ty)) + gap;
       return [q.cx + sx * t, q.cy + sy * t];
     };
-    const s = out(a, ux, uy, a.point ? 3 : 5), e = out(b, -ux, -uy, b.point ? 3 : 8);   // a head touching, or off a mark
-    const ex = e[0] - s[0], ey = e[1] - s[1], bow = bend * Math.hypot(ex, ey), nx = ey / Math.hypot(ex, ey), ny = -ex / Math.hypot(ex, ey);
-    const c1 = [s[0] + ex * 0.28 + nx * bow, s[1] + ey * 0.28 + ny * bow];
-    const c2 = [s[0] + ex * 0.78 + nx * bow * 0.8, s[1] + ey * 0.78 + ny * bow * 0.8];
+    const ga = a.point ? 3 : 5, gb = b.point ? 3 : 8;   // a head touching, or off a mark
+    let s, e, c1, c2;
+    if (ctrl) {
+      [c1, c2] = ctrl;
+      s = out(a, c1, ga); e = out(b, c2, gb);
+    } else {
+      s = out(a, [b.cx, b.cy], ga); e = out(b, [a.cx, a.cy], gb);
+      const ex = e[0] - s[0], ey = e[1] - s[1], bow = bend * Math.hypot(ex, ey), nx = ey / Math.hypot(ex, ey), ny = -ex / Math.hypot(ex, ey);
+      c1 = [s[0] + ex * 0.28 + nx * bow, s[1] + ey * 0.28 + ny * bow];
+      c2 = [s[0] + ex * 0.78 + nx * bow * 0.8, s[1] + ey * 0.78 + ny * bow * 0.8];
+    }
     return [`M${f(s[0])} ${f(s[1])}C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`, head(e, c2)];
   }
 
@@ -168,7 +182,8 @@
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("width", row.offsetWidth);
     svg.setAttribute("height", row.offsetHeight);
-    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
+    const c = spec.curve && box(pa, spec.curve), ctrl = c && [[c.x0, c.y0], [c.x1, c.y1]];   // (the handles, as a box's corners)
+    const ds = [a.d, b.d, ...(pa === pb ? along(a, b, spec.bend ?? 0.2, ctrl) : arrow(a, b, side, place(pa, row)))].filter(Boolean);
     for (const cls of ["sketch-under", "sketch-line"]) {
       for (const d of ds) {
         const p = document.createElementNS(NS, "path");

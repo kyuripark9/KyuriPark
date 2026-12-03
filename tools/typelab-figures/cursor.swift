@@ -1,7 +1,7 @@
 /* macOS's own cursors, for cursor.py to lay on TypeLab's screens where the pointer rests (2026-12-04): the arrow
-   (NSCursor.arrow, its soft shadow in the picture) and the move cursor Chrome shows for CSS `cursor: move` (the four
-   arrows of HIServices' cursors/move), as PNGs at twice the pixels, the screens' own. Writes arrow.png and move.png
-   to the folder given:
+   (NSCursor.arrow, its soft shadow in the picture), and the ones Chrome shows for CSS `cursor: move` and `nwse-resize`
+   (HIServices' cursors/move, its four arrows, and cursors/resizenorthwestsoutheast), as PNGs at twice the pixels, the
+   screens' own. Writes arrow.png, move.png and nwse.png to the folder given:
 
      swift tools/typelab-figures/cursor.swift <folder> */
 import AppKit
@@ -24,4 +24,5 @@ try! FileManager.default.createDirectory(atPath: out, withIntermediateDirectorie
 save(NSCursor.arrow.image, out + "/arrow.png")
 let cursors = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors"
 save(NSImage(contentsOfFile: cursors + "/move/cursor.pdf")!, out + "/move.png")
-print(out + "/arrow.png", out + "/move.png")
+save(NSImage(contentsOfFile: cursors + "/resizenorthwestsoutheast/cursor.pdf")!, out + "/nwse.png")
+print(out + "/arrow.png", out + "/move.png", out + "/nwse.png")

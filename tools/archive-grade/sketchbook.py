@@ -73,6 +73,14 @@ gentler than 035's: a small sensor (.8), a little haze, a faint glow from the br
 sensor's noise, its JPEG; the sea a little darker behind the sheet (sea_exp .8). Of three
 strengths (bloom .5, .8, 1.2; the falloff .45, .55, .65) the middle one was taken; a first try
 with digicam's own glow and lights lit the whole sheet like a lightbox and paled the pencil.
+Then (the user's ask, the same afternoon: "이 이미지의 필터를 조금 줄여줘. 그리고 다른 이미지들과
+톤이 달라"; it was the one pale, milky, blue-gray cell, nothing in it darker than a mid gray, beside
+034's and 032's blacks) the filter lighter and the tone as the Archive's: the bloom .8 -> .25, the
+glow .3 -> .08, the haze (diffuse .05 -> .015, the sea's haze .10 -> 0), the sensor's softness
+(res .8 -> .92, soft .3 -> .12); the sea darker and grayer (sea_exp .8 -> .38, sea_sat .85 -> .5),
+a firmer curve (.05 -> .18), deeper blacks (black .02 -> .06), the falloff a little deeper (.55 ->
+.65), the exposure .95. Of three tries (the sea at .65, .45, .38 with the rest in step) the darkest
+was taken, seen in its row between 034 and 032.
 
     python3 tools/archive-grade/sketchbook.py OUT [--name=value ...] [--seed=N]
     python3 tools/archive-grade/sketchbook.py --bake PHOTO X0 Y0 HEIGHT   # the sea's piece of PHOTO
@@ -125,7 +133,7 @@ DEFAULTS = dict(
     light=1.0, amb=0.55, warm=0.025,
     fall=0.24,                                     # the light falling off away from the bright sky
     # the sea behind
-    bokeh=7.0, sea_sat=0.85, haze=0.10, sea_exp=0.8,
+    bokeh=7.0, sea_sat=0.5, haze=0.0, sea_exp=0.38,
     # the sheet held up: tilted (its left side and foot nearer), curving back a little toward its
     # sides (curl) and more at its top right corner (twist), its edges waving a little
     tilt_x=0.025, tilt_y=0.03, curl=0.02, twist=0.025, curl_shade=0.10, wave=4.0,
@@ -139,9 +147,9 @@ DEFAULTS = dict(
     # its color, its blacks; then an old digital camera's: its small sensor (res), a little haze
     # (diffuse, veil), a faint glow from the brightest (glow, from glow_from), the noise of a
     # small sensor, its JPEG
-    curve=0.05, soft=0.3, bloom=0.8, bloom_from=0.6,
-    fall_start=0.6, fall_end=1.3, fall_depth=0.55, exposure=0.92, sat=0.95, black=0.02,
-    res=0.8, diffuse=0.05, veil=0.001, lights=0.0, lights_from=0.6, glow=0.3, glow_from=0.8,
+    curve=0.18, soft=0.12, bloom=0.25, bloom_from=0.6,
+    fall_start=0.6, fall_end=1.3, fall_depth=0.65, exposure=0.95, sat=0.95, black=0.06,
+    res=0.92, diffuse=0.015, veil=0.001, lights=0.0, lights_from=0.6, glow=0.08, glow_from=0.8,
     noise=0.012, chroma=0.5, jpeg=88,
 )
 

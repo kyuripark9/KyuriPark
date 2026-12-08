@@ -27,11 +27,17 @@ they were that day (each re-cut if its file is made again):
                                                                      #   board, its right end off the edge
     python3 tools/archive-grade/crop.py $A/002.jpg  $A/002-cell.jpg   82  99 1636 2272     # the poster, whole, a rim of table
     # 005, the row of shapes, its ends off the edges: 118 194 800 1111, cut by motion.py --box
-    python3 tools/archive-grade/crop.py $A/003.webp $A/003-cell.jpg  401 129 1303 1810     # the pavilion and its figure
+    python3 tools/archive-grade/crop.py $A/003.webp $A/003-cell.jpg  238  30 1423 1976     # the pavilion and its figure
     python3 tools/archive-grade/crop.py $A/004.webp $A/004-cell.jpg  343 200  962 1336     # both models, the hedge cut
     for f in 011 002 003 004; do
         sips -s format jpeg -s formatOptions 82 -Z 800 $A/$f-cell.jpg --out $A/$f-cell-small.jpg
     done
+
+003 was first 401 129 1303 1810, which cut the pavilion's left side, its roof's end and the
+posts under it; then, 2026-12-04 ("이 이미지 왼쪽이 덜잘리게", the user, with the cell): the
+pavilion whole on the left, its roof's tip (x 298) 60 px in from the cell's side as the figure's
+right (x 1601) is from the other, the things 9% smaller; the board under them still runs off both
+sides and its front corner off the foot.
 
 011 was first the board's left (19 0 1332 1850, zoom 1.43); then "크롭 줄여줘" (the user, with
 that cell): the whole board, its sides at the cell's (86 -190 1748 2428, zoom 1.09 over the

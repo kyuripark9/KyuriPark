@@ -41,15 +41,17 @@ of the header's links:
   with the first column's (the résumé here since late 2026-11-13, the user's ask; under
   ABOUT for a few hours before. No copyright since then either; `"copyright"` set again puts
   it under them, in gray);
-- at the right, the logo, large: `assets/logo/logo.svg`, the cut with more rays, inline as the
-  header's (`footer_logo` in `build.py`; left out, with a build note, if the
-  file is missing). 144px tall from 768px, 192px from 1200px (`--footer-logo-h`); it sets the
+- at the right, the logo, large: the magpie, `assets/logo/magpie.svg` (since 2026-12-11,
+  `LOGO_MARK`; see Header; for an afternoon before, Kr, without the header's r's); until then
+  `assets/logo/logo.svg`, the suns' cut with more rays; inline as the header's (`footer_logo` in `build.py`; left out,
+  with a build note, if the file is missing). 144px tall from 768px, 192px from 1200px (`--footer-logo-h`); it sets the
   footer's height, with the header's 8px over and under it, and the two columns sit in its
   middle. On phones it's 80px tall in a row of its own under the links, at the right (its
   suns side by side, it's too wide to sit beside them), with 16px over the links and under
   the logo, 24px between.
-  From 768px its two suns are called out as on a project page's stamp until 2026-11-26 (since 2026-11-22, the
-  user's ask; `FOOTER_KEY` and `logo_key` in `build.py`): a leader from each sun's middle to
+  While the suns were the logo, from 768px they were called out as on a project page's stamp
+  until 2026-11-26 (since 2026-11-22, the
+  user's ask; `FOOTER_KEY` and `logo_key` in `build.py`; Kr has no key): a leader from each sun's middle to
   DIGITAL over the left one and EVERYDAY LIFE over the right one, and from where their rays
   cross, straight down, WHERE THEY MEET, the words 12px in the label's face. The logo keeps its
   size and makes room over and under it for them (80 and 74 of its 208 units), so the footer
@@ -101,7 +103,13 @@ assets/icons/           the browser tab and home-screen icons: favicon.svg, favi
 assets/fonts/           Inter (with Inter Display), Martian Mono, and Kalnia (the
                         accent face: Work's sentence's key words, About's first words), with
                         their licenses
-assets/logo/            the logo, two suns side by side (since 2026-11-13; one over the
+assets/logo/            the logo, magpie.svg, drawn by tools/logo/magpie.py (since the
+                        evening of 2026-12-11; see Header), and magpie-peck.json, its
+                        peck when hovered, from tools/logo/peck.py. Before it, that afternoon,
+                        kr.svg: Kr in Amibes Display, its outlines drawn from the font by
+                        tools/logo/kr.py, with three more r's under the first for the
+                        header's hover. Before them,
+                        and still in the files, two suns side by side (since 2026-11-13; one over the
                         other before), their rays wedges, thick at the sun and out to a
                         hairline, as Kalnia's strokes run out (since 2026-11-14; even 1px
                         lines before): logo.svg / .png (36 rays) and logo-small.svg / .png
@@ -1089,7 +1097,28 @@ Laid out after gougoucore.com's header since 2026-11-13 (the user's ask), from
 - At the left, WORK and ARCHIVE, each with its count after it, small and low: "(8)", the
   number of items on Work and of images on Archive, worked out by the build (Martian Mono at
   10px; from 768px only, or on a 320px phone the links would run into the logo).
-- In the window's middle, the logo, linking home: `assets/logo/logo-small.svg` (made in another
+- In the window's middle, the logo, linking home: a magpie, since the evening of 2026-12-11
+  (`LOGO_MARK` in `build.py`; the user asked for a symbol in place of letters and picked the
+  magpie of Kkachiul, their hometown, a village of magpies, the third of three drawn, the
+  fewest parts). Two crescents and a drop: the head and beak one drop with a point, the back
+  running on into the long tail as one stroke, the breast a crescent under it, the paper
+  between them its belly. `tools/logo/magpie.py` draws `assets/logo/magpie.svg` (shapely);
+  `read_mark` inlines it, in the header's color, `--logo-h` tall (30px under 360px too, where
+  it's narrow enough). Hovered (or reached by the keyboard) it pecks: twice, then stands up
+  again, 0.75 s, once a visit, staying in the ink (the user's pick on 2026-12-11 of three
+  drawn: a peck, a look back, a flick of the tail; a persimmon, Krrrrr, or the name in its
+  place were set aside). `tools/logo/peck.py` draws the frames from `magpie.py`'s own parts
+  (the body turned forward about its feet, the tail lifting with it, the head further down;
+  at rest point for point the logo) into `assets/logo/magpie-peck.json` (60 fps, 45 frames);
+  `read_mark` gives the header's copy the file as `data-peck`, and `main.js` fetches it once
+  the page is idle, only with a mouse and motion welcome, and plays it on the path; not while
+  the opening is on. With less motion asked for it doesn't peck and grays as the suns did; on
+  phones nothing happens. Rerun `peck.py` after redrawing the magpie. Before it, for an afternoon the same
+  day, Kr in Amibes Display, the font the user made with TypeLab (`assets/logo/kr.svg`, from
+  `tools/logo/kr.py`): hovered, its r wound out into Krrrr (three more r's, `logo-more` in its
+  file, kept in `style.css`); the user found it weak as design. `LOGO_MARK` set to Kr's file
+  brings it back, its hover with it (`read_mark` keeps the r's in the header's copy only).
+  None: the two suns, as follows. The suns: `assets/logo/logo-small.svg` (made in another
   session on 2026-11-13, its suns turned side by side the same day), set inline by
   `header_logo` in `build.py` so it takes the header's color, its wedge rays drawn as they are
   (since 2026-11-14). 40px tall from 768px, 30px on phones, 20px under 360px, where any taller runs into

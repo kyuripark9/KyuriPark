@@ -604,4 +604,55 @@
       if (id && id !== shown) mark(id);
     }, 400);
   });
+
+  // The header's magpie pecks when the pointer comes onto it (since 2026-12-11, the user's pick
+  // of three drawn that day): twice, then up again, 0.75 s, and still. Its frames are the logo's
+  // own parts in other poses (tools/logo/peck.py, build.py's read_mark gives their file as
+  // data-peck), fetched once the page is idle, only with a mouse and with motion welcome. It
+  // pecks once a visit, playing to its end even if the pointer leaves; keyboard focus pecks too.
+  // Not while the opening is on (its mark flies into this place).
+  const magpie = document.querySelector(".site-header .site-logo[data-peck]");
+  const magpiePath = magpie && magpie.querySelector("path");
+  if (magpiePath && fineHover.matches && !reduceMotion.matches) {
+    const rest = magpiePath.getAttribute("d");
+    let frames = null;
+    let fps = 60;
+    let pecking = false;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+    idle(() => fetch(magpie.dataset.peck)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.frames) && data.frames.length) {
+          frames = data.frames;
+          fps = data.fps || 60;
+        }
+      })
+      .catch(() => {}));
+    const peck = () => {
+      if (!frames || pecking || reduceMotion.matches
+          || document.documentElement.classList.contains("intro-on")) return;
+      pecking = true;
+      const start = performance.now();
+      const step = (now) => {
+        const i = Math.floor((now - start) * fps / 1000);
+        if (i >= frames.length) {
+          magpiePath.setAttribute("d", rest);
+          pecking = false;
+          return;
+        }
+        magpiePath.setAttribute("d", frames[i]);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const link = magpie.closest("a");
+    if (link) {
+      link.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" || e.pointerType === "pen") peck();
+      });
+      link.addEventListener("focus", () => {
+        if (link.matches(":focus-visible")) peck();
+      });
+    }
+  }
 })();

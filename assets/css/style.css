@@ -349,9 +349,11 @@
 /* Under 360px the logo, its suns side by side since 2026-11-13, is 20px tall (each sun as
    large as the upright logo's were at 30px): any taller and it runs into ABOUT on a 320px
    phone. More room over and under it keeps the header 46px tall. (Its links are closer there
-   too: see Header.) */
+   too: see Header.) The marks since 2026-12-11 (build.py's LOGO_MARK), the magpie and Kr before
+   it, are narrower, about 32px and 34px wide at 30px, 14px clear of ABOUT on a 320px phone, so
+   they keep their 30px there. */
 @media (max-width: 359px) {
-  :root {
+  :root:not(:has(.site-logo:is(.is-magpie, .is-kr))) {
     --logo-h: 20px;
     --header-y: 12px;
   }
@@ -1187,6 +1189,62 @@ mark.placeholder {
   vector-effect: non-scaling-stroke;
 }
 
+/* The logo Kr (for an afternoon on 2026-12-11, build.py's LOGO_MARK; the user's ask, of the opening's Krrrrrr
+   as a logo: "기본을 A로 하고, 마우스를 올렸을 때만 r이 감기는 정도"). Hovered, or reached by
+   the keyboard, its r winds out: three more r's, each narrower than the last, spring out from
+   under the first one after another; let go, they wind back in under it, the last first. They
+   reach out of the logo's box to the right, over the header, so the K never moves. Waiting,
+   each sits on the first r (--back, in the logo's units, which px are inside an svg), narrowed
+   and unseen. While they're out the link reaches over them (::after), so the pointer moving
+   onto them keeps them out: their own strokes are too thin to hold it. The logo stays in the
+   ink, not grayed as the suns were when hovered: the r's are what answers. (tools/logo/kr.py
+   draws them; they reach 981 of the logo's 1265 units of height past its box.) */
+.site-logo .logo-more {
+  opacity: 0;
+  transform: translateX(calc(var(--back) * 1px)) scaleX(0.4);
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.55, 0, 0.9, 0.45) calc((3 - var(--i)) * 35ms),
+              opacity 90ms linear calc((3 - var(--i)) * 35ms + 150ms);
+}
+
+@media (hover: hover) {
+  .identity:has(.is-kr) {
+    position: relative;
+  }
+
+  .identity:has(.is-kr):hover::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--logo-h) * -981 / 1265) 0 0;
+  }
+
+  .identity:hover .logo-more {
+    opacity: 1;
+    transform: none;
+    transition: transform 520ms cubic-bezier(0.34, 1.45, 0.64, 1) calc((var(--i) - 1) * 70ms),
+                opacity 80ms linear calc((var(--i) - 1) * 70ms);
+  }
+}
+
+.identity:focus-visible .logo-more {
+  opacity: 1;
+  transform: none;
+  transition: transform 520ms cubic-bezier(0.34, 1.45, 0.64, 1) calc((var(--i) - 1) * 70ms),
+              opacity 80ms linear calc((var(--i) - 1) * 70ms);
+}
+
+/* With less motion asked for, the r's are just there, in their places, fading in and out. */
+@media (prefers-reduced-motion: reduce) {
+  .identity .site-logo .logo-more,
+  .identity:hover .site-logo .logo-more,
+  .identity:focus-visible .site-logo .logo-more {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+}
+
 /* The name, in its place only while the logo's file is missing (header_logo). */
 .identity-name {
   display: block;
@@ -1260,6 +1318,18 @@ mark.placeholder {
 
 .site-header .identity:hover {
   color: var(--color-subtle);
+}
+
+.site-header .identity:has(.is-kr):hover {
+  color: inherit;  /* Kr's r's answer instead (Header: the logo) */
+}
+
+/* The magpie pecks instead (since 2026-12-11; main.js, tools/logo/peck.py), so it stays in the
+   ink; with less motion asked for it doesn't peck, and grays as the logo did. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .site-header .identity:has(.site-logo[data-peck]):hover {
+    color: inherit;
+  }
 }
 
 /* Home: project track -------------------------------------------------- */
@@ -8046,11 +8116,12 @@ html:not(.js) .orbits-figure.is-globe {
   left: 50%;
   width: auto;
   height: min(30rem, 62vw);
-  aspect-ratio: 340.5 / 208;  /* the logo file's box */
+  aspect-ratio: 340.5 / 208;  /* the suns' box; a mark's (LOGO_MARK) its own, inline */
   translate: -50% 0;
   opacity: 0.1;
   filter: blur(6px);
 }
+
 
 /* The identity sheet (ABOUT_IDENTITY in build.py, since 2026-11-25 night, the user's ask, after
    a poster on their moodboard: a collage printed under tracing paper, construction lines and

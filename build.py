@@ -56,7 +56,20 @@ PLACEHOLDER_SIZES = {
 ARCHIVE_BOXES = ((1200, 1500), (1500, 1500), (1500, 1000), (1200, 1600),
                  (1600, 900), (1000, 1500), (1500, 1200), (900, 1500))
 PIECE_FOLDER = "assets/images/pieces"
-HEADER_LOGO = "assets/logo/logo-small.svg"  # the header's logo, inline (header_logo)
+# The logo, one mark, in the header, the footer, behind About's Q&A (read_mark) and in the
+# middle of Home's opening. Since 2026-12-11 evening a magpie (the user's pick, of three drawn
+# that day, the fewest parts: the magpie of Kkachiul, their hometown, a village of magpies;
+# asked for a symbol in place of letters): assets/logo/magpie.svg, drawn by
+# tools/logo/magpie.py. Before, the same afternoon, "Kr" in Amibes Display, the font they made
+# with TypeLab (assets/logo/kr.svg, tools/logo/kr.py; hovered, in the header, its r wound out
+# into "Krrrr"; the user found it weak as design); style.css keeps its hover for it. None: the
+# two suns, the logo from 2026-11-13 (HEADER_LOGO in the header, FOOTER_LOGO in the footer with
+# its key, FOOTER_KEY, and behind the Q&A).
+LOGO_MARK = "assets/logo/magpie.svg"
+# The two suns, the logo from 2026-11-13 to 2026-12-11 (LOGO_MARK), each sun a sunburst, side by
+# side, their rays crossing between them: the small cut for the header, the big one, with more
+# rays, for the footer. The identity sheet and the Q&A poster (both off) still draw them.
+HEADER_LOGO = "assets/logo/logo-small.svg"  # the header's (header_logo)
 FOOTER_LOGO = "assets/logo/logo.svg"  # the footer's, large, with more lines (footer_logo)
 ARCHIVE_FOLDER = "assets/images/archive"
 ARCHIVE_COLUMNS = (2, 3, 3)  # Archive's columns on phones, from 768px, from 1200px (as in style.css)
@@ -170,7 +183,8 @@ SECTION_CALLOUTS = False
 PROJECT_COVER = True
 # The footer's logo with its key (since 2026-11-22, the user's ask: the logo's story, as on a
 # drawing sheet's stamp), from 768px; on phones the logo alone (the words wouldn't fit beside
-# each other at its size). False: the logo alone everywhere.
+# each other at its size). False: the logo alone everywhere. It calls out the two suns, so only
+# while they are the logo (LOGO_MARK None).
 FOOTER_KEY = True
 # Work's and Archive's grids with an architect's axis bubbles over them (axes; Work's since
 # 2026-11-22, the user's ask, with the drawing sheets; Archive's the same day, the drawing system
@@ -1548,10 +1562,11 @@ class Builder:
         so it takes the header's color (read_logo). Until the file exists, the name stands in its
         place. Read once per build."""
         if self.logo is None:
-            svg = self.read_logo(HEADER_LOGO, "site-logo")
+            svg = (self.read_mark(LOGO_MARK, "site-logo", more=True) if LOGO_MARK
+                   else self.read_logo(HEADER_LOGO, "site-logo"))
             if svg is None:
-                self.warnings.append(f"{HEADER_LOGO} is missing, so the header shows the name "
-                                     "in its place.")
+                self.warnings.append(f"{LOGO_MARK or HEADER_LOGO} is missing, so "
+                                     "the header shows the name in its place.")
                 self.logo = f'<span class="identity-name">{esc(self.site["name"])}</span>'
             else:
                 self.logo = f'{svg}<span class="visually-hidden">{esc(self.site["name"])}</span>'
@@ -1564,6 +1579,10 @@ class Builder:
         It repeats the header's, so screen readers skip it. Left out while the file is missing.
         From 768px its suns are called out (logo_key, FOOTER_KEY) since 2026-11-22.
         Read once per build."""
+        if self.big_logo is None and LOGO_MARK:
+            self.big_logo = self.read_mark(LOGO_MARK, "footer-logo") or ""
+            if not self.big_logo:
+                self.warnings.append(f"{LOGO_MARK} is missing, so the footer has no logo.")
         if self.big_logo is None:
             parts = self.logo_parts(FOOTER_LOGO)
             if parts is None:
@@ -1576,6 +1595,32 @@ class Builder:
                                  f'viewBox="{x0:g} {y0:g} {w:g} {h:g}" aria-hidden="true" '
                                  f'focusable="false">{shapes}{key}</svg>')
         return self.big_logo
+
+    def read_mark(self, rel, cls, more=False):
+        """The logo's mark (LOGO_MARK) as an inline <svg class="cls is-NAME">, NAME the file's
+        (is-magpie, is-kr), in the text color, its box's shape as its aspect-ratio, or None if
+        the file is missing: its shapes as tools/logo/ draws them. Kr's file has three more r's
+        under its first (class logo-more) that wind out when the header's is hovered; with more
+        (the header's) they're kept, elsewhere left out (style.css's Header)."""
+        if not exists(rel):
+            return None
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            svg = f.read()
+        box = re.search(r'viewBox="([^"]+)"', svg)
+        tags = re.findall(r'<path\b[^>]*>', svg)
+        if not box or not tags or not all(re.search(r'\bd="', t) for t in tags):
+            raise BuildError(f"{rel}: expected an <svg viewBox=\"…\"> with <path d=\"…\"> shapes.")
+        shapes = "".join(t for t in tags if more or "logo-more" not in t)
+        name = os.path.splitext(os.path.basename(rel))[0]
+        _, _, w, h = box.group(1).split()
+        # The header's mark moving when hovered (since 2026-12-11, the magpie pecking): its
+        # frames beside the file as NAME-peck.json (tools/logo/peck.py), for main.js to fetch.
+        peck = f"{os.path.dirname(rel)}/{name}-peck.json"
+        motion = (f' data-peck="/{peck}?v={file_version(peck)}"'
+                  if more and len(tags) == 1 and exists(peck) else "")
+        return (f'<svg class="{cls} is-{name}" viewBox="{box.group(1)}" fill="currentColor" '
+                f'style="aspect-ratio: {w} / {h}" aria-hidden="true" focusable="false"{motion}>'
+                f'{shapes}</svg>')
 
     def read_logo(self, rel, cls):
         """A logo file's shapes as an inline <svg class="cls">, in the text color, or None if the
@@ -4673,7 +4718,8 @@ class Builder:
                 '        </details>')
         if not rows:
             return ""
-        deep = self.read_logo(FOOTER_LOGO, "qa-deep-logo") if QA_LOGO else None
+        deep = ((self.read_mark(LOGO_MARK, "qa-deep-logo") if LOGO_MARK
+                 else self.read_logo(FOOTER_LOGO, "qa-deep-logo")) if QA_LOGO else None)
         under = f'      <div class="qa-deep" aria-hidden="true">{deep}</div>\n' if deep else ""
         return (f'\n    <section class="about-list{" has-logo" if under else ""}" '
                 'aria-labelledby="qa-heading">\n' + under +

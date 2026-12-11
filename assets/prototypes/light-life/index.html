@@ -91,8 +91,8 @@
          stands, the sunlight under (gray) and the color over it (in its color), each as tall
          as that light is strong; the part of the day showing darker and fuller. A playhead
          at the time showing, with that time over it in a black pill: drag it (or tap the graph) to see any
-         time of the day; the lamp and the title follow. A tick at now. Your two times, named,
-         at its ends (they open the times sheet). Under it, the part before, Play (the whole
+         time of the day; the lamp and the title follow. A tick at now. Your two times, a sun and
+         a moon before them, at its ends (they open the times sheet). Under it, the part before, Play (the whole
          day) and the part after, as arrows in white rounds beside the black Play. -->
     <section class="day" aria-label="Your day">
       <div class="graph" id="graph" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="100">
@@ -101,8 +101,8 @@
         <span class="playhead" id="playhead" aria-hidden="true"><span class="playhead-time" id="playhead-time">5:40 PM</span></span>
       </div>
       <div class="graph-ends">
-        <button class="graph-end" type="button" id="times" aria-haspopup="dialog"><span class="graph-end-name">Wake</span><span id="wake-text">7:00 AM</span></button>
-        <button class="graph-end" type="button" id="times-bed" aria-haspopup="dialog"><span class="graph-end-name">Lights out</span><span id="bed-text">11:00 PM</span></button>
+        <button class="graph-end" type="button" id="times" aria-haspopup="dialog"><svg class="icon graph-end-name" aria-hidden="true"><use href="#i-sun"/></svg><span id="wake-text">7:00 AM</span></button>
+        <button class="graph-end" type="button" id="times-bed" aria-haspopup="dialog"><svg class="icon graph-end-name" aria-hidden="true"><use href="#i-moon"/></svg><span id="bed-text">11:00 PM</span></button>
       </div>
       <div class="transport">
         <button class="round round-soft step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="visually-hidden" id="prev-name">Daytime</span></button>

@@ -767,7 +767,8 @@ html.is-fill .app {
   white-space: nowrap;
 }
 
-/* Your two times, the time in black and its name in gray, both bold. */
+/* Your two times, the time in black after its icon in gray (a sun for wake-up, a moon for
+   lights out). */
 .graph-ends {
   display: flex;
   justify-content: space-between;
@@ -787,6 +788,8 @@ html.is-fill .app {
 }
 
 .graph-end-name {
+  width: 14px;
+  height: 14px;
   color: var(--ink-3);
 }
 

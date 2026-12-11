@@ -5519,6 +5519,714 @@ section.project-section.is-row {
   margin-top: var(--space-1);
 }
 
+/* Project page, opening on its work (build.py's PROJECT_COVER, since 2026-12-10, the user's ask:
+   the pages' shared structure read as monotonous and AI-made; "첫 페이지에 강렬한 메인 비주얼을
+   보여주고, 텍스트를 최소화한, 깔끔하고 디자인적으로 감각적인 페이지"). The first screen is the
+   work: its main picture from the window's edge to its edge, as tall as the window leaves under
+   the header and over one bar, the title large at its left and the type and timeline small at
+   its right, in the window's quarters. Then on the paper the statement in the display style, a
+   few words, the facts in the quarters on a line. Then the work, the pictures large, at their
+   own sizes and sides, a line or two beside each, much paper between: no numbered sections, no
+   rules between them; black bands where the work was shot on the stage. The quarters run from
+   the window's edge, each --gutter in, as Work's thirds do. */
+.is-cover {
+  --beat-gap: clamp(6rem, 11vw, 11rem);  /* between the page's pieces: 96px, 158px at 1440 */
+  --size-cover: clamp(2.75rem, 8vw, 9rem);  /* the title on the first screen: 44px, 115px at 1440 */
+  --dark-text: var(--color-bg);
+  --dark-subtle: rgb(238 237 232 / 0.62);
+}
+
+/* The first screen: picture and bar together as tall as the window under the header. */
+.cover {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--header-h));
+  min-height: 28rem;
+}
+
+.cover-media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-fill);
+}
+
+.cover-media > img,
+.cover-media > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* "images": one band over another, each cut to its half (Clack's ten materials, five a band) */
+.cover-media.is-stack {
+  display: grid;
+  grid-template-rows: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.cover-media.is-stack > img {
+  min-height: 0;
+}
+
+/* The stage's loops side by side, in the middle of their box, each as tall as its --h times
+   the box (cqh), its sides' black running on into the band's; never wider than the box, so on
+   a phone a laptop shows whole. A loop marked for wide windows only (.is-desktop) is left out
+   on phones. */
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  container-type: size;
+}
+
+.stage .stage-loop {
+  flex: none;
+  width: auto;
+  height: min(calc(var(--h, 1) * 100cqh), calc(100cqw / (var(--ratio))));
+  aspect-ratio: var(--ratio);
+  margin-left: calc(var(--overlap, 0) * -100cqh);
+  object-fit: contain;
+  background: #000;
+}
+
+.stage .stage-loop.is-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+@media (max-width: 767px) {
+  .stage .stage-loop.is-desktop {
+    display: none;
+  }
+
+  .stage .stage-loop {
+    margin-left: 0;
+  }
+}
+
+/* A page of many works (Editorial Collection; build.py's build_collection): its opener, the
+   Work tile's loop on its black band, fills what the bar leaves, the whole book in view, no
+   line under it; its works' grid right under the bar, Previous / Next right under the grid. */
+.cover > .collection-opener {
+  display: grid;
+  align-content: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+  border-bottom: 0;
+}
+
+.cover > .collection-opener .work-media {
+  height: min(100cqw / (var(--opener-ratio)), 100cqh);
+}
+
+.page-collection.is-cover .project-nav {
+  margin-top: 0;
+}
+
+/* The page's grid (since the second pass of 2026-12-10, the user's ask: "좀더 깔끔하게 정돈되고
+   감각적으로"): the window's quarters inside its margins, --gutter between them, and a track of
+   no width at each edge, so a picture can run from edge to edge (1 / -1), from margin to margin
+   (2 / 6), or over the last three quarters (3 / 6). Every line of small words starts in the
+   first quarter (2 / 3), beside its picture when the picture leaves it free, under it when not;
+   pictures start at the window's edge, the margin or the second quarter (3): so the page has
+   two edges for its words and pictures to line up on. Text in two sizes only: the display
+   style, and the label's 13px, its heading in the ink, its words in the gray. */
+.cover-bar,
+.project-intro,
+.is-cover .row,
+.is-cover .project-blocks > .media,
+.is-cover .project-line {
+  display: grid;
+  grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
+  column-gap: var(--gutter);
+  align-items: start;
+}
+
+.cover-bar > *,
+.project-intro > *,
+.is-cover .row > *,
+.is-cover .project-blocks > .media > *,
+.is-cover .project-line > * {
+  grid-column: 2 / 6;
+  min-width: 0;
+  margin: 0;
+}
+
+/* The small words, everywhere on the page but what the page is about (.project-about). */
+.cover-kind,
+.is-cover .row-text,
+.is-cover .project-blocks .caption,
+.is-cover .prototype-open {
+  font-size: var(--size-label);
+  line-height: var(--leading-name);
+  text-wrap: pretty;
+}
+
+/* The bar under the picture: the title in the first three quarters, the type over the
+   timeline in the last, both on the bar's foot. */
+.cover-bar {
+  row-gap: var(--step-2);
+  align-items: end;
+  padding: var(--step-2) 0 var(--step-3);
+}
+
+/* The title as large as --size-cover, or as fits: its --chars letters at about 0.7em each
+   across the window (on phones, never under 32px: a long one breaks at a space), from 768px
+   across the bar's first three quarters, on one line. */
+.is-cover .project-title {
+  font-size: clamp(2rem, (100vw - 2 * var(--gutter)) / (var(--chars, 8) * 0.7), var(--size-cover));
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.cover-kind {
+  display: grid;
+  color: var(--color-subtle);
+}
+
+.cover-kind > :first-child {
+  color: var(--color-text);
+}
+
+/* What the page is about, in one block to read in one go (since 2026-12-10 evening, the user's
+   ask: the statement, its few words and the facts, scattered over the window in 13px, read
+   "조금 조잡하고 정보가 쉽게 읽히지 않아"): the statement, large; under it a line from the
+   window's edge to its edge, and under the line the few words in the first two quarters and
+   the facts in the last two, a label and its value to a row, thin lines between the rows; all
+   in the text's 16px, the labels in the gray. On phones the facts under the words. */
+.project-intro {
+  padding-top: var(--beat-gap);
+}
+
+.is-cover .project-statement {
+  max-width: 18em;
+  font-family: var(--font-display);
+  font-size: var(--size-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.project-intro > .project-about {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--step-6);
+  margin-top: var(--step-8);
+  padding-top: var(--step-3);
+  border-top: var(--rule);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+}
+
+.project-about > * {
+  grid-column: 2 / 6;
+  margin: 0;
+}
+
+.project-intro-text {
+  max-width: 32em;
+  text-wrap: pretty;
+}
+
+.project-facts {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.project-facts > div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--step-2);
+  border-top: 1px solid var(--color-trace);
+}
+
+.project-facts > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.project-facts > div:last-child {
+  padding-bottom: 0;
+}
+
+.project-facts dt {
+  grid-column: 1;
+  color: var(--color-subtle);
+}
+
+.project-facts dd {
+  grid-column: 2 / -1;
+  min-width: 0;
+  margin: 0;
+  container-type: inline-size;  /* the timeline upright in it (Timeline, above) */
+}
+
+.project-facts a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.project-facts .timeline {
+  --year-h: calc(var(--leading-body) * var(--size-body));  /* its years in the text's size */
+  margin-top: 0;
+}
+
+.project-facts .timeline-year {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+@media (min-width: 768px) {
+  .cover-bar {
+    padding-top: var(--step-3);
+  }
+
+  .is-cover .project-title {
+    grid-column: 2 / 5;
+    font-size: min(var(--size-cover), (100vw - 2 * var(--gutter)) * 0.72 / (var(--chars, 8) * 0.7));
+    text-wrap: nowrap;
+  }
+
+  .cover-kind {
+    grid-column: 5 / 6;
+    padding-bottom: 0.2em;
+  }
+
+  .is-cover .project-statement {
+    grid-column: 2 / 5;
+  }
+
+  .project-intro-text {
+    grid-column: 2 / 4;
+  }
+
+  .project-facts {
+    grid-column: 4 / 6;
+  }
+
+  .project-about:not(:has(.project-intro-text)) > .project-facts {
+    grid-column: 2 / 6;
+  }
+}
+
+/* The work: its pieces one after another, much paper between. */
+.is-cover .project-blocks {
+  margin-top: var(--beat-gap);
+}
+
+.is-cover .project-blocks > * + * {
+  margin-top: var(--beat-gap);
+}
+
+.is-cover .project-blocks > .media {
+  margin-bottom: 0;
+}
+
+.is-cover .project-blocks > .media:first-child {
+  margin-top: 0;
+}
+
+.is-cover .project-blocks :is(.media, .row-media) :is(img, video) {
+  display: block;
+  width: 100%;
+}
+
+/* A picture: from edge to edge (the default), from margin to margin ("wide"), or over the last
+   three quarters ("inset"); its words under it in the first two quarters, or for an inset one
+   beside it, in the first. On phones every picture runs from margin to margin but one from
+   edge to edge, its words under it. */
+.is-cover .project-blocks > .media > :not(.caption, .prototype-open) {
+  grid-column: 1 / -1;
+}
+
+.is-cover .project-blocks > .media.is-wide > :not(.caption, .prototype-open) {
+  grid-column: 2 / 6;
+}
+
+.is-cover .project-blocks > .media.is-inset > :not(.caption, .prototype-open) {
+  grid-column: 2 / 6;
+}
+
+.is-cover .project-blocks .caption {
+  grid-row: 2;
+  margin-top: var(--step-2);
+  padding: 0;
+  color: var(--color-subtle);
+}
+
+/* Two pictures side by side, the gutter between them, as the grid's columns. */
+.is-cover .pair {
+  gap: var(--step-2) var(--gutter);
+  background: none;
+}
+
+.is-cover .pair > * + * {
+  border-top: 0;
+}
+
+/* A screen whose paper-like color would melt into the page ("frame"): the site's 1px line
+   round it, drawn on its own edge so it adds nothing to its size. */
+.is-cover .is-framed :is(.row-images img, .pair img),
+.is-cover .media.is-framed > img {
+  outline: 1px solid var(--color-trace);
+  outline-offset: -1px;
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-blocks .caption {
+    grid-column: 2 / 4;
+    max-width: 30em;
+  }
+
+  .is-cover .project-blocks > .media.is-inset > :not(.caption, .prototype-open) {
+    grid-column: 3 / 6;
+    grid-row: 1;
+  }
+
+  .is-cover .project-blocks > .media.is-inset > .caption {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    margin-top: 0;
+  }
+}
+
+/* The words of a block, a heading and a few lines (build.py's beat_words). */
+.beat-words {
+  display: grid;
+}
+
+.beat-heading {
+  color: var(--color-text);
+}
+
+/* On black, as the stage the work was shot on: from edge to edge, its picture over the last
+   three quarters, its words in the first, in the paper's gray. */
+.is-cover .is-dark {
+  background: #000;
+  color: var(--dark-text);
+}
+
+.is-cover .project-blocks > .media.is-dark {
+  padding-block: clamp(var(--step-8), 7vw, var(--step-12));
+}
+
+.is-cover .media.is-dark .caption {
+  color: var(--dark-subtle);
+}
+
+.is-cover .media.is-dark .beat-heading {
+  color: var(--dark-text);
+}
+
+/* "stage" mid-page: the loops on black as tall as the window, the words over its first
+   quarter's top. */
+.is-cover .project-blocks > .stage-band.is-dark {
+  padding-block: 0;
+}
+
+.stage-band .stage {
+  position: relative;
+  height: min(calc(100svh - var(--header-h)), 70vw);
+}
+
+.is-cover .stage-band > .caption {
+  margin: 0;
+  padding-block: var(--step-3) var(--step-6);
+}
+
+@media (min-width: 768px) {
+  .is-cover .stage-band > .stage,
+  .is-cover .prototype-band > .prototype {
+    grid-row: 1 / 3;
+  }
+
+  .is-cover .stage-band > .caption {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    z-index: 1;
+    padding-block: clamp(var(--step-8), 7vw, var(--step-12)) 0;
+  }
+}
+
+/* The prototype's gray stage from edge to edge; its words, and the link to open it alone,
+   over its first quarter. */
+.is-cover .project-blocks .prototype {
+  padding-block: var(--step-12);
+}
+
+.is-cover .prototype-open {
+  grid-row: 3;
+  margin-top: var(--step-1);
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .is-cover .prototype-band > .caption {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    z-index: 1;
+    margin-top: 0;
+    padding-top: var(--step-12);
+  }
+
+  .is-cover .prototype-band > .prototype-open {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    z-index: 1;
+    align-self: end;
+    margin-top: 0;
+    padding-bottom: var(--step-12);
+  }
+}
+
+/* A row: its words in the first quarter, its picture over the last three, both from the top
+   ("side": "left" turns it round); "size" "full" or "wide", the picture from edge to edge or
+   margin to margin and the words under it. On phones the words under the picture. */
+.is-cover .row {
+  grid-template-rows: none;
+  row-gap: 0;
+  margin-inline: 0;
+}
+
+.is-cover .row > .row-media {
+  grid-row: 1;
+  margin: 0;
+}
+
+.is-cover .row-image-label {
+  padding-inline: 0;
+  color: var(--color-subtle);
+}
+
+.is-cover .row.is-words > .row-text {
+  grid-row: 1;
+  gap: var(--step-1);
+  margin-top: 0;
+}
+
+.is-cover .row-text {
+  display: grid;
+  grid-row: 2;
+  gap: 0;
+  max-width: 30em;
+  margin-top: var(--step-2);
+  padding: 0;
+}
+
+.is-cover .row-heading {
+  display: block;
+}
+
+.is-cover .row-title {
+  font-family: var(--font);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.is-cover .row-body {
+  color: var(--color-subtle);
+}
+
+.is-cover .row-body > * + * {
+  margin-top: var(--step-1);
+}
+
+.is-cover .row.is-full > .row-media {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .is-cover .row:not(.is-words, .is-full, .is-wide) > .row-text {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .is-cover .row:not(.is-words, .is-full, .is-wide) > .row-media {
+    grid-column: 3 / 6;
+  }
+
+  .is-cover .row.is-left:not(.is-words, .is-full, .is-wide) > .row-text {
+    grid-column: 5 / 6;
+  }
+
+  .is-cover .row.is-left:not(.is-words, .is-full, .is-wide) > .row-media {
+    grid-column: 2 / 5;
+  }
+
+  .is-cover .row:is(.is-full, .is-wide) > .row-text {
+    grid-column: 2 / 4;
+  }
+}
+
+/* A row with no picture: its heading in the first quarter, its words in the second and third. */
+@media (min-width: 768px) {
+  .is-cover .row.is-words > .row-text {
+    grid-column: 2 / 5;
+    grid-row: 1;
+    grid-template-columns: subgrid;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .is-cover .row.is-words .row-heading {
+    grid-column: 1;
+  }
+
+  .is-cover .row.is-words .row-body {
+    grid-column: 2 / 4;
+    max-width: 30em;
+  }
+}
+
+/* The one point a page leans on ("feature"): its heading in the display style over the first
+   three quarters; under it the row as any other, its small picture ("aside") with its words. */
+.is-cover .row.is-feature > .row-text {
+  display: contents;
+}
+
+.is-cover .row.is-feature .row-heading {
+  grid-column: 2 / 6;
+  grid-row: 1;
+  margin-bottom: var(--step-6);
+}
+
+.is-cover .row.is-feature .row-title {
+  font-family: var(--font-display);
+  font-size: var(--size-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.is-cover .row.is-feature > .row-media {
+  grid-row: 2;
+}
+
+.is-cover .row.is-feature .row-body {
+  grid-column: 2 / 6;
+  grid-row: 3;
+  margin-top: var(--step-2);
+}
+
+.is-cover .row.is-feature .row-aside {
+  max-width: 16rem;
+  margin-top: var(--step-4);
+}
+
+@media (min-width: 768px) {
+  .is-cover .row.is-feature .row-heading {
+    grid-column: 2 / 5;
+  }
+
+  .is-cover .row.is-feature .row-body {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .is-cover .row.is-feature .row-aside {
+    max-width: none;
+  }
+
+  .is-cover .row.is-feature.is-words .row-heading {
+    grid-column: 2 / 5;
+  }
+
+  .is-cover .row.is-feature.is-words .row-body {
+    grid-column: 3 / 5;
+  }
+}
+
+/* A section in the earlier markup (a locked page's On request, and what its password opens,
+   sealed before 2026-12-10): in from the window's edges, as the page was. */
+.is-cover .project-blocks > .project-section {
+  padding-inline: var(--gutter);
+}
+
+/* A line said large on its own ("variant": "line"), from the margin, as the statement. */
+.is-cover .project-line p {
+  max-width: 20em;
+  font-family: var(--font-display);
+  font-size: var(--size-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-line > * {
+    grid-column: 2 / 5;
+  }
+}
+
+/* Previous / Next after the paper's last stretch, their titles in the display style, a 1px
+   line between the two halves, so the page ends on a door to the next work. */
+.is-cover .project-nav {
+  gap: 0;
+  margin-top: var(--beat-gap);
+  padding-top: 0;
+}
+
+.is-cover .project-nav a {
+  padding: var(--step-3) 0 var(--step-8);
+}
+
+.is-cover .project-nav-next {
+  padding-left: var(--gutter);
+  border-left: var(--rule);
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-nav-title {
+    font-size: var(--size-display);
+    line-height: var(--leading-display);
+  }
+}
+
+/* Arriving: the picture comes up out of the paper and settles from a little larger, its foot
+   still (the first screen cuts what grows past it), and the title and its words rise into the
+   bar after it, once, as the opening's words do; then all is still. Not with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover {
+    overflow: hidden;
+  }
+
+  .cover-media,
+  .cover > .collection-opener {
+    transform-origin: 50% 100%;
+    animation: cover-in 900ms ease-out both, cover-settle 1800ms var(--ease-out) both;
+  }
+
+  .cover-bar > * {
+    animation: cover-rise 1000ms var(--ease-out) 250ms both;
+  }
+
+  .cover-bar > .cover-kind {
+    animation-delay: 400ms;
+  }
+}
+
+@keyframes cover-in {
+  from { opacity: 0; }
+}
+
+@keyframes cover-settle {
+  from { transform: scale(1.04); }
+}
+
+@keyframes cover-rise {
+  from { opacity: 0; transform: translateY(0.35em); }
+}
+
 /* Impact numbers: only built when the project lists real numbers. */
 .impact {
   display: grid;

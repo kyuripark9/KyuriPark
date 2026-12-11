@@ -30,62 +30,116 @@
         "url": "https://typelab.ink"
       }
     },
+    "intro": "At Clayco, a brand project needed new letterforms. Drawing each idea by hand took days, and existing fonts couldn't show anything new.",
     "hero": {
-      "type": "video",
-      "src": "demo.mp4",
-      "autoplay": true,
-      "start": "demo-start.jpg",
-      "poster": "demo-cover.jpg",
-      "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop",
-      "caption": "I couldn't find the font I had in mind, so I built a tool to make it. In this video, I make one font from start to finish, from picking a style to installing it on my laptop."
+      "type": "stage",
+      "alt": "TypeLab on a desktop screen and on a phone, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up on both, every lowercase letter growing and shrinking with it",
+      "loops": [
+        {
+          "src": "stage.mp4",
+          "poster": "stage.jpg",
+          "height": 1.5,
+          "phones": false
+        },
+        {
+          "src": "stage-phone.mp4",
+          "poster": "stage-phone.jpg",
+          "height": 0.95,
+          "overlap": 0.18
+        }
+      ]
     },
     "blocks": [
       {
-        "type": "row",
-        "label": "The problem",
-        "heading": "Exploring type for a brand was slow.",
-        "body": [
-          "At Clayco, a brand project needed new letterforms. Drawing each idea by hand took days, and existing fonts couldn't show anything new."
-        ]
+        "type": "video",
+        "src": "demo.mp4",
+        "autoplay": true,
+        "start": "demo-start.jpg",
+        "poster": "demo-cover.jpg",
+        "band": "dark",
+        "size": "inset",
+        "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop",
+        "caption": "In this video, I make one font from start to finish, from picking a style to installing it on my laptop."
       },
       {
         "type": "row",
         "label": "Start",
         "heading": "Start from 22 original typefaces.",
         "body": [
-          "All of them are TypeLab's own, free under the Open Font License. Pick one, then press Customize."
+          "Pick one, then press Customize."
         ],
         "image": {
           "src": "screen-style.jpg",
           "alt": "TypeLab's Style page, Start with a style: typeface cards that read Design everything, with filters by category and feeling"
         },
         "sketch": {
-          "from": { "on": "image", "box": [20.33, 50.67, 30.5, 52.53] },
-          "to": { "on": "image", "box": [63.63, 96, 63.63, 96], "mark": "point" },
-          "curve": [42.19, 62.5, 42.97, 97.5]
-        }
+          "from": {
+            "on": "image",
+            "box": [
+              20.33,
+              50.67,
+              30.5,
+              52.53
+            ]
+          },
+          "to": {
+            "on": "image",
+            "box": [
+              63.63,
+              96,
+              63.63,
+              96
+            ],
+            "mark": "point"
+          },
+          "curve": [
+            42.19,
+            62.5,
+            42.97,
+            97.5
+          ]
+        },
+        "frame": true
       },
       {
         "type": "row",
         "label": "Reshape",
         "heading": "The headings on this site use a font I made with it.",
         "body": [
-          "It's called Amibes Display. I started from TypeLab's Didone and reshaped it with the controls and Points."
+          "It's called Amibes Display."
         ],
-        "aside": {
-          "label": "On this site",
-          "src": "screen-site.jpg",
-          "alt": "The top of this portfolio's Work page: the sentence I'm Kyuri, a designer working where digital meets everyday life, set large in Amibes Display, over the project tiles"
-        },
         "image": {
           "label": "In TypeLab",
           "src": "demo-cover.jpg",
           "alt": "TypeLab's editor with the font named Amibes Display, from Didone, setting NOUVELLES AMIBES DOMESTIQUES 302 in its sharp, high-contrast capitals"
         },
+        "aside": {
+          "label": "On this site",
+          "src": "screen-site.jpg",
+          "alt": "The top of this portfolio's Work page: the sentence I'm Kyuri, a designer working where digital meets everyday life, set large in Amibes Display, over the project tiles"
+        },
         "sketch": {
-          "from": { "on": "image", "box": [17.97, 28.15, 41.15, 34.35] },
-          "to": { "on": "aside", "box": [2.33, 8.83, 96.91, 26.67] }
-        }
+          "from": {
+            "on": "image",
+            "box": [
+              17.97,
+              28.15,
+              41.15,
+              34.35
+            ]
+          },
+          "to": {
+            "on": "aside",
+            "box": [
+              2.33,
+              8.83,
+              96.91,
+              26.67
+            ]
+          }
+        },
+        "feature": true,
+        "frame": true
       },
       {
         "type": "row",
@@ -99,89 +153,191 @@
           "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, the pointer, a resize cursor, on the line of the circle that rounds its lower left corner: the circle drawn bolder, the points on it marked, and TypeLab's tip Drag to resize this circle and the curve on it, in S too, which share it, In smaller, Out larger"
         },
         "sketch": {
-          "from": { "on": "image", "box": [17.08, 85.33, 36.25, 86.93] },
-          "to": { "on": "image", "box": [31.75, 54.67, 42.58, 72], "round": true, "mark": "point" },
+          "from": {
+            "on": "image",
+            "box": [
+              17.08,
+              85.33,
+              36.25,
+              86.93
+            ]
+          },
+          "to": {
+            "on": "image",
+            "box": [
+              31.75,
+              54.67,
+              42.58,
+              72
+            ],
+            "round": true,
+            "mark": "point"
+          },
           "bend": 0.2
-        }
+        },
+        "size": "wide",
+        "frame": true
       },
       {
         "type": "row",
         "label": "Points",
         "heading": "Edit points in one letter or all.",
         "body": [
-          "With Only Q, the change stays in the Q. With All letters, it goes to every letter with the same shape."
+          "With Only Q, the change stays in the Q."
         ],
         "image": {
           "src": "screen-pen.jpg",
           "alt": "The Q of Ink Trap Display in Points mode with Only Q on: its 45 points over the letter, the 14 on its tail picked and filled red with their handles, the pointer on one of them, under TypeLab's note Only Q changes here, weight, width and heights still move it"
         },
         "sketch": {
-          "from": { "on": "image", "box": [50.33, 8.53, 56.33, 11.2] },
-          "to": { "on": "image", "box": [58.44, 64.38, 58.44, 64.38], "mark": "point" },
+          "from": {
+            "on": "image",
+            "box": [
+              50.33,
+              8.53,
+              56.33,
+              11.2
+            ]
+          },
+          "to": {
+            "on": "image",
+            "box": [
+              58.44,
+              64.38,
+              58.44,
+              64.38
+            ],
+            "mark": "point"
+          },
           "bend": 0.55
-        }
+        },
+        "frame": true
       },
       {
         "type": "row",
         "label": "Effects",
         "heading": "Add effects like halftone.",
-        "body": [
-          "Pick from 12 fills, like halftone, pixels and outline. Slice and rough edges can go on top."
-        ],
         "image": {
           "src": "screen-effects.jpg",
           "alt": "TypeLab's Effects page with the Halftone fill on a wood type design, setting If you can design one thing, you can design everything"
         },
         "sketch": {
-          "from": { "on": "image", "box": [92.33, 28.93, 97.92, 38.67], "round": true },
-          "to": { "on": "image", "box": [19, 17.07, 47.92, 26] },
+          "from": {
+            "on": "image",
+            "box": [
+              92.33,
+              28.93,
+              97.92,
+              38.67
+            ],
+            "round": true
+          },
+          "to": {
+            "on": "image",
+            "box": [
+              19,
+              17.07,
+              47.92,
+              26
+            ]
+          },
           "bend": -0.24
-        }
+        },
+        "frame": true
       },
       {
         "type": "row",
         "label": "My designs",
         "heading": "Keep every font in one library.",
         "body": [
-          "Every font you save shows here in its own letters. Download any of them as an .otf in one click."
+          "Download any of them as an .otf in one click."
         ],
         "image": {
           "src": "screen-library.jpg",
           "alt": "My designs with twelve saved fonts, each shown in its own letters: Ink Trap Display, Extended, Hand Hex, Octagon, Couture Inline, Nodes, Pixels, Vogue, My Chunky Rounded, Orbital Outline, Groovy and Poster"
         },
         "sketch": {
-          "from": { "on": "image", "box": [16.92, 11.6, 20.75, 13.47] },
-          "to": { "on": "image", "box": [21.75, 43.47, 22.92, 45.47], "round": true },
+          "from": {
+            "on": "image",
+            "box": [
+              16.92,
+              11.6,
+              20.75,
+              13.47
+            ]
+          },
+          "to": {
+            "on": "image",
+            "box": [
+              21.75,
+              43.47,
+              22.92,
+              45.47
+            ],
+            "round": true
+          },
           "bend": -0.2
-        }
+        },
+        "size": "wide",
+        "frame": true
       },
       {
         "type": "row",
         "label": "Export",
         "heading": "Export real fonts you can install.",
         "body": [
-          "Choose weights and italics, then download them as .otf files to install.",
-          "You can also download every letter as an .svg for Illustrator or Figma, or the design file (.json) to keep editing later."
+          "Choose weights and italics, then download them as .otf files."
         ],
         "image": {
           "src": "screen-export.jpg",
           "alt": "TypeLab's Export window for the font Vogue, with five styles picked, upright and italic, and Download 5 fonts, the pointer, a pointing hand, on it; under it, All letters (.svg), Design file (.json) and Open design file"
         },
         "sketch": {
-          "from": { "on": "image", "box": [23.42, 66.13, 65, 71.33] },
-          "to": { "on": "image", "box": [67.89, 36.25, 84.69, 40.63], "mark": "point" },
+          "from": {
+            "on": "image",
+            "box": [
+              23.42,
+              66.13,
+              65,
+              71.33
+            ]
+          },
+          "to": {
+            "on": "image",
+            "box": [
+              67.89,
+              36.25,
+              84.69,
+              40.63
+            ],
+            "mark": "point"
+          },
           "bend": -0.25
-        }
+        },
+        "frame": true
       },
       {
         "type": "row",
         "label": "How I built it",
         "heading": "Built with AI in a month.",
         "body": [
-          "Most of that month went into making sure letters don't break. Each test round tried 5,000 random mixes of settings, and broken designs went from 149 in the first round to 1 in the twelfth. Then I checked every letter by eye."
+          "Each test round tried 5,000 random mixes of settings, and broken designs went from 149 in the first round to 1 in the twelfth."
         ],
         "chart": {
-          "values": [149, 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, 1],
+          "values": [
+            149,
+            19,
+            9,
+            2,
+            8,
+            1,
+            7,
+            4,
+            0,
+            1,
+            4,
+            1
+          ],
           "key": "One broken design",
           "axis": "Test round",
           "alt": "A dot chart of the broken designs found in each of 12 test rounds, one dot for each, in a ruled cell for each round: 149 dots fill round 1's cell, then 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, and 1 dot in round 12's"
@@ -190,25 +346,10 @@
       {
         "type": "row",
         "label": "Usability test",
-        "heading": "13 problems found. 12 fixed two days later.",
+        "heading": "13 problems found. 12 fixed two days later.",
+        "feature": true,
         "body": [
           "I went through eight tasks as a first-time user would, at three screen widths. Next, I'll test with three to five real users."
-        ],
-        "images": [
-          {
-            "src": "stage.mp4",
-            "poster": "stage.jpg",
-            "frame": [1, 1],
-            "focus": "50% 54%",
-            "alt": "TypeLab on a desktop screen, as on its Work tile: DM Serif Display's h on its construction grid, the pointer dragging its x-height line down and back up, the h's shoulder and every lowercase letter growing and shrinking with it"
-          },
-          {
-            "src": "stage-phone.mp4",
-            "poster": "stage-phone.jpg",
-            "frame": [3, 5],
-            "fit": "contain",
-            "alt": "The same on a phone, in TypeLab's phone layout: a finger dragging the h's x-height line down and back up, Lowercase height from 98 to 22, Save and Export in view at the top"
-          }
         ]
       }
     ]
@@ -247,62 +388,55 @@
         "url": "https://kyuripark9.github.io/Keyboard/"
       }
     },
+    "intro": "We pop bubble wrap, squeeze slime and watch soap get shaved into cubes, not to finish anything but because the small, repeatable feeling settles us. On a screen, though, we mostly watch. What if the cursor were the fingertip?",
     "hero": {
-      "type": "image",
-      "src": "hero.jpg",
-      "alt": "Clack's website: the materials side by side, Cyanotype in the middle, with Play to start a sample agent under it"
+      "type": "images",
+      "images": [
+        {
+          "src": "materials-1.jpg",
+          "alt": "Five of the materials after a stroke of the cursor: Crunchy Slime, Cyanotype, Bubble Wrap, Wax Ball and Thocky Keys"
+        },
+        {
+          "src": "materials-2.jpg",
+          "alt": "The other five materials after a stroke of the cursor: Chewy Jellies, Pudding, Soap Cutting, Squeaky Snow and Sugar Slime"
+        }
+      ]
     },
     "blocks": [
       {
-        "type": "text",
-        "heading": "Why",
-        "body": [
-          "We pop bubble wrap, squeeze slime and watch soap get shaved into cubes, not to finish anything but because the small, repeatable feeling settles us. ASMR videos turned these textures into a genre, and on Roblox, ASMR tower obbies have players climb from one satisfying material to the next.",
-          "On a screen, though, we mostly watch. The textures are right there, but our hands never get to touch them. What if the cursor were the fingertip?"
-        ]
-      },
-      {
-        "type": "text",
+        "type": "stage",
+        "alt": "Clack on a laptop on a black stage: the cursor sweeping across Cyanotype, white halftone dots coming up on the blue where it passes",
+        "loops": [
+          {
+            "src": "stage.mp4",
+            "poster": "stage.jpg",
+            "height": 1.55
+          }
+        ],
         "heading": "The idea",
         "body": [
-          "The screen is laid out as a grid of invisible keys. Each cell the cursor crosses is pressed once: it plays a sound, and the picture under it reacts. Slow strokes tap, fast flicks sweep, and even an idle wiggle turns into a run of sound.",
-          "No clicks, no goals, no score to lose. Each sound draws its own picture, and the picture answers where you touch it: bubbles flatten, snow takes a boot print, soap gives up a path down to the paper."
+          "The screen is laid out as a grid of invisible keys. Each cell the cursor crosses is pressed once: it plays a sound, and the picture under it reacts."
         ]
       },
       {
         "type": "image",
-        "src": "materials-1.jpg",
-        "alt": "Five of the materials after a stroke of the cursor: Crunchy Slime, Cyanotype, Bubble Wrap, Wax Ball and Thocky Keys",
-        "caption": "01 to 05: Crunchy Slime, Cyanotype, Bubble Wrap, Wax Ball, Thocky Keys"
-      },
-      {
-        "type": "image",
-        "src": "materials-2.jpg",
-        "alt": "The other five materials after a stroke of the cursor: Chewy Jellies, Pudding, Soap Cutting, Squeaky Snow and Sugar Slime",
-        "caption": "06 to 10: Chewy Jellies, Pudding, Soap Cutting, Squeaky Snow, Sugar Slime"
+        "src": "hero.jpg",
+        "size": "inset",
+        "alt": "Clack's website: the materials side by side, Cyanotype in the middle, with Play to start a sample agent under it",
+        "frame": true
       },
       {
         "type": "text",
-        "heading": "Process",
+        "variant": "line",
         "body": [
-          "It started as a keyboard. The first version was called ddalkkak, the Korean word for a click: a full-screen keyboard that clicked under a passing cursor, with ten sound sets and seven keycap themes. The name clack comes from there.",
-          "Once the sounds turned into wax, slime and bubble wrap, a keycap was the wrong picture for them, so each sound got a picture of its own. Most ideas didn't survive being played: the lineup shrank to Bubble Wrap and Crunchy Slime, then grew back to ten. Seventeen materials were built, played and cut along the way."
+          "Seventeen materials were built, played and cut along the way."
         ]
       },
       {
         "type": "text",
         "heading": "What broke",
         "body": [
-          "A quick stroke can fire twenty sounds a second, so anything with a hard edge (a ring, a ping, a thump) soon sounds like gunfire. Cyanotype went from a ringing twinkle to bubble blips to soft blips, and each still sounded like shooting under a fast cursor. Filtered noise with slow attacks fixed it, and became the recipe for the calmer sounds that followed."
-        ],
-        "variant": "note"
-      },
-      {
-        "type": "text",
-        "heading": "Result",
-        "body": [
-          "Clack is on the Chrome Web Store as a browser extension. It opens in the side panel beside claude.ai or ChatGPT and wakes up as an answer starts. When the answer is done, the picture fades to gray and the sound stops: your cue to go back and read it.",
-          "It only checks whether the chat is writing an answer, by its stop button. It doesn't read your messages or the answers, and it sends nothing anywhere."
+          "A quick stroke can fire twenty sounds a second, so anything with a hard edge (a ring, a ping, a thump) soon sounds like gunfire. Filtered noise with slow attacks fixed it, and became the recipe for the calmer sounds that followed."
         ]
       },
       {
@@ -316,6 +450,12 @@
             "src": "extension-3.jpg",
             "alt": "When the answer is ready, the picture in the side panel fades to gray"
           }
+        ],
+        "size": "wide",
+        "frame": true,
+        "heading": "Result",
+        "body": [
+          "Clack is on the Chrome Web Store as a browser extension. It opens in the side panel beside claude.ai or ChatGPT and wakes up as an answer starts."
         ]
       }
     ]
@@ -348,6 +488,18 @@
     },
     "meta": {
       "link": null
+    },
+    "hero": {
+      "type": "stage",
+      "alt": "A steel globe turning on a black stage, the word UNIVERSAL in steel letters round its middle",
+      "loops": [
+        {
+          "src": "stage.mp4",
+          "poster": "stage.jpg",
+          "height": 1.3,
+          "fade": true
+        }
+      ]
     },
     "locked": true
   },
@@ -390,32 +542,19 @@
     "meta": {
       "link": null
     },
+    "intro": "Many people struggle to wake up or wind down due to seasonal changes, jet lag, or limited daylight exposure. Light Life addresses this by recreating the rhythm of sunlight indoors.",
     "hero": {
       "type": "image",
       "src": "hero.webp",
+      "focus": "30% 30%",
       "alt": "Two Light Life lamps stacked, lit white and warm yellow, on a yellow to blue gradient"
     },
     "blocks": [
       {
-        "type": "text",
-        "heading": "Context",
-        "body": [
-          "Light Life is a lighting system designed to support sustainable, healthier sleep in environments that often disconnect us from natural light cycles. Many people struggle to wake up or wind down due to seasonal changes, jet lag, or limited daylight exposure. Light Life addresses this by recreating the rhythm of sunlight indoors, allowing users to experience gradual changes in brightness and color that feel familiar and intuitive rather than abrupt or artificial.",
-          "The system features a dual-sided design that separates ambient and functional lighting, allowing light to influence both space and behavior. By aligning light color, intensity, and direction with human circadian patterns, the design encourages improved sleep quality within everyday living spaces."
-        ]
-      },
-      {
         "type": "image",
         "src": "audience.webp",
+        "size": "inset",
         "alt": "Who it's for: people aged 18 to 35, patients, and parents"
-      },
-      {
-        "type": "text",
-        "heading": "The lamp",
-        "body": [
-          "2023: With it, my team won the Be Your Own Boss Bowl, a business competition at Temple University.",
-          "2024: I redesigned the lamp and its website for my graduation show at Sejong University. Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space."
-        ]
       },
       {
         "type": "image",
@@ -425,30 +564,31 @@
       {
         "type": "image",
         "src": "pair.webp",
-        "alt": "Two Light Life lamps side by side, each a rounded-square head with a white light over a ribbed base"
-      },
-      {
-        "type": "text",
-        "heading": "The app",
+        "alt": "Two Light Life lamps side by side, each a rounded-square head with a white light over a ribbed base",
+        "heading": "The lamp",
         "body": [
-          "2026: I rebuilt its app: tell it your day and your city, and it suggests the light you need.",
-          "Like the lamp, each scene has two lights, each with its own job: white sunlight that shines on you, and a color that colors your space."
+          "Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space."
         ]
       },
       {
         "type": "image",
         "src": "tablet-app.webp",
+        "size": "inset",
         "alt": "The earlier Light Life app on a tablet, lying on a concrete surface",
         "caption": "The earlier app, on a tablet"
       },
       {
         "type": "prototype",
         "src": "assets/prototypes/light-life",
-        "title": "Light Life app prototype"
+        "title": "Light Life app prototype",
+        "heading": "The app",
+        "body": [
+          "Tell it your day and your city, and it suggests the light you need."
+        ]
       },
       {
         "type": "text",
-        "heading": "Reflection",
+        "variant": "line",
         "body": [
           "From an object to a screen, it has grown the way I have."
         ]

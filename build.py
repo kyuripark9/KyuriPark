@@ -80,6 +80,8 @@ PAIR_SIZES = "(min-width: 768px) 50vw, 100vw"
 # each), and a "grid" block's images, two across (since 2026-11-26).
 ROW_SIZES = "(min-width: 768px) 67vw, 100vw"
 ROW_PAIR_SIZES = "(min-width: 768px) 33vw, 100vw"
+COVER_ROW_SIZES = "(min-width: 768px) 75vw, 100vw"  # a row's image on a page opening on its work
+INSET_SIZES = "(min-width: 768px) 67vw, 100vw"      # an image set in from the edges ("size": "inset")
 GRID_SIZES = PAIR_SIZES
 # A deck's slides in a "chapters" block: two and a half across from 768px, a little over one
 # on phones (since 2026-11-30); and its arrows, the lightbox's (templates/lightbox.html).
@@ -153,6 +155,18 @@ SHEET_PROJECTS = True
 # across the window, its heading in the title style, its number (01) before it in the label
 # style (text_block). True brings the callouts back.
 SECTION_CALLOUTS = False
+# A project's page opens on its work (since 2026-12-10, the user's ask: "Work의 각 개별 프로젝트
+# 페이지들의 공통 구조가 단조롭고 ai 로 만든 느낌이야. 첫 페이지에 강렬한 메인 비주얼을 보여주고,
+# 텍스트를 최소화한, 깔끔하고 디자인적으로 감각적인 페이지 구성/디자인을 다시 해줘"). The first
+# screen is its main visual ("hero") edge to edge, as tall as the window leaves under the header
+# and over one bar: the title large at the left, its type and timeline small at the right. Then
+# its statement large on the paper, a few words ("intro"), its facts in a row; then the work,
+# images first, each the size and side its block asks ("size", "side", "band"), with a line or
+# two beside it, in place of numbered sections, each opening on a rule with its heading large.
+# (project_cover, cover_hero; style.css's Project page, opening on its work.) False: the page
+# as it was from 2026-11-14 to 2026-12-10, the title, statement and title block over the hero,
+# numbered sections under it (SHEET_PROJECTS, SECTION_CALLOUTS).
+PROJECT_COVER = True
 # The footer's logo with its key (since 2026-11-22, the user's ask: the logo's story, as on a
 # drawing sheet's stamp), from 768px; on phones the logo alone (the words wouldn't fit beside
 # each other at its size). False: the logo alone everywhere.
@@ -1406,6 +1420,7 @@ class Builder:
         self.logo = None               # the header's logo, once read (header_logo)
         self.big_logo = None           # the footer's, once read (footer_logo)
         self.sheet = None              # the page's sheet number while a drawing sheet is built
+        self.cover_page = False        # a project page opening on its work is being built (PROJECT_COVER)
         self.section_no = 0            # its sections so far, for their callouts
 
     # Output -----------------------------------------------------------------
@@ -1728,11 +1743,12 @@ class Builder:
         loading = "high" if hero else "lazy"
         if kind == "text":
             return self.text_block(b)
+        inset = self.cover_page and b.get("size") == "inset"
         if kind == "image":
             rel = media_path(need(b, "src", where), folder)
-            return figure("media-full", self.img(rel, b.get("alt"), "wide", p["title"], loading,
-                                                 sizes=WIDE_SIZES),
-                          b.get("caption"))
+            return self.beat_figure(self.beat("media-full", b, where),
+                                    self.img(rel, b.get("alt"), "wide", p["title"], loading,
+                                             sizes=INSET_SIZES if inset else WIDE_SIZES), b)
         if kind == "imagePair":
             images = b.get("images")
             if not isinstance(images, list) or len(images) != 2:
@@ -1741,14 +1757,18 @@ class Builder:
                 self.img(media_path(need(i, "src", where), folder), i.get("alt"), "pair",
                          p["title"], loading, sizes=PAIR_SIZES)
                 for i in images)
-            return figure("media-pair", f'<div class="pair">{imgs}</div>', b.get("caption"))
+            return self.beat_figure(self.beat("media-pair", b, where),
+                                    f'<div class="pair">{imgs}</div>', b)
         if kind == "video":
-            return figure("media-full", self.video(b, folder, p["title"], loading, where),
-                          b.get("caption"))
+            return self.beat_figure(self.beat("media-full", b, where),
+                                    self.video(b, folder, p["title"], loading, where), b)
+        if kind == "stage":
+            return self.stage_block(b, p, folder, where)
         if kind == "impact":
             return self.impact_block(b, where)
         if kind == "prototype":
-            return figure("media-full", self.prototype(b, where), b.get("caption"))
+            return self.beat_figure(self.beat("media-full prototype-band", b, where),
+                                    self.prototype(b, where), b)
         if kind == "row":
             return self.row_block(b, p, folder, where)
         if kind == "grid":
@@ -1756,7 +1776,96 @@ class Builder:
         if kind == "chapters":
             return self.chapters_block(b, p, folder, where)
         raise BuildError(f'{where}: unknown block type "{kind}". Use text, row, image, '
-                         'imagePair, grid, chapters, video, impact, or prototype.')
+                         'imagePair, grid, chapters, video, stage, impact, or prototype.')
+
+    BEAT_SIZES = ("full", "wide", "inset")
+    BEAT_SIDES = ("left", "right")
+
+    def beat(self, kind, b, where):
+        """A block's classes on a page opening on its work (PROJECT_COVER; style.css lays them on
+        the window's quarters, inside the page's margins): its "size", "full" (from the window's
+        edge to its edge, the default for an image), "wide" (all four quarters) or "inset" (the
+        middle two); its "band", "dark", on black from edge to edge, as the stage the work was
+        shot on; and "frame": true, the site's 1px line round its pictures, for screens whose
+        paper-like color would melt into the page. Elsewhere the kind alone."""
+        size, band = b.get("size"), b.get("band")
+        if size is not None and size not in self.BEAT_SIZES:
+            raise BuildError(f'{where}: "size" should be "full", "wide" or "inset".')
+        if band is not None and band != "dark":
+            raise BuildError(f'{where}: "band" should be "dark".')
+        if not self.cover_page:
+            return kind
+        return (kind + (f" is-{size}" if size in ("wide", "inset") else "")
+                + (" is-dark" if band else "") + (" is-framed" if b.get("frame") else ""))
+
+    def beat_figure(self, kind, inner, b):
+        """A picture block's figure: its "caption" under it; on a page opening on its work, its
+        "heading" and "body" instead if it has them, as a row's words (beat_words)."""
+        if self.cover_page and (b.get("heading") or b.get("body")):
+            cap = f'<figcaption class="caption beat-words">{self.beat_words(b)}</figcaption>'
+            return f'<figure class="media {kind}">{inner}{cap}</figure>'
+        return figure(kind, inner, b.get("caption"))
+
+    def stage_loops(self, loops, folder, where):
+        """Short silent loops of the work on the black stage, side by side on black (the tiles'
+        stage, tools/tile-stage): each its "src" (an .mp4) over its still ("poster"), as tall as
+        "height" times the band's height (1: the band's; more crops the stage's black over and
+        under it), drawn in toward the one before it by "overlap" (a share of the band's height;
+        the stage's black at their sides is empty), and with "phones": false left out on phones,
+        so a phone shows the phone; "fade": true fades its sides into the black, for a stage
+        whose light reaches its frame's edges (NBCUniversal's floor). Played while on screen (main.js's data-loop), the still with
+        reduced motion. Hidden from screen readers: the box round them says what they show, its
+        block's "alt" (stage_alt)."""
+        out = []
+        for n, lp in enumerate(loops):
+            rel = media_path(need(lp, "src", where), folder)
+            if not exists(rel):
+                self.missing_media.add(rel)
+                continue
+            w, h = media_size(rel) or PLACEHOLDER_SIZES["cover"]
+            poster = media_path(lp["poster"], folder) if lp.get("poster") else None
+            attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"', "muted", "loop",
+                     "playsinline", 'preload="metadata"', "data-loop"]
+            if poster and exists(poster):
+                attrs.append(f'poster="{url_for(poster)}"')
+            attrs += ['aria-hidden="true"', 'tabindex="-1"']
+            style = [f"--h: {float(lp.get('height', 1)):g}", f"--ratio: {w} / {h}"]
+            if n and lp.get("overlap"):
+                style.append(f"--overlap: {float(lp['overlap']):g}")
+            cls = ("stage-loop" + (" is-desktop" if lp.get("phones") is False else "")
+                   + (" is-fade" if lp.get("fade") else ""))
+            out.append(f'<video class="{cls}" style="{"; ".join(style)}" {" ".join(attrs)}></video>')
+        return "".join(out)
+
+    def stage_block(self, b, p, folder, where):
+        """The work on the black stage, mid-page (a "stage" block, since 2026-12-10, with
+        PROJECT_COVER): its "loops" (stage_loops) on a black band from edge to edge, as tall as
+        the window, and a line or two under them, "heading" and "body", in the paper's color."""
+        loops = b.get("loops") or []
+        if not loops:
+            raise BuildError(f'{where}: a "stage" block needs a list of "loops".')
+        media = self.stage_loops(loops, folder, where)
+        words = self.beat_words(b)
+        return (f'<figure class="media stage-band is-dark"><div class="stage"{self.stage_alt(b, where)}>{media}</div>'
+                + (f'<figcaption class="caption beat-words">{words}</figcaption>' if words else "")
+                + "</figure>")
+
+    def stage_alt(self, b, where):
+        """What a stage's loops show, for screen readers, as an image's alt: its "alt"."""
+        if not b.get("alt"):
+            self.warnings.append(f'{where}: a stage has no "alt".')
+            return ""
+        return f' role="img" aria-label="{esc(b["alt"])}"'
+
+    @staticmethod
+    def beat_words(b):
+        """A beat's line or two (PROJECT_COVER): its "heading", then its "body", each paragraph
+        on its own, as a caption beside a picture."""
+        body = b.get("body") or []
+        if isinstance(body, str):
+            body = [body]
+        head = f'<span class="beat-heading">{inline(b["heading"])}</span>' if b.get("heading") else ""
+        return head + "".join(f'<span class="beat-body">{inline(t)}</span>' for t in body)
 
     def row_block(self, b, p, folder, where):
         """A section told as one row (a "row" block, since 2026-11-26, the user's ask: a recruiter
@@ -1771,6 +1880,10 @@ class Builder:
         label, heading = b.get("label"), b.get("heading")
         if not (label or heading):
             raise BuildError(f'{where}: a "row" block needs a "label" or a "heading".')
+        if self.cover_page and heading:
+            # on a page opening on its work (PROJECT_COVER) a row says its point once, its
+            # heading, with no label or number over it
+            label = None
         no = ""
         if self.sheet:
             self.section_no += 1
@@ -1802,9 +1915,13 @@ class Builder:
         out = [f'<h2 class="row-heading">{"".join(parts)}</h2>']
         if text:
             out.append(f'<div class="row-body text-body">{text}</div>')
+        if self.cover_page:  # the words together, beside the picture's foot (style.css)
+            out = [f'<div class="row-text">{"".join(out)}</div>']
         images = b.get("images") or ([b["image"]] if b.get("image") else [])
         if images:
             sizes = ROW_SIZES if len(images) == 1 else ROW_PAIR_SIZES
+            if self.cover_page and len(images) == 1:
+                sizes = WIDE_SIZES if b.get("size") in ("full", "wide") else COVER_ROW_SIZES
             def one(i):
                 if i.get("src", "").endswith(".mp4"):
                     # a short silent loop in place of a picture, played while on screen (main.js's
@@ -1864,9 +1981,31 @@ class Builder:
                                      '"box": [x0, y0, x1, y1]}.')
             js = file_version("assets/js/sketch.js")
             out.append(f'<script src="/assets/js/sketch.js?v={js}" defer></script>')
-            return (f"<div class=\"row\" data-sketch='{esc(json.dumps(sketch))}'>"
+            return (f"<div class=\"{self.row_classes(b, where)}\" data-sketch='{esc(json.dumps(sketch))}'>"
                     f'{"".join(out)}</div>')
-        return f'<div class="row">{"".join(out)}</div>'
+        return f'<div class="{self.row_classes(b, where)}">{"".join(out)}</div>'
+
+    def row_classes(self, b, where):
+        """A row's classes. On a page opening on its work (PROJECT_COVER, style.css): its picture's
+        "side", "right" (the default, the words at the left) or "left"; its "size", "full" (the
+        picture from edge to edge, the words under it) or "wide" (inside the page's margins,
+        the words under it); "feature": true, its heading in the
+        display style, for the one point a page leans on; and its "band" (beat)."""
+        if not self.cover_page:
+            return "row"
+        side = b.get("side", "right")
+        if side not in self.BEAT_SIDES:
+            raise BuildError(f'{where}: a row\'s "side" should be "left" or "right".')
+        has_media = bool(b.get("image") or b.get("images") or b.get("chart"))
+        cls = self.beat("row", {k: v for k, v in b.items() if k != "size"}, where)
+        if b.get("size") not in (None, "full", "wide"):
+            raise BuildError(f'{where}: a row\'s "size" should be "full" or "wide".')
+        cls += f" is-{side}" if has_media else " is-words"
+        if b.get("size"):
+            cls += f" is-{b['size']}"
+        if b.get("feature"):
+            cls += " is-feature"
+        return cls
 
     # Where a dot chart's dots may sit in a cell (their centers, a dot's width in from the walls,
     # under the count), as wide as tall: of twelve cells, about 59 x 278px at 1440 (style.css's
@@ -2067,6 +2206,16 @@ class Builder:
         if isinstance(body, str):
             body = [body]
         paras = "".join(f"<p>{inline(t)}</p>" for t in body)
+        if self.cover_page:
+            # on a page opening on its work (PROJECT_COVER): "variant": "line", a line said large
+            # on its own, in the display style, as the statement is; else words as a row's
+            # without a picture, its heading over its body
+            if b.get("variant") == "line":
+                return f'<div class="project-line">{paras}</div>'
+            if b.get("heading"):
+                return self.row_block({**b, "type": "row"}, None, None, "content/projects.json")
+            return f'<div class="row is-words"><div class="row-text"><div class="row-body text-body">{paras}</div></div></div>'
+
         heading = b.get("heading")
         if b.get("variant") == "note":
             h = f'<h3 class="note-heading">{inline(heading)}</h3>' if heading else ""
@@ -2085,7 +2234,12 @@ class Builder:
         return f'<div class="text-block">{h}<div class="text-body">{paras}</div></div>'
 
     def sections(self, blocks, p, folder):
-        """Group blocks into sections: each text block with a heading starts a new one."""
+        """Group blocks into sections: each text block with a heading starts a new one. On a
+        page opening on its work (PROJECT_COVER) no sections: the blocks one after another, each
+        spaced as its kind asks (style.css)."""
+        if self.cover_page:
+            rendered = (self.block(b, p, folder) for b in blocks)
+            return "\n".join(f"        {r}" for r in rendered if r)
         groups = []
         for b in blocks:
             # a row and a deck's chapters are each a section of their own
@@ -3874,8 +4028,100 @@ class Builder:
         url, label = esc(lk["url"]), esc(lk.get("label") or lk["url"])
         return f'<p class="project-visit">{link(url, "Visit " + label, cls="text-link")}</p>'
 
+    def cover_hero(self, p, folder):
+        """A page's first screen's picture (PROJECT_COVER; style.css's .cover-media): its "hero",
+        from the window's edge to its edge, as tall as the window leaves under the header and
+        over the title's bar. "type": "stage", its "loops" on black (stage_loops), as on its Work
+        tile; "image", its "src" cut to the box round "focus" ("50% 40%", the point kept in
+        view); "images", its "images" (each a "src", "alt" and "focus"), one band over another, a
+        1px line between; "video", a video as a block's (an "autoplay" one plays on repeat). A
+        locked page shows it too: it's the Work tile's, not the work."""
+        hero = p.get("hero")
+        if not hero:
+            return ""
+        where = f"content/projects.json ({p['slug']}): \"hero\""
+        kind = hero.get("type")
+
+        def one(i, sizes="100vw"):
+            if i.get("focus") and not TILE_POINT_RE.match(str(i["focus"])):
+                raise BuildError(f'{where}: "focus" should be two percentages, like "50% 40%".')
+            img = self.img(media_path(need(i, "src", where), folder), i.get("alt"), "wide",
+                           p["title"], "high", sizes=sizes)
+            if i.get("focus"):
+                img = img.replace("<img ", f'<img style="object-position: {i["focus"]}" ', 1)
+            return img
+        if kind == "stage":
+            loops = self.stage_loops(need(hero, "loops", where), folder, where)
+            return (f'        <div class="cover-media is-stage is-dark"><div class="stage"'
+                    f'{self.stage_alt(hero, where)}>{loops}</div></div>\n')
+        if kind == "image":
+            return f'        <div class="cover-media">{one(hero)}</div>\n'
+        if kind == "images":
+            imgs = "".join(one(i) for i in need(hero, "images", where))
+            return f'        <div class="cover-media is-stack">{imgs}</div>\n'
+        if kind == "video":
+            return (f'        <div class="cover-media">'
+                    f'{self.video(hero, folder, p["title"], "high", where)}</div>\n')
+        raise BuildError(f'{where}: "type" should be "stage", "image", "images" or "video".')
+
+    def cover_facts(self, p):
+        """A page's facts under its statement (PROJECT_COVER): Role and Team one to a line, its
+        milestones when it has them (the timeline itself is in the title's bar), and its own
+        site, if it has one, "typelab.ink" with the new-tab arrow. Labels in the label style,
+        values in the text face, as the title block had them."""
+        cells = [("Role", self.sheet_list(p.get("roles"))),
+                 ("Team", self.sheet_list(p.get("team"), people=True))]
+        if len(p.get("milestones") or []) > 1:
+            cells.append(("Timeline", self.timeline(p)))
+        lk = (p.get("meta") or {}).get("link")
+        if lk and lk.get("url"):
+            cells.append(("Site", link(esc(lk["url"]), esc(lk.get("label") or lk["url"]))))
+        return "\n".join(f"          <div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in cells)
+
+    def project_cover(self, p, prev_p, next_p):
+        """A project's page opening on its work (PROJECT_COVER): its "hero" (cover_hero) and the
+        title's bar on the first screen; its "statement", "intro" and facts (cover_facts); its
+        blocks, each laid out as its kind and keys ask (beat, row_classes); Previous / Next."""
+        folder = f"assets/images/{p['slug']}"
+        locked = p.get("locked") is True
+        self.cover_page, self.sheet, self.section_no = True, None, 0
+        blocks = self.lock_section(p) if locked else self.sections(p.get("blocks") or [], p, folder)
+        self.cover_page = False
+        when = [t for t in (p.get("type"), p.get("timeline")) if t]
+        intro = p.get("intro")
+        if intro is not None and not isinstance(intro, str):
+            raise BuildError(f'content/projects.json ({p["slug"]}): "intro" should be text.')
+        statement = p.get("statement")
+        return render(
+            "project-cover.html",
+            hero=self.cover_hero(p, folder),
+            title=inline(p["title"]),
+            chars=len(p["title"]),  # its length, so a long title is set smaller (style.css)
+            kind="".join(f"<span>{inline(t)}</span>" for t in when),
+            statement=(f'<p class="project-statement">{inline(statement)}</p>'
+                       if statement else ""),
+            intro=f'<p class="project-intro-text">{inline(intro)}</p>' if intro else "",
+            facts=self.cover_facts(p),
+            blocks=blocks,
+            prev_url=self.page_url(prev_p),
+            prev_title=inline(prev_p["title"]),
+            next_url=self.page_url(next_p),
+            next_title=inline(next_p["title"]),
+            lightbox=render("lightbox.html")
+            if locked or any(b.get("type") == "chapters" for b in p.get("blocks") or [])
+            else "",
+        )
+
     def build_project(self, p, prev_p, next_p):
         folder = f"assets/images/{p['slug']}"
+        if PROJECT_COVER:
+            s = self.site
+            self.page(f"work/{p['slug']}/index.html", p["slug"], f"/work/{p['slug']}/",
+                      f"{p['title']} — {s['name']}",
+                      f"{p['oneLiner']}. A project by {s['name']}, {s['role']}.",
+                      self.project_cover(p, prev_p, next_p), "page-project is-cover",
+                      current="project", image=self.og_image(p))
+            return
         statement = p.get("statement")
         sheet = SHEET_PROJECTS is True or p["slug"] in (SHEET_PROJECTS or ())
 
@@ -4039,11 +4285,15 @@ class Builder:
         grid = (f'      <ol class="archive-grid is-flow is-collection{rest}" '
                 f'style="{grid_cols(COLLECTION_GRID_COLS)}">\n'
                 + "\n".join(cells) + "\n      </ol>\n")
+        # with PROJECT_COVER (since 2026-12-10) its first screen as a project page's: its opener
+        # over the title's bar (title large, type over year), the bar under the grid gone
         content = render(
-            "collection.html",
+            "collection-cover.html" if PROJECT_COVER else "collection.html",
             number=f"{self.items.index(p) + 1:03d}",
             title=inline(title),
             type=meta,
+            kind="".join(f"<span>{inline(str(p[k]))}</span>" for k in ("type", "year") if p.get(k)),
+            chars=len(title),
             opener=self.collection_opener(p),
             grid=grid,
             prev_url=self.page_url(prev_p),
@@ -4059,7 +4309,8 @@ class Builder:
         self.page(f"work/{p['page']}/index.html", p["page"], self.page_url(p),
                   f"{title} — {s['name']}",
                   f"{title}{f' ({about})' if about else ''}: work by {s['name']}, {s['role']}.",
-                  content, "page-collection", current="project", image=og or self.og_image())
+                  content, "page-collection is-cover" if PROJECT_COVER else "page-collection",
+                  current="project", image=og or self.og_image())
 
     def lock_section(self, p):
         """A locked project's page under its facts (see LOCK_FOLDER): where its hero and
@@ -4073,7 +4324,8 @@ class Builder:
         if not exists(f"{sealed}/lock.json"):
             self.warnings.append(f"{where}: it's locked but not sealed yet, so nothing opens. "
                                  f"Run: python3 build.py lock {slug}")
-        if p.get("hero") or p.get("blocks"):
+        # a "stage" hero is its Work tile's loop, not the work, so it may stay public
+        if (p.get("hero") or {}).get("type", "stage") != "stage" or p.get("blocks"):
             self.warnings.append(f'{where}: it\'s locked, but its "hero" and "blocks" are still '
                                  f"in the file, public. Move them to {PRIVATE_DIR}/{slug}/page.json.")
         email = self.site.get("email")

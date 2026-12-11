@@ -367,7 +367,8 @@ and so do a `row` and `chapters`.
   phone frame so the light screen stands apart from the page's gray. Top to bottom: where
   you live, the weather there now as an icon and the city (it opens the city search; at the
   right, Now while another time shows, back to now, and Undo, an arrow back, while there's
-  a change to take back, both ringed in dots); the title, the part of the day alone (it,
+  a change to take back, both white, flat (ringed in dots until 2026-12-11, when the user found
+  the dots dated)); the title, the part of the day alone (it,
   or the down mark at the right, opens the part's scenes in a sheet, each with its small
   lamp, the one playing a card tinted its color, checked, the suggested one saying why, in
   a deep shade of that color when it plays); the lamp as it's made, each glass lit as its
@@ -397,7 +398,7 @@ and so do a `row` and `chapters`.
   another time shows. The first time it's in view the playhead sweeps from the day's start
   to now, to show it moves. Your two times at its ends, the time in black after its name in
   gray, Wake and Lights out (they open the times sheet); under it the part before and the
-  part after, arrows ringed in dots, either side of a big black Play (the whole day in 12
+  part after, arrows in white rounds, either side of a big black Play (the whole day in 12
   seconds, fading part to part as the lamp does; press again to stop there). The lamp
   shows each part as set; a played day shows the fades between them. The first time the
   screen is in view, the lamp's needles and light come up to where they are. No Save: every change keeps itself

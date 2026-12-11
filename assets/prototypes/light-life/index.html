@@ -54,7 +54,7 @@
       </button>
       <span class="top-tools">
         <button class="pill back-now" type="button" id="back-now">Now</button>
-        <button class="round round-dotted undo" type="button" id="undo" aria-label="Undo" aria-keyshortcuts="Meta+Z Control+Z"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button class="round round-soft undo" type="button" id="undo" aria-label="Undo" aria-keyshortcuts="Meta+Z Control+Z"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
       </span>
     </div>
 
@@ -93,7 +93,7 @@
          at the time showing, with that time over it in a black pill: drag it (or tap the graph) to see any
          time of the day; the lamp and the title follow. A tick at now. Your two times, named,
          at its ends (they open the times sheet). Under it, the part before, Play (the whole
-         day) and the part after, as arrows in rings of dots beside the black Play. -->
+         day) and the part after, as arrows in white rounds beside the black Play. -->
     <section class="day" aria-label="Your day">
       <div class="graph" id="graph" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="100">
         <div class="graph-bars" id="graph-bars" aria-hidden="true"></div>
@@ -105,9 +105,9 @@
         <button class="graph-end" type="button" id="times-bed" aria-haspopup="dialog"><span class="graph-end-name">Lights out</span><span id="bed-text">11:00 PM</span></button>
       </div>
       <div class="transport">
-        <button class="round round-dotted step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="visually-hidden" id="prev-name">Daytime</span></button>
+        <button class="round round-soft step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="visually-hidden" id="prev-name">Daytime</span></button>
         <button class="round round-ink play" type="button" id="play"><svg class="icon" aria-hidden="true"><use id="play-icon" href="#i-play"/></svg><span class="visually-hidden" id="play-label">Play</span></button>
-        <button class="round round-dotted step-part step-next" type="button" id="next-part"><span class="visually-hidden" id="next-name">Wind down</span><svg class="icon" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+        <button class="round round-soft step-part step-next" type="button" id="next-part"><span class="visually-hidden" id="next-name">Wind down</span><svg class="icon" aria-hidden="true"><use href="#i-fwd"/></svg></button>
       </div>
     </section>
   </main>

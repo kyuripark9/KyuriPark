@@ -12,7 +12,8 @@
    card tinted its color): flat, no hairlines; both lights' scales close long ticks, gray,
    and the light's color as far as the light goes, a black needle at the light, the % in
    light figures with a gray %; the time on the graph in a black pill; Play big and black,
-   the quieter round buttons rings of dots; bold labels in two tones, black and gray; the
+   the quieter round buttons rings of dots (white, flat, since 2026-12-11: the user found the
+   dots dated); bold labels in two tones, black and gray; the
    scene playing a card tinted its color. Black, white and grays, and the light's color as
    the one accent.
    2026-12-11, after the user's own edit of the lamp in the Figma copy (cleaner, crisper):
@@ -43,6 +44,8 @@
   --sun-face: #ffffff;             /* the head's glass, lit by the sunlight */
   --on-color: #ffffff;             /* marks on the base's color */
   --sheet: #fcfcfb;
+  --soft: #ffffff;                 /* the quieter buttons: Now, Undo, the parts' arrows */
+  --soft-hover: #f6f6f4;
   --ink: #0e0e0f;
   --ink-2: rgb(14 14 15 / 0.56);   /* second lines, labels: 4.9:1 on --bg */
   --ink-3: #a2a19d;                /* the title's gray line, parts not showing (large type) */
@@ -322,14 +325,13 @@ html.is-fill .app {
 .back-now {
   height: 34px;
   padding: 0 14px;
-  border: 1.5px dotted rgb(14 14 15 / 0.32);
-  background: transparent;
+  background: var(--soft);
   font-size: 13px;
   font-weight: 600;
 }
 
 .back-now:hover {
-  background: var(--surface);
+  background: var(--soft-hover);
 }
 
 .top .undo {
@@ -1083,25 +1085,22 @@ html.is-fill .app {
   transform: scale(0.95);
 }
 
-/* A ring of dots, for the quieter round buttons beside a black one. */
-.round-dotted {
-  position: relative;
-  background: transparent;
+/* The quieter round buttons beside a black one: white, flat. */
+.round-soft {
+  background: var(--soft);
   color: var(--ink);
+  transition: background-color 0.2s, transform 0.2s var(--ease);
 }
 
-.round-dotted::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgb(14 14 15 / 0.32);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47.6' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-dasharray='0 7.477'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47.6' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-dasharray='0 7.477'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  pointer-events: none;
+.round-soft:hover:not(:disabled) {
+  background: var(--soft-hover);
 }
 
-.round-dotted .icon {
+.round-soft:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.round-soft .icon {
   width: 18px;
   height: 18px;
 }

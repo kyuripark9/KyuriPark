@@ -9,7 +9,7 @@ Since 2026-11-28 (the user's asks: the product, not its app; then in a sky, "sun
 coming in. It is keyed off the studio (the render draws a dark outline round the lamp, so all
 the frame's border reaches without crossing a dark pixel is studio; the base, which never moves,
 is one clean pill), and floats in a sky (`light-life-sky.jpg`, below; overcast until 2026-12-11,
-a sunny day's blue with white clouds since: SKY_DAY) with the
+a sunny day's blue with white clouds since; a soft sunset tried and turned back: SKY_TIME) with the
 render's own floor shadow and floor light laid on the sky under it (each pixel of the studio
 floor against the studio's unlit gray, per channel, so the base's color shows), so they move as
 the lamp does. Its sun spills a little light into the gray round the head.
@@ -43,25 +43,42 @@ OUT = "assets/images/light-life/stage"
 sys.path.insert(0, HERE)
 from make import find_ffmpeg  # noqa: E402
 
-# A sunny day (since 2026-12-11, the user's ask: the site read dark and gloomy; they want to come
-# across as a positive designer people want to work with): the same cloud photo, its darker
-# parts made the blue between clouds (deep overhead, paler toward the foot) and its brighter
-# parts white clouds (day_sky). False: the overcast photo as it is, as from 2026-11-28.
-SKY_DAY = True
-SKY_TOP, SKY_FOOT, CLOUD = (58, 128, 214), (196, 224, 244), (250, 250, 248)
+# The sky's time of day, from the same cloud photo: its darker parts made the sky between the
+# clouds, its brighter parts the clouds (tint_sky), each a ramp from overhead (0) to the foot (1).
+# None: the overcast photo as it is, as from 2026-11-28. "day": a sunny day, from 2026-12-11 (the
+# user's ask: the site read dark and gloomy; they want to come across as a positive designer
+# people want to work with), its blue at full saturation but lighter (muted blues, tried that
+# afternoon to sit with the rest of Work, read gray and gloomy). "dusk": a soft sunset (periwinkle
+# overhead, lavender, peach, pale gold at the foot, the clouds lit warm), the user's pick later
+# on 2026-12-11 ("연한 노을로 해줘"), then turned back to the day's blue the same afternoon ("다시
+# 파란색으로 되돌려줘"); kept here to compare.
+SKY_TIME = "day"
+SKIES = {
+    "day": {"ease": .85,
+            "sky": [(0, (93, 151, 221)), (1, (202, 227, 245))],
+            "cloud": [(0, (250, 250, 248)), (1, (250, 250, 248))]},
+    "dusk": {"ease": 1,
+             "sky": [(0, (120, 146, 196)), (.4, (196, 176, 204)), (.72, (246, 186, 158)),
+                     (1, (252, 214, 170))],
+             "cloud": [(0, (250, 238, 236)), (.5, (255, 236, 226)), (1, (255, 240, 214))]},
+}
 
 
-def day_sky(img):
-    """The overcast photo as a blue sky with white clouds: by its lightness, from its 20th
-    percentile (all blue) to its 92nd (all cloud), eased so the clouds keep soft edges."""
+def tint_sky(img, time):
+    """The overcast photo in SKIES[time]: by its lightness, from its 20th percentile (all sky) to
+    its 92nd (all cloud), eased so the clouds keep soft edges."""
     c = np.asarray(img).astype(np.float32)
-    h = c.shape[0]
     l = c.mean(2)
     lo, hi = np.percentile(l, 20), np.percentile(l, 92)
     m = (np.clip((l - lo) / (hi - lo), 0, 1) ** 1.6)[..., None]
-    g = (np.linspace(0, 1, h, dtype=np.float32) ** .85)[:, None, None]
-    blue = np.array(SKY_TOP, np.float32) * (1 - g) + np.array(SKY_FOOT, np.float32) * g
-    return Image.fromarray((blue * (1 - m) + np.array(CLOUD, np.float32) * m).clip(0, 255).astype(np.uint8))
+    t = SKIES[time]
+    y = np.linspace(0, 1, c.shape[0], dtype=np.float32) ** t["ease"]
+
+    def ramp(stops):
+        at = [p for p, _ in stops]
+        return np.stack([np.interp(y, at, [col[i] for _, col in stops]) for i in range(3)],
+                        1)[:, None, :].astype(np.float32)
+    return Image.fromarray((ramp(t["sky"]) * (1 - m) + ramp(t["cloud"]) * m).clip(0, 255).astype(np.uint8))
 
 
 # the render: its studio's unlit gray, the base (rows), the base's top face (seen while the
@@ -180,8 +197,8 @@ def main():
         print("reading the render, ", end="", flush=True)
         subprocess.run([ff, "-loglevel", "error", "-i", AVI, os.path.join(frames, "%04d.png")], check=True)
         sky = Image.open(SKY).convert("RGB")
-        if SKY_DAY:
-            sky = day_sky(sky)
+        if SKY_TIME:
+            sky = tint_sky(sky, SKY_TIME)
         base_pill = pill(frames)
         print("keying and staging, ", end="", flush=True)
         for n in sorted(set(SEQ)):  # each render frame once; the loop repeats some

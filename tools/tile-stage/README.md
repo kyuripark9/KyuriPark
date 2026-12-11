@@ -14,7 +14,8 @@ right; the MacBook's deck and the iMac's chin and stand in aluminum, black keys 
 soft floor shadow, thrown a little left; the globe's steel mirroring a mid-gray room with dark
 flags, so it still reads as steel, printed in its own colors (no sepia, glow or dark corners,
 less grain). Light Life's lamp floats in a sunny sky since the same day, and that one stays
-(`lamp.py`'s SKY_DAY: the same cloud photo, its gaps made blue, its clouds white). Without
+(`lamp.py`'s SKY_TIME, "day": the same cloud photo, its gaps made blue, its clouds white; a soft
+sunset, "dusk", was tried later that day and turned back). Without
 `room`, the black room below. On a project page a stage made by day is
 marked `"room": "day"` in content/projects.json, so its band is that warm white, not black.
 

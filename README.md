@@ -354,12 +354,15 @@ and so do a `row` and `chapters`.
   from two app screens they shared, a ride tracker and a podcast app) the two lights were
   made one control, the arc became a graph of the day's light with a playhead to drag, and
   the screen took the ride tracker's gauge, chart and buttons and the podcast app's flat
-  shapes and tinted card. A light gray screen in one face, Switzer (Indian Type Foundry,
+  shapes and tinted card; on 2026-12-11 the lamp took the user's own edit of it in the
+  Figma copy ("cleaner and crisper, like this"): the head black round its glass, its scale
+  lit black, the base the color all over with its scale, needle and number white, and no
+  % after the numbers. A light gray screen in one face, Switzer (Indian Type Foundry,
   Fontshare's free license; the variable file, 100 to 900,
   `assets/fonts/switzer-var.woff2`), labels bold in two tones (black, and gray for the
-  name or the unit), a one-line title, the lamp, flat (no hairlines, no shadows), each part
-  a body round its glass (the head a squircle round a round glass, the base a pill round a
-  long one), lit only by its own light, a graph of the day's light, a big round black
+  name), a one-line title, the lamp, flat (no hairlines, no shadows), the head a black
+  squircle round a round glass, the base a pill the color all over, lit only by its own
+  light, a graph of the day's light, a big round black
   button; black, white and grays, and the light's color as the one accent; in a thin black
   phone frame so the light screen stands apart from the page's gray. Top to bottom: where
   you live, the weather there now as an icon and the city (it opens the city search; at the
@@ -369,21 +372,25 @@ and so do a `row` and `chapters`.
   lamp, the one playing a card tinted its color, checked, the suggested one saying why, in
   a deep shade of that color when it plays); the lamp as it's made, each glass lit as its
   light is. Both its lights are set the same way, so they read as one control: a scale of
-  close long ticks (SVG lines drawn by `app.js`, as wide as the lamp is big), gray, and in
-  the light's color (a light one, as yellow, deepened to read) as far as the light is
-  strong; a black needle at the light, a little longer than the ticks (the handle); and the light's % in the glass, in
-  light figures all one width with a gray % (Off when off); no words, no glow round the
-  lamp. The head is the sunlight: its round glass whiter from the middle out as the
+  close long ticks (SVG lines drawn by `app.js`, as wide as the lamp is big), faint, and
+  solid as far as the light is strong (black on the head's glass, white on the base's
+  color); a needle at the light, a little longer than the ticks (the handle), black on the
+  head and white on the base; and the light's number, in figures all one width, no %
+  (Off when off); no words, no glow round the lamp. The head is the sunlight: its round glass whiter from the middle out as the
   sunlight is stronger, its scale 101 ticks (one a percent) round inside the glass's edge,
   as a dimmer's, from lower left (off) over the top to lower right (full), the needle
-  turning round the middle, the % in the middle. The base is the color: its long glass
-  tinted the color as strong as it is, its scale 41 ticks along the glass, the % over it.
+  turning round the middle, the number in the middle. The base is the color: the pill the
+  color all over while it's on (a light one, as yellow, deepened so white reads on it), gray
+  when it's off, its scale 41 ticks along it, the number over it.
   Turn the one, or slide the other (a tap sets it where you tap), or use the arrow keys, to
   set that light for the part of the day showing; picking a scene again goes back to the
   scene's own strengths. Last, Your day: a graph of the day's light from the first light
-  before wake-up to an hour after lights out, 64 bars, each as tall as the sunlight is
-  strong then (so the day rises and falls), the part showing in its color (as the lamp's
-  ticks), the rest light gray; a playhead, a black line through the bars under the time in
+  before wake-up to an hour after lights out, 64 bars, each the two lights then stacked
+  as the lamp stands (since 2026-12-11, the user's ask, after the ride tracker's gray bars
+  with orange ones over them: the graph showed only the sunlight): the sunlight under, gray,
+  and the color over it, in its part's color, each as tall as that light is strong, on one
+  scale (3px at 1%, 28px at full; none for a light that's off, a 2px stub when both are);
+  the part showing darker gray and in full color, the rest lighter; a playhead, a black line through the bars under the time in
   a black pill (kept inside the graph at its ends): drag it, or tap
   the graph, to see any time (the title and the lamp follow; arrow keys 15 minutes, Page
   keys a part, Home and End the day's ends); a short tick under the bars at now while

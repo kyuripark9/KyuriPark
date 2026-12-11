@@ -65,30 +65,31 @@
       <button class="round round-quiet" type="button" id="scene-more" aria-haspopup="dialog" aria-label="Scenes"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
     </header>
 
-    <!-- The lamp, as it's made: its round head over its long base, each glass lit as that
-         light is (the head white from the middle, the base tinted the color). Both lights are
-         set the same way: a scale of close long ticks, gray, and in the light's color as far
-         as the light is strong, a black needle at the light, and the light's % in the glass.
+    <!-- The lamp: its head, black round a round glass white from the middle as the sunlight
+         is, over its long base, the color all over while it's on. Both lights are set the
+         same way: a scale of close long ticks, solid as far as the light is strong (black on
+         the head, white on the base), a needle at the light, and the light's number.
          The head's scale runs round its glass, to turn as a dimmer; the base's along its
          glass, to slide. Both set that light for the part of the day showing (a tap sets it
          where you tap; the arrow keys work too). -->
     <section class="lamp" aria-label="The lamp" aria-describedby="lamp-says">
       <div class="dial" id="sun-level" role="slider" tabindex="0" aria-label="Sunlight" aria-valuemin="0" aria-valuemax="100">
         <span class="scale" aria-hidden="true"></span>
-        <span class="readout" aria-hidden="true"><span class="readout-on"><span id="sun-value">0</span><span class="unit">%</span></span><span class="readout-off">Off</span></span>
+        <span class="readout" aria-hidden="true"><span class="readout-on"><span id="sun-value">0</span></span><span class="readout-off">Off</span></span>
         <span class="needle" aria-hidden="true"></span>
       </div>
       <div class="base" id="color-level" role="slider" tabindex="0" aria-label="Color" aria-valuemin="0" aria-valuemax="100">
         <span class="scale" aria-hidden="true"></span>
-        <span class="readout" aria-hidden="true"><span class="readout-on"><span id="color-value">0</span><span class="unit">%</span></span><span class="readout-off">Off</span></span>
+        <span class="readout" aria-hidden="true"><span class="readout-on"><span id="color-value">0</span></span><span class="readout-off">Off</span></span>
         <span class="needle" aria-hidden="true"></span>
       </div>
       <p class="visually-hidden" id="lamp-says" aria-live="polite"></p>
     </section>
 
     <!-- Your day, as a graph of its light: one bar every few minutes from your first light
-         before wake-up to an hour after lights out, as tall as the sunlight is strong then
-         (so the day rises and falls), the part of the day showing in its color. A playhead
+         before wake-up to an hour after lights out, the two lights then stacked as the lamp
+         stands, the sunlight under (gray) and the color over it (in its color), each as tall
+         as that light is strong; the part of the day showing darker and fuller. A playhead
          at the time showing, with that time over it in a black pill: drag it (or tap the graph) to see any
          time of the day; the lamp and the title follow. A tick at now. Your two times, named,
          at its ends (they open the times sheet). Under it, the part before, Play (the whole

@@ -7,9 +7,9 @@
    from the sun and the weather where you live (sky.js). One screen, top to bottom:
    - where you live: the weather there and the city;
    - what's playing, on one line: the part of the day (tap it for its scenes);
-   - the lamp as it's made, its round head over its long base, each glass lit as its light
-     is, its two lights set the same way: a scale of close long ticks, in the light's
-     color as far as it is strong, a black needle at it, the % in the glass. The head is
+   - the lamp, its black head round a round glass lit by the sunlight over its long base
+     the color all over, its two lights set the same way: a scale of close long ticks,
+     solid as far as the light is strong, a needle at it, its number. The head is
      the sunlight (which shines on you), its scale round its glass, turned like a dimmer;
      the base is the color (which colors your space; turned by hand on the lamp itself,
      never in the app), its scale along its glass, slid. Each sets that light for the part of the day showing;
@@ -205,6 +205,9 @@
   $("graph-bars").innerHTML = Array.from({ length: BARS }, (_, i) =>
     `<span style="left:${(i / (BARS - 1) * 100).toFixed(3)}%"></span>`).join("");
   const bars = [...$("graph-bars").children];
+  // A light's piece of a bar: 3px at 1%, 28px at 100%; 3px between the two; a 2px stub when
+  // both are off. Both pieces at their fullest fill the bars' 60px but for a pixel.
+  const BAR_MIN = 3, BAR_PER = 25, BAR_GAP = 3, BAR_STUB = 2;
 
   // A small lamp, lit as a scene lights the big one.
   function paintLamp(el, s) {
@@ -222,8 +225,11 @@
   const along = (t, p = plan()) => clamp(mod(t - p.origin) / spanOf(p), 0, 1);
   const timeAlong = (x, p = plan()) => mod(p.origin + clamp(x, 0, 1) * spanOf(p));
 
-  // Your day: the bars as tall as the sunlight then (sized again only when the day or its
-  // scenes change), the part showing in its own color; the playhead at the time showing
+  // Your day: each bar the two lights then, stacked as the lamp stands, the sunlight under,
+  // gray, and the color over it, in its color, each as tall as that light is strong, on one
+  // scale (sized again only when the day or its scenes change); a light that's off leaves no
+  // piece, and with both off a short stub keeps the day's line; the part showing darker and
+  // fuller than the rest; the playhead at the time showing
   // (sweep: where the opening sweep has it), the time over it kept inside the graph; a tick
   // at now while another time shows; the parts before and after the one showing. Only what
   // changed is touched, as this runs every frame while a day plays.
@@ -234,10 +240,17 @@
     const key = JSON.stringify([p, PARTS.map((x) => sceneOf(x.id))]);
     if (key !== barsFor) {
       barsFor = key;
-      bars.forEach((b, i) => b.style.setProperty("--s", `${(4 + 52 * lightAt(p.origin + span * i / (BARS - 1)).sun).toFixed(1)}px`));
+      bars.forEach((b, i) => {
+        const at = p.origin + span * i / (BARS - 1), l = lightAt(at), own = sceneOf(partAt(at, p));
+        const sun = l.sun > OFF ? BAR_MIN + BAR_PER * l.sun : 0;
+        const color = l.c > OFF ? BAR_MIN + BAR_PER * l.c : 0;
+        b.style.setProperty("--s", `${(sun || color ? sun : BAR_STUB).toFixed(1)}px`);
+        b.style.setProperty("--c", `${color.toFixed(1)}px`);
+        b.style.setProperty("--c-at", `${(sun ? sun + BAR_GAP : 0).toFixed(1)}px`);
+        // In its part's color (while it fades in from the part before, too), never a blend.
+        b.style.setProperty("--k", rgbCss(COLOR[own.c > OFF ? own.color : l.color]));
+      });
     }
-    const own = asLight(sceneOf(showing));
-    graph.style.setProperty("--part", own.c > OFF ? rgbCss(own.rgb) : "var(--ink)");
     bars.forEach((b, i) => b.classList.toggle("is-showing", partAt(p.origin + span * i / (BARS - 1), p) === showing));
 
     const x = sweep ?? along(t, p);

@@ -15,6 +15,9 @@
    the quieter round buttons rings of dots; bold labels in two tones, black and gray; the
    scene playing a card tinted its color. Black, white and grays, and the light's color as
    the one accent.
+   2026-12-11, after the user's own edit of the lamp in the Figma copy (cleaner, crisper):
+   the head black round its glass, its scale lit black; the base the color all over, its
+   scale, needle and number white; no % after the numbers.
    Drawn for a 390 x 844 phone and scaled to fit the frame it's shown in (app.js); on a phone
    opened on its own, it fills the screen. */
 
@@ -36,9 +39,9 @@
   --bg: #efefed;
   --surface: #e4e4e1;
   --surface-hover: #dadad7;
-  --body: #e3e3e0;                 /* the lamp's body, head and base */
-  --glass: #ebebe8;                /* its glass, unlit */
-  --sun-face: #ffffff;             /* its glass, lit by the sunlight */
+  --glass: #ebebe8;                /* the lamp's glass, unlit */
+  --sun-face: #ffffff;             /* the head's glass, lit by the sunlight */
+  --on-color: #ffffff;             /* marks on the base's color */
   --sheet: #fcfcfb;
   --ink: #0e0e0f;
   --ink-2: rgb(14 14 15 / 0.56);   /* second lines, labels: 4.9:1 on --bg */
@@ -412,19 +415,17 @@ html.is-fill .app {
 }
 
 /* The lamp: its head (the sunlight) over its long base (the color) ----------------------
-   Drawn as it's made, flat: a body holding its glass. The head is a squircle round a round
-   glass, the base a pill round a long one. Each glass is lit as that light is: the head's
-   whiter from the middle out as the sunlight is stronger, the base's tinted the color, as
-   strong as it is. Both lights are set the same way: a scale of close long ticks, gray where
-   the light hasn't reached and the light's color where it has, a black needle at the light
-   (the handle), and the light's % in the glass, light figures with a gray %. The head's
-   scale runs round inside its glass from lower left (off) over the top to lower right
-   (full), as a dimmer's; the base's along its glass.
+   Drawn flat, after the user's edit in Figma (2026-12-11): the head a black squircle round
+   a round glass, whiter from the middle out as the sunlight is stronger; the base a pill,
+   the color all over while it's on. Both lights are set the same way: a scale of close long
+   ticks, faint where the light hasn't reached and solid where it has (black on the head's
+   glass, white on the base's color), a needle at the light (the handle), and the light's
+   number, no %. The head's scale runs round inside its glass from lower left (off) over the
+   top to lower right (full), as a dimmer's; the base's along it.
    --d, the head's width and the base's, comes from the room on the screen. */
 .lamp {
   --d: clamp(180px, min(100cqw - 44px, (100cqh - 400px) * 0.77), 336px);
   --tick: rgb(14 14 15 / 0.1);                       /* a tick the light hasn't reached */
-  --lit: color-mix(in oklab, var(--g) 88%, #000);    /* one it has: the color (see below) */
   --needle-w: calc(var(--d) * 0.0095);
   display: grid;
   justify-items: center;
@@ -434,10 +435,16 @@ html.is-fill .app {
   flex: none;
 }
 
-/* A lit tick is the light's color, as full as it is, only deepened if it's a light one
-   (yellow, sand, mint), so it reads on the glass. Without relative colors, a shade deeper. */
+/* The base's color: the light's, as full as it is, only deepened if it's a light one
+   (yellow, sand, mint), so white reads on it. Without relative colors, a shade deeper. */
+.lamp,
+.mini-lamp {
+  --lit: color-mix(in oklab, var(--g) 88%, #000);
+}
+
 @supports (color: oklch(from red l c h)) {
-  .lamp {
+  .lamp,
+  .mini-lamp {
     --lit: oklch(from var(--g) min(l, 0.72) c h);
   }
 }
@@ -446,7 +453,6 @@ html.is-fill .app {
 .base {
   position: relative;
   width: var(--d);
-  background: var(--body);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -464,12 +470,6 @@ html.is-fill .app {
   outline-offset: 4px;
 }
 
-/* The glass. */
-.dial::before,
-.base::before {
-  content: "";
-  position: absolute;
-}
 
 /* The scales. */
 .scale {
@@ -494,14 +494,19 @@ html.is-fill .app {
 }
 
 .scale .on line {
-  stroke: var(--lit);
+  stroke: var(--ink);
+}
+
+.base .scale .on line {
+  stroke: var(--on-color);
 }
 
 .is-off .scale .on {
   visibility: hidden;
 }
 
-/* The needle, the same on both: black, a little longer than the ticks, at the light. */
+/* The needle, the same on both: a little longer than the ticks, at the light; black on the
+   head, white on the base's color (black again on its glass when it's off). */
 .needle {
   position: absolute;
   pointer-events: none;
@@ -516,8 +521,7 @@ html.is-fill .app {
   background: var(--ink);
 }
 
-/* The light's %, light figures all one width so it doesn't shift while it's set, the %
-   in gray. */
+/* The light's number, figures all one width so it doesn't shift while it's set. */
 .readout {
   position: absolute;
   font-weight: 300;
@@ -526,14 +530,6 @@ html.is-fill .app {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.unit {
-  margin-left: 0.1em;
-  color: var(--ink-3);
-  font-size: 0.36em;
-  font-weight: 500;
-  letter-spacing: 0;
 }
 
 .readout-off {
@@ -549,13 +545,16 @@ html.is-fill .app {
   display: inline;
 }
 
-/* The head. */
+/* The head: black round its glass. */
 .dial {
   height: var(--d);
   border-radius: 22%;
+  background: var(--ink);
 }
 
 .dial::before {
+  content: "";
+  position: absolute;
   inset: calc(var(--d) * 0.05);
   border-radius: 50%;
   background: radial-gradient(circle closest-side, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 52%), var(--glass) calc(20% + var(--sv) * 70%));
@@ -588,23 +587,19 @@ html.is-fill .app {
   display: grid;
   place-items: center;
   font-size: calc(var(--d) * 0.2);
+  font-weight: 400;
 }
 
-/* The base. Its glass the color, as strong as it is; its scale along the glass. */
+/* The base: the color all over while it's on (--cs is 0.42 or more then), gray when it's
+   off (a shade deeper than the screen, so the pill still reads), fading from one to the
+   other; its scale along it. */
 .base {
   --h: calc(var(--d) * 0.34);
-  --pad: calc(var(--d) * 0.035);
-  --in: calc(var(--h) / 2);                          /* the scale's ends, in from the body's */
+  --in: calc(var(--h) / 2);                          /* the scale's ends, in from the pill's */
   --step: calc((var(--d) - 2 * var(--in)) / 40);     /* one tick to the next */
-  --tint: color-mix(in srgb, var(--g) calc(var(--cs) * 44%), var(--glass));
   height: var(--h);
   border-radius: 999px;
-}
-
-.base::before {
-  inset: var(--pad);
-  border-radius: 999px;
-  background: var(--tint);
+  background: color-mix(in oklab, var(--lit) calc(min(1, var(--cs) * 2.4) * 100%), var(--surface));
 }
 
 .base .scale {
@@ -627,6 +622,11 @@ html.is-fill .app {
 .base .needle::before {
   top: calc(var(--d) * 0.157);
   height: calc(var(--d) * 0.112);
+  background: var(--on-color);
+}
+
+.base.is-off .needle::before {
+  background: var(--ink);
 }
 
 .base .readout {
@@ -635,6 +635,7 @@ html.is-fill .app {
   top: calc(var(--d) * 0.062);
   text-align: center;
   font-size: calc(var(--d) * 0.09);
+  color: var(--on-color);
 }
 
 /* Your day: the graph ---------------------------------------------------------- */
@@ -670,26 +671,55 @@ html.is-fill .app {
   height: var(--bars);
 }
 
-/* A bar every few minutes, as tall as the sunlight then (app.js), gray; the part showing
-   in its color, as the lamp's lit ticks are. */
+/* A bar every few minutes, the two lights then stacked as the lamp stands (after the
+   user's ride tracker: gray bars with orange ones over them): the sunlight under, gray,
+   and the color over it, in that color (a light one deepened, as the lamp's base), each as
+   tall as that light is strong (app.js). The part showing darker and in its full color,
+   the rest lighter, so it reads which part the lamp shows. */
 .graph-bars span {
+  --sun-bar: rgb(14 14 15 / 0.1);
+  --color-bar: color-mix(in oklab, var(--k, var(--ink)) 88%, #000);
   position: absolute;
   bottom: 0;
   width: 3px;
-  height: var(--s, 4px);
+  height: 100%;
   margin-left: -1.5px;
-  border-radius: 1.5px;
-  background: rgb(14 14 15 / 0.1);
-}
-
-.graph-bars span.is-showing {
-  background: color-mix(in oklab, var(--part, var(--ink)) 88%, #000);
 }
 
 @supports (color: oklch(from red l c h)) {
-  .graph-bars span.is-showing {
-    background: oklch(from var(--part, var(--ink)) min(l, 0.72) c h);
+  .graph-bars span {
+    --color-bar: oklch(from var(--k, var(--ink)) min(l, 0.72) c h);
   }
+}
+
+.graph-bars span::before,
+.graph-bars span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 1.5px;
+}
+
+.graph-bars span::before {
+  bottom: 0;
+  height: var(--s, 2px);
+  background: var(--sun-bar);
+}
+
+.graph-bars span::after {
+  bottom: var(--c-at, 0px);
+  height: var(--c, 0px);
+  background: var(--color-bar);
+  opacity: 0.38;
+}
+
+.graph-bars span.is-showing::before {
+  background: rgb(14 14 15 / 0.3);
+}
+
+.graph-bars span.is-showing::after {
+  opacity: 1;
 }
 
 /* Now, while another time shows: a short tick under the bars. */
@@ -808,12 +838,12 @@ html.is-fill .app {
 .mini-base {
   position: relative;
   width: 26px;
-  background: var(--body);
 }
 
 .mini-head {
   height: 26px;
   border-radius: 22%;
+  background: var(--ink);
 }
 
 .mini-head::after {
@@ -827,15 +857,7 @@ html.is-fill .app {
 .mini-base {
   height: 10px;
   border-radius: 5px;
-}
-
-/* Its glass the color, as strong as it is, as the big base's. */
-.mini-base::after {
-  content: "";
-  position: absolute;
-  inset: 1.5px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--g) calc(var(--cs) * 72%), var(--glass));
+  background: color-mix(in oklab, var(--lit) calc(min(1, var(--cs) * 2.4) * 100%), var(--surface));
 }
 
 

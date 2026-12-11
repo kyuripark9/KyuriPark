@@ -1,0 +1,2692 @@
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- settings ---------- */
+const SOUND_IDS = ['slime', 'cyano', 'bubble', 'wax', 'thock', 'gummy', 'pudding', 'soap', 'snow', 'sugar'];
+const DEF = { mode: 'hover', sound: 'slime', volume: 0.7, muted: false, count: 0 };
+let S = { ...DEF };
+try { Object.assign(S, JSON.parse(localStorage.getItem('clack') || '{}')); } catch (e) {}
+S.sound = DEF.sound; // every visit opens on 01 Crunchy Slime; the other settings are remembered
+S.mode = 'hover'; // Tap mode was removed: sounds always play as the cursor moves (touch screens still drag)
+S.muted = false; S.volume = DEF.volume; // the volume control was removed, so a mute or volume saved before can't stick
+let saveT = 0;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { const { mode, sound, volume, muted, count } = S; localStorage.setItem('clack', JSON.stringify({ mode, sound, volume, muted, count })); } catch (e) {}
+  }, 300);
+}
+
+/* the agent's state, read by press() on every step; the agent section near the end drives it */
+const AG = { grip: 1, vis: 1 };
+// how strongly the pictures answer a step: full while clack holds you, down to a faint trace once it has let go, so
+// every material still stirs a little but plainly less
+const V = () => AG.vis;
+
+/* ---------- audio ---------- */
+const A = { ctx: null };
+function makeIR(C, secs, decay) {
+  const len = Math.floor(C.sampleRate * secs), b = C.createBuffer(2, len, C.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+  return b;
+}
+function initAudio(C) {
+  if (A.ctx && !C) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
+  C = C || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  A.ctx = C;
+  A.master = C.createGain(); A.master.gain.value = S.muted ? 0 : S.volume;
+  const comp = C.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.15;
+  A.dry = C.createGain(); A.dry.gain.value = 1.9; A.dry.connect(comp);
+  A.wet = C.createGain(); A.wet.gain.value = 1.1;
+  const verb = C.createConvolver(); verb.buffer = makeIR(C, 2.4, 3.4);
+  A.wet.connect(verb); verb.connect(comp);
+  // a gentle top-end roll-off keeps the tingle soft instead of sharp
+  const soft = C.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 10500; soft.Q.value = 0.5;
+  comp.connect(soft); soft.connect(A.master); A.master.connect(C.destination);
+  const n = C.createBuffer(1, C.sampleRate, C.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  A.noise = n;
+}
+function env(v, t, a, d, g) {
+  v.gain.setValueAtTime(0.0001, t);
+  v.gain.exponentialRampToValueAtTime(g, t + a);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function out(v, wet) {
+  v.connect(A.dry);
+  if (wet) { const s = A.ctx.createGain(); s.gain.value = wet; v.connect(s); s.connect(A.wet); }
+}
+function tone(type, f, t, o = {}) {
+  const { a = 0.002, d = 0.1, g = 0.5, f2 = 0, ft = 0.05, wet = 0 } = o;
+  const C = A.ctx, osc = C.createOscillator(), v = C.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t);
+  if (f2) osc.frequency.exponentialRampToValueAtTime(f2, t + ft);
+  env(v, t, a, d, g); osc.connect(v); out(v, wet);
+  osc.start(t); osc.stop(t + a + d + 0.05);
+}
+function hiss(t, o = {}) {
+  const { type = 'bandpass', f = 2000, q = 1, a = 0.001, d = 0.03, g = 0.5, f2 = 0, ft = 0.05, wet = 0 } = o;
+  const C = A.ctx, s = C.createBufferSource(), fl = C.createBiquadFilter(), v = C.createGain();
+  s.buffer = A.noise; s.playbackRate.value = 0.9 + Math.random() * 0.2;
+  fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + ft); fl.Q.value = q;
+  env(v, t, a, d, g); s.connect(fl); fl.connect(v); out(v, wet);
+  s.start(t, Math.random() * 0.5); s.stop(t + a + d + 0.05);
+}
+// a tone whose pitch shivers with a fading vibrato, for anything that jiggles
+function wobble(f, t, o = {}) {
+  const { a = 0.006, d = 0.25, g = 0.5, rate = 9, depth = 0.1, f2 = 0, ft = 0.08, wet = 0 } = o;
+  const C = A.ctx, osc = C.createOscillator(), lfo = C.createOscillator(), lg = C.createGain(), v = C.createGain();
+  osc.frequency.setValueAtTime(f, t); if (f2) osc.frequency.exponentialRampToValueAtTime(f2, t + ft);
+  lfo.frequency.value = rate; lg.gain.setValueAtTime(f * depth, t); lg.gain.exponentialRampToValueAtTime(f * depth * 0.05, t + a + d);
+  lfo.connect(lg); lg.connect(osc.frequency);
+  env(v, t, a, d, g); osc.connect(v); out(v, wet);
+  osc.start(t); lfo.start(t); osc.stop(t + a + d + 0.05); lfo.stop(t + a + d + 0.05);
+}
+// filtered noise whose band and loudness shiver with a fading wobble, for jelly that jiggles without a note
+function jiggle(t, o = {}) {
+  const { f = 400, q = 2, a = 0.015, d = 0.2, g = 0.3, rate = 8, depth = 0.3, am = 0.5, wet = 0 } = o;
+  const C = A.ctx, s = C.createBufferSource(), fl = C.createBiquadFilter(), v = C.createGain(), w = C.createGain();
+  const lfo = C.createOscillator(), lf = C.createGain(), la = C.createGain();
+  s.buffer = A.noise; s.playbackRate.value = 0.9 + Math.random() * 0.2;
+  fl.type = 'bandpass'; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+  lfo.frequency.value = rate; lf.gain.setValueAtTime(f * depth, t); lf.gain.exponentialRampToValueAtTime(f * depth * 0.05, t + a + d);
+  w.gain.value = 1 - am / 2; la.gain.value = am / 2;
+  lfo.connect(lf); lf.connect(fl.frequency); lfo.connect(la); la.connect(w.gain);
+  env(v, t, a, d, g); s.connect(fl); fl.connect(w); w.connect(v); out(v, wet);
+  s.start(t, Math.random() * 0.5); lfo.start(t); s.stop(t + a + d + 0.05); lfo.stop(t + a + d + 0.05);
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* Each sound: scene = the picture it draws, desc = one line for the picker.
+   All are tuned for ASMR: soft attacks, rounded filters, tiny crisp details and a little room tone.
+*/
+function crinkle(t, n, spread, o = {}) {
+  const { lo = 2600, hi = 6000, g = 0.35, q = 2.5, a = 0.0015, d = 0.012 } = o;
+  for (let i = 0; i < n; i++) { const at = t + Math.pow(Math.random(), 1.6) * spread; hiss(at, { f: rand(lo, hi), q, a, d: rand(d / 3, d), g: rand(0.4, 1) * g * (1 - (at - t) / spread * 0.6) }); }
+}
+// wet, sticky ticks where two tacky surfaces let go of each other: n little bands of noise between lo and hi over
+// spread from t, each dropping as it comes off, so they sound moist rather than dry
+function tack(t, n, spread, o = {}) {
+  const { lo = 800, hi = 1500, g = 0.05, q = 2.2, d = 0.012 } = o;
+  for (let i = 0; i < n; i++) { const f = rand(lo, hi); hiss(t + Math.random() * spread, { f, f2: f * 0.72, ft: 0.01, q, a: 0.002, d: rand(d / 2, d), g: rand(0.5, 1) * g }); }
+}
+// a sticky surface tearing loose: n tiny crisp clicks over dur from t that come faster and louder as the tear runs
+function zip(t, n, dur, o = {}) {
+  const { lo = 1200, hi = 4500, g = 0.12, q = 1.4 } = o;
+  for (let i = 0; i < n; i++) { const u = i / (n - 1 || 1); hiss(t + dur * Math.pow(u, 0.6) + rand(-0.001, 0.001), { f: rand(lo, hi), q, a: 0.0005, d: rand(0.002, 0.005), g: g * (0.4 + 0.6 * u) * rand(0.7, 1) }); }
+}
+const SOUNDS = {
+  bubble: { name: 'Bubble Wrap', desc: 'Pop hills on a blue contour map', scene: 'wrap', noTrail: true,
+    // a gentle, muffled pop that sounds like a drop of water: its note swoops up as the bubble bursts (the bloop), and
+    // now and then a smaller droplet plinks after it
+    down(k, t, j) {
+      const f0 = (210 + k.seed * 120) * j;
+      hiss(t, { type: 'lowpass', f: 1200, q: 0.7, a: 0.003, d: 0.012, g: 0.45 });
+      tone('sine', f0, t, { f2: f0 * 2.2, ft: 0.045, a: 0.005, d: 0.09, g: 0.3, wet: 0.08 });
+      if (Math.random() < 0.4) {
+        const f1 = f0 * rand(2, 2.6);
+        tone('sine', f1, t + rand(0.05, 0.1), { f2: f1 * 1.7, ft: 0.025, a: 0.003, d: 0.035, g: 0.06, wet: 0.1 });
+      }
+    } },
+  slime: { name: 'Crunchy Slime', desc: 'Crumple a sheet of stitches', scene: 'cloth', noTrail: true,
+    // foam beads bursting inside glossy slime: a wet press and a fizz of tiny crackles
+    down(k, t, j) {
+      hiss(t, { f: 380 * j, f2: 700, ft: 0.1, q: 6, a: 0.025, d: 0.14, g: 1, wet: 0.08 });
+      crinkle(t + 0.01, 12 + Math.floor(Math.random() * 6), 0.18, { lo: 2800, hi: 7000, g: 0.6, q: 3 });
+    },
+    up(k, t, j) { hiss(t, { f: 700 * j, f2: 1500, ft: 0.08, q: 8, a: 0.01, d: 0.08, g: 0.4 }); crinkle(t, 4, 0.06, { g: 0.2 }); } },
+  cyano: { name: 'Cyanotype', desc: 'Expose white dots on blue', scene: 'cyano',
+    // soft, light foam close to the ear: a gentle breath of air that swells in and out, with a faint sizzle of tiny bubbles
+    // in it; no pitched tones and no hard attacks, so a stroke blends into one soft wash as the white dots bloom and sink back
+    down(k, t, j) {
+      const at = t + rand(0, 0.02);
+      hiss(at, { type: 'lowpass', f: 2800 * j, q: 0.5, a: 0.04, d: 0.14, g: 0.08, wet: 0.1 });
+      hiss(at, { type: 'highpass', f: 7000 * j, q: 0.5, a: 0.05, d: 0.12, g: 0.03 });
+      crinkle(at + 0.02, 8, 0.25, { lo: 4000, hi: 9000, g: 0.04, q: 1.5 });
+    } },
+  wax: { name: 'Wax Ball', desc: 'Press the lime squares down into dots', scene: 'wax', noTrail: true,
+    // the 왁뿌볼: a hard wax shell gives way in one dry snap and a rush of brittle crackles, then the soft clay inside squishes
+    down(k, t, j) {
+      hiss(t, { type: 'highpass', f: 2200, q: 0.7, a: 0.0006, d: 0.007, g: 1.1 });
+      hiss(t, { type: 'lowpass', f: 1100 * j, q: 1, a: 0.001, d: 0.035, g: 0.9 });
+      crinkle(t + 0.004, 16 + Math.floor(Math.random() * 8), 0.11, { lo: 1000, hi: 4800, g: 0.75, q: 1.4 });
+      hiss(t + 0.03, { f: 340 * j, f2: 230, ft: 0.12, q: 4, a: 0.03, d: 0.12, g: 0.45, wet: 0.06 });
+    } },
+  thock: { name: 'Thocky Keys', desc: 'Heat holes into thermal colors', scene: 'laser', noTrail: true,
+    // a lubed, foam-filled custom board: a padded tap, the hollow of the case and a low thud; the spacebar sits deeper
+    down(k, t, j) {
+      const sp = k.code === 'Space', f0 = (sp ? 120 : 165 + k.seed * 40) * j;
+      hiss(t, { type: 'lowpass', f: 1600, q: 0.8, a: 0.0008, d: 0.01, g: 1.1 });
+      hiss(t, { f: (sp ? 380 : 520) * j, q: 5, a: 0.001, d: sp ? 0.06 : 0.035, g: 0.7 });
+      tone('sine', f0, t, { f2: f0 * 0.7, ft: 0.04, a: 0.001, d: sp ? 0.09 : 0.05, g: 0.6 });
+    },
+    // the key springs back up with a lighter tick; on the screen it lands just after the next key goes down
+    up(k, t, j) {
+      const at = t + (k.code === 'Cell' ? 0.045 : 0);
+      hiss(at, { f: 1300 * j, q: 3, a: 0.0008, d: 0.012, g: 0.3 });
+      tone('sine', 300 * j, at, { a: 0.001, d: 0.02, g: 0.1 });
+    } },
+  gummy: { name: 'Chewy Jellies', desc: 'Squish jellies and peel them apart', scene: 'gummy', noTrail: true,
+    // the jellies make every sound themselves as they move, so you hear what the picture does: chewy jelly close to the
+    // ear (쫀득쫀득), stuck tight and tearing loose with a crisp, wet 쫙, over quieter squishes, with no tone, creak or
+    // thump. A step landing on a jelly nobody holds presses it down with a soft squish
+    press(k, t, j) {
+      const at = t + rand(0, 0.01);
+      hiss(at, { type: 'lowpass', f: 700 * j, f2: 420, ft: 0.08, q: 0.7, a: 0.02, d: 0.09, g: 0.18, wet: 0.05 });
+      tack(at + 0.05, 1 + Math.floor(Math.random() * 2), 0.03, { lo: 850, hi: 1400, g: 0.04 });
+    },
+    // a real key pushes a finger into the jelly under it (꾸욱): a wet tick as it touches, then the jelly gives with a full,
+    // moist squelch that has some weight to it, and the wet squeezed out of it crackles; the space bar sinks in deeper
+    down(k, t, j) {
+      if (k.code === 'Cell') return;
+      const sp = k.code === 'Space', f = (sp ? 0.78 : 0.88 + k.seed * 0.24) * j;
+      hiss(t, { f: 2300 * f, f2: 1300 * f, ft: 0.008, q: 1.3, a: 0.0008, d: 0.012, g: 0.34 });
+      hiss(t + 0.004, { f: 480 * f, f2: 820 * f, ft: 0.08, q: 1.2, a: 0.006, d: sp ? 0.14 : 0.1, g: 0.9, wet: 0.05 });
+      hiss(t + 0.002, { type: 'lowpass', f: 380 * f, q: 0.8, a: 0.004, d: sp ? 0.1 : 0.07, g: 0.7 });
+      tack(t + 0.02, 8, 0.09, { lo: 850, hi: 1900, g: 0.12 });
+    },
+    // and the key comes up: the finger pulls off the sticky face, which clings and tears loose in a crisp, wet 쩍, and the
+    // jelly springs back up with a wobble
+    up(k, t, j) {
+      if (k.code === 'Cell') return;
+      const f = (k.code === 'Space' ? 0.8 : 0.9 + k.seed * 0.2) * j;
+      zip(t, 9, 0.016, { lo: 1000, hi: 3200, g: 0.11 });
+      hiss(t + 0.016, { f: 1600 * f, f2: 700 * f, ft: 0.04, q: 1.2, a: 0.0015, d: 0.055, g: 0.4, wet: 0.06 });
+      hiss(t + 0.016, { type: 'lowpass', f: 900 * f, q: 0.9, a: 0.002, d: 0.04, g: 0.24 });
+      jiggle(t + 0.045, { f: 460 * f, q: 1.8, a: 0.012, d: 0.15, g: 0.14, rate: 8.7, depth: 0.25, am: 0.6 });
+    },
+    // the cursor catches a jelly and the finger sinks in and sticks: a low press (꾹) and a tacky touch
+    grab(k, t, j) {
+      hiss(t, { type: 'lowpass', f: 560 * j, f2: 380, ft: 0.06, q: 1.1, a: 0.01, d: 0.06, g: 0.16, wet: 0.04 });
+      zip(t + 0.015, 3, 0.01, { lo: 1000, hi: 2500, g: 0.05 });
+    },
+    // two faces stuck tight start to come apart: they tear loose in a short crisp run and a wet burst (쩍) as the jelly
+    // between them begins to draw out
+    part(k, t, j) {
+      zip(t, 6, 0.018, { lo: 900, hi: 3000, g: 0.065 });
+      hiss(t + 0.016, { f: 1300 * j, f2: 700, ft: 0.035, q: 1.3, a: 0.002, d: 0.05, g: 0.17 });
+    },
+    // the string draws out and keeps tearing loose from the faces it clings to (쩌저저적): a wet, tearing hush that swells
+    // with how fast it grows, and under it crisp, sticky crackles, each a little cluster of fibres letting go, that run
+    // as fast as it grows. Both climb and sharpen as the string thins (k.n crackles this frame, k.v how much the strings
+    // grew, k.x how thin the string is, 0 to 1)
+    pull(k, t, j) {
+      hiss(t, { f: (700 + 700 * k.x) * j, f2: (850 + 900 * k.x) * j, ft: 0.03, q: 1.1, a: 0.008, d: 0.035, g: Math.min(0.12, k.v * 1.4) * (0.7 + 0.5 * k.x) });
+      for (let i = 0; i < k.n; i++) {
+        const at = t + rand(0, 0.016), f = (900 + 1600 * k.x) * rand(0.75, 1.3), g = rand(0.5, 1) * (0.1 + 0.07 * k.x);
+        for (let c = Math.random() < 0.5 ? 1 : 1 + Math.floor(Math.random() * 3); c > 0; c--) hiss(at + rand(0, 0.0015), { f: f * rand(0.85, 1.15), f2: f * 0.75, ft: 0.005, q: 1.4, a: 0.0006, d: rand(0.002, 0.006), g });
+      }
+    },
+    // squeezed into a neighbour, in two beats: the jelly gives under the press (쫀), then the faces that stuck together
+    // tear loose with a crisp, wet snap (득)
+    squeeze(k, t, j) {
+      hiss(t, { f: 340 * j, f2: 480, ft: 0.12, q: 1.2, a: 0.04, d: 0.12, g: 0.14, wet: 0.06 });
+      const at = t + rand(0.1, 0.13);
+      zip(at - 0.012, 5, 0.012, { lo: 1000, hi: 3000, g: 0.055 });
+      hiss(at, { f: 1300 * j, f2: 700, ft: 0.03, q: 1.3, a: 0.0015, d: 0.045, g: 0.2, wet: 0.05 });
+    },
+    // stretched too far, the string tears loose all at once (쫙): a quick run of crisp clicks as the last of it rips, a
+    // bright, wet burst whose band falls as the air rushes in, and a short wobble as the halves spring back
+    peel(k, t, j) {
+      zip(t, 16, 0.03, { lo: 1000, hi: 3800, g: 0.13 });
+      hiss(t + 0.03, { f: 1900 * j, f2: 750, ft: 0.045, q: 1.1, a: 0.0015, d: 0.07, g: 0.46, wet: 0.08 });
+      hiss(t + 0.03, { type: 'lowpass', f: 1000 * j, q: 0.9, a: 0.002, d: 0.05, g: 0.32 });
+      jiggle(t + 0.06, { f: 480 * j, q: 1.8, a: 0.012, d: 0.14, g: 0.14, rate: 8.7, depth: 0.25, am: 0.6 });
+    },
+    // a jelly slips off the cursor and bounces home: a soft wobbling squish that rocks as it overshoots and settles
+    // (뽀용), louder the farther it flies back (k.amt, 0 to 1)
+    home(k, t, j) {
+      jiggle(t, { f: 380 * j, q: 1.6, a: 0.02, d: 0.22, g: 0.16 * k.amt, rate: 6.4, depth: 0.3, am: 0.7, wet: 0.06 });
+    },
+    // two touch again and stick tight: a quick, wet slap as the faces meet (딱), louder the harder they come together
+    // (k.amt, 0 to 1)
+    stick(k, t, j) {
+      const g = k.amt;
+      hiss(t, { f: 1300 * j, f2: 700, ft: 0.02, q: 1.2, a: 0.001, d: 0.035, g: 0.36 * g });
+      hiss(t, { type: 'lowpass', f: 900 * j, q: 0.8, a: 0.0015, d: 0.045, g: 0.26 * g });
+    } },
+  pudding: { name: 'Pudding', desc: 'Tap soft jellies till they jiggle', scene: 'jelly', noTrail: true,
+    // a spoon tapping custard: a soft wet slap and a low wobble that shivers as the pudding jiggles
+    down(k, t, j) {
+      const f0 = (150 + k.seed * 70) * j, rate = rand(8, 11);
+      wobble(f0, t, { f2: f0 * 1.35, ft: 0.05, a: 0.008, d: 0.22, g: 0.26, rate, depth: 0.09, wet: 0.1 });
+      wobble(f0 * 2, t, { f2: f0 * 2.7, ft: 0.05, a: 0.008, d: 0.14, g: 0.12, rate, depth: 0.09 });
+      hiss(t, { f: 520 * j, f2: 900, ft: 0.08, q: 5, a: 0.015, d: 0.08, g: 0.45 });
+    } },
+  soap: { name: 'Soap Cutting', desc: 'Shave paths through halftone soap', scene: 'soap', noTrail: true,
+    // a blade drawn through dry soap: a crisp rising shave, then the loose beads patter as they fall
+    down(k, t, j) {
+      hiss(t, { f: 2200 * j, f2: 4200, ft: 0.05, q: 1.6, a: 0.004, d: 0.055, g: 0.9 });
+      hiss(t, { type: 'lowpass', f: 1400, q: 0.8, a: 0.001, d: 0.01, g: 0.7 });
+      crinkle(t + 0.03, 7, 0.16, { lo: 1600, hi: 4200, g: 0.45, q: 2 });
+    } },
+  snow: { name: 'Squeaky Snow', desc: 'Crunch boot prints into fresh snow', scene: 'snow', noTrail: true,
+    // a slow step into powder snow: a soft hush as it gives, a fine, close creak of crystals packing together (뽀드득), like
+    // cornstarch squeezed in the hand, and a breath of cold air over the top
+    down(k, t, j) {
+      const at = t + rand(0, 0.02);
+      hiss(at, { type: 'lowpass', f: 1300 * j, q: 0.6, a: 0.03, d: 0.12, g: 0.16, wet: 0.06 });
+      crinkle(at + 0.015, 16 + Math.floor(Math.random() * 6), 0.18, { lo: 900, hi: 3200, g: 0.1, q: 1.2, a: 0.0025, d: 0.01 });
+      hiss(at + 0.01, { type: 'highpass', f: 5500, q: 0.5, a: 0.04, d: 0.09, g: 0.03 });
+    } },
+  sugar: { name: 'Sugar Slime', desc: 'Rake furrows through the sugar down to the blue', scene: 'grit', noTrail: true,
+    // 사각사각: slime packed with sugar, stroked slowly close to the ear. A soft sandy brush as the fingers sweep through,
+    // a fine trickle of sugar grains rolling past each other and a muted squish of the slime underneath
+    down(k, t, j) {
+      const at = t + rand(0, 0.02);
+      hiss(at, { f: (3200 + k.seed * 500) * j, f2: 2500, ft: 0.08, q: 0.8, a: 0.03, d: 0.09, g: 0.12 });
+      crinkle(at + 0.01, 16 + Math.floor(Math.random() * 6), 0.15, { lo: 2200, hi: 6000, g: 0.095, q: 1.2 });
+      hiss(at + 0.02, { type: 'lowpass', f: 800 * j, q: 0.6, a: 0.03, d: 0.07, g: 0.12 });
+    } },
+};
+
+function playKey(k, phase) {
+  if (!A.ctx || A.ctx.state !== 'running' || S.muted) return;
+  const fn = SOUNDS[S.sound][phase];
+  if (!fn) return;
+  const j = 0.96 + Math.random() * 0.08;
+  try { fn(k, A.ctx.currentTime + 0.002, j); } catch (e) {}
+}
+
+/* ---------- touch points: the screen is a grid of invisible cells, and real keys sit on a keyboard laid over it ---------- */
+const scn = $('scene'), sc = scn.getContext('2d');
+const stage = $('stage');
+// every scene plays inside one shared frame: FX/FY is its top-left on screen, and SW/SH/ZT/ZB are measured inside it
+let SW = 0, SH = 0, SDPR = 1, scene = null, sceneId = '', CELL = 40, ZT = 0, ZB = 0, FX = 0, FY = 0, VW = 0, VH = 0;
+const deco = document.createElement('canvas'), dc = deco.getContext('2d');
+const cells = new Map();
+const ALNUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function cellAt(x, y) {
+  x -= FX; y -= FY;
+  if (x < 0 || x > SW || y < ZT || y > ZB) return null;
+  const ci = Math.floor(x / CELL), cj = Math.floor(y / CELL), id = ci + ',' + cj;
+  let k = cells.get(id);
+  if (!k) {
+    const h = Math.abs(Math.sin(ci * 12.9898 + cj * 78.233) * 43758.5453) % 1, ch = ALNUM[((ci * 7 + cj * 13) % 36 + 36) % 36];
+    k = { code: 'Cell', label: ch, en: ch, x: clamp((ci + .5) * CELL / SW * 15, 0, 14.9), row: clamp(Math.floor((cj + .5) * CELL / SH * 6), 0, 5),
+      seed: h, holders: new Set(), downAt: 0 };
+    cells.set(id, k);
+  }
+  k.hx = x; k.hy = y;
+  return k;
+}
+const KB_ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+const physKeys = {};
+function physKey(code) {
+  if (physKeys[code]) return physKeys[code];
+  let row = -1, col = 0, label = '';
+  const m = /^(?:Key|Digit)(.)$/.exec(code);
+  if (m) { label = m[1]; row = KB_ROWS.findIndex(r => r.includes(label)); col = KB_ROWS[row].indexOf(label) + row * .35; }
+  else if (code === 'Space') { row = 4; col = 4.5; label = ' '; }
+  else if (code === 'Enter') { row = 2; col = 10.2; label = 'enter'; }
+  else return null;
+  return physKeys[code] = { code, label, en: label === ' ' ? '' : label, x: col * 15 / 11, row, seed: Math.random(), holders: new Set(), downAt: 0,
+    fx: (.08 + .84 * (col + .5) / 11), fy: (.12 + .76 * (row + .5) / 5) };
+}
+
+/* ---------- press / release ---------- */
+const countEl = $('count');
+function press(k, src) {
+  const was = k.holders.size;
+  k.holders.add(src);
+  if (was) return;
+  // once the agent is done, clack lets go: fewer steps land, and at the end none do
+  k.downAt = performance.now();
+  playKey(k, 'down'); // its loudness follows the grip through the master gain
+  if (AG.grip > 0.02) { S.count++; renderCount(); save(); }
+  sceneHit(k);
+  pulseCursor();
+}
+function release(k, src) {
+  if (!k.holders.delete(src) || k.holders.size) return;
+  playKey(k, 'up');
+}
+function releaseAll(prefix) {
+  [...Object.values(physKeys), ...cells.values()].forEach(k => [...k.holders].forEach(h => { if (!prefix || h.startsWith(prefix)) release(k, h); }));
+  if (!prefix || prefix === 'p') active.clear();
+}
+function renderCount() { countEl.textContent = S.count.toLocaleString('en-US'); }
+
+/* ---------- pointer input ---------- */
+const active = new Map();   // pointerId -> cell under it
+const lastPt = new Map();
+const pressed = new Set();
+function keyAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el && el.closest('.edge, .top, .story, .agent button, .agent a') ? null : cellAt(x, y);
+}
+function enter(id, k) {
+  const cur = active.get(id);
+  if (cur === k) return;
+  if (cur) release(cur, 'p' + id);
+  if (k) { active.set(id, k); press(k, 'p' + id); } else active.delete(id);
+}
+function travel(id, x1, y1) {
+  const p = lastPt.get(id);
+  lastPt.set(id, [x1, y1]);
+  if (!p) return enter(id, keyAt(x1, y1));
+  const dx = x1 - p[0], dy = y1 - p[1], dist = Math.hypot(dx, dy);
+  const n = Math.min(48, Math.ceil(dist / Math.max(4, CELL * 0.4)));
+  if (!n) return enter(id, keyAt(x1, y1));
+  for (let i = 1; i <= n; i++) enter(id, keyAt(p[0] + dx * i / n, p[1] + dy * i / n));
+}
+const glides = e => e.pointerType !== 'mouse' && e.pointerType !== 'pen' ? pressed.has(e.pointerId) : (S.mode === 'hover' || pressed.has(e.pointerId));
+const inUI = t => t && t.closest && t.closest('.edge, .story');
+
+addEventListener('pointerdown', e => {
+  moveCursor(e);
+  if (inUI(e.target)) return;
+  pressed.add(e.pointerId);
+  lastPt.set(e.pointerId, [e.clientX, e.clientY]);
+  const k = keyAt(e.clientX, e.clientY);
+  if (k && active.get(e.pointerId) === k) enter(e.pointerId, null); // a click on the cell you're hovering strikes it again
+  enter(e.pointerId, k);
+});
+addEventListener('pointermove', e => {
+  moveCursor(e);
+  CUR = { x: e.clientX, y: e.clientY, t: performance.now() };
+  if (!glides(e)) { lastPt.set(e.pointerId, [e.clientX, e.clientY]); return; }
+  if (scene && scene.move && !inUI(e.target)) { const p = lastPt.get(e.pointerId) || [e.clientX, e.clientY]; const x = e.clientX - FX, y = e.clientY - FY; if (x > -20 && x < SW + 20 && y > -20 && y < SH + 20) scene.move(x, y, e.clientX - p[0], e.clientY - p[1]); }
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  if (evs.length > 1) evs.forEach(c => travel(e.pointerId, c.clientX, c.clientY));
+  else travel(e.pointerId, e.clientX, e.clientY);
+});
+function lift(e) {
+  pressed.delete(e.pointerId);
+  if (e.type !== 'pointerup' || e.pointerType !== 'mouse' || S.mode === 'click') { enter(e.pointerId, null); lastPt.delete(e.pointerId); }
+}
+addEventListener('pointerup', lift);
+addEventListener('pointercancel', lift);
+document.addEventListener('pointerleave', e => { enter(e.pointerId, null); lastPt.delete(e.pointerId); cursorEl.classList.remove('on'); });
+document.documentElement.addEventListener('mouseleave', () => { releaseAll('p'); cursorEl.classList.remove('on'); });
+addEventListener('blur', () => releaseAll());
+addEventListener('contextmenu', e => { if (e.target === scn) e.preventDefault(); });
+
+/* real keyboard: letters, digits, space and enter play too; arrows switch sounds */
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('story-open')) { if (e.code === 'Escape') closeStory(); return; } // keys scroll the story
+  const t = e.target;
+  if (t && t.tagName === 'INPUT' && t.type !== 'range') return;
+  if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { if (!t || t.tagName !== 'INPUT') { e.preventDefault(); step(e.code === 'ArrowLeft' ? -1 : 1); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = physKey(e.code);
+  if (!k) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  press(k, 'k' + e.code);
+});
+addEventListener('keyup', e => { const k = physKeys[e.code]; if (k) release(k, 'k' + e.code); });
+
+/* ---------- drawing helpers ---------- */
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mono = (sz, w = 500) => `${w} ${sz}px "IBM Plex Mono", ui-monospace, monospace`;
+const C = { cobalt: '#2c62fb', peri: '#becdf9', ink: '#1c1c1c', paper: '#f3eee6', greyPaper: '#e6e6e3' };
+function grainFill(w, h, alpha) {
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const ctx = t.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() * 255 * alpha; }
+  ctx.putImageData(img, 0, 0);
+  return t;
+}
+function paper(ctx, color, alpha) {
+  ctx.fillStyle = color; ctx.fillRect(0, 0, SW, SH);
+  ctx.save(); ctx.fillStyle = ctx.createPattern(grainFill(160, 160, alpha), 'repeat'); ctx.fillRect(0, 0, SW, SH); ctx.restore();
+}
+function blurText(ctx, text, x, y, size, color, blur, spacing) {
+  ctx.save(); ctx.filter = `blur(${blur}px)`; ctx.fillStyle = color; ctx.font = `800 ${size}px "Figtree", sans-serif`; ctx.textBaseline = 'alphabetic';
+  if (spacing) { let cx = x; for (const ch of text) { ctx.fillText(ch, cx, y); cx += spacing; } } else ctx.fillText(text, x, y);
+  ctx.restore();
+}
+// Safari, and the menu bar's web view with it, ignores a canvas filter and draws sharp; a dot blurred 2px fades to
+// almost nothing, one drawn sharp stays solid
+const CANVAS_BLUR = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 9;
+  const x = c.getContext('2d'); x.filter = 'blur(2px)'; x.fillRect(4, 4, 1, 1);
+  return x.getImageData(4, 4, 1, 1).data[3] < 128;
+})();
+// the same gaussian blur (r its deviation, in pixels) worked out on a canvas in place: three box blurs across and down,
+// on premultiplied colour so the clear margin doesn't darken the edge
+function blurCanvas(c, r) {
+  const w = c.width, h = c.height, x = c.getContext('2d'), img = x.getImageData(0, 0, w, h), d = img.data;
+  let a = new Float32Array(d.length), b = new Float32Array(d.length);
+  for (let i = 0; i < d.length; i += 4) { const k = d[i + 3] / 255; a[i] = d[i] * k; a[i + 1] = d[i + 1] * k; a[i + 2] = d[i + 2] * k; a[i + 3] = d[i + 3]; }
+  // one sweep of a box k each side along every line, with nothing past the ends
+  const box = (s, t, k, len, step, lines, lstep) => {
+    const iv = 1 / (2 * k + 1);
+    for (let l = 0; l < lines; l++) for (let ch = 0; ch < 4; ch++) {
+      const o = l * lstep + ch; let sum = 0;
+      for (let j = 0; j < k && j < len; j++) sum += s[o + j * step];
+      for (let j = 0; j < len; j++) {
+        if (j + k < len) sum += s[o + (j + k) * step];
+        t[o + j * step] = sum * iv;
+        if (j >= k) sum -= s[o + (j - k) * step];
+      }
+    }
+  };
+  // the three box widths that together come closest to the gaussian
+  let wl = Math.floor(Math.sqrt(4 * r * r + 1)); if (!(wl & 1)) wl--;
+  const m = Math.round((12 * r * r - 3 * wl * wl - 12 * wl - 9) / (-4 * wl - 4));
+  for (let n = 0; n < 3; n++) {
+    const k = ((n < m ? wl : wl + 2) - 1) / 2;
+    box(a, b, k, w, 4, h, w * 4); box(b, a, k, h, w * 4, w, 4);
+  }
+  for (let i = 0; i < d.length; i += 4) { const k = a[i + 3] / 255; d[i + 3] = a[i + 3]; if (k > 0) { d[i] = a[i] / k; d[i + 1] = a[i + 1] / k; d[i + 2] = a[i + 2] / k; } }
+  x.putImageData(img, 0, 0);
+}
+function wrapText(ctx, txt, x, y, w, lh) {
+  let line = '', yy = y;
+  for (const word of txt.split(' ')) { const t = line ? line + ' ' + word : word; if (ctx.measureText(t).width > w) { ctx.fillText(line, x, yy); line = word; yy += lh; } else line = t; }
+  ctx.fillText(line, x, yy);
+}
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function mix(a, b, t) { const p = hexRGB(a), q = hexRGB(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * t)).join(',')})`; }
+// a closed polygon with rounded corners, added to path p
+function roundPoly(p, P, r) {
+  const L = P.length;
+  p.moveTo((P[L - 1][0] + P[0][0]) / 2, (P[L - 1][1] + P[0][1]) / 2);
+  for (let i = 0; i < L; i++) { const a = P[i], b = P[(i + 1) % L]; p.arcTo(a[0], a[1], b[0], b[1], r); }
+  p.closePath();
+}
+
+/* ---------- scenes: init() paints the static deco layer, hit() reacts to a step, draw() runs every frame ---------- */
+const SCENES = {
+  /* 01 Crunchy Slime: a sheet of + stitches that crumples like paper. Every step folds the sheet along a straight
+     crease with flat facets on each side, so the grid kinks at sharp angles instead of rippling. Stitches follow
+     the stretch and squeeze of the sheet, and the creases slowly flatten out. The sheet sits between the top row and
+     the tally, with the same gap above and below, so no stitch runs through the count. */
+  cloth: {
+    frame: 'full',
+    init() {
+      const s2 = this.s = clamp(Math.round(Math.min(SW, ZB - ZT) / 24), 18, 34), m = s2 * 1.4;
+      const zh = Math.min(ZB, document.querySelector('.tally').getBoundingClientRect().top - FY) - ZT;
+      const cols = this.cols = Math.floor((SW - m * 2) / s2) + 1, rows = this.rows = Math.floor((zh - m * 1.6) / s2) + 1;
+      const x0 = (SW - (cols - 1) * s2) / 2, y0 = ZT + (zh - (rows - 1) * s2) / 2, n = cols * rows;
+      this.hx = new Float32Array(n); this.hy = new Float32Array(n); this.px = new Float32Array(n); this.py = new Float32Array(n);
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const q = j * cols + i; this.hx[q] = x0 + i * s2; this.hy[q] = y0 + j * s2; }
+      this.folds = []; this.dir = [1, 0];
+      paper(dc, '#e6e6e6', .05);
+    },
+    move(x, y, dx, dy) { const l = Math.hypot(dx, dy); if (l > .5) this.dir = [dx / l, dy / l]; },
+    hit(x, y, k, now) {
+      // crease runs across the direction of travel, give or take a random tilt, so a swipe pushes the sheet into folds
+      const a = Math.atan2(this.dir[1], this.dir[0]) + rand(-.6, .6), s2 = this.s;
+      this.folds.push({ x, y, nx: Math.cos(a), ny: Math.sin(a), A: s2 * rand(.45, .9) * V(), B: s2 * rand(-.7, .7) * V(), L: s2 * rand(1.2, 2.6), R: s2 * rand(4, 7), t0: now });
+      if (this.folds.length > 48) this.folds.shift();
+    },
+    draw(now) {
+      sc.drawImage(deco, 0, 0, SW, SH);
+      const cols = this.cols, rows = this.rows, n = cols * rows, s2 = this.s, { hx, hy, px, py } = this;
+      this.folds = this.folds.filter(f => now - f.t0 < 7000);
+      const live = this.folds.map(f => {
+        const t = now - f.t0, e = t < 140 ? Math.sin(t / 140 * Math.PI / 2) * 1.1 : t < 1700 ? 1.1 - Math.min(.1, (t - 140) / 600) : 1 - (t - 1700) / 5300;
+        return { ...f, e: Math.max(0, e) };
+      });
+      for (let q = 0; q < n; q++) {
+        let dx = 0, dy = 0;
+        const x = hx[q], y = hy[q];
+        for (const f of live) {
+          const rx = x - f.x, ry = y - f.y, d = rx * f.nx + ry * f.ny, u = -rx * f.ny + ry * f.nx;
+          const w = 1 - Math.max(Math.abs(d) / (f.R * .7), Math.abs(u) / f.R);   // a flat, straight-edged patch of paper
+          if (w <= 0) continue;
+          const g = w * f.e, c = clamp(d / f.L, -1, 1), ridge = 1 - Math.min(1, Math.abs(d) / f.L);
+          dx += (-f.nx * f.A * c - f.ny * f.B * ridge) * g; dy += (-f.ny * f.A * c + f.nx * f.B * ridge) * g;
+        }
+        px[q] = x + dx; py[q] = y + dy;
+      }
+      // each stitch takes the stretch and twist of the sheet around it: squeezed stitches shrink, sheared ones tilt
+      const thick = new Path2D(), thin = new Path2D(), arm = s2 * .23;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const q = j * cols + i, r = i < cols - 1 ? q + 1 : q - 1, dn = j < rows - 1 ? q + cols : q - cols, sg = i < cols - 1 ? 1 : -1, sd = j < rows - 1 ? 1 : -1;
+        const x = px[q], y = py[q], rx = (px[r] - x) * sg, ry = (py[r] - y) * sg, dx2 = (px[dn] - x) * sd, dy2 = (py[dn] - y) * sd;
+        const lr = Math.hypot(rx, ry) || 1, ld = Math.hypot(dx2, dy2) || 1, sq = Math.min(lr, ld) / s2;
+        const a1 = arm * clamp(lr / s2, .2, 1.3), a2 = arm * clamp(ld / s2, .2, 1.3), ux = rx / lr, uy = ry / lr, wx = dx2 / ld, wy = dy2 / ld;
+        const P = sq < .7 ? thin : thick;
+        if (sq < .45 && (i * 7 + j * 3) % 3 === 0) { P.moveTo(x - wx * a2 * .5, y - wy * a2 * .5); P.lineTo(x + wx * a2 * .5, y + wy * a2 * .5); continue; }
+        P.moveTo(x - ux * a1, y - uy * a1); P.lineTo(x + ux * a1, y + uy * a1);
+        P.moveTo(x - wx * a2, y - wy * a2); P.lineTo(x + wx * a2, y + wy * a2);
+      }
+      sc.strokeStyle = '#1a1a1a'; sc.lineCap = 'butt';
+      sc.lineWidth = Math.max(1.4, s2 * .075); sc.stroke(thick);
+      sc.lineWidth = Math.max(1, s2 * .05); sc.stroke(thin);
+    }
+  },
+
+  /* 02 Cyanotype: a cobalt print in camouflage patches, grainy solid blue next to a white halftone screen. Two slow
+     layers of value noise decide where the screen shows; the cursor exposes the paper as it passes, so dots bloom
+     open in noise-shaped patches along its path, swell into solid white where it passes again, and soon sink back into the blue; little glints
+     twinkle in its wake. The screen's own patches keep clear of the white marks on the picture (the logo, the arrows and
+     the tally), so those always start on solid blue. */
+  cyano: {
+    frame: 'full',
+    init() {
+      const p = this.p = 12;
+      this.cols = Math.ceil(SW / p) + 2; this.rows = Math.ceil(SH / (p / 2)) + 2;
+      this.L = new Float32Array(this.cols * this.rows); this.jit = new Float32Array(this.cols * this.rows);
+      for (let i = 0; i < this.jit.length; i++) this.jit[i] = .85 + .3 * Math.random();
+      this.G = new Float32Array(64 * 64); for (let i = 0; i < this.G.length; i++) this.G[i] = Math.random();
+      // how far each dot is from the logo, the arrows (every .edge button, so the menu bar's size button too) and the
+      // tally (wide enough for its longest agent line): 1 next to them, easing to 0 over a ragged band, so the patches
+      // drift around them instead of over them
+      const box = e => e.getBoundingClientRect(), lg = box(document.querySelector('.brand h1')), pg = box(document.getElementById('page')), ty = box(document.querySelector('.tally'));
+      const tw = Math.max(ty.width / 2, 150), keep = [[lg.left, Math.min(lg.top, pg.top), Math.max(lg.right, pg.right), lg.bottom],
+        ...[...document.querySelectorAll('.edge')].map(box), [ty.left + ty.width / 2 - tw, ty.top, ty.left + ty.width / 2 + tw, ty.bottom]]
+        .map(r => Array.isArray(r) ? r : [r.left, r.top, r.right, r.bottom]);
+      this.K = new Float32Array(this.cols * this.rows);
+      for (let j = 0; j < this.rows; j++) for (let i = 0; i < this.cols; i++) {
+        const x = i * p + (j & 1) * p / 2 - p / 2, y = j * p / 2 - p / 2;
+        let d = 1e9; for (const [l, t, r, b] of keep) d = Math.min(d, Math.hypot(Math.max(l - x, 0, x - r), Math.max(t - y, 0, y - b)));
+        this.K[j * this.cols + i] = 1 - clamp((d - 14 - 40 * this.vn(x / 30, y / 30)) / 50, 0, 1);
+      }
+      // dot sprites, one per size step, so a full screen of dots is cheap to stamp
+      this.spr = [];
+      for (let l = 0; l <= 16; l++) {
+        const c = document.createElement('canvas'), d = Math.ceil(p * SDPR); c.width = c.height = d;
+        const g = c.getContext('2d'); g.fillStyle = '#eef2ff'; g.beginPath(); g.arc(d / 2, d / 2, d * .46 * l / 16, 0, 6.283); g.fill();
+        this.spr.push(c);
+      }
+      // blue speckle laid over everything, so the dots look printed rather than drawn
+      const n = document.createElement('canvas'); n.width = n.height = 200; const nc = n.getContext('2d'), id = nc.createImageData(200, 200);
+      for (let q = 0; q < id.data.length; q += 4) { id.data[q] = 46; id.data[q + 1] = 80; id.data[q + 2] = 170; id.data[q + 3] = Math.random() < .3 ? 255 * Math.random() * .6 : 0; }
+      nc.putImageData(id, 0, 0); this.grain = sc.createPattern(n, 'repeat');
+      paper(dc, '#3557b0', .16);
+      this.sp = [];
+      // the patches drift on a clock of their own from here, so the print starts the same whenever it starts the same
+      this.t0 = performance.now();
+    },
+    vn(x, y) { // smooth value noise on a wrapping 64x64 lattice
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, G = this.G;
+      const a = xi & 63, b = (xi + 1) & 63, c = (yi & 63) * 64, d = ((yi + 1) & 63) * 64;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      return lerp(lerp(G[c + a], G[c + b], sx), lerp(G[d + a], G[d + b], sx), sy);
+    },
+    expose(x, y, R, amt) {
+      const p = this.p, s2 = 2 * (R / 2) ** 2;
+      const j0 = Math.max(0, Math.floor((y - R) / (p / 2))), j1 = Math.min(this.rows - 1, Math.ceil((y + R) / (p / 2)) + 1);
+      const i0 = Math.max(0, Math.floor((x - R) / p)), i1 = Math.min(this.cols - 1, Math.ceil((x + R) / p) + 1);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const dx = i * p + (j & 1) * p / 2 - p / 2 - x, dy = j * p / 2 - p / 2 - y, dd = dx * dx + dy * dy;
+        if (dd > R * R) continue;
+        const q = j * this.cols + i, px = x + dx, py = y + dy;
+        // noise-shaped falloff gives the exposed patch the same ragged camo edge as the rest of the print
+        this.L[q] = Math.min(1.1, this.L[q] + amt * Math.exp(-dd / s2) * (.3 + 1.4 * this.vn(px / 26, py / 26)));
+      }
+    },
+    sparkle(x, y, now) { this.sp.push({ x, y, t0: now, life: rand(350, 800), r: rand(3, 8) }); if (this.sp.length > 90) this.sp.shift(); },
+    move(x, y, dx, dy) {
+      // glints scatter in the cursor's wake, more where the print is already exposed
+      const now = performance.now(), q = this.L[clamp(Math.round((y + this.p / 2) / (this.p / 2)), 0, this.rows - 1) * this.cols + clamp(Math.round((x + this.p / 2) / this.p), 0, this.cols - 1)];
+      if (Math.random() < V()) for (let i = 0, n = Math.random() < .5 + q ? 2 : 1; i < n; i++) this.sparkle(x + rand(-50, 50), y + rand(-50, 50), now);
+      this.expose(x, y, 64, clamp(Math.hypot(dx, dy) / 70, .04, .22) * V()); },
+    hit(x, y, k, now) { this.expose(x + rand(-20, 20), y + rand(-20, 20), rand(80, 120), .45 * V()); for (let i = 0, n = Math.round(4 * V()); i < n; i++) this.sparkle(x + rand(-70, 70), y + rand(-70, 70), now); },
+    draw(now, dt) {
+      sc.drawImage(deco, 0, 0, SW, SH);
+      const p = this.p, h = p / 2, t = (now - this.t0) * .000012, L = this.L, fade = Math.exp(-dt / 1300);
+      for (let j = 0; j < this.rows; j++) {
+        const y = j * h - h;
+        for (let i = 0; i < this.cols; i++) {
+          const q = j * this.cols + i, x = i * p + (j & 1) * h - h;
+          L[q] *= fade;
+          let n = .62 * this.vn(x / 170 + t, y / 170) + .38 * this.vn(x / 64, y / 64 - t * 1.6);
+          // by the text the screen sinks to plain blue, which the cursor can still expose
+          if (this.K[q] && n > .38) n -= (n - .38) * this.K[q];
+          const v = n + L[q] - .49;
+          if (v < -.02) continue;
+          // dots stay apart in a single pass; going over the same spot again swells them until they run together into solid white
+          const sz = clamp((v + .02) / .05, 0, 1) * (.4 + .6 * clamp(v / .28, 0, 1)) * (.7 + .3 * clamp((L[q] - .3) / .5, 0, 1)) * this.jit[q], l = Math.min(16, Math.round(sz * 16));
+          if (l) sc.drawImage(this.spr[l], x - h, y - h, p, p);
+        }
+      }
+      sc.fillStyle = this.grain; sc.fillRect(0, 0, SW, SH);
+      // glints: a soft white glow with a thin four-point flare that swells and fades
+      this.sp = this.sp.filter(g => now - g.t0 < g.life);
+      sc.save(); sc.globalCompositeOperation = 'lighter';
+      for (const g of this.sp) {
+        const a = Math.sin(Math.PI * (now - g.t0) / g.life), r = g.r * (.6 + .4 * a), f = sc.createRadialGradient(g.x, g.y, 0, g.x, g.y, r * 2.2);
+        f.addColorStop(0, `rgba(255,255,255,${.9 * a})`); f.addColorStop(.3, `rgba(220,232,255,${.35 * a})`); f.addColorStop(1, 'rgba(200,215,255,0)');
+        sc.fillStyle = f; sc.beginPath(); sc.arc(g.x, g.y, r * 2.2, 0, 6.283); sc.fill();
+        sc.strokeStyle = `rgba(255,255,255,${.7 * a})`; sc.lineWidth = 1;
+        sc.beginPath(); sc.moveTo(g.x - r * 2.4, g.y); sc.lineTo(g.x + r * 2.4, g.y); sc.moveTo(g.x, g.y - r * 2.4); sc.lineTo(g.x, g.y + r * 2.4); sc.stroke();
+      }
+      sc.restore();
+    }
+  },
+
+  /* 03 Bubble Wrap: the sheet drawn as a contour map, after a print of one, on sky blue: many fine white lines, each
+     scratched in short sideways dashes, thin where the ground is steep and spreading into hatched bands where it
+     levels out, on hilltops and saddles. Every bubble is a hill: irregular droplets (beans, eggs, blobs) of mixed sizes
+     packed close, each pushed well off its row and stretched and tilted its own way, so no two match, and where they
+     overlap they add up into ridges with saddles between. The screen's edges hold the sheet like a membrane, and hills
+     that reach one sink flat against it. The sheet sways gently, the cursor presses a dimple into it, and a pop
+     flattens its hill and sends a ripple through the lines that bounces back off the membrane and shakes it. */
+  wrap: {
+    frame: 'full',
+    init() {
+      const G = this.G = 2, w = this.w = Math.ceil(SW / G), h = this.h = Math.ceil(SH / G);
+      this.off = this.off || document.createElement('canvas'); this.off.width = w; this.off.height = h;
+      this.oc = this.off.getContext('2d'); this.img = this.oc.createImageData(w, h); this.px = new Uint32Array(this.img.data.buffer);
+      this.F = new Float32Array(w * h); this.w2 = (w >> 1) + 2; this.h2 = (h >> 1) + 2; this.K = new Float32Array(this.w2 * this.h2); this.B = new Float32Array(this.w2 * this.h2);
+      const s2 = this.s = clamp(Math.round(Math.min(SW, ZB - ZT) / 7.5), 52, 120);
+      // bubbles sit in rows a cell apart, each row slid sideways by its own amount, packed so they fill the sheet. Every
+      // bubble is nudged well off its spot and gets its own size, stretch and tilt, and a fifth are smaller droplets.
+      // Each is bent out of round by two lobes (c1 pulls it toward a rounded triangle, c2 toward an egg), so they come
+      // out as beans, eggs and blobs. Bigger ones stand taller. None reaches further than .8 of a cell from its centre,
+      // the furthest draw() looks for it: a lobe reaches 1 / sqrt(1 - |c1| - |c2|) times the radius at most
+      const cols = this.cols = Math.ceil(SW / s2) + 4, rows = this.rows = Math.ceil(SH / s2) + 4, n = cols * rows;
+      this.ro = Float32Array.from({ length: rows }, Math.random);
+      this.bx = new Float32Array(n); this.by = new Float32Array(n); this.ca = new Float32Array(n); this.sa = new Float32Array(n);
+      this.irx = new Float32Array(n); this.iry = new Float32Array(n); this.c1 = new Float32Array(n); this.c2 = new Float32Array(n);
+      this.amp = new Float32Array(n); this.base = new Float32Array(n); this.back = new Float64Array(n); this.dep = new Float32Array(n);
+      for (let j = 0, q = 0; j < rows; j++) for (let i = 0; i < cols; i++, q++) {
+        const R = Math.random() < .2 ? rand(.3, .48) : rand(.55, .95), e = rand(.75, 1.35), a = rand(0, Math.PI);
+        const c1 = rand(-.16, .16), c2 = rand(-.18, .18), cap = .8 * Math.sqrt(1 - Math.abs(c1) - Math.abs(c2));
+        this.bx[q] = i + this.ro[j] + rand(-.2, .2); this.by[q] = j + rand(-.2, .2);
+        this.ca[q] = Math.cos(a); this.sa[q] = Math.sin(a); this.c1[q] = c1; this.c2[q] = c2;
+        this.irx[q] = 1 / Math.min(cap, R * e); this.iry[q] = 1 / Math.min(cap, R / e);
+        this.amp[q] = this.base[q] = clamp(.1 + R, .4, 1) * rand(.6, .8);
+      }
+      this.x0 = this.y0 = -s2 * 1.5;
+      // a membrane runs along the screen's edges: the hills press flat against it, so a bubble that reaches an edge
+      // squashes into a D, its rings closing along the edge instead of being cut off there
+      const wall = (n, S) => Float32Array.from({ length: n }, (_, i) => { const e = clamp(Math.min(i * G, S - i * G) / (s2 * .5), 0, 1); return 1 - (1 - e) * (1 - e); });
+      this.mx = wall(w, SW); this.my = wall(h, SH);
+      // the ground the hills stand on rolls in swells of its own, a few cells across (three crossed waves, ph their
+      // phases), so the lines run on between the hills and across the edges instead of stopping where the bubbles do
+      this.ph = Float32Array.from({ length: 4 }, () => rand(0, Math.PI * 2));
+      this.rip = []; this.cur = { x: -999, y: -999, a: 0, t: 0 };
+      // the sheet sways on a clock of its own from here, so it starts the same whenever it starts the same
+      this.t0 = performance.now();
+      if (this.gl === undefined) this.gl = this.glInit();
+      if (this.gl) {
+        const { cv, gl, u } = this.gl;
+        cv.width = Math.round(SW * SDPR); cv.height = Math.round(SH * SDPR); gl.viewport(0, 0, cv.width, cv.height);
+        gl.uniform3f(u.uRes, SW, SH, SDPR); gl.uniform3f(u.uGrid, G, w, h);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, null);
+      } else {
+        // without WebGL2 the lines are inked on the small pixels G px across, which are cut into dashes two long, each
+        // row starting them at its own offset; N holds the bar each pixel's dash has to clear
+        const N = this.N = new Float32Array(w * h);
+        for (let j = 0; j < h; j++) { const s = Math.random() < .5 ? 1 : 0; let z = 0; for (let i = 0; i < w; i++) { if ((i + s) % 2 === 0) z = Math.random(); N[j * w + i] = .85 * z + .15 * Math.random(); } }
+      }
+    },
+    // the lines in a fragment shader, on the screen's own pixels: a level every .4 of height, read smooth off the grid,
+    // and a line wherever the sheet is within .045 of one. So a line is thin where the ground is steep and widens into
+    // a band where it levels out, though never thinner than 3.6 px or wider than 16 px. Each
+    // row of pixels is cut into dashes 2.5 px long, starting at its own offset, and a dash is inked as a whole when the
+    // line is dense enough there to clear its bar (z), so a line is thickest down its middle and frays into loose dashes
+    // at its edges, some fainter than others
+    glInit() {
+      const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true });
+      if (!gl) return null;
+      const pr = gl.createProgram();
+      for (const [t, s] of [[gl.VERTEX_SHADER, 'in vec2 v; void main() { gl_Position = vec4(v, 0., 1.); }'], [gl.FRAGMENT_SHADER, `precision highp float;
+uniform vec3 uRes, uGrid; uniform sampler2D uF; out vec4 o;
+float hash(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void main() {
+  vec2 f = floor(vec2(gl_FragCoord.x, uRes.y * uRes.z - gl_FragCoord.y));
+  float q = texture(uF, ((f + .5) / uRes.z / uGrid.x + .5) / uGrid.yz).r / .4, n = floor(q + .5), fw = max(fwidth(q), 1e-5);
+  float c = n < 1. ? 0. : 1. - abs(q - n) / clamp(.1125, 1.8 * uRes.z * fw, 8. * uRes.z * fw);
+  float L = 2.5 * uRes.z, d = floor((f.x + hash(vec2(f.y, 7.)) * L) / L), z = .85 * hash(vec2(d, f.y)) + .15 * hash(f);
+  float k = clamp((c * 1.1 - z) * 4., 0., 1.) * (.5 + .5 * hash(vec2(d, f.y) + 3.1));
+  o = vec4(mix(vec3(114., 180., 237.), vec3(250., 252., 248.), k) / 255., 1.);
+}`]]) {
+        const sh = gl.createShader(t); gl.shaderSource(sh, '#version 300 es\n' + s); gl.compileShader(sh); gl.attachShader(pr, sh);
+      }
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      const u = {};
+      for (const n of ['uRes', 'uGrid']) u[n] = gl.getUniformLocation(pr, n);
+      return { cv, gl, u };
+    },
+    move(x, y) { this.cur.x = x; this.cur.y = y; this.cur.t = performance.now(); },
+    // the sheet sways: rows slide sideways (ox) and columns bob (oy), so the rows stretch into soft, uneven loops; and
+    // the hills stretch wider toward the sides (xs), as if the sheet were pulled from the middle
+    ox(y, t) { const s = this.s; return s * (.2 * Math.sin(y / s * 1.9 + t * .35) + .08 * Math.sin(y / s * .53 - t * .2)); },
+    oy(x, t) { const s = this.s; return s * (.12 * Math.sin(x / s * 1.3 - t * .3) + .06 * Math.sin(x / s * .41 + t * .25)); },
+    xs(x) { const d = x - SW / 2; return SW / 2 + d * (1 - .28 * Math.abs(d) / SW); },
+    // how far sheet point (u, v) sits from bubble q's centre, squared, in units of its radius along each of its axes and
+    // scaled by its lobes: r² (1 + c1 cos 3θ + c2 cos θ)
+    d2(q, u, v) {
+      const dx = u - this.bx[q], dy = v - this.by[q], a = (dx * this.ca[q] + dy * this.sa[q]) * this.irx[q], b = (dy * this.ca[q] - dx * this.sa[q]) * this.iry[q], r = Math.hypot(a, b) + 1e-6;
+      return a * a + b * b + this.c1[q] * a * (a * a - 3 * b * b) / r + this.c2[q] * a * r;
+    },
+    hit(x, y, k, now) {
+      // the step pops the nearest of the four bubbles around it on the sheet
+      const t = (now - this.t0) / 1000, u = (this.xs(x) + this.ox(y, t) - this.x0) / this.s, v = (y + this.oy(x, t) - this.y0) / this.s;
+      let q = -1, best = 2.5;
+      for (let r = v | 0; r <= (v | 0) + 1; r++) for (let p = r * this.cols + ((u - this.ro[r]) | 0), e = p + 2; p < e; p++) {
+        const d = this.d2(p, u, v); if (d < best && this.base[p]) { best = d; q = p; }
+      }
+      if (q < 0 || this.back[q]) return;
+      this.back[q] = now + 9000 + Math.random() * 6000; this.dep[q] = V();
+      this.rip.push({ x, y, t0: now, a: V() });
+      if (this.rip.length > 24) this.rip.shift();
+    },
+    draw(now, dt) {
+      const G = this.G, w = this.w, h = this.h, F = this.F, s2 = this.s, cols = this.cols, amp = this.amp, ro = this.ro;
+      // popped hills sink fast, refilled ones swell back slowly
+      for (let q = 0; q < amp.length; q++) {
+        if (this.back[q] && now > this.back[q]) this.back[q] = 0;
+        const target = this.back[q] ? this.base[q] * (1 - .75 * this.dep[q]) : this.base[q];
+        amp[q] += (target - amp[q]) * Math.min(1, dt * (this.back[q] ? .02 : .0025));
+      }
+      // the hills are worked out on a grid twice as coarse (K) and filled in between, as they are smooth at that scale
+      const W2 = this.w2, H2 = this.h2, K = this.K, G2 = G * 2, t = (now - this.t0) / 1000;
+      const ox = new Float32Array(H2), oy = new Float32Array(W2), xs = new Float32Array(W2);
+      for (let j = 0; j < H2; j++) ox[j] = this.ox(j * G2, t);
+      for (let i = 0; i < W2; i++) { oy[i] = this.oy(i * G2, t); xs[i] = this.xs(i * G2); }
+      const x0 = this.x0, y0 = this.y0, inv = 1 / s2, { bx, by, ca: cos, sa: sin, irx, iry, c1, c2, ph, B } = this;
+      // the ground's four swells, each split into a part along the row and one along the column (sin(a + b) = sin a cos b
+      // + cos a sin b), so a frame takes a few sines per row and column instead of four at every point
+      const SI = new Float64Array(W2 * 8), SJ = new Float64Array(H2 * 8);
+      const trig = (T, o, a0, a1, a2, a3) => { T[o] = Math.sin(a0); T[o + 1] = Math.cos(a0); T[o + 2] = Math.sin(a1); T[o + 3] = Math.cos(a1); T[o + 4] = Math.sin(a2); T[o + 5] = Math.cos(a2); T[o + 6] = Math.sin(a3); T[o + 7] = Math.cos(a3); };
+      for (let i = 0; i < W2; i++) { const U = (xs[i] - x0) * inv, P = oy[i] * inv; trig(SI, i * 8, U * 1.1, P * .9, U * .6 - P * .8, P * 1.5 + U * .5); }
+      for (let j = 0; j < H2; j++) { const O = ox[j] * inv, Y = (j * G2 - y0) * inv; trig(SJ, j * 8, O * 1.1 + ph[0], Y * .9 + ph[1], O * .6 - Y * .8 + ph[2], Y * 1.5 + O * .5 + ph[3]); }
+      for (let j = 0, o = 0; j < H2; j++) {
+        const y = j * G2, b8 = j * 8;
+        for (let i = 0; i < W2; i++, o++) {
+          // the four bubbles around this point, two from each nearby row (d2() inlined). The sheet is their sum, so
+          // where they overlap they add up into ridges, with saddles between
+          const u = (xs[i] + ox[j] - x0) * inv, v = (y + oy[i] - y0) * inv;
+          let sum = 0;
+          for (let r = v | 0, r1 = r + 1; r <= r1; r++) for (let q = r * cols + ((u - ro[r]) | 0), e = q + 2; q < e; q++) {
+            const dx = u - bx[q], dy = v - by[q];
+            if (dx * dx + dy * dy > .64) continue;
+            const a = (dx * cos[q] + dy * sin[q]) * irx[q], b = (dy * cos[q] - dx * sin[q]) * iry[q], r2 = a * a + b * b, r = Math.sqrt(r2) + 1e-6;
+            const d = r2 + c1[q] * a * (a * a - 3 * b * b) / r + c2[q] * a * r;
+            if (d < 1) { const k = 1 - d; sum += amp[q] * k * k; }
+          }
+          K[o] = sum;
+          const a8 = i * 8;
+          B[o] = 1.2 + .4 * (SI[a8] * SJ[b8 + 1] + SI[a8 + 1] * SJ[b8]) * (SI[a8 + 2] * SJ[b8 + 3] + SI[a8 + 3] * SJ[b8 + 2])
+            + .3 * (SI[a8 + 4] * SJ[b8 + 5] + SI[a8 + 5] * SJ[b8 + 4]) + .2 * (SI[a8 + 6] * SJ[b8 + 7] + SI[a8 + 7] * SJ[b8 + 6]);
+        }
+      }
+      // ripples: a ring that runs out from each pop and bends the contour lines it passes through. It bounces off the
+      // screen's edges like water off a wall: each edge sends it back as a ring from the pop's mirror image beyond it,
+      // and a corner from the image beyond both of its edges. A ring is far smoother than the coarse grid, so it goes
+      // into the ground there (where the membrane doesn't hold it, so one that hits the membrane shakes it), and only
+      // across its band: inside it, more than 2.5 widths behind the front, it has long since died out. The ring's
+      // profile, e^(-z²) sin 3.2z for z widths past the front, is read off a table every .005 of a width (RT)
+      this.rip = this.rip.filter(r => now - r.t0 < 2600);
+      const RW = s2 * .55, iW = 200 / RW, RT = this.RT || (this.RT = Float32Array.from({ length: 1101 }, (_, k) => { const z = k / 200 - 3; return Math.exp(-z * z) * Math.sin(z * 3.2); }));
+      const band = (o0, cx, dy2, xa, xb, front, A) => {
+        for (let i = Math.max(0, Math.ceil(xa / G2)), i1 = Math.min(W2 - 1, Math.floor(xb / G2)); i <= i1; i++) {
+          const z = (Math.sqrt((i * G2 - cx) ** 2 + dy2) - front) * iW + 600, k = z | 0;
+          B[o0 + i] += A * (RT[k] + (RT[k + 1] - RT[k]) * (z - k));
+        }
+      };
+      for (const r of this.rip) {
+        const age = (now - r.t0) / 1000, front = age * s2 * 2.4, A = .3 * r.a * Math.pow(1 - age / 2.6, 2);
+        const R = front + RW * 2, R0 = Math.max(0, front - RW * 2.5);
+        for (const x of [r.x, -r.x, SW * 2 - r.x]) for (const y of [r.y, -r.y, SH * 2 - r.y]) {
+          for (let j = Math.max(0, Math.ceil((y - R) / G2)), j1 = Math.min(H2 - 1, Math.floor((y + R) / G2)); j <= j1; j++) {
+            const dy2 = (j * G2 - y) ** 2, ho = Math.sqrt(Math.max(0, R * R - dy2)), hi = R0 * R0 > dy2 ? Math.sqrt(R0 * R0 - dy2) : 0;
+            if (hi) { band(j * W2, x, dy2, x - ho, x - hi, front, A); band(j * W2, x, dy2, x + hi, x + ho, front, A); }
+            else band(j * W2, x, dy2, x - ho, x + ho, front, A);
+          }
+        }
+      }
+      // filled in from K, the hills pressed flat against the membrane at the edges, and set on the ground (B)
+      for (let j = 0, o = 0, mx = this.mx; j < h; j++) {
+        const r0 = (j >> 1) * W2, r1 = j & 1 ? r0 + W2 : r0, my = this.my[j] * .25;
+        for (let i = 0; i < w; i++, o++) { const a = i >> 1, b = i & 1 ? a + 1 : a; F[o] = (K[r0 + a] + K[r0 + b] + K[r1 + a] + K[r1 + b]) * my * mx[i] + (B[r0 + a] + B[r0 + b] + B[r1 + a] + B[r1 + b]) * .25; }
+      }
+      // the cursor presses a soft dent into the sheet, and it lifts once the cursor rests
+      const c = this.cur, ca = clamp(1 - (now - c.t - 300) / 800, 0, 1);
+      c.a += (ca - c.a) * Math.min(1, dt * .01);
+      if (c.a > .01) {
+        const R = s2 * .9, k = -.45 * c.a * V(), i0 = Math.max(1, Math.floor((c.x - R) / G)), i1 = Math.min(w - 2, Math.ceil((c.x + R) / G)), j0 = Math.max(1, Math.floor((c.y - R) / G)), j1 = Math.min(h - 2, Math.ceil((c.y + R) / G));
+        for (let j = j0; j <= j1; j++) for (let i = i0, o = j * w + i0; i <= i1; i++, o++) { const d = Math.sqrt((i * G - c.x) ** 2 + (j * G - c.y) ** 2); if (d < R) F[o] += k * (1 - d / R) ** 2; }
+      }
+      if (this.gl) {
+        const { gl } = this.gl;
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RED, gl.FLOAT, F); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        sc.drawImage(this.gl.cv, 0, 0, SW, SH);
+      } else {
+        // the shader's work in JS, the slope along each axis taken as the steeper of its two sides
+        const P = this.px, N = this.N;
+        P.fill(0xffedb472);
+        for (let j = 1; j < h - 1; j++) for (let i = 1, o = j * w + 1; i < w - 1; i++, o++) {
+          const f = F[o], q = f / .4, n = Math.round(q);
+          if (n < 1) continue;
+          const gx = Math.max(Math.abs(F[o + 1] - f), Math.abs(f - F[o - 1])), gy = Math.max(Math.abs(F[o + w] - f), Math.abs(f - F[o - w])), g = Math.sqrt(gx * gx + gy * gy) / .4;
+          const k = clamp(((1 - Math.abs(q - n) / clamp(.1125, .9 * g, 4 * g)) * 1.1 - N[o]) * 4, 0, 1) * .8;
+          P[o] = 0xff000000 | (237 + 11 * k) << 16 | (180 + 72 * k) << 8 | (114 + 136 * k);
+        }
+        this.oc.putImageData(this.img, 0, 0);
+        sc.imageSmoothingEnabled = true; sc.drawImage(this.off, 0, 0, SW, SH);
+      }
+    }
+  },
+
+  /* 04 Wax Ball: the 왁뿌볼's shell as a halftone in lime and lavender, after two reference images: big pale lime
+     squares on a grid over lavender, packed so close that only thin lavender seams show between them, swelling and
+     easing a little as the print slowly drifts. A fine mottled grain, like felt, runs through squares and seams
+     alike. The cursor presses into the shell like a thumb into clay: the squares along its path shrink and turn into
+     tiny diamonds, leaving a lavender trail that pushes the grid aside, each step cracks the chips around it so they twist and wobble back
+     into line, and the squares slowly swell back into place. The squares run on under the logo, the tally and the
+     arrows too, with no clearing around them. */
+  wax: {
+    frame: 'full',
+    init() {
+      const p = this.p = clamp(Math.round(Math.min(SW, SH) / 27), 20, 38);
+      // a ring of spare squares past every edge, so the grid can lean in without leaving a gap at the border
+      const cols = this.cols = Math.ceil(SW / p) + 5, rows = this.rows = Math.ceil(SH / p) + 5, n = cols * rows;
+      this.x0 = (SW - (cols - 1) * p) / 2; this.y0 = (SH - (rows - 1) * p) / 2;
+      this.E = new Float32Array(n); this.A = new Float32Array(n); this.V = new Float32Array(n); this.F = new Float32Array(n);
+      this.G = Float32Array.from({ length: 4096 }, Math.random);
+      // the felt: the lavender is painted into deco and the squares' lime face into a skin they are cut from, both
+      // through the same grain so it runs on unbroken from one to the other
+      const px = new DOMMatrix([1 / SDPR, 0, 0, 1 / SDPR, 0, 0]), grain = dc.createPattern(this.tile || (this.tile = this.felt(512)), 'repeat');
+      grain.setTransform(px);
+      const skin = document.createElement('canvas'), kc = skin.getContext('2d');
+      skin.width = deco.width; skin.height = deco.height; kc.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+      for (const [ctx, col] of [[dc, '#c3c6db'], [kc, '#e7ffd1']]) {
+        ctx.fillStyle = col; ctx.fillRect(0, 0, SW, SH);
+        ctx.fillStyle = grain; ctx.fillRect(0, 0, SW, SH);
+      }
+      this.skin = sc.createPattern(skin, 'no-repeat'); this.skin.setTransform(px);
+      // the print drifts on a clock of its own from here, so it starts the same whenever it starts the same
+      this.t0 = performance.now();
+    },
+    // a tile of the felt's grain, after the reference: white noise softened into specks a few pixels across, with a
+    // scatter of pale fibres pressed into it, laid over both colours as faint white and black
+    felt(T) {
+      const N = Float32Array.from({ length: T * T }, () => Math.random() - .5), B = new Float32Array(T * T), m = T - 1;
+      for (let f = 0; f < T * T / 900; f++) {
+        let x = Math.random() * T, y = Math.random() * T;
+        const a = Math.random() * 6.283, ca = Math.cos(a), sa = Math.sin(a), l = rand(6, 22), v = rand(.08, .2);
+        for (let s = 0; s < l; s++, x += ca, y += sa) N[(y & m) * T + (x & m)] += v;
+      }
+      for (let pass = 0; pass < 2; pass++) { // two 3x3 box blurs, wrapping at the tile's edges
+        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) B[y * T + x] = (N[y * T + ((x - 1) & m)] + N[y * T + x] + N[y * T + ((x + 1) & m)]) / 3;
+        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) N[y * T + x] = (B[((y - 1) & m) * T + x] + B[y * T + x] + B[((y + 1) & m) * T + x]) / 3;
+      }
+      let mu = 0, v2 = 0;
+      for (const v of N) mu += v;
+      mu /= N.length;
+      for (const v of N) v2 += (v - mu) ** 2;
+      // about 4.4 levels of spread either way, as on the reference, on a lavender near 190
+      const k = 4.4 / Math.sqrt(v2 / N.length), c = document.createElement('canvas'); c.width = c.height = T;
+      const g = c.getContext('2d'), img = g.createImageData(T, T), d = img.data;
+      for (let i = 0; i < N.length; i++) { const s = (N[i] - mu) * k; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = s > 0 ? 255 : 0; d[i * 4 + 3] = s > 0 ? s / 65 * 255 : -s / 190 * 255; }
+      g.putImageData(img, 0, 0);
+      return c;
+    },
+    vn(x, y) { // smooth value noise on a wrapping 64x64 lattice
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, G = this.G;
+      const a = xi & 63, b = (xi + 1) & 63, c = (yi & 63) * 64, d = ((yi + 1) & 63) * 64;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      return lerp(lerp(G[c + a], G[c + b], sx), lerp(G[d + a], G[d + b], sx), sy);
+    },
+    press(x, y, R, amt) {
+      const p = this.p, s2 = 2 * (R / 2) ** 2;
+      const i0 = Math.max(0, Math.floor((x - R - this.x0) / p)), i1 = Math.min(this.cols - 1, Math.ceil((x + R - this.x0) / p));
+      const j0 = Math.max(0, Math.floor((y - R - this.y0) / p)), j1 = Math.min(this.rows - 1, Math.ceil((y + R - this.y0) / p));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const q = j * this.cols + i, dx = this.x0 + i * p - x, dy = this.y0 + j * p - y;
+        this.E[q] = Math.min(1, this.E[q] + amt * Math.exp(-(dx * dx + dy * dy) / s2));
+      }
+    },
+    move(x, y, dx, dy) { this.press(x, y, this.p * 1.8, clamp(Math.hypot(dx, dy) / 130, .02, .12) * V()); },
+    hit(x, y, k, now) {
+      // a step cracks the chips around it: each one snaps round one way or the other, harder near the middle
+      const p = this.p, R = p * 1.9;
+      this.press(x, y, R, .12 * V());
+      const i0 = Math.max(0, Math.floor((x - R - this.x0) / p)), i1 = Math.min(this.cols - 1, Math.ceil((x + R - this.x0) / p));
+      const j0 = Math.max(0, Math.floor((y - R - this.y0) / p)), j1 = Math.min(this.rows - 1, Math.ceil((y + R - this.y0) / p));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const q = j * this.cols + i, d = Math.hypot(this.x0 + i * p - x, this.y0 + j * p - y);
+        if (d < R) this.V[q] += (Math.random() < .5 ? -1 : 1) * rand(.06, .14) * (1 - d / R) * V();
+      }
+    },
+    draw(now, dt) {
+      sc.drawImage(deco, 0, 0, SW, SH);
+      const { p, cols, rows, E, A, V, F } = this, t = (now - this.t0) * .00003, fade = Math.exp(-dt / 3000), k = dt / 16, damp = Math.pow(.9, k);
+      const a1 = 1 / (p * 6.5), a2 = 1 / (p * 3);
+      // the print: two layers of slow value noise, eased so every square stays big, from nearly touching its
+      // neighbours to a little smaller; the cursor's trail shrinks it down toward a dot
+      for (let j = 0, q = 0; j < rows; j++) for (let i = 0; i < cols; i++, q++) {
+        const x = this.x0 + i * p, y = this.y0 + j * p;
+        E[q] *= fade; const e = 1 - E[q];
+        F[q] = (.66 + .09 * (1 + Math.tanh((.72 * this.vn(x * a1 + t, y * a1) + .28 * this.vn(x * a2 + 17, y * a2 - t * 1.6) - .5) * 3.6))) * e * e;
+        if (V[q] || A[q]) { V[q] = (V[q] - A[q] * .06 * k) * damp; A[q] += V[q] * k; if (Math.abs(A[q]) + Math.abs(V[q]) < 1e-4) A[q] = V[q] = 0; }
+      }
+      const path = new Path2D(), K = p * .8;
+      for (let j = 1; j < rows - 1; j++) for (let i = 1, q = j * cols + 1; i < cols - 1; i++, q++) {
+        // the grid leans away from the trail toward the big squares around it, so the squares bunch up along its
+        // edges, and they tilt a little with the slope
+        const gx = (F[q + 1] - F[q - 1]) * .5, gy = (F[q + cols] - F[q - cols]) * .5;
+        const x = this.x0 + i * p + gx * K, y = this.y0 + j * p + gy * K, v = F[q];
+        const h = p * (.06 + .48 * v), a = (1 - v / .86) * .785 + (gx - gy) * .6 + A[q], c = Math.cos(a) * h, s = Math.sin(a) * h;
+        path.moveTo(x + c - s, y + s + c); path.lineTo(x - c - s, y - s + c); path.lineTo(x - c + s, y - s - c); path.lineTo(x + c + s, y + s - c); path.closePath();
+      }
+      sc.fillStyle = this.skin; sc.fill(path);
+    }
+  },
+
+  /* 05 Thocky Keys: a perforated sheet seen through its heat, after a thermal print. Pale grey paper with a fine grain
+     of coloured specks, cut with an even grid of round holes that only show once they heat up: the cursor shoots a
+     laser along its path and the holes near it burn open in a flash, throwing a few sparks. The burn then creeps
+     outward, each hole that catches setting its neighbours going a moment later, and every burning hole keeps eating
+     into the sheet, so neighbours grow into each other and merge into bigger shapes. A hot hole glows pale lime inside
+     a soft rim of blue, and its heat spreads into the sheet between the holes, so a band of them runs together into one
+     blob whose webs mottle pink, violet, orange and yellow and fade out through orange to a faint peach haze. A few
+     seconds after the cursor passes the holes go out, the outer ones first: each one cools from lime through blue, pink
+     and orange, leaving a faint ghost of its rim that slowly fades. */
+  laser: {
+    frame: 'full',
+    init() {
+      const s = this.s = clamp(Math.round(Math.min(SW, SH) / 12), 40, 76), r = this.r = s * .39;
+      const cols = this.cols = Math.ceil(SW / s) + 1, rows = this.rows = Math.ceil(SH / s) + 1, n = cols * rows;
+      this.x0 = (SW - cols * s + s) / 2; this.y0 = (SH - rows * s + s) / 2;
+      this.E = new Float32Array(n); this.T = new Float64Array(n); this.on = new Uint8Array(n); this.a0 = new Float64Array(n).fill(-1e4);
+      this.ig = new Float64Array(n).fill(-1e5); this.fl = new Float32Array(n); this.sk = [];
+      // h: each hole's heat; gh: how much of its ghost is left once it has cooled; hr: its radius, a little off the
+      // others, as the print's circles are
+      this.h = new Float32Array(n); this.gh = new Float32Array(n); this.hr = Float32Array.from({ length: n }, () => r * rand(.94, 1.06));
+      // g: how far a burning hole has grown past its cut, up to its own gm; sp: when a hole that just caught passes the
+      // fire on to its neighbours
+      this.g = new Float32Array(n).fill(1); this.gm = Float32Array.from({ length: n }, () => rand(1.3, 1.85)); this.sp = new Float64Array(n);
+      // every grid point is cut through, so wherever the cursor goes the hole under it lights; each hole lets the light
+      // in at its own level, so the lit band comes out ragged at its edges
+      this.th = Float32Array.from({ length: n }, () => rand(.35, 1.15));
+      // the heat is summed on a coarse grid and scaled up smooth, so its bands come out soft like the print's; on a big
+      // screen the grid gets coarser, so it stays at about a quarter of a million cells
+      const c = this.c = Math.max(2, Math.round(s / 24), Math.ceil(Math.sqrt(SW * SH / 250000))), fw = this.fw = Math.ceil(SW / c) + 2, fh = this.fh = Math.ceil(SH / c) + 2;
+      // F: the warmth spread into the sheet. The holes are metaballs, each a soft bump summed into M, so grown ones melt
+      // into one shape with smooth necks instead of seams; FH over FW is how hot the holes under a point are. GV, GA and
+      // GM do the same for the ghost
+      const N = fw * fh;
+      this.F = new Float32Array(N); this.M = new Float32Array(N); this.FH = new Float32Array(N); this.FW = new Float32Array(N);
+      this.GV = new Float32Array(N); this.GA = new Float32Array(N); this.GM = new Float32Array(N);
+      // a hole's rim, read off the metaballs: the lime falls away just inside the edge, then a band of blue holds a few
+      // pixels past it before it gives way to the heat of the sheet. A hole's bump reaches half again past its radius;
+      // for a single hole these levels sit a tenth of the spacing inside its edge, on it, and a twentieth and an eighth
+      // of the spacing outside, so a bigger hole gets a wider, softer rim. Kept as a table, read 800 steps to the unit
+      const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      this.RIM = Float32Array.from({ length: 513 }, (_, i) => .7 * ss(.309, .57, i / 800) + .3 * ss(.058, .189, i / 800));
+      this.r0 = 0; this.r1 = -1;
+      this.hc = document.createElement('canvas'); this.hc.width = fw; this.hc.height = fh;
+      this.hx = this.hc.getContext('2d'); this.img = this.hx.createImageData(fw, fh);
+      // the print's mottle: soft blotches that make the rims wobble, in shape and colour, and the webs between the holes
+      // run pink, violet, orange and yellow, and a scatter of warm specks in the webs
+      const NZ = this.NZ = new Float32Array(fw * fh), SPK = this.SPK = new Uint8Array(fw * fh), gw = Math.ceil(fw / 3) + 2;
+      const gN = Float32Array.from({ length: gw * (Math.ceil(fh / 3) + 2) }, () => rand(-1, 1)), at = (i, j) => gN[j * gw + i];
+      for (let v = 0; v < fh; v++) for (let u = 0; u < fw; u++) {
+        const i0 = (u / 3) | 0, j0 = (v / 3) | 0, tx = u / 3 - i0, ty = v / 3 - j0;
+        const sm = (at(i0, j0) * (1 - tx) + at(i0 + 1, j0) * tx) * (1 - ty) + (at(i0, j0 + 1) * (1 - tx) + at(i0 + 1, j0 + 1) * tx) * ty;
+        NZ[v * fw + u] = .12 * sm; SPK[v * fw + u] = Math.random() < .08;
+      }
+      // the thermal ramp from cool to hot, sampled from the print: a faint peach haze, yellow, orange, orange red, rose
+      // pink, violet, blue, teal, then pale lime, the same lime however hot it gets. Each entry is r, g, b, alpha and the ghost's
+      // alpha: the ghost keeps only the rims and the haze between them, with clear paper inside the holes
+      const RAMP = [[0, 236, 206, 200, 0], [.06, 238, 200, 190, .3], [.11, 236, 200, 140, .7], [.16, 243, 156, 83, 1], [.21, 244, 123, 97, 1],
+        [.27, 236, 145, 172, 1], [.33, 232, 150, 190, 1], [.39, 190, 162, 225, 1], [.45, 128, 156, 219, 1], [.53, 66, 116, 198, 1],
+        [.6, 46, 118, 178, 1], [.69, 128, 176, 196, 1], [.8, 203, 227, 188, 1], [1.5, 206, 224, 192, 1]];
+      const L = this.lut = new Float32Array(256 * 5);
+      for (let i = 0, k = 0; i < 256; i++) {
+        const v = i / 170; while (k < RAMP.length - 2 && RAMP[k + 1][0] < v) k++;
+        const A = RAMP[k], B = RAMP[k + 1], u = clamp((v - A[0]) / (B[0] - A[0]), 0, 1);
+        for (let ch = 0; ch < 4; ch++) L[i * 5 + ch] = A[ch + 1] + (B[ch + 1] - A[ch + 1]) * u;
+        L[i * 5 + 4] = .32 * clamp(v / .12, 0, 1) * clamp((.75 - v) / .15, 0, 1);
+      }
+      // the paper: flat pale grey, with a grain of red, green and blue specks laid over everything, heat and all
+      dc.fillStyle = '#dddce3'; dc.fillRect(0, 0, SW, SH);
+      const gr = document.createElement('canvas'); gr.width = gr.height = 160;
+      const gx = gr.getContext('2d'), gi = gx.createImageData(160, 160), gd = gi.data;
+      for (let i = 0; i < gd.length; i += 4) { const v = rand(110, 235); gd[i] = v + rand(-45, 45); gd[i + 1] = v + rand(-45, 45); gd[i + 2] = v + rand(-45, 45); gd[i + 3] = rand(0, 60); }
+      gx.putImageData(gi, 0, 0);
+      this.grain = sc.createPattern(gr, 'repeat');
+    },
+    // a burning hole spits a spark or two out over its rim, mostly upward
+    spark(x, y, n, now) {
+      for (let i = 0; i < n; i++) {
+        const a = rand(-Math.PI * .95, -Math.PI * .05) + rand(-.4, .4), v = rand(.12, .36);
+        this.sk.push({ x: x + Math.cos(a) * this.r * .8, y: y + Math.sin(a) * this.r * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t0: now, life: rand(300, 650) });
+      }
+      if (this.sk.length > 80) this.sk.splice(0, this.sk.length - 80);
+    },
+    // the laser lights the holes near it, the nearer the brighter, so its path leaves a core of lit holes with a ragged
+    // fringe; a hole it crosses right over flares up and heats again
+    paint(x, y, P, now) {
+      const { s, cols, E, T, on, a0, ig, fl } = this, L = s * .7, reach = L * Math.log(P / .3);
+      const i0 = Math.max(0, Math.floor((x - reach - this.x0) / s)), i1 = Math.min(cols - 1, Math.ceil((x + reach - this.x0) / s));
+      const j0 = Math.max(0, Math.floor((y - reach - this.y0) / s)), j1 = Math.min(this.rows - 1, Math.ceil((y + reach - this.y0) / s));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const q = j * cols + i, hx = this.x0 + i * s, hy = this.y0 + j * s, d = Math.hypot(hx - x, hy - y), v = P * Math.exp(-d / L);
+        if (v >= E[q]) { E[q] = v; T[q] = now; }
+        if (on[q] && d < s * .5 && now - a0[q] > 900) { a0[q] = ig[q] = now; fl[q] = .5; if (Math.random() < .35) this.spark(hx, hy, 1, now); }
+      }
+    },
+    // a quick flick reports the pointer far apart, so the laser sweeps the whole stretch since the last move, not just
+    // the point it lands on
+    move(x, y, dx, dy) {
+      const now = performance.now(), n = Math.min(60, Math.ceil(Math.hypot(dx, dy) / (this.s * .4)));
+      for (let i = n; i >= 0; i--) this.paint(x - dx * i / (n || 1), y - dy * i / (n || 1), this.beam(2.4), now);
+    },
+    hit(x, y, k, now) { this.paint(x, y, this.beam(k.code === 'Cell' ? 2.4 : 2.7), now); },
+    // let go, the laser weakens to a faint beam that only warms the holes right under it
+    beam(P) { return .45 + (P - .45) * V(); },
+    draw(now, dt) {
+      sc.drawImage(deco, 0, 0, SW, SH);
+      const { s, cols, E, T, th, on, a0, ig, fl, h, gh, hr, g, gm, sp, c, fw, F, M, FH, FW, GV, GA, GM, NZ, SPK, lut } = this, fade = Math.exp(-dt / 3500);
+      const warm = 1 - Math.exp(-dt / 60), cool = Math.exp(-dt / 900), fadeG = Math.exp(-dt / 3000), R = s * .9, iR2 = 1 / (R * R);
+      const RIM = this.RIM, rim = m => m >= .64 ? 1 : m <= 0 ? 0 : RIM[m * 800 | 0];
+      // only the rows the heat reached last frame need clearing, and only those plus this frame's need colouring
+      const c0 = this.r0 * fw, c1 = (this.r1 + 1) * fw;
+      for (const A of [F, M, FH, FW, GV, GA, GM]) A.fill(0, c0, c1);
+      let any = false, vlo = 1e9, vhi = -1;
+      for (let j = 0, q = 0; j < this.rows; j++) for (let i = 0; i < cols; i++, q++) {
+        // a hole holds its light for a moment after the cursor leaves, then dims out once its level drops below its own
+        if (E[q] && now - T[q] > 2500) { E[q] *= fade; if (E[q] < .05) E[q] = 0; }
+        const lit = E[q] > th[q] ? 1 : 0, x = this.x0 + i * s, y = this.y0 + j * s;
+        if (lit !== on[q]) {
+          on[q] = lit; a0[q] = now;
+          if (lit) { ig[q] = now; fl[q] = 1; sp[q] = now + rand(260, 420); if (Math.random() < .4) this.spark(x, y, 1 + (Math.random() < .4), now); }
+        }
+        // the burn creeps outward: a moment after a hole catches it sets its neighbours going, a little weaker at each
+        // step, so the fire creeps a hole or so past the laser's path before it dies down
+        if (sp[q] && now >= sp[q]) {
+          sp[q] = 0;
+          for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+            const ii = i + a, jj = j + b;
+            if ((!a && !b) || ii < 0 || jj < 0 || ii >= cols || jj >= this.rows) continue;
+            const nq = jj * cols + ii, v = E[q] * (a && b ? .45 : .6) * rand(.85, 1.1);
+            if (v > E[nq]) { E[nq] = v; T[nq] = now; }
+          }
+        }
+        // a lit hole heats up fast and flares past full heat as it burns open; one that goes dark cools off more slowly,
+        // and the ghost of its heat lingers a few seconds longer
+        const burn = now - ig[q], flash = fl[q] * (burn < 30 ? burn / 30 : Math.exp(-(burn - 30) / 220));
+        h[q] = lit ? h[q] + (1 + .45 * flash - h[q]) * warm : h[q] * cool;
+        if (h[q] < .004) h[q] = 0;
+        gh[q] = h[q] > .5 ? 1 : gh[q] * fadeG; if (gh[q] < .02) gh[q] = 0;
+        // a burning hole keeps eating into the sheet, the more the closer it sits to the laser's path, so the holes along
+        // it grow into each other while the ones the fire only just reached stay small; it keeps its size as it cools and
+        // only shrinks back once it is cold
+        if (lit) g[q] += (1 + (gm[q] - 1) * clamp((E[q] - 1) / 1.2, 0, 1) - g[q]) * (1 - Math.exp(-dt / 1100)); else if (!h[q]) g[q] = 1;
+        if (!h[q] && !gh[q]) continue;
+        any = true;
+        // the hole burns open: a hot point swells past full size in a flash, then settles with a little give
+        const age = now - a0[q];
+        let k = 1;
+        if (on[q] && fl[q] === 1) { const u = age / 80; k = u < 1 ? .2 + .9 * (1 - Math.pow(1 - u, 3)) : 1 + .1 * Math.exp(-(age - 80) / 90) * Math.cos((age - 80) / 55); }
+        else if (on[q]) k = 1 + .07 * Math.exp(-age / 110);
+        // its heat: full inside the hole, falling off over the rim, where holes grown into each other melt into one
+        // shape, plus a gentler warmth spread into the sheet that adds up with its neighbours', so a band of lit holes
+        // runs together into one blob with warm webs between them; the ghost keeps the same shape, and only needs adding
+        // once the heat over it starts to fade
+        const rk = hr[q] * k * g[q] * 1.5, ik2 = 1 / (rk * rk), RL = Math.max(R, rk), hq = h[q], gq = hq < .5 ? gh[q] : 0;
+        // the shape stays whole while the hole cools and only shrinks away at the very end
+        const pr = Math.min(1, hq * 2.5);
+        const v0 = Math.max(0, Math.ceil((y - RL) / c)), v1 = Math.min(this.fh - 1, Math.floor((y + RL) / c));
+        if (v0 < vlo) vlo = v0; if (v1 > vhi) vhi = v1;
+        for (let v = v0; v <= v1; v++) {
+          const dy = v * c - y, hw = Math.sqrt(Math.max(0, RL * RL - dy * dy));
+          const u0 = Math.max(0, Math.ceil((x - hw) / c)), u1 = Math.min(fw - 1, Math.floor((x + hw) / c));
+          for (let u = u0, p = v * fw + u0; u <= u1; u++, p++) {
+            const dx = u * c - x, d2 = dx * dx + dy * dy, kk = 1 - d2 * iR2, kb = 1 - d2 * ik2;
+            if (kk > 0) {
+              const w = .28 * kk * kk;
+              F[p] += hq * w;
+              if (gq) { GV[p] += w; GA[p] += w * gq; }
+            }
+            if (kb > 0) {
+              const f = kb * kb;
+              M[p] += f * pr; FH[p] += f * hq; FW[p] += f;
+              if (gq) GM[p] += f;
+            }
+          }
+        }
+      }
+      const ylo = Math.min(vlo, this.r0), yhi = Math.max(vhi, this.r1);
+      this.r0 = any ? vlo : 0; this.r1 = any ? vhi : -1;
+      if (yhi >= ylo) {
+        // colour the heat through the ramp, mottled where it is warm but not yet lime, lay the faint ghost underneath it,
+        // and scale it up soft over the paper
+        const D = this.img.data;
+        for (let p = ylo * fw, o = p * 4, pe = (yhi + 1) * fw; p < pe; p++, o += 4) {
+          const pl = FW[p] > 1e-4 ? rim(M[p] + NZ[p] * 1.1) * FH[p] / FW[p] : 0, F0 = F[p] + pl;
+          const f = F0 + NZ[p] * clamp(F0 * 5, 0, 1) * clamp((1.1 - F0) * 2.5, 0, 1) - (SPK[p] && F0 < .45 && pl < .15 ? .14 * clamp(F0 * 6, 0, 1) : 0);
+          const hi = clamp(f * 170 | 0, 0, 255) * 5, ha = lut[hi + 3];
+          let gi = 0, ga = 0;
+          if (GV[p] > .001) { gi = Math.min(255, (GV[p] + rim(GM[p])) * 170 | 0) * 5; ga = lut[gi + 4] * GA[p] / GV[p] * (1 - ha); }
+          const A = ha + ga;
+          if (A < .004) { D[o + 3] = 0; continue; }
+          D[o] = (lut[hi] * ha + lut[gi] * ga) / A; D[o + 1] = (lut[hi + 1] * ha + lut[gi + 1] * ga) / A;
+          D[o + 2] = (lut[hi + 2] * ha + lut[gi + 2] * ga) / A; D[o + 3] = A * 255;
+        }
+        this.hx.putImageData(this.img, 0, 0, 0, ylo, fw, yhi - ylo + 1);
+      }
+      if (any) {
+        sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high';
+        sc.drawImage(this.hc, -c / 2, -c / 2, fw * c, this.fh * c);
+        sc.imageSmoothingQuality = 'low';
+      }
+      // sparks: short streaks that fly off, fall, and cool from yellow orange to a deep orange as they fade
+      this.sk = this.sk.filter(p => now - p.t0 < p.life);
+      sc.lineCap = 'round';
+      for (const p of this.sk) {
+        const u = (now - p.t0) / p.life;
+        p.vy += .0011 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        sc.globalAlpha = 1 - u * u; sc.strokeStyle = `hsl(${40 - 24 * u},95%,${62 - 8 * u}%)`; sc.lineWidth = 2.2 - u;
+        sc.beginPath(); sc.moveTo(p.x, p.y); sc.lineTo(p.x - p.vx * 30, p.y - p.vy * 30); sc.stroke();
+      }
+      sc.globalAlpha = 1;
+      sc.fillStyle = this.grain; sc.fillRect(0, 0, SW, SH);
+    }
+  },
+
+  /* 06 Chewy Jellies: firm pink jelly cut into cubes and packed edge to edge into a tray that fills the screen, drawn
+     after a pink and white reference in one flat pink on a pale tray, under a fine film grain that runs over both. The
+     cubes press flat against each other and stick where they touch, so they run together into one sheet, the tray
+     showing only where their rounded corners meet. The cursor catches the jelly under it and drags it along: it
+     squeezes into the one ahead, which flattens, bulges out sideways and shoves its own neighbours, and it pulls away
+     from the one behind: their faces draw out toward each other and a string of jelly stretches between them, thinning
+     until it snaps (쩍) and each half springs back into its cube with a wobble. Dragged too far, a jelly slips off the
+     cursor and bounces home, where it sticks again to whatever it touches. Every step also presses down on the jelly
+     under it, so it spreads into its neighbours and springs back, and a key holds it pressed in until the key comes up.
+     While clack holds you it is at its chewiest: a jelly can be dragged further before it slips off, the strings draw
+     out longer and thinner before they snap, a press squishes it deeper and it wobbles longer as it springs back.
+     Every sound comes from the jellies: the catch, the squeeze, two faces coming unstuck, the string as it stretches
+     and snaps, the bounce home, the re-stick and the finger a key pushes in and pulls off each play their own. */
+  gummy: {
+    frame: 'full',
+    init() {
+      const s = this.s = clamp(Math.round(Math.min(SW, ZB - ZT) / 5.6), 64, 150), N = this.N = 64;
+      // a jelly's outline is N points around its middle, one for each direction on screen, so it can be pressed flat on
+      // one side and drawn out toward a neighbour on another
+      this.cs = Float32Array.from({ length: N }, (_, k) => Math.cos(k / N * 6.2832));
+      this.sn = Float32Array.from({ length: N }, (_, k) => Math.sin(k / N * 6.2832));
+      // three cuts of cube: rounded squares, one a touch wide and one a touch tall
+      const cr = s * .22, SHP = [[1, 1], [1.07, .94], [.95, 1.05]].map(([u, v]) => [s / 2 * u, s / 2 * v]);
+      // how far a rounded square with half sides hw, hh reaches from its middle toward (c, n)
+      const reach = (hw, hh, c, n) => {
+        c = Math.abs(c); n = Math.abs(n);
+        const ax = hw - cr, ay = hh - cr, t1 = c > 1e-9 ? hw / c : Infinity, t2 = n > 1e-9 ? hh / n : Infinity;
+        if (t1 * n <= ay) return t1;
+        if (t2 * c <= ax) return t2;
+        const B = ax * c + ay * n;
+        return B + Math.sqrt(Math.max(0, B * B - ax * ax - ay * ay + cr * cr));
+      };
+      // a centred grid of jellies that fills the screen and runs off every edge, packed a little tighter than they are
+      // wide, each turned and sized a little its own way and its cut nudged out of true. R0 is its outline at rest
+      const p = s * .96, cx = SW / 2, cy = (ZT + ZB) / 2, nx = Math.ceil((cx + s * .6) / p), ny = Math.ceil((Math.max(cy, SH - cy) + s * .6) / p);
+      this.g = []; const at = {};
+      for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+        const [hw, hh] = SHP[Math.floor(Math.random() * SHP.length)], r = rand(-.1, .1), k = rand(.96, 1.03), w2 = rand(0, 6.28), w3 = rand(0, 6.28);
+        const R0 = new Float32Array(N);
+        for (let n = 0; n < N; n++) { const a = n / N * 6.2832 - r; R0[n] = reach(hw, hh, Math.cos(a), Math.sin(a)) * k * (1 + .015 * Math.sin(2 * a + w2) + .012 * Math.sin(3 * a + w3)); }
+        const hx = cx + i * p + rand(-.03, .03) * s, hy = cy + j * p + rand(-.03, .03) * s;
+        this.g.push(at[i + ',' + j] = { hx, hy, x: hx, y: hy, vx: 0, vy: 0, fx: 0, fy: 0, tx: 0, ty: 0, gx: 0, gy: 0, cool: 0,
+          R0, t: new Float32Array(N), rr: new Float32Array(N), rv: new Float32Array(N), cm: new Float32Array(N), ex: new Float32Array(N),
+          sq: 0, sv: 0, sz: 1, key: null });
+      }
+      // every pair of neighbours, with how far each reaches toward the other and how much they overlap at rest (o0) or
+      // stand apart (g0); side by side ones start out stuck together, bridging any small gap between them
+      this.pairs = [];
+      for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
+        const A = at[i + ',' + j], B = at[(i + di) + ',' + (j + dj)];
+        if (!B) continue;
+        const a = Math.atan2(B.hy - A.hy, B.hx - A.hx), ra = this.rest(A, a), rb = this.rest(B, a + Math.PI), o0 = ra + rb - Math.hypot(B.hx - A.hx, B.hy - A.hy);
+        const can = !(di && dj) && o0 > -s * .08;
+        this.pairs.push({ A, B, ra, rb, o0: Math.max(o0, 0), g0: Math.max(-o0, 0), can, on: can, h0: s * .24, sq: 0, gl: 0, pt: 0 });
+      }
+      this.hold = null; this.snaps = []; this.T = {}; this.ga = 0;
+      this.grain = sc.createPattern(this.tile || (this.tile = this.grainTile(256)), 'repeat');
+      this.shape();
+      for (const g of this.g) g.rr.set(g.t);
+    },
+    // how far jelly g reaches from its middle toward angle a, at rest
+    rest(g, a) {
+      const N = this.N, f = ((a / 6.2832 * N) % N + N) % N, i = Math.floor(f) % N, u = f - Math.floor(f);
+      return g.R0[i] * (1 - u) + g.R0[(i + 1) % N] * u;
+    },
+    // how far jelly g's outline reaches from its middle toward (ux, uy) right now
+    edge(g, ux, uy) {
+      const N = this.N, f = ((Math.atan2(uy, ux) / 6.2832 * N) % N + N) % N, i = Math.floor(f) % N, u = f - Math.floor(f);
+      return g.rr[i] * (1 - u) + g.rr[(i + 1) % N] * u;
+    },
+    // the jelly whose outline the point (x, y) is inside
+    under(x, y) {
+      const N = this.N; let best = null, bd = Infinity;
+      for (const g of this.g) {
+        const dx = x - g.x, dy = y - g.y, d = Math.hypot(dx, dy);
+        if (d > this.s * .8 || d >= bd) continue;
+        const i = Math.round(((Math.atan2(dy, dx) / 6.2832 * N) % N + N) % N) % N;
+        if (d < g.rr[i]) { best = g; bd = d; }
+      }
+      return best;
+    },
+    move(x, y, dx, dy) {
+      // the cursor catches the jelly under it and drags it along, a little behind; pulled too far, it slips off
+      const now = performance.now(), s = this.s, g = Math.hypot(dx, dy) > 300 ? null : this.under(x, y), H = this.hold;
+      if (H && H !== g) { H.tx = H.ty = 0; this.hold = null; this.home(H, now); }
+      if (!g || (!this.hold && now < g.cool)) return;
+      if (!this.hold) { this.hold = g; g.gx = x; g.gy = y; this.snd('grab', now, 60); }
+      const tx = (x - g.gx) * .85 * V(), ty = (y - g.gy) * .85 * V();
+      if (Math.hypot(tx, ty) > s * (.55 + .2 * AG.grip)) { g.tx = g.ty = 0; g.cool = now + 160; this.hold = null; this.home(g, now); return; }
+      g.tx = tx; g.ty = ty;
+    },
+    hit(x, y, k, now) {
+      // the step presses down on the jelly under it: it spreads into its neighbours and springs back, with a squish of its
+      // own unless the cursor is already dragging it. A real key pushes a finger in and holds it there, so the jelly stays
+      // pressed in, spread into its neighbours, until the key comes up and it springs back (the key plays both sounds)
+      const g = this.under(x, y);
+      if (!g) return;
+      if (k.code !== 'Cell') { g.sv += .05 * V(); g.key = k; return; }
+      g.sv += (.025 + .02 * AG.grip) * V(); if (g !== this.hold) this.snd('press', now, 50);
+    },
+    // a jelly let go of bounces home with a wobble, louder the farther it has to go
+    home(g, now) {
+      const amt = Math.min(1, Math.hypot(g.x - g.hx, g.y - g.hy) / (this.s * .45));
+      if (amt > .15) this.snd('home', now, 100, { amt });
+    },
+    // a tile of film grain T px across: every pixel a speck a little lighter or darker than what lies under it, most
+    // of them faint, laid over jelly and tray alike
+    grainTile(T) {
+      const c = document.createElement('canvas'); c.width = c.height = T;
+      const g = c.getContext('2d'), img = g.createImageData(T, T), d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.random() + Math.random() - 1;
+        d[i] = d[i + 1] = d[i + 2] = v > 0 ? 255 : 0; d[i + 3] = Math.abs(v) * (v > 0 ? 60 : 40);
+      }
+      g.putImageData(img, 0, 0);
+      return c;
+    },
+    // plays one of the scene's own sounds (press, grab, squeeze, part, peel, home or stick), with o for the sound to read;
+    // close ones of a kind share one
+    snd(kind, now, gap, o) {
+      if (now - (this.T[kind] || 0) < gap) return;
+      this.T[kind] = now; playKey({ code: kind, seed: Math.random(), ...o }, kind);
+    },
+    // presses jelly g flat against a plane p out from its middle toward (ux, uy)
+    flat(g, ux, uy, p) {
+      const N = this.N, cs = this.cs, sn = this.sn, i0 = Math.round(Math.atan2(uy, ux) / 6.2832 * N);
+      for (let j = -N / 4; j <= N / 4; j++) {
+        const k = ((i0 + j) % N + N) % N, cd = cs[k] * ux + sn[k] * uy;
+        if (cd > .05) g.cm[k] = Math.min(g.cm[k], p / cd);
+      }
+    },
+    // draws jelly g's face out to a plane p from its middle toward (ux, uy), w to either side of the middle line,
+    // easing into its sides with a soft fillet
+    pull(g, ux, uy, p, w) {
+      const N = this.N, cs = this.cs, sn = this.sn, i0 = Math.round(Math.atan2(uy, ux) / 6.2832 * N), f = this.s * .25;
+      for (let j = -N / 4; j <= N / 4; j++) {
+        const k = ((i0 + j) % N + N) % N, cd = cs[k] * ux + sn[k] * uy;
+        if (cd < .3) continue;
+        const lat = p * Math.sqrt(1 - cd * cd) / cd, wt = lat <= w ? 1 : lat < w + f ? (1 - (lat - w) / f) ** 2 : 0;
+        if (wt) g.ex[k] = Math.max(g.ex[k], lerp(g.R0[k] * g.sz, p / cd, wt));
+      }
+    },
+    // where every outline wants to be: pressed flat where jellies push into each other, bulging out elsewhere to keep its
+    // size, and drawn out toward a stuck neighbour that is pulling away
+    shape() {
+      const N = this.N, s = this.s;
+      for (const g of this.g) { g.cm.fill(Infinity); g.ex.fill(0); }
+      for (const P of this.pairs) {
+        const { A, B } = P, dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D;
+        const ba = P.ra * A.sz, bb = P.rb * B.sz, ov = ba + bb - D;
+        if (ov > 0) { this.flat(A, ux, uy, ba - ov / 2); this.flat(B, -ux, -uy, bb - ov / 2); }
+        else if (P.on) { const d = Math.min(-ov * .2 + s * .005, s * .03); this.pull(A, ux, uy, ba + d, P.h0); this.pull(B, -ux, -uy, bb + d, P.h0); }
+      }
+      for (const g of this.g) {
+        let lost = 0, free = 0;
+        for (let k = 0; k < N; k++) { const b = g.R0[k] * g.sz, m = g.cm[k]; if (m < b) lost += b * b - m * m; else free += b * b; }
+        const f = Math.min(1.14, Math.sqrt(1 + lost / Math.max(free, 1)));
+        const t = g.t;
+        for (let k = 0; k < N; k++) t[k] = Math.max(Math.min(g.R0[k] * g.sz * f, g.cm[k]), g.ex[k]);
+        // a corner where two flattened sides meet stays rounded: it is pulled in, never pushed out
+        for (let n = 0; n < 2; n++) { let a = t[N - 1], b = t[0]; const c0 = b; for (let k = 0; k < N; k++) { const c = k < N - 1 ? t[k + 1] : c0; t[k] = Math.min(b, (a + b + c) / 3); a = b; b = c; } }
+      }
+    },
+    // the point on jelly g's outline that lies w to the side (nx, ny) of its middle line toward (ux, uy)
+    side(g, ux, uy, nx, ny, w) {
+      const f = this.edge(g, ux, uy), l = Math.hypot(f, w), dx = (ux * f + nx * w) / l, dy = (uy * f + ny * w) / l, r = this.edge(g, dx, dy);
+      return [g.x + dx * r, g.y + dy * r];
+    },
+    // the jelly joining a stuck pair across the seam between their facing sides, w0 to either side of the line between
+    // their middles. Its sides run from outline to outline, straight while the two just touch, so it fills the seam
+    // even where one is pushed past the other and their faces gape; pulled apart, they sag in to wm at the waist.
+    // Returns its outline
+    bridge(A, B, ux, uy, w0, wm) {
+      const nx = -uy, ny = ux, k = (w0 - wm) * 4 / 3, f = new Path2D();
+      const [a1, a2] = this.side(A, ux, uy, nx, ny, w0), [b1, b2] = this.side(B, -ux, -uy, nx, ny, w0);
+      const [A1, A2] = this.side(A, ux, uy, -nx, -ny, w0), [B1, B2] = this.side(B, -ux, -uy, -nx, -ny, w0);
+      f.moveTo(a1, a2);
+      f.bezierCurveTo(a1 + (b1 - a1) / 3 - nx * k, a2 + (b2 - a2) / 3 - ny * k, a1 + (b1 - a1) * 2 / 3 - nx * k, a2 + (b2 - a2) * 2 / 3 - ny * k, b1, b2);
+      f.lineTo(B1, B2);
+      f.bezierCurveTo(B1 + (A1 - B1) / 3 + nx * k, B2 + (A2 - B2) / 3 + ny * k, B1 + (A1 - B1) * 2 / 3 + nx * k, B2 + (A2 - B2) * 2 / 3 + ny * k, A1, A2);
+      f.closePath();
+      return f;
+    },
+    // half of a string that just snapped, springing back into jelly g: a round bump l out from its face toward
+    // (ux, uy), w0 to either side where it meets the face and w across its tip. Returns its outline
+    stub(g, ux, uy, l, w0, w) {
+      const nx = -uy, ny = ux, [a1, a2] = this.side(g, ux, uy, nx, ny, w0), [A1, A2] = this.side(g, ux, uy, -nx, -ny, w0);
+      const r = this.edge(g, ux, uy), tx = g.x + ux * (r + l), ty = g.y + uy * (r + l), a = Math.atan2(uy, ux), f = new Path2D();
+      f.moveTo(a1, a2); f.quadraticCurveTo(tx - ux * l * .6 + nx * w, ty - uy * l * .6 + ny * w, tx + nx * w, ty + ny * w);
+      f.arc(tx, ty, w, a + Math.PI / 2, a - Math.PI / 2, true);
+      f.quadraticCurveTo(tx - ux * l * .6 - nx * w, ty - uy * l * .6 - ny * w, A1, A2); f.closePath();
+      return f;
+    },
+    draw(now, dt) {
+      // while clack holds you the jelly is at its chewiest: its strings draw out further before they snap, a press
+      // spreads it wider and its outline wobbles on longer
+      const ag = AG.grip, s = this.s, N = this.N, G = this.g, cs = this.cs, sn = this.sn, gmax = s * (.24 + .14 * ag), H = this.hold;
+      const sp = .12 + .06 * ag, od = .022 - .007 * ag;
+      // firm but chewy: every jelly springs back to its place (the one on the cursor to where the cursor drags it), the
+      // ones pressed together push apart, and stuck ones pull back together until they're stretched too far
+      for (let h = dt; h > 0; h -= 4) {
+        const st = Math.min(4, h);
+        for (const g of G) {
+          if (g.key && !g.key.holders.size) g.key = null;
+          g.sv += (-(g.sq - (g.key ? .5 : 0)) * .003 - g.sv * .05) * st; g.sq += g.sv * st; g.sz = 1 + sp * clamp(g.sq, -.5, 1);
+          const kk = g === H ? .012 : .0016;
+          g.fx = -(g.x - g.hx - g.tx) * kk - g.vx * .03; g.fy = -(g.y - g.hy - g.ty) * kk - g.vy * .03;
+        }
+        for (const P of this.pairs) {
+          const { A, B } = P, dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, ov = P.ra * A.sz + P.rb * B.sz - D;
+          let f = 0;
+          // two that touch again stick together with a wet slap, louder the faster they meet
+          if (P.can && !P.on && ov > s * .005) {
+            P.on = true;
+            const v = ((A.vx - B.vx) * dx + (A.vy - B.vy) * dy) / D;
+            this.snd('stick', now, 45, { amt: clamp(v / .4, .35, 1) });
+          }
+          // two stuck faces that start to come apart unstick (쩍) once, until they touch again
+          if (P.pt && -ov - P.g0 < s * .004) P.pt = 0;
+          if (ov > P.o0) {
+            f = -(ov - P.o0) * .0022;
+            // squeezed hard into each other, they squish softly and cling (쫀득)
+            if (ov - P.o0 > s * .09) { if (!P.sq) { P.sq = 1; this.snd('squeeze', now, 110); } }
+            else if (ov - P.o0 < s * .03) P.sq = 0;
+          }
+          else if (P.on && -ov > P.g0) {
+            const gp = -ov - P.g0;
+            if (!P.pt && gp > s * .03) { P.pt = 1; this.snd('part', now, 80); }
+            // stretched too far, the string of jelly between them snaps (쩍) and each half springs back into its cube
+            if (gp > gmax) {
+              P.on = false; this.snd('peel', now, 40);
+              this.snaps.push({ P, t0: now, l: -ov * .4, w: s * .08, life: 160 + 100 * ag });
+            } else f = gp * .0005;
+          }
+          if (f) { const fx = f * dx / D, fy = f * dy / D; A.fx += fx; A.fy += fy; B.fx -= fx; B.fy -= fy; }
+        }
+        for (const g of G) {
+          g.vx += g.fx * st; g.vy += g.fy * st; g.x += g.vx * st; g.y += g.vy * st;
+          const ox = g.x - g.hx, oy = g.y - g.hy, m = Math.hypot(ox, oy), cap = s * .6;
+          if (m > cap) { g.x = g.hx + ox * cap / m; g.y = g.hy + oy * cap / m; }
+        }
+      }
+      // the outlines follow on their own springs, so a flattened side or a let-go face wobbles back into shape
+      this.shape();
+      const paths = [];
+      for (const g of G) {
+        const t = g.t, r = g.rr, v = g.rv, cm = g.cm;
+        for (let h = dt; h > 0; h -= 4) {
+          const st = Math.min(4, h);
+          for (let k = 0; k < N; k++) { v[k] += ((t[k] - r[k]) * .003 - v[k] * od) * st; r[k] += v[k] * st; }
+        }
+        for (let k = 0; k < N; k++) { if (r[k] > cm[k]) { r[k] = cm[k]; if (v[k] > 0) v[k] = 0; } if (r[k] < s * .15) r[k] = s * .15; }
+        const p = new Path2D();
+        p.moveTo((r[N - 1] * cs[N - 1] + r[0] * cs[0]) / 2, (r[N - 1] * sn[N - 1] + r[0] * sn[0]) / 2);
+        for (let k = 0; k < N; k++) {
+          const k2 = (k + 1) % N, ax = r[k] * cs[k], ay = r[k] * sn[k];
+          p.quadraticCurveTo(ax, ay, (ax + r[k2] * cs[k2]) / 2, (ay + r[k2] * sn[k2]) / 2);
+        }
+        paths.push(p);
+      }
+      // one flat pink on the pale tray: the cubes pressed together run into one sheet
+      sc.fillStyle = '#e8ecea'; sc.fillRect(0, 0, SW, SH);
+      sc.fillStyle = '#fc94bc';
+      for (let n = 0; n < G.length; n++) { const g = G[n]; sc.translate(g.x, g.y); sc.fill(paths[n]); sc.translate(-g.x, -g.y); }
+      // every stuck pair is joined across its seam by jelly that thins into a string as they're pulled apart, then the
+      // halves of the ones that just snapped spring back into their cubes as round bumps
+      const w0 = s * .3; let grow = 0, thin = 0;
+      for (const P of this.pairs) {
+        if (!P.on) { P.gl = 0; continue; }
+        const { A, B } = P, dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, gp = Math.max(0, D - P.ra * A.sz - P.rb * B.sz - P.g0);
+        const x = Math.min(gp / gmax, 1);
+        // a string that grows this frame crackles as it stretches
+        if (gp > P.gl) { grow += gp - P.gl; thin = Math.max(thin, x); }
+        P.gl = gp;
+        sc.fill(this.bridge(A, B, dx / D, dy / D, w0, w0 * (1 - (.82 + .08 * ag) * x)));
+      }
+      // one sticky crackle for every bit the strings grew, as many as they're stretched this frame
+      this.ga = grow ? Math.min(this.ga + grow / (s * .007), 10) : this.ga * .5;
+      if (this.ga >= 1) { const n = Math.floor(this.ga); this.ga -= n; playKey({ code: 'pull', seed: 0, n, v: grow / s, x: thin }, 'pull'); }
+      this.snaps = this.snaps.filter(c => now - c.t0 < c.life);
+      for (const c of this.snaps) {
+        const { A, B } = c.P, dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D, k = (now - c.t0) / c.life;
+        const l = c.l * (1 - k) ** 2, w = c.w * (1 - .3 * k), b = w0 * (1 - .4 * k);
+        sc.fill(this.stub(A, ux, uy, l, b, w)); sc.fill(this.stub(B, -ux, -uy, l, b, w));
+      }
+      // the grain over everything
+      sc.fillStyle = this.grain; sc.fillRect(0, 0, SW, SH);
+    }
+  },
+
+  /* 07 Pudding: a soft-focus field of green jelly rounds on cream, every edge blurred as if seen through frosted glass.
+     Every jelly the cursor passes over turns into a tilted red square for a few seconds, then hops back into a green
+     round. Every step taps the jelly under it: it spreads flat, springs back and jiggles out of shape, and the wobble
+     ripples out through its neighbours a beat later, weaker the farther they sit. The jelly under a resting cursor stays
+     pressed in a little. Once clack has let go, a jelly the cursor passes no longer pops into a square: it goes pale and
+     sags a little, slow and heavy, its wobble no longer reaches its neighbours, and it slowly fills back in. */
+  jelly: {
+    frame: 'full',
+    init() {
+      const s = this.s = clamp(Math.round(Math.min(SW, ZB - ZT) / 4.75), 56, 158), p = s * .97, ph = p * .88, bl = s * .067;
+      // each shape is blurred once into a sprite here, and only stretched and turned every frame
+      const sprite = (fill, path) => {
+        const c = document.createElement('canvas'), n = Math.ceil((s + bl * 6) * SDPR), x = c.getContext('2d');
+        c.width = c.height = n;
+        x.filter = `blur(${bl * SDPR}px)`; x.translate(n / 2, n / 2); x.scale(SDPR, SDPR); x.fillStyle = fill; x.fill(path);
+        if (!CANVAS_BLUR) blurCanvas(c, bl * SDPR);
+        return c;
+      };
+      const round = new Path2D(), box = new Path2D(), h = s * .4;
+      round.arc(0, 0, s / 2, 0, 6.283); roundPoly(box, [[-h, -h], [h, -h], [h, h], [-h, h]], s * .15);
+      this.img = [sprite('#1fa204', round), sprite('#f31802', box)];
+      // staggered rows with a little jitter fill the whole screen, centred on the stage and running off every edge; odd
+      // rows sit in the gaps. Each jelly keeps its kind (k: 0 round, 1 square), when a square turns back (red), its tilt
+      // as a square (r), a size (g), a squash spring (sq) and a jiggle spring stored as a stretch (ex, ey)
+      this.p = [];
+      const cx = SW / 2, cy = (ZT + ZB) / 2, nx = Math.ceil((cx + s * .7) / p), ny = Math.ceil((Math.max(cy, SH - cy) + s * .7) / ph);
+      const cols = nx * 2 + 1, rows = ny * 2 + 1, x0 = cx - nx * p, y0 = cy - ny * ph;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        this.p.push({ x: x0 + (i + (j & 1) * .5) * p + rand(-.1, .1) * p, y: y0 + j * ph + rand(-.1, .1) * p, k: 0, red: 0, r: rand(-.7, .7), g: rand(.96, 1.04),
+          sq: 0, sv: 0, ex: 0, evx: 0, ey: 0, evy: 0, off: 0, offT: 0 });
+      }
+      this.q = []; this.dir = [1, 0]; this.cur = { x: -999, y: -999, t: 0 };
+      dc.fillStyle = '#eed9b1'; dc.fillRect(0, 0, SW, SH);
+    },
+    move(x, y, dx, dy) {
+      const l = Math.hypot(dx, dy), now = performance.now();
+      if (l > .5) this.dir = [dx / l, dy / l];
+      this.cur = { x, y, t: now };
+      // every jelly within reach of the path since the last move turns red, so a fast swipe leaves no gaps
+      const x0 = x - dx, y0 = y - dy, l2 = l * l, R = this.s * .55;
+      for (const P of this.p) {
+        const t = l2 ? clamp(((P.x - x0) * dx + (P.y - y0) * dy) / l2, 0, 1) : 1;
+        if (Math.hypot(P.x - x0 - dx * t, P.y - y0 - dy * t) < R) this.paint(P, now);
+      }
+    },
+    // a round pops into a square with a little squash; one that is already red stays red a while longer. Once clack has
+    // let go it goes pale instead and sags a little, and stays pale while the cursor keeps passing
+    paint(P, now) {
+      if (Math.random() >= AG.grip) { const f = 1 - AG.grip; if (f > P.off) P.off = f; P.offT = now + 700; if (!P.k) P.sv -= .004 * f; return; }
+      if (!P.k) { P.k = 1; P.sv += .012; }
+      P.red = now + rand(3000, 3600);
+    },
+    hit(x, y, k, now) {
+      // the jelly under the step gets the full tap, stretched along the stroke; the rest catch the wobble later and
+      // weaker, stretched along the line from the step
+      const s = this.s, R = s * 2.4;
+      for (const P of this.p) {
+        const dx = P.x - x, dy = P.y - y, d = Math.hypot(dx, dy);
+        if (d > R) continue;
+        const own = d < s * .5, a = own ? Math.atan2(this.dir[1], this.dir[0]) : Math.atan2(dy, dx);
+        if (own) this.paint(P, now);
+        this.q.push({ P, t: now + (own ? 0 : d * 1.6), a: (own ? 1 : .5 * (1 - d / R) * AG.grip) * V(), c: Math.cos(2 * a), s: Math.sin(2 * a) });
+      }
+      if (this.q.length > 400) this.q.splice(0, this.q.length - 400);
+    },
+    draw(now, dt) {
+      sc.drawImage(deco, 0, 0, SW, SH);
+      this.q = this.q.filter(e => { if (now < e.t) return true; e.P.sv += .022 * e.a; e.P.evx += .016 * e.a * e.c; e.P.evy += .016 * e.a * e.s; return false; });
+      // let go, the jellies move slow and heavy: their wobble dies out far sooner
+      const s = this.s, cu = this.cur, rest = now - cu.t < 600, dm = .006 + .014 * (1 - AG.grip), fo = Math.exp(-dt / 1600);
+      for (const P of this.p) {
+        if (P.k && now > P.red) { P.k = 0; P.sv += .01; }
+        if (P.off && now > P.offT) { P.off *= fo; if (P.off < .01) P.off = 0; }
+        // a pale one sags to a smaller size, and fills back out as its colour comes back
+        const tg = (rest && Math.hypot(cu.x - P.x, cu.y - P.y) < s * .45 ? .14 * AG.grip : 0) - .3 * P.off;
+        for (let h = dt; h > 0; h -= 4) {
+          const st = Math.min(4, h);
+          P.sv += ((tg - P.sq) * .0026 - P.sv * .009) * st; P.sq += P.sv * st;
+          P.evx += (-P.ex * .0019 - P.evx * dm) * st; P.ex += P.evx * st;
+          P.evy += (-P.ey * .0019 - P.evy * dm) * st; P.ey += P.evy * st;
+        }
+      }
+      for (const P of this.p) {
+        // squash spreads the whole jelly; the jiggle stretches it along one line and narrows it across
+        const img = this.img[P.k], n = img.width / SDPR, g = P.g * (1 + .25 * clamp(P.sq, -.45, .8)), u = clamp(P.ex, -.6, .6) * .3, v = clamp(P.ey, -.6, .6) * .3;
+        sc.save(); sc.translate(P.x, P.y); sc.transform(g * (1 + u), g * v, g * v, g * (1 - u), 0, 0); sc.rotate(P.r);
+        if (P.off) sc.globalAlpha = 1 - .66 * P.off;
+        sc.drawImage(img, -n / 2, -n / 2, n, n);
+        sc.restore();
+      }
+    }
+  },
+
+  /* 08 Soap Cutting: a bar of soap printed as a magenta halftone on cream paper, after a halftone print: a 45° screen of
+     dots that comes out as a checkerboard at the soap's middle tone, mottled a little darker and lighter, with a few
+     cream flecks in it. Along the top and the bottom, where the logo, the arrows and the tally sit, it fades paler into
+     fine dots, so the ink on it stays easy to read. Every step shaves a path along the way the cursor travels, down to the cream paper with a
+     ragged edge like a coastline: the shaved soap heaps up along it in solid magenta that opens into cream holes as it
+     fades back into the checkerboard, the paper keeps a few dots close to the edge, and now and then a fleck of cream
+     flies off into the soap. About one in four of the dots the path cuts away comes loose just as the cut reaches it,
+     the same square as it was printed, and tumbles as it hops and drops out of the frame like a bead, keeping its size
+     all the way.
+     After a while the soap creeps back in from the edges, its heap thinning as it comes, until the path is closed.
+     Once clack has let go the blade goes dull: it only scuffs the dots lighter in a narrower band, never down to the
+     paper, heaps up no soap, knocks no dots loose and lets go of the scuff sooner.
+     With WebGL2 the dots are drawn at full resolution on the GPU; without it they are worked out in JS at half. */
+  soap: {
+    frame: 'full',
+    HOLD: 6000, CLOSE: 4000, OPEN: 160,
+    init() {
+      // c is the side of a checker square at the middle tone, scaled so the screen's height holds about as many as the
+      // reference's. The tones live on a coarse grid of cells that size: R1 is about how far the solid heap reaches past
+      // a path's edge and R2 how far it then takes to fade back into the soap
+      const c = this.c = clamp(Math.min(SW, SH) / 130, 5, 8), nx = this.nx = Math.ceil(SW / c) + 3, ny = this.ny = Math.ceil(SH / c) + 3, N = nx * ny;
+      this.R1 = c * 3; this.R2 = c * 3.5;
+      // smooth value noise over the grid, its features about S cells across
+      const vn = S => {
+        const gw = Math.ceil(nx / S) + 2, R = Float32Array.from({ length: gw * (Math.ceil(ny / S) + 2) }, () => rand(-1, 1));
+        return (i, j) => {
+          const u = i / S, v = j / S, a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, fs = f * f * (3 - 2 * f), gs = g * g * (3 - 2 * g), o = b * gw + a;
+          return (R[o] * (1 - fs) + R[o + 1] * fs) * (1 - gs) + (R[o + gw] * (1 - fs) + R[o + gw + 1] * fs) * gs;
+        };
+      };
+      // E wobbles every edge in and out like a coastline, in bays and points of a few sizes, and RW makes the heap along
+      // it thicker in places and thinner in others. The soap is mottled a little darker and lighter, down to single
+      // dots, and the paper keeps a sprinkle of tiny dots in a few places
+      const e1 = vn(12), e2 = vn(5), e3 = vn(2), r1 = vn(7), m1 = vn(14), m2 = vn(5), p1 = vn(6);
+      const E = this.E = new Float32Array(N), RW = this.RW = new Float32Array(N), base = this.base = new Float32Array(N), pap = this.pap = new Float32Array(N);
+      for (let j = 0, o = 0; j < ny; j++) for (let i = 0; i < nx; i++, o++) {
+        E[o] = .55 * e1(i, j) + .3 * e2(i, j) + .15 * e3(i, j); RW[o] = this.R1 * (1 + .9 * r1(i, j));
+        base[o] = .5 + .07 * (.7 * m1(i, j) + .3 * m2(i, j)) + rand(-.06, .06); pap[o] = clamp(.06 * p1(i, j) - .015, 0, .045);
+      }
+      // a few cream flecks in the soap
+      const F0 = new Float32Array(N);
+      for (let n = Math.round(N / 2500) + 2; n--;) {
+        const x = rand(0, SW), y = rand(0, SH);
+        for (let k = Math.floor(rand(1, 5)); k--;) this.fleck(F0, x + rand(-2, 2) * c, y + rand(-2, 2) * c, c * rand(.5, 1), 1);
+      }
+      for (let o = 0; o < N; o++) base[o] *= 1 - F0[o];
+      this.base0 = base.slice(); this.pale();
+      this.DP = new Float32Array(N); this.CV = new Float32Array(N); this.HP = new Float32Array(N); this.FL = new Float32Array(N);
+      // TO: each cell's tone as last drawn, and GONE: until when its dot has fallen out of a path
+      this.TO = new Float32Array(N); this.GONE = new Float64Array(N);
+      // the dot screen: cos(πx/c)·cos(πy/c), inked wherever it rises above a threshold. TH turns a tone (0 paper to 1
+      // solid, in 256 steps) into the threshold that inks that share of the screen, read off the sorted screen values
+      const n = 128, sv = new Float32Array(n * n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) sv[j * n + i] = Math.cos(Math.PI * (i + .5) / n) * Math.cos(Math.PI * (j + .5) / n);
+      sv.sort();
+      this.TH = Float32Array.from({ length: 256 }, (_, k) => k === 0 ? 1.05 : k === 255 ? -1.05 : sv[Math.round((1 - k / 255) * (n * n - 1))]);
+      this.T = new Float32Array(N);
+      if (this.gl === undefined) this.gl = this.glInit();
+      if (this.gl) {
+        const { cv, gl, u } = this.gl;
+        cv.width = Math.round(SW * SDPR); cv.height = Math.round(SH * SDPR); gl.viewport(0, 0, cv.width, cv.height);
+        gl.uniform3f(u.uRes, SW, SH, SDPR); gl.uniform3f(u.uGrid, c, nx, ny); gl.uniform1f(u.uS, c);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, nx, ny, 0, gl.RED, gl.FLOAT, null);
+      } else {
+        // the screen worked out once on a grid of small pixels G px across, and where each one reads the coarse grid
+        const G = this.G = 2, w = this.w = Math.ceil(SW / G), h = this.h = Math.ceil(SH / G);
+        this.off = this.off || document.createElement('canvas'); this.off.width = w; this.off.height = h;
+        this.oc = this.off.getContext('2d'); this.img = this.oc.createImageData(w, h); this.px = new Uint32Array(this.img.data.buffer);
+        this.S = new Float32Array(w * h);
+        for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o++) this.S[o] = Math.cos(Math.PI * (i + .5) * G / c) * Math.cos(Math.PI * (j + .5) * G / c);
+        this.ci = Float32Array.from({ length: w }, (_, i) => (i + .5) * G / c); this.cj = Float32Array.from({ length: h }, (_, j) => (j + .5) * G / c);
+      }
+      this.cuts = []; this.beads = []; this.dir = [1, 0]; this.last = null; this.dirty = true;
+      this.field(0);
+    },
+    // along the top and the bottom of the screen the soap is printed paler, in smaller dots that leave the logo, the
+    // arrows and the tally room to read, with the blur there (.haze) softening them under the letters. Under the top row
+    // and from the tally's top down it is palest, at about a quarter of its tone, and it eases back into the
+    // checkerboard over about 12 dots, keeping its mottle, how far it reaches wobbling in the same bays and points as a
+    // cut's. It is only the untouched soap, so a path still cuts and heaps across them. The tally is measured again
+    // whenever its top moves
+    pale() {
+      const { c, nx, ny, E, base, base0 } = this, hb = document.querySelector('.top').getBoundingClientRect().bottom;
+      const tt = this.tt = document.querySelector('.tally').getBoundingClientRect().top;
+      for (let j = 0, o = 0; j < ny; j++) for (let i = 0; i < nx; i++, o++) {
+        const d = Math.max(0, Math.min(j * c - hb, tt - j * c) - c * 1.5 * (1 + E[o])) / (c * 12);
+        base[o] = base0[o] * (1 - .72 * Math.exp(-d * d));
+      }
+    },
+    // the heap of shaved soap in cell q, dd px past a path's edge: solid for about R1, then fading back into the soap
+    // over R2
+    heap(dd, q) {
+      if (dd < 0) return 0;
+      const h = clamp(1 - (dd - this.RW[q]) / this.R2, 0, 1);
+      return h * h * (3 - 2 * h);
+    },
+    // a soft round fleck of cream of radius r and strength v into A, keeping whichever is stronger
+    fleck(A, x, y, r, v) {
+      const c = this.c, nx = this.nx, i0 = Math.max(0, Math.floor((x - r * 2) / c)), i1 = Math.min(nx - 1, Math.ceil((x + r * 2) / c));
+      const j0 = Math.max(0, Math.floor((y - r * 2) / c)), j1 = Math.min(this.ny - 1, Math.ceil((y + r * 2) / c));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const o = j * nx + i, f = v * Math.exp(-((i * c - x) ** 2 + (j * c - y) ** 2) / (r * r));
+        if (f > A[o]) A[o] = f;
+      }
+    },
+    // the dots in a fragment shader: the grid holds each cell's threshold, and the screen is inked above it, filtered
+    // over the pixel's width so the dots stay round and smooth
+    glInit() {
+      const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true });
+      if (!gl) return null;
+      const pr = gl.createProgram();
+      for (const [t, s] of [[gl.VERTEX_SHADER, 'in vec2 v; void main() { gl_Position = vec4(v, 0., 1.); }'], [gl.FRAGMENT_SHADER, `precision highp float;
+uniform vec3 uRes, uGrid; uniform float uS; uniform sampler2D uT; out vec4 o;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uRes.y * uRes.z - gl_FragCoord.y) / uRes.z;
+  float th = texture(uT, (p / uGrid.x + .5) / uGrid.yz).r, s = cos(3.14159265 * p.x / uS) * cos(3.14159265 * p.y / uS);
+  float k = clamp((s - th) / max(fwidth(s), .04) + .5, 0., 1.);
+  o = vec4(mix(vec3(235., 234., 214.), vec3(189., 72., 133.), k) / 255., 1.);
+}`]]) {
+        const sh = gl.createShader(t); gl.shaderSource(sh, '#version 300 es\n' + s); gl.compileShader(sh); gl.attachShader(pr, sh);
+      }
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      const u = {};
+      for (const n of ['uRes', 'uGrid', 'uS']) u[n] = gl.getUniformLocation(pr, n);
+      return { cv, gl, u };
+    },
+    move(x, y, dx, dy) { const l = Math.hypot(dx, dy); if (l > .5) this.dir = [dx / l, dy / l]; },
+    hit(x, y, k, now) {
+      // the blade shaves a band from the last step to this one, so the steps join into one even path. Half the time a
+      // fleck or a few fly off to one side and land in the soap past the heap. dep is how far down it gets: to the paper
+      // while clack holds you, and once it has let go only part way, so the dots are just scuffed lighter
+      const g = AG.grip, c = this.c, w = c * rand(8, 10) * (.6 + .4 * g), p = this.last;
+      const s = p && now - p.t < 400 && Math.hypot(x - p.x, y - p.y) < CELL * 3 ? { x0: p.x, y0: p.y } : { x0: x, y0: y };
+      s.dx = x - s.x0; s.dy = y - s.y0; s.l2 = s.dx * s.dx + s.dy * s.dy; s.w = w; s.born = now; s.t0 = now + this.HOLD * (.35 + .65 * g); s.fl = [];
+      s.dep = .45 + .55 * g;
+      const l = Math.sqrt(s.l2), [ux, uy] = l ? [s.dx / l, s.dy / l] : this.dir;
+      if (Math.random() < .5 * g) {
+        const side = Math.random() < .5 ? 1 : -1, u = Math.random();
+        const r = side * (w + this.R1 + this.R2 * rand(.5, 1.3)), fx = s.x0 + s.dx * u - uy * r, fy = s.y0 + s.dy * u + ux * r;
+        for (let n = Math.floor(rand(1, 4)); n--;) s.fl.push([fx + rand(-1.5, 1.5) * c, fy + rand(-1.5, 1.5) * c, c * rand(.5, .9)]);
+      }
+      // about one in four of the dots this stretch of path cuts away comes loose, once the opening cut reaches it (f is
+      // how far out it sits, as a share of the cut's ragged reach there), and drops: the dots sit on the grid of c where
+      // i + j is even, each a square that grows with the tone it was printed at, its corners rounder the paler it is.
+      // One already cut, or on paper, stays put
+      const { nx, ny, E, TO, GONE } = this, reach = w * 1.45;
+      const i0 = Math.max(0, Math.floor((Math.min(s.x0, x) - reach) / c)), i1 = Math.min(nx - 1, Math.ceil((Math.max(s.x0, x) + reach) / c));
+      const j0 = Math.max(0, Math.floor((Math.min(s.y0, y) - reach) / c)), j1 = Math.min(ny - 1, Math.ceil((Math.max(s.y0, y) + reach) / c));
+      for (let j = j0; j <= j1; j++) for (let i = i0 + ((i0 + j) & 1); i <= i1; i += 2) {
+        const q = j * nx + i, px = i * c - s.x0, py = j * c - s.y0, u = s.l2 ? clamp((px * s.dx + py * s.dy) / s.l2, 0, 1) : 0;
+        const f = Math.hypot(px - u * s.dx, py - u * s.dy) / (w * (1 + .45 * E[q]));
+        if (f >= 1 || now < GONE[q] || TO[q] < .1) continue;
+        const t = Math.min(TO[q], .62), a = c * Math.sqrt(2 * t);
+        GONE[q] = s.t0 + this.CLOSE * (1 - f);
+        if (Math.random() < .25 * g * g) this.beads.push({ x: i * c, y: j * c, a, r: a * clamp(.55 - .9 * t, .08, .5), t0: now + this.OPEN * (1 - Math.cbrt(1 - f)),
+          an: 0, sp: (Math.random() < .5 ? -1 : 1) * rand(.002, .006), vx: ux * rand(.01, .05) + rand(-.02, .02), vy: uy * rand(.01, .05) - rand(0, .1) });
+      }
+      if (this.beads.length > 4000) this.beads.splice(0, this.beads.length - 4000);
+      this.last = { x, y, t: now }; this.cuts.push(s);
+    },
+    // every cell's tone from the soap and the paths open now, then its threshold
+    field(now) {
+      const { c, nx, ny, E, DP, CV, HP, FL, TO, base, pap, T, TH } = this, R = this.R1 * 1.9 + this.R2;
+      DP.fill(-1e9); CV.fill(0); HP.fill(0); FL.fill(0);
+      for (const s of this.cuts) {
+        // a path opens fast, holds, then narrows to nothing, its heap thinning as it goes; a dull scuff (dep under 1)
+        // takes off only part of the tone and heaps up next to nothing
+        const o = 1 - (1 - clamp((now - s.born) / this.OPEN, 0, 1)) ** 3, cl = clamp(1 - (now - s.t0) / this.CLOSE, 0, 1), w = s.w * o * cl, amp = w * .45;
+        const dep = s.dep, k = o * Math.sqrt(cl) * dep ** 4;
+        if (w < .5) continue;
+        const reach = w + amp + R, x1 = s.x0 + s.dx, y1 = s.y0 + s.dy;
+        const i0 = Math.max(0, Math.floor((Math.min(s.x0, x1) - reach) / c)), i1 = Math.min(nx - 1, Math.ceil((Math.max(s.x0, x1) + reach) / c));
+        const j0 = Math.max(0, Math.floor((Math.min(s.y0, y1) - reach) / c)), j1 = Math.min(ny - 1, Math.ceil((Math.max(s.y0, y1) + reach) / c));
+        for (let j = j0; j <= j1; j++) for (let i = i0, q = j * nx + i0; i <= i1; i++, q++) {
+          const px = i * c - s.x0, py = j * c - s.y0, u = s.l2 ? clamp((px * s.dx + py * s.dy) / s.l2, 0, 1) : 0;
+          const dd = Math.hypot(px - u * s.dx, py - u * s.dy) - w - E[q] * amp;
+          if (-dd > DP[q]) DP[q] = -dd;
+          const cv = clamp(.5 - dd / c, 0, 1) * dep; if (cv > CV[q]) CV[q] = cv;
+          if (k && dd > 0 && dd < R) { const h = k * this.heap(dd, q); if (h > HP[q]) HP[q] = h; }
+        }
+        for (const [x, y, r] of s.fl) this.fleck(FL, x, y, r, k);
+      }
+      // the soap heaped and flecked, the paper with a few dots, a little more right at its edge, and the edge between them
+      for (let q = 0; q < nx * ny; q++) {
+        const d = DP[q], cut = CV[q], sea = (base[q] + (1 - base[q]) * HP[q]) * (1 - FL[q]);
+        const t = TO[q] = sea + (pap[q] + .12 * Math.exp(-Math.max(d, 0) / (c * .8)) - sea) * cut;
+        T[q] = TH[Math.round(clamp(t, 0, 1) * 255)];
+      }
+    },
+    draw(now, dt) {
+      this.cuts = this.cuts.filter(s => now < s.t0 + this.CLOSE);
+      if (now - (this.tyT || 0) > 250) {
+        this.tyT = now;
+        if (document.querySelector('.tally').getBoundingClientRect().top !== this.tt) { this.pale(); this.dirty = true; }
+      }
+      // once the last path has closed, the picture is drawn once more and then kept
+      if (this.cuts.length || this.dirty) {
+        this.field(now); this.dirty = this.cuts.length > 0;
+        if (this.gl) {
+          const { gl } = this.gl;
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.nx, this.ny, gl.RED, gl.FLOAT, this.T); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        } else this.render();
+      }
+      sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high';
+      if (this.gl) sc.drawImage(this.gl.cv, 0, 0, SW, SH); else sc.drawImage(this.off, 0, 0, this.w * this.G, this.h * this.G);
+      // the loose beads, the same squares in the dots' own ink, tumble as they hop and fall out of the frame
+      this.beads = this.beads.filter(b => b.y - b.a < SH);
+      if (this.beads.length) {
+        sc.beginPath();
+        for (const b of this.beads) {
+          if (now < b.t0) continue;
+          b.vy += .0016 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.an += b.sp * dt;
+          // a square with its corners cut back by about its rounding, as an octagon: e runs along a side, n across it
+          const h = b.a / 2, m = h - b.r * .6, ex = Math.cos(b.an), ey = Math.sin(b.an);
+          sc.moveTo(b.x - ex * m + ey * h, b.y - ey * m - ex * h);
+          for (const [p, q] of [[m, -h], [h, -m], [h, m], [m, h], [-m, h], [-h, m], [-h, -m]]) sc.lineTo(b.x + ex * p - ey * q, b.y + ey * p + ex * q);
+          sc.closePath();
+        }
+        sc.fillStyle = '#bd4885'; sc.fill();
+      }
+    },
+    // without WebGL2: the shader's work in JS on the small pixels
+    render() {
+      const { w, h, nx, ci, cj, S, T, px } = this, fw = 1.8 * this.G / this.c;
+      for (let j = 0, o = 0; j < h; j++) {
+        const b = Math.floor(cj[j]), fy = cj[j] - b, r0 = b * nx;
+        for (let i = 0; i < w; i++, o++) {
+          const a = Math.floor(ci[i]), fx = ci[i] - a, q = r0 + a;
+          const th = (T[q] * (1 - fx) + T[q + 1] * fx) * (1 - fy) + (T[q + nx] * (1 - fx) + T[q + nx + 1] * fx) * fy;
+          const k = clamp((S[o] - th) / fw + .5, 0, 1);
+          px[o] = 0xff000000 | ((214 - 81 * k) << 16) | ((234 - 162 * k) << 8) | (235 - 46 * k);
+        }
+      }
+      this.oc.putImageData(this.img, 0, 0);
+    }
+  },
+
+  /* 09 Squeaky Snow: fresh snow seen through a lenticular print, after a reference: a periwinkle ground ruled with fine lines of
+     olive and pale cream that sweep across the screen in wide, bending arcs, over a second, slightly shifted ruling, so
+     the two beat into wavy moiré bands where the lines thicken and thin, with a few ghost patches where they wash out.
+     Every step drops a boot print into it like a stone into still water, left and right in turn along the way the
+     cursor walks: the lines wash out to plain periwinkle in a soft ball and heel, and ripples run out that bend them,
+     which the moiré blows up into broad bands sweeping across the sheet before it settles. The prints slowly fill back
+     in. While clack holds you the trail is bigger: the prints come out half again as large, the cursor treads a soft
+     track between them, and they take longer to fill back in; once it lets go only faint prints are left. With WebGL2 the lines are drawn at full resolution on the GPU; without it they are worked out in JS at half. */
+  snow: {
+    frame: 'full',
+    init() {
+      // U is one pixel of the reference, scaled so its shorter side fits the screen's, and p the spacing of the lines.
+      // The lines are rings around a far point off the right of the screen, bent by a slow warp; the beat with the
+      // second ruling runs across them in wavy bands about 48 px apart, closer in places and wider in others, and a
+      // slower swell leaves some stretches mostly periwinkle and others mostly lines
+      const U = this.U = Math.min(SW, SH) / 860, p = this.p = 8.6 * U;
+      this.cx = SW * rand(1.08, 1.18); this.cy = SH * rand(.3, .7);
+      this.q = Array.from({ length: 5 }, () => rand(0, 6.283));
+      // the water and the washes live on a coarse grid of cells C px across: H0 and H1 are the ripple now and a step
+      // ago (in line spacings), W the prints' wash, W0 the print's own ghost patches and Wc the two together
+      const C = this.C = 8, nx = this.nx = Math.ceil(SW / C) + 3, ny = this.ny = Math.ceil(SH / C) + 3, N = nx * ny;
+      this.H0 = new Float32Array(N); this.H1 = new Float32Array(N); this.W = new Float32Array(N); this.W0 = new Float32Array(N); this.Wc = new Float32Array(N);
+      for (let n = 3 + Math.floor(Math.random() * 3); n > 0; n--) {
+        const x = rand(0, SW), y = rand(0, SH), r = rand(26, 70) * U;
+        for (let k = 0; k < 3; k++) this.stamp(this.W0, x + rand(-.6, .6) * r, y + rand(-.6, .6) * r, r * rand(.45, .85), rand(.75, 1));
+      }
+      if (this.gl === undefined) this.gl = this.glInit();
+      if (this.gl) {
+        const { c, gl, u } = this.gl, q = this.q;
+        c.width = Math.round(SW * SDPR); c.height = Math.round(SH * SDPR); gl.viewport(0, 0, c.width, c.height);
+        gl.uniform3f(u.uRes, SW, SH, SDPR); gl.uniform2f(u.uC, this.cx, this.cy); gl.uniform2f(u.uP, p, U);
+        gl.uniform4f(u.uQ, q[0], q[1], q[2], q[3]); gl.uniform1f(u.uQ4, q[4]); gl.uniform3f(u.uGrid, C, nx, ny);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, nx, ny, 0, gl.RG, gl.FLOAT, null);
+        this.tx = new Float32Array(N * 2);
+      } else {
+        // the picture is worked out on a grid of small pixels G px across: F is the first ruling's phase in periods at
+        // every small pixel, B the beat between the two, which is what draws the bands, and A the swell
+        const G = this.G = 2, w = this.w = Math.ceil(SW / G), h = this.h = Math.ceil(SH / G);
+        this.off = this.off || document.createElement('canvas'); this.off.width = w; this.off.height = h;
+        this.oc = this.off.getContext('2d'); this.img = this.oc.createImageData(w, h); this.px = new Uint32Array(this.img.data.buffer);
+        const F = this.F = new Float32Array(w * h), B = this.B = new Float32Array(w * h), A = this.A = new Float32Array(w * h);
+        for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o++) [F[o], B[o], A[o]] = this.phase(i * G, j * G);
+        // the band's swell as a table over one beat, so it costs no cosine per pixel
+        this.cosT = Float32Array.from({ length: 1024 }, (_, k) => .5 + .5 * Math.cos(k / 1024 * 6.2832));
+      }
+      this.P = 34 * U; this.foot = 1; this.dir = [1, 0]; this.last = null; this.acc = 0; this.at = performance.now(); this.still = false;
+    },
+    // the first ruling's phase, the beat (both in periods) and the swell at (x, y); the shader below works out the same
+    phase(x, y) {
+      const U = this.U, q = this.q, wp = 80 * U * Math.sin(y / (260 * U) + q[0] + .8 * Math.sin(x / (340 * U) + q[1])) + 16 * U * Math.sin(x / (180 * U) - y / (270 * U) + q[2]);
+      return [(Math.hypot(x - this.cx, y - this.cy) + wp) / this.p,
+        (y + 20 * U * Math.sin(x / (110 * U) + q[3]) + 34 * U * Math.sin(x / (260 * U) - y / (320 * U) + q[4])) / (48 * U) + .7 * Math.sin(x / (420 * U) + y / (380 * U) + q[1] * 2),
+        .14 * Math.sin(x / (520 * U) - y / (430 * U) + q[2] * 1.7)];
+    },
+    // the lines in a fragment shader: each period is periwinkle with an olive and a cream line side by side in its
+    // middle, filtered over the pixel's width so they stay smooth. The beat thins the lines in some bands and thickens
+    // them in others, about their middle so they never shift; the ripple (red) moves the lines and the beat alike, and
+    // the wash (green) thins them away to periwinkle
+    glInit() {
+      const c = document.createElement('canvas'), gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true });
+      if (!gl) return null;
+      const pr = gl.createProgram();
+      for (const [t, s] of [[gl.VERTEX_SHADER, 'in vec2 v; void main() { gl_Position = vec4(v, 0., 1.); }'], [gl.FRAGMENT_SHADER, `precision highp float;
+uniform vec3 uRes, uGrid; uniform vec2 uC, uP; uniform vec4 uQ; uniform float uQ4; uniform sampler2D uT; out vec4 o;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uRes.y * uRes.z - gl_FragCoord.y) / uRes.z; float U = uP.y;
+  vec2 rw = texture(uT, (p / uGrid.x + .5) / uGrid.yz).rg;
+  float wp = 80. * U * sin(p.y / (260. * U) + uQ.x + .8 * sin(p.x / (340. * U) + uQ.y)) + 16. * U * sin(p.x / (180. * U) - p.y / (270. * U) + uQ.z);
+  float F = (length(p - uC) + wp) / uP.x + rw.r;
+  float B = (p.y + 20. * U * sin(p.x / (110. * U) + uQ.w) + 34. * U * sin(p.x / (260. * U) - p.y / (320. * U) + uQ4)) / (48. * U) + .7 * sin(p.x / (420. * U) + p.y / (380. * U) + uQ.y * 2.) + rw.r;
+  float a = clamp(.16 + .48 * (.5 + .5 * cos(6.2832 * B)) + .14 * sin(p.x / (520. * U) - p.y / (430. * U) + uQ.z * 1.7), .08, .8); a += (1. - a) * rw.g;
+  float ol = (1. - a) * .64, cr = 1. - a - ol, s = a * .5, dp = max(fwidth(F), 1e-4), u = F - dp * .5, v = u + dp, n = floor(v) - floor(u), uu = fract(u), vv = fract(v);
+  float co = n * ol + clamp(vv - s, 0., ol) - clamp(uu - s, 0., ol), cc = n * cr + clamp(vv - s - ol, 0., cr) - clamp(uu - s - ol, 0., cr), cl = dp - co - cc;
+  o = vec4((cl * vec3(156, 166, 226) + co * vec3(120, 122, 86) + cc * vec3(232, 220, 178)) / dp / 255., 1.);
+}`]]) {
+        const sh = gl.createShader(t); gl.shaderSource(sh, '#version 300 es\n' + s); gl.compileShader(sh); gl.attachShader(pr, sh);
+      }
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      const u = {};
+      for (const n of ['uRes', 'uC', 'uGrid', 'uP', 'uQ', 'uQ4']) u[n] = gl.getUniformLocation(pr, n);
+      return { c, gl, u };
+    },
+    // a soft round of radius r into a coarse grid, keeping whichever is stronger
+    stamp(A, x, y, r, v) {
+      const C = this.C, nx = this.nx, i0 = Math.max(1, Math.floor((x - r * 1.3) / C)), i1 = Math.min(nx - 2, Math.ceil((x + r * 1.3) / C));
+      const j0 = Math.max(1, Math.floor((y - r * 1.3) / C)), j1 = Math.min(this.ny - 2, Math.ceil((y + r * 1.3) / C));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const s = clamp(1 - (Math.hypot(i * C - x, j * C - y) - r * .55) / (r * .7), 0, 1), o = j * nx + i;
+        A[o] = Math.max(A[o], v * s * s * (3 - 2 * s));
+      }
+    },
+    // a stone into the water: a dip of depth A (in line spacings) and spread sg (in cells)
+    drop(x, y, A, sg) {
+      const nx = this.nx, H = this.H0, ci = x / this.C, cj = y / this.C, R = Math.ceil(sg * 3);
+      for (let j = Math.max(1, Math.round(cj) - R); j <= Math.min(this.ny - 2, Math.round(cj) + R); j++)
+        for (let i = Math.max(1, Math.round(ci) - R); i <= Math.min(nx - 2, Math.round(ci) + R); i++)
+          H[j * nx + i] -= A * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / (2 * sg * sg));
+      this.at = performance.now(); this.still = false;
+    },
+    move(x, y, dx, dy) {
+      const l = Math.hypot(dx, dy); if (l > .5) this.dir = [dx / l, dy / l];
+      // the cursor trails a faint wake through the water, and while clack holds you it treads a soft track, washing
+      // the lines out partway along its path
+      if (l < 200) {
+        this.drop(x, y, Math.min(.1, l * .005) * V(), 1.4);
+        const g = AG.grip;
+        if (g > .05) for (let n = Math.ceil(l / (this.C * 1.5)), i = n - 1; i >= 0; i--) this.stamp(this.W, x - dx * i / n, y - dy * i / n, this.P * .55, .7 * g);
+      }
+    },
+    hit(x, y, k, now) {
+      // a print every stride, feet taking turns either side of the path, each pointing the way the cursor walks: the
+      // ball ahead and the heel behind wash out to plain periwinkle, and the step drops a stone into the water. While
+      // clack holds you the foot is half again as big, and the stride with it
+      const P = this.P * (1 + .5 * AG.grip), l = this.last;
+      if (l && now - l.t < 2000 && Math.hypot(l.x - x, l.y - y) < P * 2.6) return;
+      this.last = { x, y, t: now };
+      const [ux, uy] = this.dir, f = this.foot = -this.foot, px = x - uy * P * .55 * f, py = y + ux * P * .55 * f;
+      this.stamp(this.W, px + ux * P * .5, py + uy * P * .5, P * .62, .95 * V());
+      this.stamp(this.W, px - ux * P * .75, py - uy * P * .75, P * .46, .95 * V());
+      this.drop(px, py, 1.1 * V(), 2);
+    },
+    // one step of the ripple: each cell is pulled by its neighbours and keeps its swing, losing a little every step
+    step() {
+      const nx = this.nx, ny = this.ny, a = this.H0, b = this.H1;
+      for (let j = 1; j < ny - 1; j++) for (let i = 1, o = j * nx + 1; i < nx - 1; i++, o++) b[o] = ((a[o - 1] + a[o + 1] + a[o - nx] + a[o + nx]) * .5 - b[o]) * .985;
+      this.H0 = b; this.H1 = a;
+    },
+    draw(now, dt) {
+      // once the water has stilled and the prints have filled in, the last picture is kept and only drawn again
+      const idle = now - this.at > 22000;
+      if (!idle || !this.still) {
+        this.acc += dt;
+        let n = 0;
+        for (; this.acc >= 16 && n < 3; n++) { this.step(); this.acc -= 16; }
+        if (n === 3) this.acc = 0;
+        // the prints fill back in, more slowly while clack holds you
+        const k = Math.exp(-dt / (3000 + 2000 * AG.grip)), W = this.W, W0 = this.W0, Wc = this.Wc;
+        for (let o = 0; o < W.length; o++) { W[o] *= k; Wc[o] = Math.max(W[o], W0[o]); }
+        if (this.gl) {
+          const { gl } = this.gl, T = this.tx, H = this.H0;
+          for (let o = 0; o < Wc.length; o++) { T[o * 2] = H[o]; T[o * 2 + 1] = Wc[o]; }
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.nx, this.ny, gl.RG, gl.FLOAT, T); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        } else this.render();
+        this.still = idle;
+      }
+      sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high';
+      if (this.gl) sc.drawImage(this.gl.c, 0, 0, SW, SH); else sc.drawImage(this.off, 0, 0, this.w * this.G, this.h * this.G);
+    },
+    // without WebGL2: the shader's work in JS on the small pixels, reading the coarse grid at every fourth one
+    render() {
+      const w = this.w, h = this.h, nx = this.nx, F = this.F, B = this.B, A = this.A, H = this.H0, Wc = this.Wc, P = this.px, T = this.cosT, dp = this.G / this.p;
+      for (let j = 0, o = 0; j < h; j++) {
+        const r0 = (j >> 2) * nx, fy = (j & 3) / 4;
+        for (let i = 0; i < w; i++, o++) {
+          const a00 = r0 + (i >> 2), fx = (i & 3) / 4, gx = 1 - fx, gy = 1 - fy;
+          const d = (H[a00] * gx + H[a00 + 1] * fx) * gy + (H[a00 + nx] * gx + H[a00 + nx + 1] * fx) * fy;
+          const wc = (Wc[a00] * gx + Wc[a00 + 1] * fx) * gy + (Wc[a00 + nx] * gx + Wc[a00 + nx + 1] * fx) * fy;
+          const bt = B[o] + d, m = T[((bt - Math.floor(bt)) * 1024) | 0];
+          let a = clamp(.16 + .48 * m + A[o], .08, .8); a += (1 - a) * wc;
+          const ol = (1 - a) * .64, cr = 1 - a - ol, s = a / 2, u = F[o] + d - dp / 2, v = u + dp, fu = Math.floor(u), fv = Math.floor(v), uu = u - fu, vv = v - fv;
+          // how much of the pixel's span falls on the olive line (from s to s + ol) and on the cream one after it
+          const co = (fv - fu) * ol + clamp(vv - s, 0, ol) - clamp(uu - s, 0, ol);
+          const cc = (fv - fu) * cr + clamp(vv - s - ol, 0, cr) - clamp(uu - s - ol, 0, cr), cl = dp - co - cc;
+          const R = (cl * 156 + co * 120 + cc * 232) / dp, Gc = (cl * 166 + co * 122 + cc * 220) / dp, Bc = (cl * 226 + co * 86 + cc * 178) / dp;
+          P[o] = 0xff000000 | (Bc << 16) | (Gc << 8) | R;
+        }
+      }
+      this.oc.putImageData(this.img, 0, 0);
+    }
+  },
+
+  /* 10 Sugar Slime: slime packed with sugar, after a grainy gradient print. Lime runs all over it in a grain as fine
+     as the screen's pixels, flecked with blue and turning yellower toward the top right. The cursor drags three
+     fingertips through it side by side: each scrapes the lime sugar off a furrow, so the blue slime under it shows
+     through, and pushes the sugar aside into heaps between and beside the furrows, their grains standing out sharper
+     there. Walls facing the glow light up lime and the ones facing away sink to a deeper blue, all in the same grain,
+     and the slime slowly settles flat again. */
+  grit: {
+    frame: 'full',
+    init() {
+      // the grain is one screen pixel, so the picture is worked out per device pixel (Q of them to a CSS px, fewer on a
+      // very large screen); the slime's surface H lies on a grid of G CSS px
+      const Q = this.Q = Math.min(SDPR, Math.sqrt(6e6 / (SW * SH))), w = this.w = Math.ceil(SW * Q), h = this.h = Math.ceil(SH * Q);
+      const G = this.G = 2, gw = this.gw = Math.ceil(SW / G) + 1, gh = this.gh = Math.ceil(SH / G) + 1;
+      this.off = this.off || document.createElement('canvas'); this.off.width = w; this.off.height = h;
+      this.oc = this.off.getContext('2d');
+      // fixed per pixel: A is the colour under the lime, grain and all, with a dither for the shade in its top byte, and
+      // Y how far it turns lime (with the grain's jitter, stored as Y * 100 + 60); kept from the last time if they fit
+      if (!this.img || this.img.width !== w || this.img.height !== h) {
+        this.img = this.oc.createImageData(w, h); this.px = new Uint32Array(this.img.data.buffer); this.A = new Uint32Array(w * h); this.Y = new Uint8Array(w * h);
+      }
+      const P = this.px, A = this.A, Y = this.Y;
+      const W = Math.max(w * .7, Math.min(w, h * .73));
+      // per column: how far across the page it is
+      const U = Float32Array.from({ length: w }, (_, i) => Math.max(0, 1 - (w - i) / W));
+      let s = Math.random() * 4294967295 + 1 | 0;
+      // the lime and blue grains clump into specks two or three pixels across while the light and dark speckle under
+      // them is single pixels, so the mix's jitter N is white noise softened by a small binomial blur
+      // (the outermost two pixels all round keep theirs unblurred, scaled to match). Both are worked out in the memory
+      // of A and of the picture, which the loop below then fills, each pixel only after reading its own N
+      const N = new Float32Array(A.buffer), T = new Float32Array(P.buffer), n = w * h, w2 = 2 * w;
+      for (let o = 0; o < n; o++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; N[o] = s / 4294967296; }
+      for (let o = 0; o < n; o++) T[o] = N[o] * 8.37;
+      for (let j = 0; j < h; j++) for (let o = j * w + 2, e = o + w - 4; o < e; o++) T[o] = N[o - 2] + 4 * N[o - 1] + 6 * N[o] + 4 * N[o + 1] + N[o + 2];
+      for (let o = 0; o < n; o++) N[o] = T[o] * .0558;
+      for (let o = w2, e = n - w2; o < e; o++) N[o] = (T[o - w2] + 4 * T[o - w] + 6 * T[o] + 4 * T[o + w] + T[o + w2]) / 150;
+      for (let j = 0, o = 0; j < h; j++) {
+        const v = j / h;
+        for (let i = 0; i < w; i++, o++) {
+          // a step of a quick xorshift gives each grain its random bytes, and nz is its share of the clumped jitter
+          s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+          const n0 = s >>> 0, nz = N[o];
+          // lime over blue all over, a glow (gl) from the top right turning it yellower, so the grain's blue flecks
+          // thin out toward that corner; under it, a light and dark speckle (ln)
+          const gl = clamp(.85 * (.854 * U[i] + .52 * v - .17), 0, .62), ln = ((n0 & 255) + (n0 >>> 8 & 255) - 255) * .0824;
+          const r = clamp(62 + ln, 0, 255), g = clamp(166 + ln, 0, 255), b = clamp(236 + ln, 0, 255);
+          A[o] = (n0 >>> 16 & 255) << 24 | b << 16 | g << 8 | r;
+          const q = Y[o] = clamp((.64 + .3 * gl + nz) * 100 + 60.5 | 0, 0, 255), t = clamp((q - 60) / 100, 0, 1);
+          P[o] = 0xff000000 | (b + (116 - b) * t) << 16 | (g + (250 - g) * t) << 8 | (r + (228 - r) * t);
+        }
+      }
+      this.oc.putImageData(this.img, 0, 0);
+      // the device pixels between the centres of neighbouring cells of the surface: columns CX[i] to CX[i + 1] lie
+      // between cells i and i + 1, FX is how far across that span each column lies, and the same for rows
+      const GQ = G * Q, CX = this.CX = new Int32Array(gw), CY = this.CY = new Int32Array(gh), FX = this.FX = new Float32Array(w), FY = this.FY = new Float32Array(h);
+      for (let i = 0; i < gw; i++) CX[i] = clamp(Math.ceil(i * GQ - .5), 0, w);
+      for (let j = 0; j < gh; j++) CY[j] = clamp(Math.ceil(j * GQ - .5), 0, h);
+      for (let x = 0; x < w; x++) FX[x] = (x + .5) / GQ % 1;
+      for (let y = 0; y < h; y++) FY[y] = (y + .5) / GQ % 1;
+      // per cell: the surface, how far it turned lime (LD), sank into shade (SD) or was heaped with sugar (KD) when it
+      // was last drawn, and a flag (F) for one drawn anew this frame; box is the part of the grid still moving
+      const gn = gw * gh;
+      this.H = new Float32Array(gn); this.LD = new Float32Array(gn); this.SD = new Float32Array(gn); this.KD = new Float32Array(gn); this.F = new Uint8Array(gn);
+      this.box = null;
+      this.wg = clamp(CELL * .28, 7, 14); this.dir = [1, 0]; this.last = null; this.mt = 0;
+    },
+    // three fingertips side by side drag a trench each from (x0, y0) to (x1, y1) and heap the sugar they push aside
+    // along both sides of each, so it piles up between them; a press without a drag sinks in three dimples, each with a
+    // ring heaped round it
+    carve(x0, y0, x1, y1) {
+      const G = this.G, gw = this.gw, gh = this.gh, H = this.H, wg = this.wg, sp = wg * 2.9, D = wg * .9 * V(), Rm = wg * .5 * V();
+      let ux = x1 - x0, uy = y1 - y0;
+      const L = Math.hypot(ux, uy), drag = L > .5;
+      if (drag) { ux /= L; uy /= L; } else [ux, uy] = this.dir;
+      const reach = sp + wg * 2.4;
+      const i0 = Math.max(0, Math.floor((Math.min(x0, x1) - reach) / G)), i1 = Math.min(gw - 1, Math.ceil((Math.max(x0, x1) + reach) / G));
+      const j0 = Math.max(0, Math.floor((Math.min(y0, y1) - reach) / G)), j1 = Math.min(gh - 1, Math.ceil((Math.max(y0, y1) + reach) / G));
+      if (i0 > i1 || j0 > j1) return;
+      for (let j = j0; j <= j1; j++) for (let i = i0, o = j * gw + i0; i <= i1; i++, o++) {
+        const px = i * G - x0, py = j * G - y0, a = px * ux + py * uy, u = py * ux - px * uy, da = a < 0 ? -a : a > L ? a - L : 0;
+        let hi = 0, lo = 0;
+        for (let f = -1; f <= 1; f++) {
+          const du = Math.abs(u - f * sp), d = Math.hypot(da, du) / wg;
+          if (d < 1) lo = Math.min(lo, -D * (1 - d * d) ** 2);
+          // the heap runs beside the stroke and tapers off past both its ends, so the heaps of one step and the next
+          // run into each other round a bend
+          const r = (drag ? du / wg - 1.55 : d - 1.55) / .75;
+          if (r > -1 && r < 1 && (!drag || da < wg)) hi = Math.max(hi, Rm * (1 - r * r) ** 2 * (drag ? 1 - da / wg : 1));
+        }
+        // a heap piles up onto slime that was flat or already heaped, and adds to an older trench it crosses, filling it
+        // in by as much; a trench cuts into slime the same way, so a stroke over an old one blends into it without a seam
+        if (hi) H[o] = H[o] < 0 ? H[o] + hi : Math.max(H[o], hi);
+        if (lo) H[o] = H[o] > 0 ? H[o] + lo : Math.min(H[o], lo);
+      }
+      const b = this.box, a = [Math.max(0, i0 - 1), Math.max(0, j0 - 1), Math.min(gw - 1, i1 + 1), Math.min(gh - 1, j1 + 1)];
+      this.box = b ? [Math.min(b[0], a[0]), Math.min(b[1], a[1]), Math.max(b[2], a[2]), Math.max(b[3], a[3])] : a;
+    },
+    move(x, y, dx, dy) {
+      const l = Math.hypot(dx, dy);
+      if (l > .5) this.dir = [dx / l, dy / l];
+      this.mt = performance.now();
+      if (l < 300) this.carve(x - dx, y - dy, x, y);
+    },
+    hit(x, y, k, now) {
+      // a drag carves as the cursor moves; keys, taps and the preview swipe have none, so a press soon after the last one
+      // drags the fingertips over to it and any other just sinks in
+      if (now - this.mt < 150) return;
+      const L = this.last, d = L ? Math.hypot(x - L.x, y - L.y) : 0, near = L && now - L.t < 400 && d < 220;
+      if (near && d > .5) this.dir = [(x - L.x) / d, (y - L.y) / d];
+      this.carve(near ? L.x : x, near ? L.y : y, x, y);
+      this.last = { x, y, t: now };
+    },
+    draw(now, dt) {
+      const b = this.box;
+      // only the part of the slime still moving is worked out again, and of that only where the colour has visibly
+      // changed is drawn again; once it has all settled the picture is just drawn
+      if (b) {
+        const G = this.G, gw = this.gw, gh = this.gh, w = this.w, H = this.H, LD = this.LD, SD = this.SD, KD = this.KD, F = this.F;
+        const CX = this.CX, CY = this.CY, FX = this.FX, FY = this.FY, A = this.A, Y = this.Y, P = this.px, D = this.wg * .9, Rm = this.wg * .5;
+        // the slime settles, and a trench that has nearly closed is let go
+        const k = 1 - Math.exp(-dt / 4500);
+        let i0 = gw, i1 = -1, j0 = gh, j1 = -1;
+        for (let j = b[1]; j <= b[3]; j++) for (let i = b[0], o = j * gw + i; i <= b[2]; i++, o++) {
+          const v = H[o] * (1 - k);
+          if (v > -.2 && v < .2) { H[o] = 0; continue; }
+          H[o] = v;
+          if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j;
+        }
+        // a trench has the lime scraped off it, so the blue under it shows, deeper the deeper it goes; a heap is piled
+        // with lime. Light from the top right, where the glow comes from, turns the walls facing it lime and brightens
+        // the heaps' crests, and the walls facing away sink into blue. A cell whose colour has visibly changed since it
+        // was last drawn takes the new one and is flagged
+        for (let j = b[1]; j <= b[3]; j++) {
+          const up = j ? -gw : 0, dn = j < gh - 1 ? gw : 0;
+          for (let i = b[0], o = j * gw + i; i <= b[2]; i++, o++) {
+            const l = H[i ? o - 1 : o], r = H[i < gw - 1 ? o + 1 : o], t = H[o + up], bt = H[o + dn], c = H[o];
+            let lt = 0, sd = 0, kd = 0;
+            if (l || r || t || bt || c) {
+              const ax = (r - l) / (2 * G), ay = (bt - t) / (2 * G), lit = .7 * (ay - ax), lap = l + r + t + bt - 4 * c, dig = c < 0 ? Math.min(1, -c / D) : 0;
+              kd = c > 0 ? Math.min(1, c / Rm) : 0;
+              lt = .4 * lit - .06 * lap - .75 * dig + .18 * kd; sd = clamp(-.35 * lit + .07 * lap + .3 * dig, 0, 1);
+            }
+            const ol = LD[o], os = SD[o], ok = KD[o];
+            if (Math.abs(lt - ol) < .01 && Math.abs(sd - os) < .01 && Math.abs(kd - ok) < .01 && (lt || sd || kd || !ol && !os && !ok)) continue;
+            LD[o] = lt; SD[o] = sd; KD[o] = kd; F[o] = 1;
+          }
+        }
+        // each pixel blends the colour of the four cells round it, so every span between cells next to a flagged one
+        // is drawn again
+        let x0 = w, x1 = 0, y0 = this.h, y1 = 0;
+        for (let j = Math.max(0, b[1] - 1), je = Math.min(gh - 2, b[3]); j <= je; j++) {
+          for (let i = Math.max(0, b[0] - 1), ie = Math.min(gw - 2, b[2]), o = j * gw + i; i <= ie; i++, o++) {
+            if (!(F[o] | F[o + 1] | F[o + gw] | F[o + gw + 1])) continue;
+            const px0 = CX[i], px1 = CX[i + 1], py0 = CY[j], py1 = CY[j + 1];
+            if (px0 < x0) x0 = px0; if (px1 > x1) x1 = px1; if (py0 < y0) y0 = py0; if (py1 > y1) y1 = py1;
+            const l0 = LD[o], l1 = LD[o + 1], l2 = LD[o + gw], l3 = LD[o + gw + 1], s0 = SD[o], s1 = SD[o + 1], s2 = SD[o + gw], s3 = SD[o + gw + 1];
+            const k0 = KD[o], k1 = KD[o + 1], k2 = KD[o + gw], k3 = KD[o + gw + 1];
+            for (let py = py0; py < py1; py++) {
+              const fy = FY[py], la = l0 + (l2 - l0) * fy, lb = l1 + (l3 - l1) * fy, sa = s0 + (s2 - s0) * fy, sb = s1 + (s3 - s1) * fy;
+              const ka = k0 + (k2 - k0) * fy, kb = k1 + (k3 - k1) * fy;
+              for (let px = px0, q = py * w + px0; px < px1; px++, q++) {
+                // on a heap each grain's own jitter is pushed further, so the piled grains stand out from each other
+                const fx = FX[px], lt = la + (lb - la) * fx, sd = sa + (sb - sa) * fx, kd = ka + (kb - ka) * fx, y = (Y[q] - 60) / 100;
+                const a = A[q], ar = a & 255, ag = a >> 8 & 255, ab = a >> 16 & 255, tl = clamp(y + lt + kd * (y - .75) * 1.2, 0, 1);
+                let rr = ar + (228 - ar) * tl, gg = ag + (250 - ag) * tl, bb = ab + (116 - ab) * tl;
+                if (sd) {
+                  const f = clamp(sd + ((a >>> 24) - 128) / 512 * Math.min(1, sd * 3), 0, 1);
+                  rr += (63 - rr) * f; gg += (125 - gg) * f; bb += (230 - bb) * f;
+                }
+                P[q] = 0xff000000 | bb << 16 | gg << 8 | rr;
+              }
+            }
+          }
+        }
+        for (let j = b[1]; j <= b[3]; j++) F.fill(0, j * gw + b[0], j * gw + b[2] + 1);
+        if (x1 > x0) this.oc.putImageData(this.img, 0, 0, x0, y0, x1 - x0, y1 - y0);
+        this.box = i1 < 0 ? null : [Math.max(0, i0 - 1), Math.max(0, j0 - 1), Math.min(gw - 1, i1 + 1), Math.min(gh - 1, j1 + 1)];
+      }
+      sc.imageSmoothingEnabled = false; sc.drawImage(this.off, 0, 0, this.w / this.Q, this.h / this.Q); sc.imageSmoothingEnabled = true;
+    }
+  },
+};
+
+function sceneHit(k) {
+  if (!scene) return;
+  let x = k.hx, y = k.hy;
+  if (k.code !== 'Cell') { x = SW * k.fx + (Math.random() - .5) * 10; y = ZT + (ZB - ZT) * k.fy + (Math.random() - .5) * 10; }
+  scene.hit(x, y, k, performance.now());
+  edgeKick(x, y, 7);
+}
+function sceneResize() {
+  SDPR = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
+  // the frame: the stage area inset by a margin. Each scene picks how it sits there (scene.frame):
+  //   'full'    no frame, the scene covers the whole screen (Crunchy Slime's grid keeps its own margin)
+  //   'feather' the picture fades softly into the page at the frame's edges
+  //   elastic   (default) the frame's edges are a soft membrane that reaches toward the cursor and wobbles when
+  //             struck; the scene is drawn with a bleed of BL around the frame so the edges have picture to reveal
+  const z = stage.getBoundingClientRect(), mg = clamp(Math.round(Math.min(VW, z.height) / 24), 18, 34);
+  const fx = Math.round(mg * 1.2), fy = Math.round(z.top + mg * .6), fw = VW - fx * 2, fh = Math.round(z.height - mg * 1.2);
+  const mode = scene && scene.frame;
+  if (mode === 'full') { BL = 0; FX = 0; FY = 0; SW = VW; SH = VH; ZT = z.top; ZB = z.bottom; }
+  else if (mode === 'feather') { BL = 0; FX = fx; FY = fy; SW = fw; SH = fh; ZT = 0; ZB = SH; }
+  else { BL = Math.round(clamp(mg * 2.2, 40, 72)); FX = fx - BL; FY = fy - BL; SW = fw + BL * 2; SH = fh + BL * 2; ZT = 0; ZB = SH; }
+  scn.width = VW * SDPR; scn.height = VH * SDPR; deco.width = SW * SDPR; deco.height = SH * SDPR;
+  dc.setTransform(SDPR, 0, 0, SDPR, 0, 0); sc.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+  CELL = Math.max(26, Math.round(Math.min(SW, SH) / 20));
+  cells.clear();
+  EDGE = [fw, fh, fw, fh].map(l => { const n = Math.max(8, Math.round(l / 22)); return { n, d: new Float32Array(n + 1), v: new Float32Array(n + 1) }; });
+  if (scene) { dc.clearRect(0, 0, SW, SH); scene.init(); }
+}
+// elastic frame edges, walked clockwise: 0 top, 1 right, 2 bottom, 3 left; d is how far a point bulges outward
+let EDGE = [], BL = 0, CUR = { x: -1e4, y: -1e4, t: 0 };
+function edgePt(e, i, d) {
+  const w = SW - BL * 2, h = SH - BL * 2, t = i / EDGE[e].n;
+  return e === 0 ? [BL + w * t, BL - d] : e === 1 ? [SW - BL + d, BL + h * t] : e === 2 ? [SW - BL - w * t, SH - BL + d] : [BL - d, SH - BL - h * t];
+}
+function edgeKick(x, y, amt) {
+  if (!BL) return;
+  EDGE.forEach((E, e) => { for (let i = 1; i < E.n; i++) { const [px, py] = edgePt(e, i, 0), dd = (px - x) ** 2 + (py - y) ** 2; E.v[i] += amt * Math.exp(-dd / 16000); } });
+}
+function edgePath(now, k) {
+  const cx = CUR.x - FX, cy = CUR.y - FY, act = Math.exp(-(now - CUR.t) / 900), P = [];
+  EDGE.forEach((E, e) => {
+    for (let i = 0; i < E.n; i++) {
+      const [px, py] = edgePt(e, i, 0), taper = Math.sin(Math.PI * i / E.n);
+      // the edge reaches toward a cursor that comes close, then springs back with a little wobble
+      const pull = BL * .9 * taper * act * Math.exp(-((px - cx) ** 2 + (py - cy) ** 2) / 24000);
+      E.v[i] = (E.v[i] + (pull - E.d[i]) * .07 * k) * Math.pow(.86, k); E.d[i] = clamp(E.d[i] + E.v[i] * k, -BL * .6, BL) * taper;
+      P.push(edgePt(e, i, E.d[i]));
+    }
+  });
+  sc.beginPath();
+  const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = P.length, s0 = m(P[L - 1], P[0]);
+  sc.moveTo(s0[0], s0[1]);
+  for (let i = 0; i < L; i++) { const q = m(P[i], P[(i + 1) % L]); sc.quadraticCurveTo(P[i][0], P[i][1], q[0], q[1]); }
+  sc.closePath();
+}
+function setScene() {
+  const id = SOUNDS[S.sound].scene;
+  document.body.dataset.scene = id;
+  if (id === sceneId && scene) return;
+  sceneId = id; scene = SCENES[id];
+  if (SW) sceneResize();
+}
+let sLast = 0;
+function sceneLoop() {
+  requestAnimationFrame(sceneLoop);
+  const now = performance.now();
+  const dt = Math.min(40, now - (sLast || now)); sLast = now;
+  if (!scene || document.hidden || !SW || document.body.classList.contains('story-open')) return;
+  sc.setTransform(SDPR, 0, 0, SDPR, FX * SDPR, FY * SDPR);
+  sc.clearRect(0, 0, SW, SH);
+  sc.save();
+  if (BL) edgePath(now, dt / 16); else { sc.beginPath(); sc.rect(0, 0, SW, SH); }
+  sc.clip();
+  scene.draw(now, dt);
+  if (scene.frame === 'feather') {
+    // the picture fades into the page over a soft band instead of stopping at a hard cut
+    const F = clamp(Math.min(SW, SH) * .08, 24, 70);
+    sc.globalCompositeOperation = 'destination-out';
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, F, 0, 0, 0, F, SH], [SW, 0, SW - F, 0, SW - F, 0, F, SH], [0, 0, 0, F, 0, 0, SW, F], [0, SH, 0, SH - F, 0, SH - F, SW, F]]) {
+      const g = sc.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.35, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      sc.fillStyle = g; sc.fillRect(rx, ry, rw, rh);
+    }
+  }
+  sc.restore();
+}
+requestAnimationFrame(sceneLoop);
+
+/* ---------- cursor trail ---------- */
+const fx = $('fx'), g2 = fx.getContext('2d');
+let DPR = 1, trail = [], raf = 0;
+function fxResize() { DPR = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * DPR; fx.height = innerHeight * DPR; }
+function cssVar(n) { return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function frame(now) {
+  raf = 0;
+  g2.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g2.clearRect(0, 0, innerWidth, innerHeight);
+  trail = trail.filter(p => now - p.t < 260);
+  for (let i = 1; i < trail.length; i++) {
+    const p = trail[i], q = trail[i - 1], a = 1 - (now - p.t) / 260;
+    if (Math.abs(p.x - q.x) + Math.abs(p.y - q.y) > 240) continue;
+    g2.strokeStyle = curCache; g2.globalAlpha = a * .55; g2.lineCap = 'round';
+    g2.lineWidth = Math.max(1, 7.5 * a); // a quarter of the 30px cursor
+    g2.beginPath(); g2.moveTo(q.x, q.y); g2.lineTo(p.x, p.y); g2.stroke();
+  }
+  g2.globalAlpha = 1;
+  if (trail.length) loop();
+}
+function loop() { if (!raf) raf = requestAnimationFrame(frame); }
+
+/* ---------- custom cursor: always the ring, colored to match the picture ---------- */
+const cursorEl = $('cursor');
+function curColor() { return cssVar('--cursor') || '#2c62fb'; }
+let curCache = '#2c62fb';
+function applyCursor() {
+  const custom = matchMedia('(any-pointer: fine)').matches;
+  document.body.classList.toggle('custom-cursor', custom);
+  cursorEl.hidden = !custom;
+  curCache = curColor();
+}
+function moveCursor(e) {
+  if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+  cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+  cursorEl.classList.add('on');
+  if (!SOUNDS[S.sound].noTrail) { trail.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (trail.length > 60) trail.shift(); loop(); }
+}
+let pulseT = 0;
+function pulseCursor() { cursorEl.classList.add('press'); clearTimeout(pulseT); pulseT = setTimeout(() => cursorEl.classList.remove('press'), 80); }
+
+/* ---------- picker thumbnails: tiny SVG sketches of each scene ---------- */
+function thumb(id) {
+  let seed = id.length * 97 + 13; const r = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const svg = (bg, body) => `<svg viewBox="0 0 80 50" preserveAspectRatio="xMidYMid slice"><rect width="80" height="50" fill="${bg}"/>${body}</svg>`;
+  let b = '';
+  switch (id) {
+    case 'bubble':
+      // hills of mixed sizes in loose rows, each stretched and tilted its own way, ringed by fine white contour
+      // lines on sky blue
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) {
+        const R = r() < .2 ? 3 + r() * 1.5 : 5 + r() * 3, e = .75 + r() * .6, a = (r() * 180).toFixed(0);
+        const x = (i * 13 + (j % 2) * 6 + (r() - .5) * 4).toFixed(1), y = (1 + j * 12 + (r() - .5) * 4).toFixed(1);
+        for (let k = 0, n = Math.max(1, Math.round(R / 5)); k < n; k++) b += `<ellipse cx="${x}" cy="${y}" rx="${(R * e * (1 - k / n)).toFixed(1)}" ry="${(R / e * (1 - k / n)).toFixed(1)}" transform="rotate(${a} ${x} ${y})"/>`;
+      }
+      return svg('#72b4ed', `<g fill="none" stroke="#fafcf8" stroke-width="1">${b}</g>`);
+    case 'slime':
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 12; i++) {
+        const x = 8 + i * 6 + (j > 3 ? (j - 3) * (i < 5 ? 1.2 : .2) : 0), y = 6 + j * 6.2 - (i > 4 && i < 9 ? 1.2 : 0), a = j > 3 && i < 5 ? .25 : 0, l = j > 3 && i < 5 ? 1.2 : 1.7;
+        b += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 57).toFixed(0)})"><path d="M${-l} 0H${l}M0 ${-l}V${l}" stroke="#1a1a1a" stroke-width=".6"/></g>`;
+      }
+      return svg('#e6e6e6', b);
+    case 'cyano':
+      for (let j = 0; j < 26; j++) for (let i = 0; i < 21; i++) {
+        const x = i * 4 + (j & 1) * 2, y = j * 2, v = Math.sin(x * .11 + Math.sin(y * .2) * 1.6) + Math.cos(y * .17 - x * .05) * .9;
+        if (v > .1) b += `<circle cx="${x}" cy="${y}" r="${Math.min(1.5, .7 + v * .7).toFixed(2)}"/>`;
+      }
+      return svg('#3557b0', `<g fill="#eef2ff">${b}</g>`);
+    case 'wax': {
+      // a corner of the shell: big lime squares in a close grid over lavender, with a swoop of the cursor's trail
+      // shrunk to diamonds
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 25; i++) {
+        const x = 1.6 + i * 3.2, y = 1.6 + j * 3.2, d = y - 25 - 11 * Math.sin(x * .07 - 1.2);
+        const v = (.76 + .08 * Math.sin(x * .12 + .4) * Math.cos(y * .15 - .2)) * (1 - .95 * Math.exp(-d * d / 16)), s = 3.2 * (.12 + .94 * v);
+        b += `<rect x="${(x - s / 2).toFixed(2)}" y="${(y - s / 2).toFixed(2)}" width="${s.toFixed(2)}" height="${s.toFixed(2)}" transform="rotate(${(45 * (1 - v / .86)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      }
+      return svg('#c3c6db', `<g fill="#e7ffd1">${b}</g>`);
+    }
+    case 'thock': {
+      // the sheet under heat: a swipe of the laser has burnt a ragged band of holes, the ones along its middle grown into
+      // one pale lime shape and the ones at its edge still small circles, each in a soft blue rim, with pink and orange
+      // heat between them; above it, the faint ghost of an older swipe
+      const P = [], G = [], at = (L, d) => L.map(([x, y, R]) => `<circle cx="${x}" cy="${y}" r="${(R + d).toFixed(2)}"/>`).join('');
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 11; i++) {
+        const x = (4 + i * 7.4).toFixed(1), y = (4 + j * 7.4).toFixed(1), sw = Math.abs(j - 5.6 + i * .45);
+        if (i > 0 && sw < 1 + r() * .7) P.push([x, y, 2.7 + 2.6 * Math.max(0, 1 - sw / 1.1)]);
+        else if (i < 6 && Math.abs(j - .6 - i * .12) < .7 + r() * .4) G.push([x, y, 2.6]);
+      }
+      const ghost = `<g opacity=".35"><g fill="#efc4cc">${at(G, 2.4)}</g><g fill="#d9d8de">${at(G, 1)}</g><g fill="none" stroke="#9fb3e8" stroke-width=".8">${at(G, .4)}</g></g>`;
+      const heat = [[4.6, '#eccbc2'], [3.7, '#f39c53'], [2.9, '#f47b61'], [2.1, '#ec91ac'], [.9, '#6f8fd6'], [.45, '#5a99bd'], [0, '#cbe3bc']]
+        .map(([d, col]) => `<g fill="${col}">${at(P, d)}</g>`).join('');
+      return svg('#d9d8de', `<defs><filter id="laserHeat" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".35"/></filter></defs><g filter="url(#laserHeat)">${ghost}${heat}</g>`);
+    }
+    case 'gummy': {
+      // pink jelly cubes packed edge to edge in one flat pink, the tray showing where their corners meet: the middle one
+      // is pulled to the right, so it squeezes its neighbour narrow and draws a string of jelly out of the one on its left
+      const box = (x, y, w, h) => { b += `<rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3.6"/>`; };
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) {
+        const x = 7.6 + i * 16.2, y = 8.5 + j * 16.5;
+        if (j === 1 && i === 2) box(43.2, y, 14.3, 16.8);
+        else if (j === 1 && i === 3) box(57.5, y, 14.9, 18.2);
+        else box(x, y, 16.8, 16.8);
+      }
+      b += '<path d="M31.4 21.5H31.9C33.3 23.6 34.6 23.6 36.05 21.5H36.6V28.5H36.05C34.6 26.4 33.3 26.4 31.9 28.5H31.4Z"/>';
+      return svg('#e8ecea', `<g fill="#fc94bc">${b}</g>`);
+    }
+    case 'pudding':
+      // the scene's reference picture: blurred green rounds and turned red squares packed on cream
+      for (const [x, y, rr] of [[8.7, 18.3, 10], [28.9, 6.9, 10], [67.1, 13.6, 10], [33.6, 37.8, 9.3], [53, 34.4, 9.6]]) b += `<circle cx="${x}" cy="${y}" r="${rr}" fill="#1fa204"/>`;
+      for (const [x, y, a] of [[60.4, .2, 20], [40.9, 21.6, -35], [15.8, 35.7, 24], [68.4, 29.7, -28]]) b += `<rect x="-7.7" y="-7.7" width="15.4" height="15.4" rx="2.9" fill="#f31802" transform="translate(${x} ${y}) rotate(${a})"/>`;
+      return svg('#eed9b1', `<filter id="jellyBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter><g filter="url(#jellyBlur)">${b}</g>`);
+    case 'soap': {
+      // a magenta halftone on cream: the soap a checkerboard of dots, cut down to the paper along a path up to the
+      // right, its ragged edges heaped with solid magenta that opens into holes as it fades.
+      // The dots sit on a 45° screen as squares that meet corner to corner at the middle tone and close up past it
+      const c = 1.6, deep = (x, y) => {
+        const u = clamp(((x - 8) * 60 - (y - 44) * 34) / 4756, 0, 1);
+        return 5.5 - Math.hypot(x - 8 - u * 60, y - 44 + u * 34) + 1.2 * Math.sin(x * .7 + y * .3);
+      };
+      let d = '';
+      for (let j = 0; j * c < 52; j++) for (let i = j & 1; i * c < 82; i += 2) {
+        const x = i * c, y = j * c, k = deep(x, y), h = clamp(1 - (-k - 3) / 3.5, 0, 1), s = .5 + (r() - .5) * .12;
+        const t = k > 0 ? (r() < .25 ? .05 : 0) + .1 * Math.exp(-k / 1.2) : s + (1 - s) * h * h * (3 - 2 * h);
+        const a = t < .5 ? c * Math.sqrt(t / 2) : c * (1 - Math.sqrt((1 - t) / 2)), w = (a * 2).toFixed(2);
+        if (a > .1) d += `M${(x - a).toFixed(2)} ${(y - a).toFixed(2)}h${w}v${w}h-${w}z`;
+      }
+      return svg('#ebead6', `<path fill="#bd4885" d="${d}"/>`);
+    }
+    case 'snow': {
+      // olive and cream lines in arcs around a point off to the right, on periwinkle, with wavy bands where they thin
+      // away, and a boot print washed out to plain periwinkle
+      let ol = '', cr = '', bd = '';
+      for (let R = 52; R < 150; R += 2.2) { ol += `<circle cx="132" cy="22" r="${R.toFixed(1)}"/>`; cr += `<circle cx="132" cy="22" r="${(R + .62).toFixed(2)}"/>`; }
+      for (let k = 0; k < 9; k++) {
+        let d = '';
+        for (let x = 0; x <= 80; x += 4) d += `${x ? 'L' : 'M'}${x} ${(k * 6 + 1 + 2.2 * Math.sin(x * .09 + k * .8)).toFixed(1)}`;
+        bd += `<path d="${d}"/>`;
+      }
+      return svg('#9ca6e2', `<filter id="snowBand" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter>` +
+        `<g fill="none" stroke-width=".72"><g stroke="#787a56">${ol}</g><g stroke="#e8dcb2" stroke-width=".55">${cr}</g></g>` +
+        `<g fill="none" stroke="#9ca6e2" stroke-width="2.4" opacity=".8" filter="url(#snowBand)">${bd}</g>` +
+        `<g fill="#9ca6e2" filter="url(#snowBand)"><ellipse cx="30" cy="31" rx="4.2" ry="3" transform="rotate(-30 30 31)"/><ellipse cx="24" cy="35" rx="3" ry="2.3"/></g>`);
+    }
+    case 'sugar': {
+      // the scene's grainy print in small, grain by grain: lime flecked with blue all over, yellower to the top right,
+      // and three furrows raked across it down to the blue, with the sugar heaped between and beside them, lit from the
+      // top right like the scene. Grains are 1.25 units, drawn on a grid scaled down by that much
+      const hf = (x, y) => {
+        // rounded off where the furrows begin and end
+        const da = Math.max(0, 8 - x, x - 60);
+        let hi = 0, lo = 0;
+        for (let f = -1; f <= 1; f++) {
+          const a = Math.hypot(da, y - 20 - f * 7.2 - Math.sin(x * .07 + .4) * 5) / 2.5, q = (a - 1.55) / .75;
+          if (a < 1) lo = Math.min(lo, -2.25 * (1 - a * a) ** 2);
+          if (q > -1 && q < 1) hi = Math.max(hi, 1.25 * (1 - q * q) ** 2);
+        }
+        return lo || hi;
+      };
+      const n = () => r() + r() - 1, mix = (c, d, t) => c.map((v, i) => v + (d[i] - v) * t), grains = {};
+      for (let j = 0; j < 40; j++) for (let i = 0; i < 64; i++) {
+        const x = (i + .5) * 1.25, y = (j + .5) * 1.25, u = Math.max(0, 1 - (80 - x) / 56), v = y / 50;
+        const gl = clamp(.85 * (.854 * u + .52 * v - .17), 0, .62);
+        let c = [62, 166, 236], t = .64 + .3 * gl;
+        const h0 = hf(x, y), dig = clamp(-h0 / 2.25, 0, 1), kd = clamp(h0 / 1.25, 0, 1), lit = .7 * (hf(x, y + .6) - hf(x, y - .6) - hf(x + .6, y) + hf(x - .6, y)) / 1.2;
+        const jt = n() * .4, s = clamp(-.35 * lit + .3 * dig, 0, 1);
+        c = mix(mix(c, [228, 250, 116], clamp(t + jt + .4 * lit - .75 * dig + .18 * kd + kd * (t + jt - .75) * 1.2, 0, 1)), [63, 125, 230], s);
+        const key = '#' + c.map(v => clamp(Math.round(v / 17), 0, 15).toString(16)).join('');
+        grains[key] = (grains[key] || '') + `M${i} ${j}h1v1h-1z`;
+      }
+      return svg('#acdc98', `<g transform="scale(1.25)">${Object.keys(grains).map(k => `<path d="${grains[k]}" fill="${k}"/>`).join('')}</g>`);
+    }
+  }
+  return svg('#eee', '');
+}
+
+/* ---------- UI ---------- */
+const num = id => String(SOUND_IDS.indexOf(id) + 1).padStart(2, '0');
+
+function renderAll() {
+  setScene();
+  $('page').textContent = SOUND_IDS.indexOf(S.sound) + 1; // the logo counts the pages: clack¹ to clack¹⁰
+  renderCount();
+  requestAnimationFrame(() => { curCache = curColor(); });
+}
+function set(patch) {
+  Object.assign(S, patch); save();
+  if ('volume' in patch || 'muted' in patch) { if (A.master) A.master.gain.setTargetAtTime(S.muted ? 0 : S.volume * AG.grip, A.ctx.currentTime, 0.02); }
+  if ('mode' in patch || 'sound' in patch) releaseAll('p');
+  renderAll();
+}
+
+function pickSound(id) { set({ sound: id }); demo(); }
+function step(d) { const i = SOUND_IDS.indexOf(S.sound); pickSound(SOUND_IDS[(i + d + SOUND_IDS.length) % SOUND_IDS.length]); }
+
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+
+/* a little preview swipe across the middle when a sound is picked */
+function demo() {
+  initAudio();
+  const n = 2, gap = 110, my = FY + (ZT + ZB) / 2;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const k = cellAt(FX + SW * (.38 + .24 * i / (n - 1)), my + Math.sin(i * 1.3) * CELL * .8);
+    if (!k) return;
+    press(k, 'demo'); setTimeout(() => release(k, 'demo'), 90);
+  }, i * gap);
+}
+
+/* ---------- the story: what clack is for and how it came to be. Nothing on the page opens it for now ---------- */
+// what each material asks you to try, what its picture is after and what it sounds like. A sound without an entry
+// falls back to its picker line
+const STORY = {
+  bubble: { try: 'Sweep across the sheet to pop the bubbles. Pop one near the edge and its ripple bounces back. They slowly fill back up.', look: 'Bubble wrap as a contour map scratched in fine white lines on sky blue, after a print of one', hear: 'A muffled pop that swoops up like a water drop' },
+  slime: { try: 'Every step folds the sheet along a sharp crease, like crumpled paper.', look: 'A sheet of + stitches that creases into flat facets', hear: 'A wet press and a fizz of tiny crackles, like foam beads bursting' },
+  cyano: { try: 'Trace over the blue to expose white dots. Go over a spot again and it turns solid.', look: 'A cobalt sun print in camouflage patches of grain and halftone dots', hear: 'A soft breath of foam with a faint sizzle' },
+  wax: { try: 'Press through the squares like a thumb into clay. They shrink to diamonds and swell back.', look: 'The 왁뿌볼 wax-crushing ball as a halftone of lime squares on lavender, in a fine felt grain, after reference images', hear: 'A dry snap, a rush of brittle crackles and a soft squish' },
+  thock: { try: 'Your cursor is a heat laser: the burn creeps outward from its path, the holes grow into each other, and it all cools through blue, pink and orange.', look: 'A perforated sheet seen through its heat, after a thermal print: lime holes in blue rims that merge as they burn, with pink and orange heat between them', hear: 'A deep, muffled thock and a light tick as the key springs back' },
+  gummy: { try: 'Drag a jelly into its neighbors, then pull them apart until the string of jelly snaps.', look: 'Firm pink jelly cubes packed edge to edge in one flat pink under a fine grain, after a pink and white reference', hear: 'Only what the jellies do, chewy and stuck tight (쫀득쫀득): a crisp tear as two faces start to part (쩍), a wet, crackling tear all the while the string draws out (쩌저저적), a crisp, wet 쫙 when it tears loose, a quick wet slap when two stick again (딱), a squish and a snap as one squeezes into the next (쫀득) a soft wobble as a jelly bounces home (뽀용), and under a key a finger pushed in with a full, wet squelch (꾸욱) and pulled off with a crisp 쩍' },
+  pudding: { try: 'Brush over the jellies: each one jiggles and turns red for a moment.', look: 'Green jelly rounds on cream, soft as if seen through frosted glass', hear: 'A soft wet slap and a low, shivering wobble' },
+  soap: { try: 'Shave a path down to the paper. Some of the dots you shave off drop away like beads, the shaved soap heaps up along the edges, and the cut slowly closes.', look: 'A bar of soap as a magenta halftone on cream, after a halftone print', hear: 'A crisp, rising shave and the patter of falling flakes' },
+  snow: { try: 'Walk across it like still water: each step washes out a print and sends ripples that sweep the moiré bands across the lines.', look: 'Snow seen through a lenticular print, after a reference: fine olive and cream lines in wide arcs on periwinkle, beating into wavy moiré bands', hear: 'A hush and the fine creak of packing crystals (뽀드득)' },
+  sugar: { try: 'Rake three fingertips through the slime: the lime sugar is scraped off down to the blue and heaps up around the furrows.', look: 'Grainy lime slime flecked with blue, yellower toward one corner, after a grainy gradient print', hear: 'A gentle, sandy 사각사각 (sa-gak sa-gak) and trickling sugar' },
+};
+const storyEl = $('story');
+let storyFrom = null;
+// thumbnails carry their own gradient and filter ids, so each copy gets a suffix or it would point at the picker's
+const thumbAs = (id, k) => thumb(id).replace(/(id="|url\(#)([\w-]+)/g, `$1$2-${k}`);
+$('storyStrip').innerHTML = SOUND_IDS.map(id => `<span class="thumb">${thumbAs(id, 'h')}</span>`).join('');
+$('storyMaterials').innerHTML = SOUND_IDS.map(id => {
+  const s = SOUNDS[id], t = STORY[id] || { try: s.desc };
+  return `<button class="mat" type="button" data-id="${id}"><span class="thumb">${thumbAs(id, 'm')}</span>` +
+    `<span class="mat-t"><em>${num(id)}</em><b>${s.name}</b></span><span class="mat-try">${t.try}</span>` +
+    (t.look ? `<span class="mat-row"><i>Look</i><span>${t.look}</span></span>` : '') +
+    (t.hear ? `<span class="mat-row"><i>Sound</i><span>${t.hear}</span></span>` : '') +
+    `<span class="mat-go">Play ${num(id)} &rarr;</span></button>`;
+}).join('');
+// the idea in one picture: a grid of invisible keys, and the cells a cursor's stroke crossed, the oldest fading first
+$('storyDiagram').innerHTML = (() => {
+  const G = 24, cols = 25, rows = 7, W = cols * G, H = rows * G, pts = [], lit = [];
+  for (let x = 14; x <= 486; x += 2) {
+    const y = H / 2 + Math.sin(x / 68 + .6) * 46 + Math.sin(x / 21) * 7, c = Math.floor(x / G) + Math.floor(y / G) * cols;
+    pts.push(`${x},${y.toFixed(1)}`);
+    if (!lit.includes(c)) lit.push(c);
+  }
+  let dots = '', keys = '';
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) dots += `<circle cx="${i * G + G / 2}" cy="${j * G + G / 2}" r="1.3"/>`;
+  lit.forEach((c, n) => keys += `<rect x="${c % cols * G + 2}" y="${Math.floor(c / cols) * G + 2}" width="${G - 4}" height="${G - 4}" rx="5" opacity="${(.12 + .78 * n / lit.length).toFixed(2)}"/>`);
+  const end = pts[pts.length - 1].split(',');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A grid of dots with a cursor's wavy path across it; the cells on the path are filled, faintest at the start"><g fill="currentColor" opacity=".28">${dots}</g><g fill="#2c62fb">${keys}</g>` +
+    `<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<g transform="translate(${end[0]} ${end[1]})"><circle r="8.5" fill="#f3eee6" stroke="currentColor" stroke-width="2.4"/><circle r="1.8" fill="currentColor"/></g></svg>`;
+})();
+function openStory() {
+  if (!storyEl.hidden) return;
+  releaseAll('p');
+  storyFrom = document.activeElement;
+  storyEl.hidden = false; storyEl.scrollTop = 0;
+  document.body.classList.add('story-open');
+  $('app').inert = true;
+  $('storyClose').focus({ preventScroll: true });
+}
+function closeStory() {
+  if (storyEl.hidden) return;
+  storyEl.hidden = true;
+  document.body.classList.remove('story-open');
+  $('app').inert = false;
+  if (storyFrom && storyFrom.focus) storyFrom.focus({ preventScroll: true });
+}
+$('storyClose').addEventListener('click', closeStory);
+$('storyGo').addEventListener('click', () => { closeStory(); initAudio(); });
+$('storyMaterials').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { closeStory(); initAudio(); pickSound(b.dataset.id); } });
+storyEl.querySelectorAll('.st-nav a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}));
+
+/* ---------- the agent: clack wakes when your agent starts working and lets go of you when it's done ----------
+   Where the signal comes from:
+   - in the browser extension's side panel (?agent=panel): the extension watches claude.ai and ChatGPT, and its panel
+     passes on when one of them starts writing an answer and when it's done
+   - anywhere else, such as the website: a sample agent you start yourself, so a visitor can feel the release
+   With several chats at once, the first to finish lets go of you, as it's waiting for you whatever the others do; once
+   you've gone back, clack holds you again while any of them is still working, and the next to finish lets go again.
+   Return time is measured from "done" (or from coming back to clack, if it let go while you were away) to the moment you
+   leave this tab or window (or send the agent a new prompt); a release you never saw isn't timed.
+   It's kept in this browser only, and only ever shown as your last return and your typical (median) one */
+(() => {
+  const RELEASE_MS = 5000, DEMO_MS = 12000, BACK_SHOW_MS = 10000;
+  const el = $('agent');
+  const chat = new URLSearchParams(location.search).get('agent') === 'panel' && window.parent !== window;
+  Object.assign(AG, { mode: chat ? 'chat' : 'demo', site: '', state: 'idle', startAt: 0, doneAt: 0,
+    backMs: null, backAt: 0, demoT: 0, busy: 0, since: 0, prompted: 0, here: !document.hidden && document.hasFocus(), hereAt: 0, seen: false });
+
+  let returns = [];
+  try { returns = JSON.parse(localStorage.getItem('clack-returns') || '[]').filter(n => typeof n === 'number'); } catch (e) {}
+  const keep = () => { try { localStorage.setItem('clack-returns', JSON.stringify(returns.slice(-50))); } catch (e) {} };
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const secs = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's'; };
+  const clock = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  function setGrip(g) {
+    AG.grip = g; AG.vis = 0.25 + 0.75 * g;
+    document.body.style.setProperty('--grip-sat', (0.25 + 0.75 * g).toFixed(3));
+    document.body.style.setProperty('--grip-op', (0.3 + 0.7 * g).toFixed(3));
+    if (A.master && A.ctx) A.master.gain.setTargetAtTime(S.muted ? 0 : S.volume * g, A.ctx.currentTime, 0.12);
+  }
+  function hold() { setGrip(1); document.body.classList.remove('letting-go'); }
+
+  function start() {
+    if (AG.state === 'done') back('prompt'); // a new prompt means you went back, even if this tab never lost focus
+    clearTimeout(AG.demoT);
+    // a second chat starting joins the wait already running rather than restarting its clock
+    if (AG.state !== 'wait') Object.assign(AG, { state: 'wait', startAt: AG.since || Date.now() });
+    hold(); render();
+    if (AG.mode === 'demo') AG.demoT = setTimeout(done, DEMO_MS);
+  }
+  function done() {
+    if (AG.state !== 'wait') return; // a "done" with no wait behind it changes nothing
+    Object.assign(AG, { state: 'done', doneAt: Date.now(), seen: AG.here });
+    document.body.classList.add('letting-go');
+    render();
+  }
+  function back(how) {
+    if (AG.state !== 'done') return;
+    // timed from the release, or from when you came back to find it had let go; if you never saw it, there's nothing to time
+    const ms = AG.seen ? Date.now() - Math.max(AG.doneAt, AG.hereAt) : null;
+    if (ms != null) { returns.push(ms); keep(); }
+    // other sessions still working: clack is theirs again, ready for when you come back
+    Object.assign(AG, { state: AG.busy > 0 ? 'wait' : 'idle', startAt: AG.since || Date.now(), backMs: ms, backAt: 0 });
+    hold(); render();
+  }
+  function reset() { clearTimeout(AG.demoT); AG.state = 'idle'; hold(); render(); }
+
+  // you're here while this page has the focus or your pointer; leaving the tab or the window is going back to work
+  function arrive() {
+    if (AG.here) return;
+    Object.assign(AG, { here: true, hereAt: Date.now() });
+    if (AG.state === 'done') AG.seen = true;
+    if (AG.backMs != null && !AG.backAt) AG.backAt = Date.now();
+    render();
+  }
+  function leave(how) { back(how); AG.here = false; }
+  addEventListener('blur', () => leave('blur'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave('hidden'); else arrive(); });
+  addEventListener('focus', arrive);
+  ['pointermove', 'pointerdown'].forEach(t => addEventListener(t, arrive, { passive: true }));
+  // played in without ever taking the focus (a window behind your terminal, say), clack is left when the pointer goes
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget && !document.hasFocus()) leave('pointer'); });
+
+  // the demo says it's one, and offers the real clack, the browser extension, which follows your own chats
+  const OWN = '<a href="https://kyuripark9.github.io/Keyboard/#extension" target="_blank" rel="noopener">your own chats ↗</a>';
+  let lastHtml = null;
+  function render() {
+    const now = Date.now(), s = AG.state;
+    const backNew = AG.backMs != null && AG.backAt && now - AG.backAt < BACK_SHOW_MS;
+    el.className = 'agent ' + s;
+    let html = '';
+    // coming back while others still work, your return shows first and then their wait
+    if (s === 'wait' && !backNew) {
+      // the pulsing dot says it's working, so the line only names who and how long since you last handed them
+      // something: how long you've been waiting, which one long-running chat elsewhere doesn't stretch
+      const who = AG.mode === 'demo' ? 'sample agent' :(AG.busy > 1 ? AG.busy + ' chats' : AG.site || 'chat') + ' writing';
+      html = `<i class="dot"></i><span>${who} · ${clock(now - (AG.prompted || AG.startAt))}</span>`;
+    } else if (s === 'done') {
+      // a chat that's done has an answer for you rather than an agent waiting
+      const ready = AG.mode === 'chat';
+      const gone = AG.grip <= 0.02, word = ready ? 'answer ready' : 'sample agent done';
+      const waiting = 'your answer is waiting'; // only a chat's: the sample agent says to tab away
+      if (!gone) html = `<i class="dot"></i><span>${word} · go back</span>`;
+      else if (now - AG.doneAt < RELEASE_MS + 9000) html = `<span>clack let go · ${AG.mode === 'demo' ? 'tab away to go back' : waiting}</span>`;
+      else if (AG.mode === 'demo') html = `<span>still here?</span><button type="button" data-a="again">try again</button>${OWN}`;
+      else html = `<span>clack let go · ${waiting}</span>`;
+    } else if (backNew) {
+      const typ = returns.length >= 3 ? ` · typical ${secs(median(returns))}` : '';
+      html = `<span>back in ${secs(AG.backMs)}${typ}</span>`;
+    } else if (AG.mode === 'demo') {
+      html = `<button type="button" data-a="try">try a sample agent</button>${OWN}`;
+    } else if (AG.mode === 'chat') {
+      // nothing to wait for yet: the line says what it waits for
+      html = `<span>waits with claude.ai and chatgpt</span>`;
+      el.classList.add('dim');
+    }
+    if (lastHtml !== html) el.innerHTML = lastHtml = html;
+  }
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    initAudio();
+    if (b.dataset.a === 'try') start(); else reset();
+  });
+
+  // the release runs on a clock, not on your strokes, so it ends whether you keep playing or not
+  setInterval(() => {
+    if (AG.state === 'done') {
+      const p = Math.min(1, (Date.now() - AG.doneAt) / RELEASE_MS);
+      setGrip((1 - p) * (1 - p));
+    }
+    render();
+  }, 100);
+
+  // an event from the extension's panel
+  function heard(e) {
+    if (!e || typeof e !== 'object') return;
+    // how many chats are still writing, since when the longest of them has been, and when you last handed one of them
+    // something
+    if (typeof e.working === 'number') Object.assign(AG, { busy: e.working, since: e.since || 0, prompted: e.prompted || 0 });
+    if (typeof e.site === 'string') AG.site = e.site;
+    if (e.type === 'hello') { if (e.phase === 'wait' && AG.state === 'idle') { start(); AG.startAt = AG.since || e.at || AG.startAt; } }
+    else if (e.type === 'start') start();
+    else if (e.type === 'done') done();
+    // the last chat writing was closed: there's nothing to go back to, so the wait just ends
+    else if (e.type === 'tally' && AG.state === 'wait' && !AG.busy) AG.state = 'idle';
+    render();
+  }
+  if (AG.mode === 'chat') {
+    // only the page this one is open in speaks for the chats; a page that embeds clack anywhere else only moves its own
+    addEventListener('message', m => { if (m.source === window.parent && m.data) heard(m.data.clack); });
+    window.parent.postMessage({ clack: 'ready' }, '*');
+  }
+  render();
+  window.__clackAgent = { AG, start, done, back, reset, returns: () => returns.slice() };
+})();
+
+/* ---------- start ---------- */
+// there's no start screen: the picture plays from the first move, and as browsers keep a page quiet until it's clicked,
+// tapped or typed on, the first of those turns the sound on
+['pointerdown', 'pointerup', 'keydown'].forEach(t => addEventListener(t, () => initAudio(), true));
+
+addEventListener('resize', () => { fxResize(); sceneResize(); });
+applyCursor(); renderAll(); fxResize(); sceneResize();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sceneResize(); });
+window.__clack = { S, SOUNDS, initAudio, A, set }; // handy for debugging in the console
+})();

@@ -1770,8 +1770,17 @@ class Builder:
             return self.grid_block(b, p, folder, where)
         if kind == "chapters":
             return self.chapters_block(b, p, folder, where)
+        if kind == "play":
+            return self.play_block(b, where)
+        if kind == "set":
+            return self.set_block(b, p, folder, where)
+        if kind == "names":
+            return self.names_block(b, where)
+        if kind == "chapter":
+            return self.chapter_block(b, where)
         raise BuildError(f'{where}: unknown block type "{kind}". Use text, row, image, '
-                         'imagePair, grid, chapters, video, stage, impact, or prototype.')
+                         'imagePair, set, names, chapter, grid, chapters, video, stage, impact, '
+                         'play or prototype.')
 
     BEAT_SIZES = ("full", "wide", "inset")
     BEAT_SIDES = ("left", "right")
@@ -2218,6 +2227,137 @@ class Builder:
                 f'<p class="prototype-open"><a class="text-link" href="{url}" target="_blank" '
                 'rel="noopener">Open in a new <span class="link-end">tab</span>'
                 '<span class="visually-hidden"> (opens in a new tab)</span></a></p>')
+
+    def play_block(self, b, where):
+        """The work itself, to play on the page (a "play" block, since 2026-12-11, Clack's: the
+        user's ask to redesign its page, the toy being a thing to touch, not to look at): its
+        "src", a folder in assets/prototypes/ with its own index.html (Clack's own page, as its
+        browser extension carries it: tools/clack/make.py embed), in a frame over the last three
+        quarters, 16:10, the site's 1px line round it; beside it in the first quarter its
+        "heading" and "body", then its "materials", a button each ("id", "name"; numbered 01,
+        02 ... in their order) that turns the frame to that material (main.js, through the page's
+        own __clack, the frame being of this site); the one showing in the ink. "start": the
+        material it opens on. "open": a link to play it alone ("url", "label"), under the list.
+        On phones the words, then the frame from margin to margin, a little taller than wide,
+        the buttons under it."""
+        folder = need(b, "src", where).strip("/")
+        if not exists(f"{folder}/index.html"):
+            raise BuildError(f'{where}: a "play" block needs {folder}/index.html.')
+        url = url_for(folder) + "/"
+        title = esc(b.get("title") or "Play it")
+        mats = b.get("materials") or []
+        ids = [need(m, "id", where) for m in mats]
+        start = b.get("start") or (ids[0] if ids else "")
+        if start and ids and start not in ids:
+            raise BuildError(f'{where}: "start" should be one of the "materials" ids.')
+        buttons = "".join(
+            f'<button class="play-pick" type="button" data-sound="{esc(m["id"])}" '
+            f'aria-pressed="{"true" if m["id"] == start else "false"}">'
+            f'<span class="play-no">{n:02d}</span>{inline(need(m, "name", where))}</button>'
+            for n, m in enumerate(mats, 1))
+        pick = f'<span class="play-picks" aria-label="Materials">{buttons}</span>' if buttons else ""
+        lk = b.get("open") or {}
+        open_link = (link(esc(lk["url"]), esc(lk.get("label") or "Play it alone"), "play-open")
+                     if lk.get("url") else "")
+        words = self.beat_words(b)
+        frame = (f'<div class="play"><iframe src="{url}" title="{title}" loading="lazy" '
+                 f'data-start="{esc(start)}" allow="autoplay"></iframe></div>')
+        cap = (f'<figcaption class="caption beat-words play-words">{words}{pick}{open_link}</figcaption>'
+               if words or pick or open_link else "")
+        return f'<figure class="media play-band is-inset" data-play>{frame}{cap}</figure>'
+
+    SET_SIZES = {"inset": 75, "wide": 100, "full": 100}
+
+    def set_block(self, b, p, folder, where):
+        """A few pictures in one row, each named under it (a "set" block, since 2026-12-11,
+        Clack's: three of its materials close, each after the print it's drawn from; one material
+        through its looks, oldest first): its "items", each a "src" (an image, or an .mp4 played
+        on repeat while on screen over its "poster"), "label" and "alt", side by side at one size
+        ("ratio", "1 / 1" or "2 / 3", cut to it); "size" as a picture's ("inset" over the last
+        three quarters, its words beside it in the first; "wide" margin to margin, its words
+        under it). On phones "phone" across (2 by default), the words under them. An item with a
+        "body" is a step (Clack's three, in the browser): its "label" a title in the ink, its
+        "body" under it in the text's 16px."""
+        items = b.get("items")
+        if not isinstance(items, list) or not items:
+            raise BuildError(f'{where}: a "set" block needs a list of "items".')
+        share = self.SET_SIZES.get(b.get("size") or "full", 100) / len(items)
+        sizes = f"(min-width: 768px) {share:.0f}vw, {100 // int(b.get('phone', 2))}vw"
+        cells = []
+        for i in items:
+            rel = media_path(need(i, "src", where), folder)
+            if rel.endswith(".mp4") and exists(rel):
+                w, h = media_size(rel) or PLACEHOLDER_SIZES["cover"]
+                poster = media_path(i["poster"], folder) if i.get("poster") else None
+                attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"', "muted", "loop",
+                         "playsinline", 'preload="metadata"', "data-loop",
+                         f'aria-label="{esc(i.get("alt") or "")}"']
+                if poster and exists(poster):
+                    attrs.append(f'poster="{url_for(poster)}"')
+                media = f"<video {' '.join(attrs)}></video>"
+            else:
+                media = self.img(rel, i.get("alt"), "pair", p["title"], "lazy", sizes=sizes)
+            if i.get("body"):  # a step: its "label" a title in the ink, its "body" under it
+                label = (f'<span class="set-title">{inline(need(i, "label", where))}</span>'
+                         f'<span class="set-text">{inline(i["body"])}</span>')
+            else:
+                label = f'<span class="set-label">{inline(i["label"])}</span>' if i.get("label") else ""
+            cells.append(f'<div class="set-item">{media}{label}</div>')
+        style = [f"--n: {len(items)}", f"--n-phone: {int(b.get('phone', 2))}"]
+        if b.get("ratio"):
+            style.append(f"--ratio: {esc(str(b['ratio']))}")
+        inner = f'<div class="set" style="{"; ".join(style)}">{"".join(cells)}</div>'
+        return self.beat_figure(self.beat("media-set", b, where), inner, b)
+
+    def chapter_block(self, b, where):
+        """A part of the page's story, to read (a "chapter" block, since 2026-12-11, Clack's: the
+        user's ask, its page about why it was made, what was in the way, what each part does and
+        what it means to do, "무조건 정돈되고 깔끔하게. 단조로워도 돼"): its "label" small in the
+        gray in the first quarter (what the part answers: Why, The idea ...), its "heading" in the
+        display style beside it, its "body" under the heading in the text's 16px, and "points",
+        each a "title" and a "body", two to a row (three, if there are three). Every part is laid
+        out the same, its words and the picture after it on one edge, the second quarter's. (Its
+        HTML class is "part": "chapter" is the deck's, chapters_block, and main.js's.)"""
+        body = b.get("body") or []
+        if isinstance(body, str):
+            body = [body]
+        label = f'<p class="part-label">{inline(b["label"])}</p>' if b.get("label") else ""
+        head = f'<h2 class="part-heading">{inline(b["heading"])}</h2>' if b.get("heading") else ""
+        paras = "".join(f"<p>{inline(t)}</p>" for t in body)
+        text = f'<div class="part-body">{paras}</div>' if paras else ""
+        pts = "".join(f'<div><dt>{inline(need(pt, "title", where))}</dt>'
+                      f'<dd>{inline(need(pt, "body", where))}</dd></div>'
+                      for pt in b.get("points") or [])
+        n = len(b.get("points") or [])
+        points = (f'<dl class="part-points" style="--cols: {3 if n == 3 else 2}">{pts}</dl>'
+                  if pts else "")
+        return f'<section class="part">{label}{head}{text}{points}</section>'
+
+    def names_block(self, b, where):
+        """Names said large, one after another, some struck out (a "names" block, since
+        2026-12-11, Clack's: every material it had, in the order each was first made, the ten it
+        kept in the ink and the seventeen it cut struck out in the gray, so how much was cut reads
+        at a glance): "names" in order, "cut" those struck out, "body" a line under them."""
+        names = b.get("names")
+        if not isinstance(names, list) or not names:
+            raise BuildError(f'{where}: a "names" block needs a list of "names".')
+        cut = set(b.get("cut") or [])
+        missing = cut - set(names)
+        if missing:
+            raise BuildError(f'{where}: "cut" names {", ".join(sorted(missing))}, not in "names".')
+        sep = '<span class="sep" aria-hidden="true">,</span>'
+        spans = " ".join(
+            (f'<s class="name is-cut">{inline(n)}<span class="visually-hidden"> (cut)</span></s>'
+             if n in cut else f'<span class="name">{inline(n)}</span>')
+            + (sep if k < len(names) - 1 else "")
+            for k, n in enumerate(names))
+        body = b.get("body") or []
+        if isinstance(body, str):
+            body = [body]
+        words = "".join(f'<span class="beat-body">{inline(t)}</span>' for t in body)
+        return (f'<div class="project-names"><p class="names-list">{spans}</p>'
+                + (f'<p class="caption beat-words names-caption">{words}</p>' if words else "")
+                + "</div>")
 
     def impact_block(self, b, where):
         """Large numbers that count up on screen. Only real numbers are shown: an item whose

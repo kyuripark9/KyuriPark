@@ -6357,6 +6357,283 @@ section.project-section.is-row {
   }
 }
 
+/* The work to play on the page (build.py's play_block, since 2026-12-11, Clack's: the user's ask
+   to redesign its page; the toy is a thing to touch): Clack itself in a frame over the last three
+   quarters, 16:10, the site's 1px line round it; in the first quarter its words, then a button for
+   each material, numbered, the one showing in the ink (main.js turns the frame to the one pressed).
+   On phones the words, the frame from margin to margin a little taller than wide, the buttons under
+   it in a few short rows. */
+.is-cover .play {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 72svh;
+  overflow: hidden;
+  background: var(--color-fill);
+  outline: 1px solid var(--color-trace);
+  outline-offset: -1px;
+}
+
+.is-cover .play iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.is-cover .play-band > .caption {
+  grid-row: 2;
+}
+
+.play-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--step-3);
+  margin-top: var(--step-3);
+}
+
+.play-pick {
+  display: inline-flex;
+  gap: 0.5em;
+  padding: 0.15em 0;
+  border: 0;
+  background: none;
+  color: var(--color-subtle);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast, 0.15s) ease;
+}
+
+.play-pick:hover,
+.play-pick[aria-pressed="true"] {
+  color: var(--color-text);
+}
+
+.play-no {
+  min-width: 1.6em;
+  color: var(--color-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-cover .play-open {
+  justify-self: start;
+  margin-top: var(--step-3);
+}
+
+@media (min-width: 768px) {
+  .is-cover .play {
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+
+  .is-cover .play-band > .caption {
+    grid-row: 1;
+  }
+
+  .play-picks {
+    display: grid;
+    justify-items: start;
+    margin-top: var(--step-4);
+  }
+}
+
+/* A few pictures in a row, each named under it (build.py's set_block, since 2026-12-11, Clack's
+   materials close and one material through its looks): at one size (--ratio, cut to it), the
+   gutter between them, so three over the last three quarters fall on the quarters. On phones
+   --n-phone across. */
+.set {
+  display: grid;
+  grid-template-columns: repeat(var(--n-phone, 2), minmax(0, 1fr));
+  gap: var(--step-3) var(--gutter);
+}
+
+.is-cover .project-blocks .set :is(img, video) {
+  aspect-ratio: var(--ratio, auto);
+  height: auto;
+  object-fit: cover;
+}
+
+.set-label {
+  display: block;
+  margin-top: var(--step-1);
+  color: var(--color-subtle);
+  font-size: var(--size-label);
+  line-height: var(--leading-name);
+}
+
+@media (min-width: 768px) {
+  .set {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+}
+
+/* A set's steps (an item with a "body"): its title in the ink, its words under it, both in the
+   text's 16px, as a part's points */
+.set-title,
+.set-text {
+  display: block;
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+.set-title {
+  margin-top: var(--step-3);
+  color: var(--color-text);
+}
+
+.set-text {
+  max-width: 30em;
+  margin-top: var(--step-1);
+  color: var(--color-subtle);
+}
+
+/* A part of the page's story, to read (build.py's chapter_block, since 2026-12-11, Clack's: the
+   user's ask, its page about why it was made and what each part means to do, "무조건 정돈되고
+   깔끔하게. 단조로워도 돼"): every part laid out the same. Its label small in the gray in the
+   first quarter, its heading in the display style (smaller than the statement) over the other
+   three, its words under the heading in the text's 16px, in the ink, and its points two to a
+   row; the picture after it close under it, on the same edge (an inset picture: the second
+   quarter's). On phones one under another. */
+.is-cover .part {
+  display: grid;
+  grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
+  column-gap: var(--gutter);
+  align-items: baseline;
+}
+
+.part > * {
+  grid-column: 2 / 6;
+  margin: 0;
+}
+
+.part-label {
+  margin-bottom: var(--step-2);
+  color: var(--color-subtle);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+}
+
+.part-heading {
+  max-width: 20em;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: inherit;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.part-body {
+  display: grid;
+  row-gap: 1em;
+  max-width: 34em;
+  margin-top: var(--step-3);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+.part-body p {
+  margin: 0;
+}
+
+.part-points {
+  display: grid;
+  gap: var(--step-4) var(--gutter);
+  margin-top: var(--step-6);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+}
+
+.part-points > div {
+  padding-top: var(--step-2);
+  border-top: 1px solid var(--color-trace);
+}
+
+.part-points dt {
+  color: var(--color-text);
+}
+
+.part-points dd {
+  max-width: 30em;
+  margin: var(--step-1) 0 0;
+  color: var(--color-subtle);
+  text-wrap: pretty;
+}
+
+/* the picture that goes with a part, close under its words */
+.is-cover .project-blocks > .part + * {
+  margin-top: var(--step-8);
+}
+
+@media (min-width: 768px) {
+  .part-label {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .part-heading,
+  .part-points {
+    grid-column: 3 / 6;
+  }
+
+  .part-body {
+    grid-column: 3 / 5;
+  }
+
+  .part-points {
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  }
+}
+
+/* Names said large, one after another, those cut struck out in the gray (build.py's names_block,
+   since 2026-12-11, Clack's: every material it had, in the order each was made, so how much was
+   cut reads at a glance), from margin to margin; its line under them in the first two quarters. */
+.is-cover .project-names {
+  display: grid;
+  grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
+  column-gap: var(--gutter);
+}
+
+.project-names > * {
+  grid-column: 2 / 6;
+  margin: 0;
+}
+
+.names-list {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 3.6vw, 3.25rem);
+  line-height: 1.12;
+  text-wrap: pretty;
+}
+
+.names-list .name.is-cut {
+  color: rgb(22 22 22 / 0.3);
+  text-decoration-line: line-through;
+  text-decoration-thickness: 0.045em;
+  text-decoration-color: currentColor;
+}
+
+.names-list .sep {
+  color: rgb(22 22 22 / 0.3);
+}
+
+.is-cover .project-names .names-caption {
+  margin-top: var(--step-3);
+  font-size: var(--size-label);
+  line-height: var(--leading-name);
+  color: var(--color-subtle);
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-names .names-caption {
+    grid-column: 2 / 4;
+  }
+}
+
 /* Previous / Next after the paper's last stretch, their titles in the display style, a 1px
    line between the two halves, so the page ends on a door to the next work. */
 .is-cover .project-nav {

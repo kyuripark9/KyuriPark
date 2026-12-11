@@ -53,6 +53,13 @@ TILES = {
                          out="assets/images/typelab/stage-desktop"),
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
                   loop_scale=2, out="assets/images/clack/stage"),  # its screen sharp too, the same day
+    # Clack's page opens on that MacBook as its tile does (the user's ask, 2026-12-11: the first
+    # screen "홈 워크 페이지에서 사용한 썸네일 이미지와 같은 애니메이션으로"), a window wide: the
+    # same stroke captured at 2x, staged at 3, cut to the band round the laptop (crop_h of the
+    # height from crop_y down: the laptop sits a little under the frame's middle), crf 18
+    "clack-page": dict(capture="clack", dpr=2, device="laptop", glow="60,95,210", start=90,
+                       crossfade=24, loop_scale=3, still_scale=3, crop_h=0.5, crop_y=0.35, crf=18,
+                       out="assets/images/clack/stage-page"),
     # Light Life's is the lamp itself in a sky since 2026-11-28 (the user's asks): lamp.py
     # NBCUniversal's work is shown on request only (its page locked: README, Locked projects),
     # so its tile is a globe on the stage, not the work (globe.html), since 2026-11-28
@@ -146,9 +153,11 @@ def make(name, t, work, ff, out_dir):
     print("encoding", flush=True)
     base = (os.path.join(out_dir, f"{name}-{os.path.basename(t['out'])}") if out_dir
             else os.path.join(ROOT, t["out"]))
-    # crop_h: only the middle of the frame's height, that share of it (even, for H.264)
-    crop = ([f"crop=iw:trunc(ih*{t['crop_h']}/2)*2:0:trunc(ih*(1-{t['crop_h']})/4)*2"]
-            if t.get("crop_h") else [])
+    # crop_h: only that share of the frame's height, from its middle, or from crop_y of the way
+    # down (even, for H.264)
+    top = (f"trunc(ih*{t['crop_y']}/2)*2" if t.get("crop_y") is not None
+           else f"trunc(ih*(1-{t['crop_h']})/4)*2")
+    crop = ([f"crop=iw:trunc(ih*{t['crop_h']}/2)*2:0:{top}"] if t.get("crop_h") else [])
     vf = ["-vf", crop[0]] if crop else []
     subprocess.run([ff, "-loglevel", "error", "-y", "-framerate", "30",
                     "-i", os.path.join(seq, "%04d.jpg"), *vf, "-c:v", "libx264", "-preset", "slow",

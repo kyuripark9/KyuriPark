@@ -372,7 +372,11 @@
     ],
     "team": "[PLACEHOLDER]",
     "timeline": "2026",
-    "statement": "Ten satisfying materials to pop, squish and crunch with nothing but a cursor.",
+    "milestones": [
+      { "year": "Oct 2026", "note": "First version · a keyboard that clicks" },
+      { "year": "Nov 2026", "note": "Browser extension · on the Chrome Web Store" }
+    ],
+    "statement": "Back to work the moment your agent is done.",
     "cover": {
       "src": "cover.jpg",
       "alt": "Clack's Cyanotype: white halftone dots exposed on cobalt blue where the cursor passed"
@@ -389,74 +393,94 @@
         "url": "https://kyuripark9.github.io/Keyboard/"
       }
     },
-    "intro": "We pop bubble wrap, squeeze slime and watch soap get shaved into cubes, not to finish anything but because the small, repeatable feeling settles us. On a screen, though, we mostly watch. What if the cursor were the fingertip?",
+    "intro": "Clack gives your hands something to do while claude.ai or ChatGPT writes an answer, and lets go of you the moment it's done.",
     "hero": {
-      "type": "images",
-      "images": [
-        {
-          "src": "materials-1.jpg",
-          "alt": "Five of the materials after a stroke of the cursor: Crunchy Slime, Cyanotype, Bubble Wrap, Wax Ball and Thocky Keys"
-        },
-        {
-          "src": "materials-2.jpg",
-          "alt": "The other five materials after a stroke of the cursor: Chewy Jellies, Pudding, Soap Cutting, Squeaky Snow and Sugar Slime"
-        }
+      "type": "stage",
+      "alt": "Clack on a laptop on a black stage: the cursor sweeping across Cyanotype, white halftone dots coming up on the blue where it passes",
+      "loops": [
+        { "src": "stage-page.mp4", "poster": "stage-page.jpg", "height": 1 }
       ]
     },
     "blocks": [
       {
-        "type": "stage",
-        "alt": "Clack on a laptop on a black stage: the cursor sweeping across Cyanotype, white halftone dots coming up on the blue where it passes",
-        "loops": [
+        "type": "chapter",
+        "label": "The problem",
+        "heading": "The wait pulls your focus away",
+        "body": [
+          "While an AI writes an answer, all you can do is wait. It's easy to fill that wait by scrolling, and by the time you come back, your focus is somewhere else and the answer has been sitting there, ready."
+        ]
+      },
+      {
+        "type": "chapter",
+        "label": "The idea",
+        "heading": "Something to clack instead of scrolling",
+        "body": [
+          "Clack sits beside the chat, in the browser's side panel: something for your hands while you wait, then a clear sign to go back."
+        ]
+      },
+      {
+        "type": "chapter",
+        "label": "How it works",
+        "heading": "It lets go of you the moment it's done"
+      },
+      {
+        "type": "set",
+        "size": "wide",
+        "ratio": "35 / 33",
+        "phone": 1,
+        "items": [
           {
-            "src": "stage.mp4",
-            "poster": "stage.jpg",
-            "height": 1.55
-          }
-        ],
-        "heading": "The idea",
-        "body": [
-          "The screen is laid out as a grid of invisible keys. Each cell the cursor crosses is pressed once: it plays a sound, and the picture under it reacts."
-        ]
-      },
-      {
-        "type": "image",
-        "src": "hero.jpg",
-        "size": "inset",
-        "alt": "Clack's website: the materials side by side, Cyanotype in the middle, with Play to start a sample agent under it",
-        "frame": true
-      },
-      {
-        "type": "text",
-        "variant": "line",
-        "body": [
-          "Seventeen materials were built, played and cut along the way."
-        ]
-      },
-      {
-        "type": "text",
-        "heading": "What broke",
-        "body": [
-          "A quick stroke can fire twenty sounds a second, so anything with a hard edge (a ring, a ping, a thump) soon sounds like gunfire. Filtered noise with slow attacks fixed it, and became the recipe for the calmer sounds that followed."
-        ]
-      },
-      {
-        "type": "imagePair",
-        "images": [
-          {
-            "src": "extension-1.jpg",
-            "alt": "Clack in the browser's side panel beside a chat, with the line Something to clack while your chat writes"
+            "src": "extension-writing.jpg",
+            "label": "Start a wait",
+            "body": "Open clack in the side panel beside claude.ai or ChatGPT. It wakes up the moment an answer starts.",
+            "alt": "Clack in the browser's side panel beside claude.ai while an answer is being written: Soap Cutting, a path shaved through it, CLAUDE.AI WRITING · 0:12 under it"
           },
           {
-            "src": "extension-3.jpg",
-            "alt": "When the answer is ready, the picture in the side panel fades to gray"
+            "src": "extension-play.jpg",
+            "label": "Play",
+            "body": "Ten materials under your cursor, each with its own sound and picture.",
+            "alt": "Clack beside chatgpt.com while an answer is being written: Thocky Keys, holes burnt open along the cursor's path, CHATGPT WRITING · 0:26 under it"
+          },
+          {
+            "src": "extension-done.jpg",
+            "label": "Go back",
+            "body": "The picture fades to grey and the sound stops, even if you keep playing. That's your cue to go back and read it.",
+            "alt": "When the answer is done, the picture in the side panel fades to gray, ANSWER READY · GO BACK under it"
           }
-        ],
-        "size": "wide",
-        "frame": true,
-        "heading": "Result",
+        ]
+      },
+      {
+        "type": "chapter",
+        "label": "Try it",
+        "heading": "Feel it let go",
         "body": [
-          "Clack is on the Chrome Web Store as a browser extension. It opens in the side panel beside claude.ai or ChatGPT and wakes up as an answer starts."
+          "Turn the sound on, press Try a sample agent and move. The sample agent is done in a few seconds, so you can feel clack let go.",
+          "[Play full screen](https://kyuripark9.github.io/Keyboard/play/)"
+        ]
+      },
+      {
+        "type": "play",
+        "src": "assets/prototypes/clack",
+        "title": "Clack, to play",
+        "start": "cyano"
+      },
+      {
+        "type": "chapter",
+        "label": "Design intent",
+        "heading": "Calm while you wait, clear when it's done",
+        "points": [
+          {
+            "title": "Nothing keeps you there",
+            "body": "No clicks, no goals, no score and no streak. A quiet count of your clacks is the only number on screen."
+          },
+          {
+            "title": "Soft, never sharp",
+            "body": "A quick stroke can fire twenty sounds a second, so anything with a hard edge soon sounds like gunfire. The sounds are shaped from soft, filtered noise instead, so a stroke blends into one gentle wash."
+          },
+          {
+            "title": "Private by design",
+            "body": "Clack only checks whether the chat is writing an answer, by its stop button. It doesn't read your messages or the answers, and it sends nothing anywhere."
+          }
         ]
       }
     ]

@@ -158,7 +158,7 @@ if (which === 'typelab') {
   await p.close();
 } else if (which === 'clack') {
   const W = 960, H = 600, N = 204, T0 = 0.85, T1 = 3.15;  // the stroke, in seconds
-  const p = await tab(W, H, 1.25);
+  const p = await tab(W, H, +(DPR || 1.25));  // DPR 2 for Clack's page (make.py's clack-page)
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: VCLOCK });
   await p.go(pathToFileURL(CLACK).href, 3000);
   await p.ev(`(async()=>{ try{await document.fonts.ready}catch(e){}; const c=__clack; try{c.set({muted:true})}catch(e){}; if(c.S.sound==='cyano') c.set({sound:'slime'}); c.set({sound:'cyano'}); for(let i=0;i<45;i++){__vclock.step(33.333); await new Promise(r=>setTimeout(r,10));} return 1})()`);

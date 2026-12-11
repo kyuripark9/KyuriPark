@@ -562,4 +562,46 @@
       sheets.forEach((sheet) => watch.observe(sheet));
     }
   }
+
+  // The work to play on the page (build.py's play_block, since 2026-12-11, Clack's): it opens on
+  // its "start" material, and each button turns it to its own, through the frame's own __clack
+  // (the frame is this site's page), sound on (the press is the visitor's); the one showing in
+  // the ink, following the frame's own arrows and keys too.
+  document.querySelectorAll("[data-play]").forEach((band) => {
+    const frame = band.querySelector("iframe");
+    const picks = [...band.querySelectorAll(".play-pick")];
+    if (!frame) return;
+    const toy = () => {
+      try {
+        return frame.contentWindow && frame.contentWindow.__clack;
+      } catch (e) {
+        return null;
+      }
+    };
+    let shown = "";
+    const mark = (id) => {
+      shown = id;
+      picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sound === id)));
+    };
+    frame.addEventListener("load", () => {
+      const c = toy();
+      const start = frame.dataset.start;
+      if (c && start) {
+        c.set({ sound: start });
+        mark(start);
+      }
+    });
+    picks.forEach((b) => b.addEventListener("click", () => {
+      const c = toy();
+      if (!c) return;
+      try { c.initAudio(); } catch (e) { /* the sound comes with the first press in the frame */ }
+      c.set({ sound: b.dataset.sound });
+      mark(b.dataset.sound);
+    }));
+    setInterval(() => {
+      const c = toy();
+      const id = c && c.S && c.S.sound;
+      if (id && id !== shown) mark(id);
+    }, 400);
+  });
 })();

@@ -191,7 +191,9 @@ The `hero`:
 
 { "type": "image", "src": "hero.webp", "focus": "30% 30%", "alt": "..." }
 
-{ "type": "images", "images": [ { "src": "materials-1.jpg", "alt": "..." }, { "src": "materials-2.jpg", "alt": "..." } ] }
+{ "type": "video", "src": "loop.mp4", "poster": "loop.jpg", "loop": true, "alt": "..." }
+
+{ "type": "images", "images": [ { "src": "one.jpg", "alt": "..." }, { "src": "two.jpg", "alt": "..." } ] }
 ```
 
 - `stage`: the tiles' black stage (`tools/tile-stage`): its `loops` side by side on black, each
@@ -214,8 +216,10 @@ The `hero`:
   the Work tile, not the work.
 - `image`: cut to the box round `focus` (two percentages, the point kept in view: on a phone the
   box is tall, so set the across one too).
-- `images`: bands one over another, each cut to its share (Clack's ten materials, five a band).
-- `video`: a video block's format.
+- `images`: bands one over another, each cut to its share (Clack's ten materials, five a band,
+  until 2026-12-11).
+- `video`: a video block's format; `"loop": true` plays it muted on repeat while it's on screen,
+  over its `poster`.
 
 The page's grid (since the second pass of 2026-12-10, the user's ask: "좀더 깔끔하게 정돈되고
 감각적으로"): the window's quarters inside its margins, --gutter between them. Every line of small
@@ -239,6 +243,25 @@ What a block takes on such a page:
 | `"feature": true` | `row` | The heading in the display style over the picture: the one point a page leans on |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
 | `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt` |
+| `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |
+| `"type": "set"` | (a block) | A few pictures in one row at one size (`ratio`, as `"2 / 3"`, cut to it), each its `label` under it; `items` (`src`, `label`, `alt`, and `body` to make it a step: `label` a title in the ink, `body` under it in 16px; an `.mp4` src plays on repeat over its `poster`); `size` `inset` (three of them fall on the last three quarters, the words beside) or `wide` (the words under); `phone`, how many across on phones (2) |
+| `"type": "chapter"` | (a block) | A part of the story, to read: `label` small in the gray in the first quarter (what it answers: Why, The idea ...), `heading` beside it in the display face, `body` (a string or a list of paragraphs) under it in 16px, `points` (`title`, `body`) two to a row (three if there are three), a hairline over each. Every part laid out the same; the picture after it sits close under it. Its HTML class is `part` (`chapter` is the deck's, below) |
+| `"type": "names"` | (a block) | `names` said large one after another, commas between, those in `cut` struck out in a light gray; `body` a small line under them |
+
+Clack's page (since 2026-12-11, the user's asks): it opens on its Work tile's MacBook, the same
+stroke over Cyanotype, made sharp and window wide (`tools/tile-stage/make.py clack-page`,
+`stage-page.mp4`). Under it, only what Clack is for: keeping your focus while an AI writes an
+answer and sending you back the moment it's done (the user's third ask that day: "AI를 사용하는
+동안 그 기다리는 것 까지의 시간에 ... 집중력을 흐리지 않고 AI가 답장을 하자마자 바로 돌아갈 수
+있게 돕는 그런 기능", the page "부수적인 너무 장식적인 내용들로만"). Its statement is "Back to work
+the moment your agent is done."; then `chapter` parts, each laid out the same: The problem (the
+user's own telling, in English), The idea (something to clack instead of scrolling), How it works
+(its three steps, Start a wait, Play, Go back, each a store picture with its words under it: a
+`set` of steps, wide), Try it (Clack itself, `play`, its sample agent done in a few seconds so you
+feel it let go), Design intent (three points). Its other words are Clack's own (the Keyboard
+repo's site, store pictures and listing, case study). The materials loop, close-ups, first
+versions, material names and Wax Ball's looks are off the page (`tools/clack/make.py hero` and
+`stills` make them again). Its Team is still a placeholder.
 
 A `row`'s `label` isn't shown there (its `heading` says it); a `text` block with a `heading` shows
 as a row with no picture: the heading in the first quarter, the words in the next two.

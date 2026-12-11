@@ -310,6 +310,7 @@
       // An Archive image's few lines about it ("story" in archive.json), under the caption.
       const storySource = text.querySelector("[data-lightbox-story]");
       story.innerHTML = storySource ? storySource.innerHTML : "";
+      lightbox.classList.toggle("has-story", Boolean(storySource));
       // A link from text only the lightbox shows (the "link" of an image on Archive's map) was
       // kept out of the page's Tab order; here it's in sight, so it takes a stop.
       for (const a of lightbox.querySelectorAll(".lightbox-caption [tabindex]")) {

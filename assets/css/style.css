@@ -4482,18 +4482,33 @@ body[data-page="archive"] .site-header::after {
   display: none;
 }
 
-/* An Archive image's few lines about it ("story" in archive.json; since 2026-12-10, the user's
-   ask), under the caption line, across the bar's width but no wider than reads easily, in the
-   body face; how it was made ("credit") on a line of its own in gray. On the page (no
+/* An Archive image's line about it ("story" in archive.json; since 2026-12-10, the user's ask),
+   under its title, small and gray (2026-12-11, the user's ask: the eye should go to the title,
+   the line read only by who wants more), no wider than reads easily; how the image was made
+   ("credit") on a line of its own, smaller still. The title keeps the name style (tried larger,
+   at 22px, the same day; the user liked the name style better) but wraps rather than being cut
+   short. main.js marks the lightbox .has-story when the image has one. On the page (no
    JavaScript) they follow the caption under the image. */
+.lightbox.has-story .lightbox-caption {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.lightbox.has-story .lightbox-name {
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .lightbox-story {
   grid-column: 1 / -1;
   justify-self: center;
   max-width: 34em;
-  margin-top: var(--step-1);
+  margin-top: 6px;
   font-family: var(--font);
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
+  font-size: var(--size-label);
+  line-height: 1.5;
+  color: var(--color-subtle);
   text-align: center;
   text-wrap: pretty;
 }
@@ -4504,9 +4519,9 @@ body[data-page="archive"] .site-header::after {
 
 .story-credit {
   display: block;
-  margin-top: 4px;
-  font-size: var(--size-label);
-  color: var(--color-subtle);
+  margin-top: 2px;
+  font-size: 0.75rem;
+  opacity: 0.75;
 }
 
 .archive-story {

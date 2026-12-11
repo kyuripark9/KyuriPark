@@ -344,34 +344,56 @@ and so do a `row` and `chapters`.
   Geex Arts' Air OS alarm and a water-quality screen; then the alarm alone, "like the lamp's
   shape": its big round over a long pill is the lamp's head over its base; then, to look
   less AI-made, drawn as the real lamp is made, its head a squircle round a round glass,
-  flat, without the stock soft shadows), laid out as that alarm: a light gray screen in one face, Switzer (Indian Type Foundry, Fontshare's
-  free license; the variable file, 100 to 900, `assets/fonts/switzer-var.woff2`), a
-  two-line title, the lamp, flat, each part a body with a hairline edge round its glass
-  (the head a squircle round a round glass, the base a pill round a long one), each with a
-  black knob, lit only by its own light, a dotted arc for the day, a round black button; black, white and grays, and
-  the light's color as the one accent; in a thin black phone frame so the light screen
-  stands apart from the page's gray. Top to bottom: where you live, the weather there now
-  as an icon, the city and the time showing (it opens the city search; Undo at the right
-  while there's a change to take back); the title, the part of the day, then its scene in
-  gray (it, or the down mark at the right, opens the part's scenes in a sheet, each with
-  its small lamp, the suggested one saying why); the lamp as it's made. Its head is the
-  sunlight: its round glass whiter and brighter from the middle as the sunlight is stronger,
-  the light spilling out round the head, with Sunlight and its % (Off when off) in it, the
-  figures all one width, and a knob, a black dot, that turns round inside the glass's edge
-  from lower left (off) to lower right (full), as a dimmer's does. Its base is the color: a
-  pill as wide whose glass fills with the color from the left as far as it's
-  strong, a black round knob at the fill's end (a rim of the color round it) reading Color
-  and its %, at rest on the bare glass at the left reading Off when off. Turn the one, or
-  slide the other (a tap sets it where you tap), or use the arrow keys, to set that light
-  for the part of the day showing; picking a scene again goes back to the scene's own
-  strengths. Last, Your day: a dotted arc, like the sun's path, from the first light before
-  wake-up to an hour after lights out, a dot at each part's start (tap one to see it), a
-  mark in the light's color at the time showing, a ring at now while another time shows;
-  your two times at its ends (they open the times sheet); under it the part before, a round
-  Play (the whole day in 12 seconds, fading part to part as the lamp does; press again to
-  stop there) and the part after. The lamp shows each part as set; a played day shows the
-  fades between them. The first time the screen is in view, the lamp's knobs and light
-  come up to where they are. No Save: every change keeps itself
+  flat, without the stock soft shadows), laid out as that alarm; on 2026-12-10 (the user:
+  the title on one line with only what's needed; the two lights' controls too different,
+  to read as one function and one design; no "Sunlight" and "Color" words in them; the
+  day's arc not telling enough; then, the same day: Undo as an icon; the two lights read as
+  one system but the look not current or clean; the graph still not telling enough, not
+  read at a glance, and not plainly something to move; then: good, but "a little dated and
+  crude", cleaner and more modern; then: everything works, and to use what can be taken
+  from two app screens they shared, a ride tracker and a podcast app) the two lights were
+  made one control, the arc became a graph of the day's light with a playhead to drag, and
+  the screen took the ride tracker's gauge, chart and buttons and the podcast app's flat
+  shapes and tinted card. A light gray screen in one face, Switzer (Indian Type Foundry,
+  Fontshare's free license; the variable file, 100 to 900,
+  `assets/fonts/switzer-var.woff2`), labels bold in two tones (black, and gray for the
+  name or the unit), a one-line title, the lamp, flat (no hairlines, no shadows), each part
+  a body round its glass (the head a squircle round a round glass, the base a pill round a
+  long one), lit only by its own light, a graph of the day's light, a big round black
+  button; black, white and grays, and the light's color as the one accent; in a thin black
+  phone frame so the light screen stands apart from the page's gray. Top to bottom: where
+  you live, the weather there now as an icon and the city (it opens the city search; at the
+  right, Now while another time shows, back to now, and Undo, an arrow back, while there's
+  a change to take back, both ringed in dots); the title, the part of the day alone (it,
+  or the down mark at the right, opens the part's scenes in a sheet, each with its small
+  lamp, the one playing a card tinted its color, checked, the suggested one saying why, in
+  a deep shade of that color when it plays); the lamp as it's made, each glass lit as its
+  light is. Both its lights are set the same way, so they read as one control: a scale of
+  close long ticks (SVG lines drawn by `app.js`, as wide as the lamp is big), gray, and in
+  the light's color (a light one, as yellow, deepened to read) as far as the light is
+  strong; a black needle at the light, a little longer than the ticks (the handle); and the light's % in the glass, in
+  light figures all one width with a gray % (Off when off); no words, no glow round the
+  lamp. The head is the sunlight: its round glass whiter from the middle out as the
+  sunlight is stronger, its scale 101 ticks (one a percent) round inside the glass's edge,
+  as a dimmer's, from lower left (off) over the top to lower right (full), the needle
+  turning round the middle, the % in the middle. The base is the color: its long glass
+  tinted the color as strong as it is, its scale 41 ticks along the glass, the % over it.
+  Turn the one, or slide the other (a tap sets it where you tap), or use the arrow keys, to
+  set that light for the part of the day showing; picking a scene again goes back to the
+  scene's own strengths. Last, Your day: a graph of the day's light from the first light
+  before wake-up to an hour after lights out, 64 bars, each as tall as the sunlight is
+  strong then (so the day rises and falls), the part showing in its color (as the lamp's
+  ticks), the rest light gray; a playhead, a black line through the bars under the time in
+  a black pill (kept inside the graph at its ends): drag it, or tap
+  the graph, to see any time (the title and the lamp follow; arrow keys 15 minutes, Page
+  keys a part, Home and End the day's ends); a short tick under the bars at now while
+  another time shows. The first time it's in view the playhead sweeps from the day's start
+  to now, to show it moves. Your two times at its ends, the time in black after its name in
+  gray, Wake and Lights out (they open the times sheet); under it the part before and the
+  part after, arrows ringed in dots, either side of a big black Play (the whole day in 12
+  seconds, fading part to part as the lamp does; press again to stop there). The lamp
+  shows each part as set; a played day shows the fades between them. The first time the
+  screen is in view, the lamp's needles and light come up to where they are. No Save: every change keeps itself
   in this browser (`localStorage` `light-life`: the city once you choose it, your times,
   each part's scene by name and its strengths), Play is the preview,
   and Undo (or Cmd/Ctrl+Z) takes changes back

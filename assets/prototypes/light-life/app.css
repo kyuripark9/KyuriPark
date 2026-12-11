@@ -3,10 +3,18 @@
    dial set into a light screen, a black round button, a dotted arc with one colored mark)
    and a water-quality screen (two black capsules filled white to their levels); then laid out
    as the alarm, whose round over a long pill is the lamp's own shape (its head over its
-   base), then drawn as the lamp is made (its head a squircle round a round glass), flat,
-   lit only by its own light: the head for the sunlight, the base for the color, each with
-   a black knob; a two-line title; the day as the dotted arc. Black, white and grays, and the
-   light's color as the one accent.
+   base), then drawn as the lamp is made (its head a squircle round a round glass), lit only
+   by its own light: the head for the sunlight, the base for the color, both set the same
+   way; a one-line title; the day as a graph of its light, a playhead to drag.
+   2026-12-10, after two more app screens the user shared (a ride tracker: a ring of close
+   ticks, orange as far as the speed, a big light number, a bar chart in the same gray and
+   orange, a big black button between two rings of dots; and a podcast app: flat shapes, a
+   card tinted its color): flat, no hairlines; both lights' scales close long ticks, gray,
+   and the light's color as far as the light goes, a black needle at the light, the % in
+   light figures with a gray %; the time on the graph in a black pill; Play big and black,
+   the quieter round buttons rings of dots; bold labels in two tones, black and gray; the
+   scene playing a card tinted its color. Black, white and grays, and the light's color as
+   the one accent.
    Drawn for a 390 x 844 phone and scaled to fit the frame it's shown in (app.js); on a phone
    opened on its own, it fills the screen. */
 
@@ -31,7 +39,6 @@
   --body: #e3e3e0;                 /* the lamp's body, head and base */
   --glass: #ebebe8;                /* its glass, unlit */
   --sun-face: #ffffff;             /* its glass, lit by the sunlight */
-  --edge: rgb(14 14 15 / 0.09);    /* the hairline round each part */
   --sheet: #fcfcfb;
   --ink: #0e0e0f;
   --ink-2: rgb(14 14 15 / 0.56);   /* second lines, labels: 4.9:1 on --bg */
@@ -283,16 +290,47 @@ html.is-fill .app {
   background: #2b2b2e;
 }
 
-/* Undo shows only while there's a change to take back. */
+/* Now and Undo show only while there's a time to go back from or a change to take back. */
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.back-now,
 .undo {
   visibility: hidden;
   opacity: 0;
   transition: opacity 0.2s, visibility 0.2s, background-color 0.2s;
 }
 
+.back-now.is-on,
 .undo.is-on {
   visibility: visible;
   opacity: 1;
+}
+
+.back-now {
+  height: 34px;
+  padding: 0 14px;
+  border: 1.5px dotted rgb(14 14 15 / 0.32);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.back-now:hover {
+  background: var(--surface);
+}
+
+.top .undo {
+  width: 34px;
+  height: 34px;
+}
+
+.top .undo .icon {
+  width: 17px;
+  height: 17px;
 }
 
 /* Where you live, and Undo --------------------------------------------- */
@@ -331,11 +369,6 @@ html.is-fill .app {
   height: 15px;
 }
 
-.place-time {
-  flex: none;
-  color: var(--ink-3);
-}
-
 .place:hover {
   color: var(--ink);
   background: var(--surface);
@@ -345,62 +378,62 @@ html.is-fill .app {
 
 .head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-/* Room is kept for a scene's name on two lines, so nothing moves when it's longer. */
-.titles {
-  min-width: 0;
-  min-height: calc(3 * 1.08em + 2px);
-  font-size: 26px;
-}
-
 .title {
+  min-width: 0;
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.title-button {
   display: block;
-  font-size: 1em;
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-}
-
-.title-scene {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
   max-width: 100%;
-  padding-bottom: 2px;
-  color: var(--ink-3);
-  text-wrap: balance;
-  transition: color 0.2s;
-}
-
-.title-scene:hover {
-  color: var(--ink-2);
-}
-
-.title-scene:focus-visible {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border-radius: 8px;
+  font-weight: inherit;
 }
 
 .head .round {
-  margin: -4px -8px 0 0;
+  margin-right: -8px;
 }
 
 /* The lamp: its head (the sunlight) over its long base (the color) ----------------------
-   Drawn as it's made: a body, flat, with a hairline edge, holding its glass. The head is a
-   squircle round a round glass, the base a pill round a long one. The only light is the
-   lamp's own: the glass whiter as it's stronger, the sunlight spilling out round the head.
+   Drawn as it's made, flat: a body holding its glass. The head is a squircle round a round
+   glass, the base a pill round a long one. Each glass is lit as that light is: the head's
+   whiter from the middle out as the sunlight is stronger, the base's tinted the color, as
+   strong as it is. Both lights are set the same way: a scale of close long ticks, gray where
+   the light hasn't reached and the light's color where it has, a black needle at the light
+   (the handle), and the light's % in the glass, light figures with a gray %. The head's
+   scale runs round inside its glass from lower left (off) over the top to lower right
+   (full), as a dimmer's; the base's along its glass.
    --d, the head's width and the base's, comes from the room on the screen. */
 .lamp {
-  --d: clamp(180px, min(100cqw - 44px, (100cqh - 392px) * 0.74), 336px);
+  --d: clamp(180px, min(100cqw - 44px, (100cqh - 400px) * 0.77), 336px);
+  --tick: rgb(14 14 15 / 0.1);                       /* a tick the light hasn't reached */
+  --lit: color-mix(in oklab, var(--g) 88%, #000);    /* one it has: the color (see below) */
+  --needle-w: calc(var(--d) * 0.0095);
   display: grid;
   justify-items: center;
   gap: calc(var(--d) * 0.03);
-  margin-top: 14px;
+  margin-block: auto;
+  padding-block: 14px;
   flex: none;
+}
+
+/* A lit tick is the light's color, as full as it is, only deepened if it's a light one
+   (yellow, sand, mint), so it reads on the glass. Without relative colors, a shade deeper. */
+@supports (color: oklch(from red l c h)) {
+  .lamp {
+    --lit: oklch(from var(--g) min(l, 0.72) c h);
+  }
 }
 
 .dial,
@@ -425,319 +458,336 @@ html.is-fill .app {
   outline-offset: 4px;
 }
 
-/* The head. Its glass whiter from the middle out as the sunlight is stronger; its knob, a
-   black dot, goes round inside the glass's edge from lower left (off) to lower right
-   (full), as a dimmer's does. */
-.dial {
-  height: var(--d);
-  border-radius: 22%;
-  box-shadow:
-    inset 0 0 0 1px var(--edge),
-    0 0 calc(var(--sv) * 56px) calc(var(--sv) * 6px) rgb(255 255 255 / calc(var(--sv) * 0.9));
-}
-
-.dial::before {
+/* The glass. */
+.dial::before,
+.base::before {
   content: "";
   position: absolute;
-  inset: calc(var(--d) * 0.05);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 58%), var(--glass) calc(18% + var(--sv) * 70%));
-  box-shadow: 0 0 0 1px var(--edge);
 }
 
-.dial-knob {
-  --a: calc(-135deg + 270deg * var(--sv));
+/* The scales. */
+.scale {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border-radius: 50%;
-  background: var(--ink);
-  translate: calc(sin(var(--a)) * var(--d) * 0.37) calc(cos(var(--a)) * var(--d) * -0.37);
 }
 
-.dial-text {
+.scale svg {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: calc(var(--d) * 0.025);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.dial-name {
-  color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 500;
+.scale line {
+  stroke-width: calc(var(--d) * 0.0068);
+  vector-effect: non-scaling-stroke;
 }
 
-/* The number in the face's own weight, its % beside it on the same line, its figures all
-   one width so it doesn't shift while it's turned. */
-.dial-value,
-.dial-off {
-  font-size: calc(var(--d) * 0.25);
-  font-weight: 450;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+.scale .off line {
+  stroke: var(--tick);
+}
+
+.scale .on line {
+  stroke: var(--lit);
+}
+
+.is-off .scale .on {
+  visibility: hidden;
+}
+
+/* The needle, the same on both: black, a little longer than the ticks, at the light. */
+.needle {
+  position: absolute;
+  pointer-events: none;
+}
+
+.needle::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--needle-w) / -2);
+  width: var(--needle-w);
+  border-radius: var(--needle-w);
+  background: var(--ink);
+}
+
+/* The light's %, light figures all one width so it doesn't shift while it's set, the %
+   in gray. */
+.readout {
+  position: absolute;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-.dial-unit {
-  margin-left: 0.06em;
-  font-size: 0.42em;
-  font-weight: 450;
+.unit {
+  margin-left: 0.1em;
+  color: var(--ink-3);
+  font-size: 0.36em;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
-.dial-off {
+.readout-off {
   display: none;
   color: var(--ink-3);
 }
 
-.dial.is-off .dial-value {
+.is-off .readout-on {
   display: none;
 }
 
-.dial.is-off .dial-off {
-  display: block;
+.is-off .readout-off {
+  display: inline;
 }
 
-/* The base. Its glass filled with the color, from the left, as far as it's strong; its
-   knob, black, sits in the fill's end with a rim of the color round it (so even a little
-   color shows its color). Off, the knob rests at the left on the bare glass. */
+/* The head. */
+.dial {
+  height: var(--d);
+  border-radius: 22%;
+}
+
+.dial::before {
+  inset: calc(var(--d) * 0.05);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 52%), var(--glass) calc(20% + var(--sv) * 70%));
+}
+
+/* Its scale: 101 ticks round inside the glass (app.js), lit up to the light. */
+.dial .scale {
+  inset: 0;
+}
+
+.dial .scale .on {
+  -webkit-mask: conic-gradient(from -136.35deg, #000 calc(var(--sv) * 270deg + 1.35deg), transparent 0);
+  mask: conic-gradient(from -136.35deg, #000 calc(var(--sv) * 270deg + 1.35deg), transparent 0);
+}
+
+/* Its needle turns round the middle, across the scale. */
+.dial .needle {
+  left: 50%;
+  top: 50%;
+  rotate: calc(-135deg + 270deg * var(--sv));
+}
+
+.dial .needle::before {
+  top: calc(var(--d) * -0.435);
+  height: calc(var(--d) * 0.12);
+}
+
+.dial .readout {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--d) * 0.2);
+}
+
+/* The base. Its glass the color, as strong as it is; its scale along the glass. */
 .base {
-  --h: calc(var(--d) * 0.36);
-  --pad: calc(var(--d) * 0.03);
-  --f: calc(var(--h) - 2 * var(--pad));       /* the glass's height */
-  --run: calc(var(--cv) * (100% - 2 * var(--pad) - var(--f)));
+  --h: calc(var(--d) * 0.34);
+  --pad: calc(var(--d) * 0.035);
+  --in: calc(var(--h) / 2);                          /* the scale's ends, in from the body's */
+  --step: calc((var(--d) - 2 * var(--in)) / 40);     /* one tick to the next */
+  --tint: color-mix(in srgb, var(--g) calc(var(--cs) * 44%), var(--glass));
   height: var(--h);
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--edge);
-}
-
-.base::before,
-.base-fill {
-  content: "";
-  position: absolute;
-  left: var(--pad);
-  top: var(--pad);
-  bottom: var(--pad);
   border-radius: 999px;
 }
 
 .base::before {
-  right: var(--pad);
-  background: var(--glass);
-  box-shadow: 0 0 0 1px var(--edge);
+  inset: var(--pad);
+  border-radius: 999px;
+  background: var(--tint);
 }
 
-.base-fill {
-  width: calc(var(--f) + var(--run));
-  background: var(--g);
+.base .scale {
+  left: calc(var(--in) - var(--step) / 2);
+  right: calc(var(--in) - var(--step) / 2);
+  top: calc(var(--d) * 0.178);
+  height: calc(var(--d) * 0.07);
 }
 
-.base-knob {
-  position: absolute;
-  top: calc(var(--pad) + 4px);
-  left: calc(var(--pad) + 4px + var(--run));
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  width: calc(var(--f) - 8px);
-  height: calc(var(--f) - 8px);
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
+.base .scale .on {
+  -webkit-mask: linear-gradient(90deg, #000 calc((1 + var(--cv) * 40) / 41 * 100%), transparent 0);
+  mask: linear-gradient(90deg, #000 calc((1 + var(--cv) * 40) / 41 * 100%), transparent 0);
 }
 
-.base-name {
-  color: rgb(255 255 255 / 0.6);
-  font-size: 11px;
-  font-weight: 500;
+.base .needle {
+  left: calc(var(--in) + var(--cv) * (100% - 2 * var(--in)));
+  top: 0;
 }
 
-.base-value,
-.base-off {
-  font-size: clamp(14px, calc(var(--f) * 0.19), 19px);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
+.base .needle::before {
+  top: calc(var(--d) * 0.157);
+  height: calc(var(--d) * 0.112);
 }
 
-.base-off {
-  display: none;
+.base .readout {
+  left: 0;
+  right: 0;
+  top: calc(var(--d) * 0.062);
+  text-align: center;
+  font-size: calc(var(--d) * 0.09);
 }
 
-.base.is-off .base-fill,
-.base.is-off .base-value {
-  display: none;
-}
-
-.base.is-off .base-off {
-  display: block;
-}
-
-/* Your day: the dotted arc ---------------------------------------------------- */
+/* Your day: the graph ---------------------------------------------------------- */
 
 .day {
-  margin-top: auto;
-  padding-top: 24px;
+  padding-top: 6px;
 }
 
-.arc {
+/* Room over the bars for the time, in a black pill on the playhead. */
+.graph {
+  --top: 30px;
+  --bars: 60px;
   position: relative;
-  height: 62px;
+  height: calc(var(--top) + var(--bars) + 10px);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 6px;
 }
 
-.arc-dots span,
-.arc-part,
-.arc-mark {
+.graph:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.graph-bars {
   position: absolute;
-  translate: -50% -50%;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  height: var(--bars);
 }
 
-.arc-dots span {
+/* A bar every few minutes, as tall as the sunlight then (app.js), gray; the part showing
+   in its color, as the lamp's lit ticks are. */
+.graph-bars span {
+  position: absolute;
+  bottom: 0;
   width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgb(14 14 15 / 0.22);
+  height: var(--s, 4px);
+  margin-left: -1.5px;
+  border-radius: 1.5px;
+  background: rgb(14 14 15 / 0.1);
 }
 
-/* Each part's start: a dot you can tap. */
-.arc-part {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+.graph-bars span.is-showing {
+  background: color-mix(in oklab, var(--part, var(--ink)) 88%, #000);
 }
 
-.arc-part::after {
-  content: "";
-  width: 6px;
+@supports (color: oklch(from red l c h)) {
+  .graph-bars span.is-showing {
+    background: oklch(from var(--part, var(--ink)) min(l, 0.72) c h);
+  }
+}
+
+/* Now, while another time shows: a short tick under the bars. */
+.graph-now {
+  position: absolute;
+  top: calc(var(--top) + var(--bars) + 4px);
+  width: 2px;
   height: 6px;
-  border-radius: 50%;
+  margin-left: -1px;
+  border-radius: 1px;
   background: var(--ink);
 }
 
-.arc-part:hover::after {
-  box-shadow: 0 0 0 4px rgb(14 14 15 / 0.1);
-}
-
-.arc-part:focus-visible {
-  box-shadow: none;
-}
-
-.arc-part:focus-visible::after {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
-}
-
-/* Now, while another time shows: a ring. */
-.arc-now {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: inset 0 0 0 2px var(--ink);
-  pointer-events: none;
-}
-
-.arc-now[hidden] {
+.graph-now[hidden] {
   display: none;
 }
 
-/* The time showing: a dot of the light's color, ringed. */
-.arc-mark {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--mark, var(--ink));
-  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px rgb(14 14 15 / 0.25);
+/* The playhead: a black line through the bars, as the lamp's needles, under the time. */
+.playhead {
+  position: absolute;
+  top: calc(var(--top) - 6px);
+  height: calc(var(--bars) + 6px);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
   pointer-events: none;
 }
 
-.arc-ends {
-  display: flex;
-  justify-content: space-between;
-  margin: 2px -8px 0;
+.playhead-time {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: var(--shift, -50%) 0;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
 }
 
-.arc-end {
+/* Your two times, the time in black and its name in gray, both bold. */
+.graph-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px -8px 0;
+}
+
+.graph-end {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
   border-radius: 8px;
-  color: var(--ink-2);
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.arc-end .icon {
-  width: 12px;
-  height: 12px;
+.graph-end-name {
+  color: var(--ink-3);
 }
 
-.arc-end:hover {
-  color: var(--ink);
+.graph-end:hover {
   background: var(--surface);
 }
 
+/* The part before, Play, the part after: Play big and black, the other two light rings of
+   dots at the sides. */
 .transport {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .step-part {
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  height: 36px;
-  padding: 0 10px 0 6px;
-  border-radius: 18px;
-  color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.step-part span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  width: 50px;
+  height: 50px;
 }
 
 .step-next {
   justify-self: end;
-  padding: 0 6px 0 10px;
-}
-
-.step-part:hover {
-  color: var(--ink);
-  background: var(--surface);
 }
 
 .step-part:disabled {
   visibility: hidden;
 }
 
-.play .icon {
-  width: 16px;
-  height: 16px;
+.play {
+  width: 68px;
+  height: 68px;
 }
 
-.play {
-  width: 52px;
-  height: 52px;
+.play .icon {
+  width: 22px;
+  height: 22px;
 }
 
 /* A small lamp, in the scene sheet: its head and its base, drawn and lit as the big one. */
@@ -753,7 +803,6 @@ html.is-fill .app {
   position: relative;
   width: 26px;
   background: var(--body);
-  box-shadow: inset 0 0 0 1px var(--edge);
 }
 
 .mini-head {
@@ -774,16 +823,13 @@ html.is-fill .app {
   border-radius: 5px;
 }
 
+/* Its glass the color, as strong as it is, as the big base's. */
 .mini-base::after {
   content: "";
   position: absolute;
-  left: 1px;
-  top: 1px;
-  bottom: 1px;
-  width: calc(8px + var(--cv) * 16px);
+  inset: 1.5px;
   border-radius: 4px;
-  background: var(--g);
-  opacity: var(--on);
+  background: color-mix(in srgb, var(--g) calc(var(--cs) * 72%), var(--glass));
 }
 
 
@@ -882,8 +928,13 @@ html.is-fill .app {
   background: var(--bg);
 }
 
+/* The one playing, a card tinted its color, its second line in a deep shade of it. */
 .scene-option[aria-checked="true"] {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--g) 20%, var(--sheet));
+}
+
+.scene-option[aria-checked="true"] .scene-why {
+  color: color-mix(in oklab, var(--g) 48%, #000);
 }
 
 
@@ -1002,6 +1053,29 @@ html.is-fill .app {
 
 .round-ink:active {
   transform: scale(0.95);
+}
+
+/* A ring of dots, for the quieter round buttons beside a black one. */
+.round-dotted {
+  position: relative;
+  background: transparent;
+  color: var(--ink);
+}
+
+.round-dotted::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(14 14 15 / 0.32);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47.6' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-dasharray='0 7.477'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47.6' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-dasharray='0 7.477'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.round-dotted .icon {
+  width: 18px;
+  height: 18px;
 }
 
 .round:disabled {

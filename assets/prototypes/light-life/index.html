@@ -20,6 +20,7 @@
   <symbol id="i-back" viewBox="0 0 16 16"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-fwd" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.4 3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.8 3.2 2.8 6.2l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 6.2h6.4a3.6 3.6 0 0 1 0 7.2H6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-edit" viewBox="0 0 16 16"><path d="M10.6 2.9 13.1 5.4 5.9 12.6 2.8 13.2l.6-3.1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <!-- The weather where you live: clear (the sun, or the moon at night), partly cloudy,
        cloudy, fog, rain, snow, storm. A cloud in front of something wears a gap the color of
@@ -44,70 +45,68 @@
   <span class="island" aria-hidden="true"></span>
 
   <main class="app">
-    <!-- Where you live: the weather there now, the city and the time showing (it opens the
-         city search). Undo at the right, only while there's a change to take back. -->
+    <!-- Where you live: the weather there now and the city (it opens the city search). At the
+         right, Now (back to now, while another time shows) and Undo (an arrow back, while
+         there's a change to take back). -->
     <div class="top">
       <button class="place" type="button" id="place" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use id="weather-use" href="#i-pin"/></svg><span id="place-text">Chicago</span><span class="place-time" id="place-time">5:40 PM</span>
+        <svg class="icon" aria-hidden="true"><use id="weather-use" href="#i-pin"/></svg><span id="place-text">Chicago</span>
       </button>
-      <button class="pill pill-quiet undo" type="button" id="undo" aria-keyshortcuts="Meta+Z Control+Z">Undo</button>
+      <span class="top-tools">
+        <button class="pill back-now" type="button" id="back-now">Now</button>
+        <button class="round round-dotted undo" type="button" id="undo" aria-label="Undo" aria-keyshortcuts="Meta+Z Control+Z"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+      </span>
     </div>
 
-    <!-- What's playing, as a two-line title: the part of the day, then (gray) its scene.
-         The scene, or the mark at the right, opens the part's other scenes. -->
+    <!-- What's playing: the part of the day, on one line. It, or the mark at the right, opens
+         the part's scenes (the one playing is checked there). -->
     <header class="head">
-      <div class="titles">
-        <h1 class="title" id="part">Golden hour</h1>
-        <button class="title title-scene" type="button" id="scene" aria-haspopup="dialog"><span id="scene-name">Endless gold light</span></button>
-      </div>
+      <h1 class="title"><button class="title-button" type="button" id="scene" aria-haspopup="dialog"><span id="part">Golden hour</span></button></h1>
       <button class="round round-quiet" type="button" id="scene-more" aria-haspopup="dialog" aria-label="Scenes"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
     </header>
 
-    <!-- The lamp, as it's made: its round head over its long base. The head is the sunlight,
-         a dial as bright as it's strong, with a knob to turn round it; the base is the color,
-         its glass filled with the color as far as it's strong, with a knob to slide along it.
-         Both set that light for the part of the day showing (a tap sets it where you tap; the
-         arrow keys work too). -->
+    <!-- The lamp, as it's made: its round head over its long base, each glass lit as that
+         light is (the head white from the middle, the base tinted the color). Both lights are
+         set the same way: a scale of close long ticks, gray, and in the light's color as far
+         as the light is strong, a black needle at the light, and the light's % in the glass.
+         The head's scale runs round its glass, to turn as a dimmer; the base's along its
+         glass, to slide. Both set that light for the part of the day showing (a tap sets it
+         where you tap; the arrow keys work too). -->
     <section class="lamp" aria-label="The lamp" aria-describedby="lamp-says">
       <div class="dial" id="sun-level" role="slider" tabindex="0" aria-label="Sunlight" aria-valuemin="0" aria-valuemax="100">
-        <span class="dial-knob" aria-hidden="true"></span>
-        <span class="dial-text" aria-hidden="true">
-          <span class="dial-name">Sunlight</span>
-          <span class="dial-value"><span id="sun-value">0</span><span class="dial-unit">%</span></span>
-          <span class="dial-off">Off</span>
-        </span>
+        <span class="scale" aria-hidden="true"></span>
+        <span class="readout" aria-hidden="true"><span class="readout-on"><span id="sun-value">0</span><span class="unit">%</span></span><span class="readout-off">Off</span></span>
+        <span class="needle" aria-hidden="true"></span>
       </div>
       <div class="base" id="color-level" role="slider" tabindex="0" aria-label="Color" aria-valuemin="0" aria-valuemax="100">
-        <span class="base-fill" aria-hidden="true"></span>
-        <span class="base-knob" aria-hidden="true">
-          <span class="base-name">Color</span>
-          <span class="base-value"><span id="color-value">0</span>%</span>
-          <span class="base-off">Off</span>
-        </span>
+        <span class="scale" aria-hidden="true"></span>
+        <span class="readout" aria-hidden="true"><span class="readout-on"><span id="color-value">0</span><span class="unit">%</span></span><span class="readout-off">Off</span></span>
+        <span class="needle" aria-hidden="true"></span>
       </div>
       <p class="visually-hidden" id="lamp-says" aria-live="polite"></p>
     </section>
 
-    <!-- Your day, as a dotted arc from your first light before wake-up to after lights out:
-         a dot at each part's start (tap one to see it), a mark at the time showing (and a ring
-         at now, while another time shows), your two
-         times at its ends (they open the times sheet). Under it, the part before, Play (the
-         whole day) and the part after. -->
+    <!-- Your day, as a graph of its light: one bar every few minutes from your first light
+         before wake-up to an hour after lights out, as tall as the sunlight is strong then
+         (so the day rises and falls), the part of the day showing in its color. A playhead
+         at the time showing, with that time over it in a black pill: drag it (or tap the graph) to see any
+         time of the day; the lamp and the title follow. A tick at now. Your two times, named,
+         at its ends (they open the times sheet). Under it, the part before, Play (the whole
+         day) and the part after, as arrows in rings of dots beside the black Play. -->
     <section class="day" aria-label="Your day">
-      <div class="arc" id="arc">
-        <div class="arc-dots" aria-hidden="true"></div>
-        <div class="arc-parts" id="parts" role="radiogroup" aria-label="Part of the day"></div>
-        <span class="arc-now" id="arc-now" aria-hidden="true"></span>
-        <span class="arc-mark" id="arc-mark" aria-hidden="true"></span>
+      <div class="graph" id="graph" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="100">
+        <div class="graph-bars" id="graph-bars" aria-hidden="true"></div>
+        <span class="graph-now" id="graph-now" aria-hidden="true"></span>
+        <span class="playhead" id="playhead" aria-hidden="true"><span class="playhead-time" id="playhead-time">5:40 PM</span></span>
       </div>
-      <div class="arc-ends">
-        <button class="arc-end" type="button" id="times" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span id="wake-text">7:00 AM</span></button>
-        <button class="arc-end" type="button" id="times-bed" aria-haspopup="dialog"><span id="bed-text">11:00 PM</span><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <div class="graph-ends">
+        <button class="graph-end" type="button" id="times" aria-haspopup="dialog"><span class="graph-end-name">Wake</span><span id="wake-text">7:00 AM</span></button>
+        <button class="graph-end" type="button" id="times-bed" aria-haspopup="dialog"><span class="graph-end-name">Lights out</span><span id="bed-text">11:00 PM</span></button>
       </div>
       <div class="transport">
-        <button class="step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span id="prev-name">Daytime</span></button>
+        <button class="round round-dotted step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="visually-hidden" id="prev-name">Daytime</span></button>
         <button class="round round-ink play" type="button" id="play"><svg class="icon" aria-hidden="true"><use id="play-icon" href="#i-play"/></svg><span class="visually-hidden" id="play-label">Play</span></button>
-        <button class="step-part step-next" type="button" id="next-part"><span id="next-name">Wind down</span><svg class="icon" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+        <button class="round round-dotted step-part step-next" type="button" id="next-part"><span class="visually-hidden" id="next-name">Wind down</span><svg class="icon" aria-hidden="true"><use href="#i-fwd"/></svg></button>
       </div>
     </section>
   </main>

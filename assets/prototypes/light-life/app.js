@@ -5,19 +5,21 @@
    The idea it shows: the lamp runs a whole day of light from two times, wake-up and lights
    out, changing slowly from one part of the day to the next, and suggests each part's scene
    from the sun and the weather where you live (sky.js). One screen, top to bottom:
-   - where you live and the time there;
-   - what's playing, as a two-line title: the part of the day, then its scene (tap for the
-     others);
-   - where you live and the time showing;
-   - the lamp as it's made, its round head over its long base: the head is the sunlight
-     (which shines on you), a dial as bright as it's strong, with a knob to turn round it;
+   - where you live: the weather there and the city;
+   - what's playing, on one line: the part of the day (tap it for its scenes);
+   - the lamp as it's made, its round head over its long base, each glass lit as its light
+     is, its two lights set the same way: a scale of close long ticks, in the light's
+     color as far as it is strong, a black needle at it, the % in the glass. The head is
+     the sunlight (which shines on you), its scale round its glass, turned like a dimmer;
      the base is the color (which colors your space; turned by hand on the lamp itself,
-     never in the app), its glass filled with the color as far as it's strong, with a knob
-     to slide along it. Each sets that light for the part of the day showing;
-   - your day as a dotted arc from the first light to after lights out, a dot at each part's
-     start, a mark at the time showing; under it, the part before, Play (the whole day in
-     12 seconds) and the part after.
-   Every change keeps itself (in this browser); Undo, at the top, takes changes back.
+     never in the app), its scale along its glass, slid. Each sets that light for the part of the day showing;
+   - your day as a graph of its light from the first light to after lights out, a bar
+     every few minutes as tall as the sunlight then, the part showing in its color, and a
+     playhead at the time showing with the time over it in a black pill, to drag through
+     the day; under it, the part before, Play (the whole day in 12 seconds) and the part
+     after.
+   Every change keeps itself (in this browser); Undo (an arrow at the top) takes changes
+   back; Now, beside it, goes back to now from another time.
    Scene names are the 2023 app's.
 
    Times are minutes after midnight in the city. The day is laid out from where Sunrise
@@ -175,73 +177,96 @@
 
   const device = $("device"), screen = $("screen");
   const sunLevel = $("sun-level"), colorLevel = $("color-level");
-  const partsRow = $("parts");
+  const graph = $("graph");
   let scale = 1;
 
   // A small lamp, its head over its base, as the big one (in the scene sheet).
+  // The two scales, as close long ticks (drawn here so each is a line): the head's 101 round
+  // inside its glass, one a percent, every 2.7 degrees from lower left to lower right, in its
+  // 100 x 100; the base's 41 along its glass, one every 2.5 percent. Each twice: the ticks
+  // the light hasn't reached, in gray, and over them the lit ones, in the light's color,
+  // shown as far as the light goes (app.css).
+  const ticks = (lines, box, fit = "") => ["off", "on"].map((k) =>
+    `<svg class="${k}" viewBox="${box}"${fit} aria-hidden="true">${lines}</svg>`).join("");
+  const ring = Array.from({ length: 101 }, (_, i) => {
+    const a = (-135 + i * 2.7) * Math.PI / 180, s = Math.sin(a), c = -Math.cos(a);
+    return `<line x1="${(50 + s * 33.6).toFixed(2)}" y1="${(50 + c * 33.6).toFixed(2)}" x2="${(50 + s * 41.4).toFixed(2)}" y2="${(50 + c * 41.4).toFixed(2)}"/>`;
+  }).join("");
+  // The base's box reaches half a step past its first and last tick, so neither is cut.
+  const row = Array.from({ length: 41 }, (_, i) => `<line x1="${i * 10}" y1="0" x2="${i * 10}" y2="10"/>`).join("");
+  sunLevel.querySelector(".scale").innerHTML = ticks(ring, "0 0 100 100");
+  colorLevel.querySelector(".scale").innerHTML = ticks(row, "-5 0 410 10", ' preserveAspectRatio="none"');
+
   const MINI_LAMP = '<span class="mini-lamp" aria-hidden="true"><span class="mini-head"></span><span class="mini-base"></span></span>';
 
-  // The day's arc: a curve like the sun's path, low at its ends. t runs 0 to 1 along it,
-  // from the first light before wake-up to an hour after lights out.
-  const ARC_LOW = 52, ARC_TOP = 8;
-  const arcY = (t) => ARC_LOW * ((1 - t) ** 2 + t ** 2) + 2 * t * (1 - t) * (2 * ARC_TOP - ARC_LOW);
-  const place = (el, t) => {
-    el.style.left = `calc(6px + ${(t * 100).toFixed(3)}% - ${(t * 12).toFixed(3)}px)`;
-    el.style.top = `${arcY(t).toFixed(2)}px`;
-  };
-  const arc = $("arc");
-  arc.querySelector(".arc-dots").innerHTML = Array.from({ length: 45 }, () => "<span></span>").join("");
-  [...arc.querySelector(".arc-dots").children].forEach((d, i) => place(d, i / 44));
-
-  partsRow.innerHTML = PARTS.map((x) =>
-    `<button class="arc-part" type="button" role="radio" data-id="${x.id}" aria-checked="false" tabindex="-1"></button>`).join("");
-  const partButtons = [...partsRow.children];
+  // The day's graph: a bar every few minutes, from the first light before wake-up to an hour
+  // after lights out.
+  const BARS = 64;
+  $("graph-bars").innerHTML = Array.from({ length: BARS }, (_, i) =>
+    `<span style="left:${(i / (BARS - 1) * 100).toFixed(3)}%"></span>`).join("");
+  const bars = [...$("graph-bars").children];
 
   // A small lamp, lit as a scene lights the big one.
   function paintLamp(el, s) {
     const l = asLight(s);
     el.style.setProperty("--sv", l.sun.toFixed(3));
     el.style.setProperty("--cv", l.c.toFixed(3));
-    el.style.setProperty("--on", l.c > OFF ? "1" : "0");
+    el.style.setProperty("--cs", colorStrength(l.c).toFixed(3));
     el.style.setProperty("--g", rgbCss(l.rgb));
   }
   const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
-  // Where a time is along the day's arc (0 to 1).
-  const SPAN_AFTER = 60;   // the arc, and a played day, go on an hour after lights out
-  const along = (t, p = plan()) => clamp(mod(t - p.origin) / (p.rel.night + SPAN_AFTER), 0, 1);
+  // Where a time is along the day's graph (0 to 1), and the time at a place along it.
+  const SPAN_AFTER = 60;   // the graph, and a played day, go on an hour after lights out
+  const spanOf = (p) => p.rel.night + SPAN_AFTER;
+  const along = (t, p = plan()) => clamp(mod(t - p.origin) / spanOf(p), 0, 1);
+  const timeAlong = (x, p = plan()) => mod(p.origin + clamp(x, 0, 1) * spanOf(p));
 
-  // Your day's arc: a dot at each part's start, the mark at the time showing (in the light's
-  // color), and the parts before and after the one showing. Only what changed is touched, as
-  // this runs every frame while a day plays.
-  function paintParts(showing, t, l) {
-    const p = plan(), nowId = partAt(nowMinutes(), p);
-    const mark = $("arc-mark");
-    place(mark, along(t, p));
-    mark.style.setProperty("--mark", l.c > OFF ? rgbCss(l.rgb) : "var(--ink)");
-    const nowRing = $("arc-now");
-    nowRing.hidden = state.preview === null;
-    if (!nowRing.hidden) place(nowRing, along(nowMinutes(), p));
+  // Your day: the bars as tall as the sunlight then (sized again only when the day or its
+  // scenes change), the part showing in its own color; the playhead at the time showing
+  // (sweep: where the opening sweep has it), the time over it kept inside the graph; a tick
+  // at now while another time shows; the parts before and after the one showing. Only what
+  // changed is touched, as this runs every frame while a day plays.
+  let barsFor = "";
+  let sweep = null;
+  function paintDay(showing, t) {
+    const p = plan(), span = spanOf(p);
+    const key = JSON.stringify([p, PARTS.map((x) => sceneOf(x.id))]);
+    if (key !== barsFor) {
+      barsFor = key;
+      bars.forEach((b, i) => b.style.setProperty("--s", `${(4 + 52 * lightAt(p.origin + span * i / (BARS - 1)).sun).toFixed(1)}px`));
+    }
+    const own = asLight(sceneOf(showing));
+    graph.style.setProperty("--part", own.c > OFF ? rgbCss(own.rgb) : "var(--ink)");
+    bars.forEach((b, i) => b.classList.toggle("is-showing", partAt(p.origin + span * i / (BARS - 1), p) === showing));
+
+    const x = sweep ?? along(t, p);
+    $("playhead").style.left = `${(x * 100).toFixed(3)}%`;
+    const label = $("playhead-time");
+    setText(label, fmt(sweep === null ? t : timeAlong(sweep, p)));
+    // The time centered over the playhead, but never past the graph's ends.
+    const w = graph.clientWidth, lw = label.offsetWidth;
+    const shift = clamp(x * w - lw / 2, 0, Math.max(0, w - lw)) - x * w;
+    label.style.setProperty("--shift", `${shift.toFixed(1)}px`);
+
+    const nowTick = $("graph-now");
+    nowTick.hidden = state.preview === null || sweep !== null;
+    if (!nowTick.hidden) nowTick.style.left = `${(along(nowMinutes(), p) * 100).toFixed(3)}%`;
+    $("back-now").classList.toggle("is-on", state.preview !== null && !state.playing);
+
+    graph.setAttribute("aria-valuenow", String(Math.round(along(t, p) * 100)));
+    graph.setAttribute("aria-valuetext", `${fmt(t)}, ${part(showing).name}${state.preview === null ? ", now" : ""}`);
+
     const i = PARTS.findIndex((x) => x.id === showing);
     const prev = PARTS[i - 1], next = PARTS[i + 1];
     $("prev-part").disabled = !prev;
     $("next-part").disabled = !next;
     if (prev) { setText($("prev-name"), prev.name); $("prev-part").setAttribute("aria-label", `See ${prev.name.toLowerCase()}`); }
     if (next) { setText($("next-name"), next.name); $("next-part").setAttribute("aria-label", `See ${next.name.toLowerCase()}`); }
-    for (const b of partButtons) {
-      const id = b.dataset.id, x = part(id), on = id === showing;
-      place(b, along(startOf(id, p), p));
-      b.classList.toggle("is-now", id === nowId);
-      if (b.getAttribute("aria-checked") !== String(on)) {
-        b.setAttribute("aria-checked", String(on));
-        b.tabIndex = on ? 0 : -1;
-      }
-      b.setAttribute("aria-label", `${x.name}, from ${fmt(startOf(id, p))}${id === nowId ? ", now" : ""}: ${sceneOf(id).name}`);
-    }
   }
 
-  // A light's number; the head's light and knob and the base's fill and knob follow --sv
-  // and --cv on the screen.
+  // A light's number; the head's glass, scale and needle and the base's glass, scale and needle
+  // follow --sv and --cv on the screen.
   function paintLevel(level, v, text, number) {
     const n = String(pct(v));
     if (number.textContent !== n) number.textContent = n;
@@ -270,16 +295,14 @@
     if (key !== titleFor) {
       titleFor = key;
       $("part").textContent = x.name;
-      $("scene-name").textContent = s.name;
-      $("scene").setAttribute("aria-label", `Scene: ${s.name}${suggested ? `, suggested for ${state.city.name}` : ""}. Change ${x.name.toLowerCase()} scene`);
+      $("scene").setAttribute("aria-label", `${x.name}, ${s.name}${suggested ? `, suggested for ${state.city.name}` : ""}. Change the scene`);
     }
 
-    setText($("place-time"), fmt(t));
     $("status-time").textContent = clock(nowMinutes()).hm;
 
     paintLevel(sunLevel, l.sun, saySun(l.sun), $("sun-value"));
     paintLevel(colorLevel, l.c, sayColor(l), $("color-value"));
-    paintParts(id, t, l);
+    paintDay(id, t);
     // For screen readers, said again only when it changes (not on every tick of the clock).
     const says = `${x.name}, ${s.name}: ${saySun(l.sun)}, ${sayColor(l)}.`;
     if (!state.playing && $("lamp-says").textContent !== says) $("lamp-says").textContent = says;
@@ -315,7 +338,7 @@
   }
 
   // The lights ------------------------------------------------------------------------------
-  // Turn the head's knob round it, or slide the base's along it (a tap sets it where you
+  // Turn the head's needle round it, or slide the base's along it (a tap sets it where you
   // tap), or use the arrow keys. It sets that light for the part showing, over the part's
   // scene; the same strengths as the scene's are no change.
 
@@ -330,8 +353,8 @@
   // Where a pointer sets a light, 0 to 1, or null for nowhere (the phone may be scaled in
   // its frame, so it's measured from the drawn box).
   // The head: the angle round its middle, clockwise from lower left (0) to lower right (1),
-  // as the knob goes. Near the middle it's no angle yet; in the gap at the bottom, the end
-  // the knob was nearer, so a turn past full doesn't jump to off.
+  // as the needle goes. Near the middle it's no angle yet; in the gap at the bottom, the end
+  // the needle was nearer, so a turn past full doesn't jump to off.
   const turnAt = (e, last) => {
     const r = sunLevel.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -341,7 +364,7 @@
     if (last != null && Math.abs(v - last) > 0.5) v = last > 0.5 ? 1 : 0;
     return v;
   };
-  // The base: how far along it, from the knob's place at off to its place at full.
+  // The base: how far along its scale, from the needle's place at off to its place at full.
   const slideAt = (e) => {
     const r = colorLevel.getBoundingClientRect();
     return (e.clientX - r.left - r.height / 2) / (r.width - r.height);
@@ -392,18 +415,24 @@
   makeLevel(colorLevel, "c", slideAt);
 
   // Your day --------------------------------------------------------------------------------
-  // Tap a part's dot on the arc, or step to the part before or after, to see it (its start
-  // time shows in the dial); the one you're in goes back to now.
+  // Drag the playhead along the graph (a tap moves it there) to see any time of the day, or
+  // step to the part before or after (its start). Now, at the top, goes back to now; so does
+  // landing in now's own part by stepping.
 
   function showPart(id) {
     stopPlay();
     state.preview = id === partAt(nowMinutes()) ? null : startOf(id);
     render();
   }
-  partsRow.addEventListener("click", (e) => {
-    const b = e.target.closest(".arc-part");
-    if (b) showPart(b.dataset.id);
-  });
+  function showTime(t) {
+    state.preview = t;
+    render();
+  }
+  function backToNow() {
+    stopPlay();
+    state.preview = null;
+    render();
+  }
   const showing = () => partAt(viewTime());
   const stepPart = (d) => {
     const i = PARTS.findIndex((x) => x.id === showing()), x = PARTS[i + d];
@@ -411,15 +440,45 @@
   };
   $("prev-part").addEventListener("click", () => stepPart(-1));
   $("next-part").addEventListener("click", () => stepPart(1));
-  partsRow.addEventListener("keydown", (e) => {
-    const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!dir) return;
-    e.preventDefault();
-    const i = partButtons.indexOf(partsRow.querySelector("[aria-checked='true']"));
-    const next = partButtons[(i + dir + PARTS.length) % PARTS.length];
-    showPart(next.dataset.id);
-    next.focus({ preventScroll: true });
-  });
+  $("back-now").addEventListener("click", backToNow);
+
+  {
+    let dragging = false;
+    const at = (e) => {
+      const r = graph.getBoundingClientRect();
+      return timeAlong((e.clientX - r.left) / r.width);
+    };
+    graph.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      e.preventDefault();
+      graph.focus({ preventScroll: true });
+      stopPlay();
+      dragging = true;
+      graph.setPointerCapture(e.pointerId);
+      showTime(at(e));
+    });
+    graph.addEventListener("pointermove", (e) => { if (dragging) showTime(at(e)); });
+    const end = () => { dragging = false; };
+    graph.addEventListener("pointerup", end);
+    graph.addEventListener("pointercancel", end);
+    // Arrow keys: 15 minutes; Page keys: the part before or after; Home and End: the day's ends.
+    graph.addEventListener("keydown", (e) => {
+      const p = plan(), t = viewTime();
+      const step = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15 }[e.key];
+      if (step != null) {
+        e.preventDefault();
+        stopPlay();
+        showTime(timeAlong(along(t, p) + step / spanOf(p), p));
+      } else if (e.key === "PageUp" || e.key === "PageDown") {
+        e.preventDefault();
+        stepPart(e.key === "PageDown" ? 1 : -1);
+      } else if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        stopPlay();
+        showTime(timeAlong(e.key === "End" ? 1 : 0, p));
+      }
+    });
+  }
 
   // Play: the whole day, from the first light before wake-up to an hour after lights out,
   // in 12 seconds, then back to now. Press again to stop where it is.
@@ -477,7 +536,6 @@
     $("scene-title").textContent = x.name;
     $("scene-when").textContent = `${fmt(startOf(sheetPart))} – ${fmt(endOf(sheetPart))}`;
     $("scenes").innerHTML = x.scenes.map((s, i) => {
-      const lit = i === on ? { ...s, ...x.tune } : s;
       return `<button class="scene-option" type="button" role="radio" aria-checked="${i === on}" tabindex="${i === on ? 0 : -1}" data-i="${i}">
         ${MINI_LAMP}
         <span class="scene-text">
@@ -488,7 +546,8 @@
         <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
       </button>`;
     }).join("");
-    [...$("scenes").children].forEach((b, i) => paintLamp(b.querySelector(".mini-lamp"), i === on ? { ...x.scenes[i], ...x.tune } : x.scenes[i]));
+    // Each card carries its scene's light, for its small lamp (and, picked, its tint).
+    [...$("scenes").children].forEach((b, i) => paintLamp(b, i === on ? { ...x.scenes[i], ...x.tune } : x.scenes[i]));
   }
   function pickScene(i) {
     const x = part(sheetPart);
@@ -723,8 +782,8 @@
   function paintUndo() {
     const b = $("undo"), on = undos.length > 0;
     b.classList.toggle("is-on", on);
-    // The button goes away with the last change: the day's row keeps the keyboard.
-    if (!on && document.activeElement === b) partsRow.querySelector("[aria-checked='true']")?.focus({ preventScroll: true });
+    // The button goes away with the last change: the day's graph keeps the keyboard.
+    if (!on && document.activeElement === b) graph.focus({ preventScroll: true });
   }
   $("undo").addEventListener("click", undo);
   document.addEventListener("keydown", (e) => {
@@ -853,13 +912,28 @@
 
   // The first time the screen is in view (the frame may load before it's scrolled to), the
   // lamp comes on and the rulers light up to where they are.
+  // The playhead, too, sweeps once from the day's start to now, to show it can be moved.
   function wake() {
     screen.classList.add("is-waking");
     screen.classList.remove("is-intro");
     setTimeout(() => screen.classList.remove("is-waking"), 1500);
+    const to = along(viewTime()), t0 = performance.now();
+    const step = (now) => {
+      if (state.playing || state.preview !== null) { sweep = null; render(); return; }   // taken over
+      const x = Math.min(1, (now - t0) / 1400);
+      sweep = to * (1 - (1 - x) ** 3);
+      if (x >= 1) sweep = null;
+      render();
+      if (sweep !== null) requestAnimationFrame(step);
+    };
+    sweep = 0;
+    render();
+    requestAnimationFrame(step);
   }
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     screen.classList.add("is-intro");
+    sweep = 0;   // the playhead waits at the day's start
+    render();
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(wake, 350); }

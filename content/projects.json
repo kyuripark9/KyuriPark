@@ -606,15 +606,30 @@
     "page": "editorial",
     "gallery": [
       {
-        "src": "editorial-1.webp",
+        "src": "editorial-1-still.jpg",
         "caption": "A dance festival poster",
-        "alt": "A festival poster in red over blue, with large Chinese characters across it"
+        "alt": "The festival poster in red over blue, whole, on black"
       },
       {
         "src": "editorial-2.webp",
         "motion": "editorial-2.mp4",
         "caption": "An exhibition poster",
         "alt": "An exhibition poster for Regine Schumann at MMCA Seoul, glowing pink and red"
+      },
+      {
+        "src": "editorial-3-still.jpg",
+        "caption": "The dance festival's poster in yellow",
+        "alt": "The festival's yellow poster, whole, on black"
+      },
+      {
+        "src": "editorial-1.webp",
+        "caption": "A dance festival poster",
+        "alt": "A festival poster in red over blue, with large Chinese characters across it"
+      },
+      {
+        "src": "editorial-2-still.jpg",
+        "caption": "An exhibition poster",
+        "alt": "Regine Schumann's exhibition poster in pink and red, whole, on black"
       },
       {
         "src": "editorial-3.webp",

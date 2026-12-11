@@ -3906,9 +3906,16 @@ class Builder:
         caption = caption or f"Image {esc(item['id'])}"  # names the lightbox for screen readers
         meta = " · ".join(x for x in (inline(item.get("date") or ""), archive_link(item)) if x)
         at = "" if frame is None else f' data-frame="{frame}"'
+        # Its "story" (since 2026-12-10, the user's ask: a few lines on each image when it's
+        # clicked, so a recruiter gets to know them), under the caption line in the lightbox,
+        # and its "credit" (how it was made: "Made with Midjourney") on a line of its own.
+        story, credit = inline(item.get("story") or ""), inline(item.get("credit") or "")
+        words = story + (f'<span class="story-credit">{credit}</span>' if credit else "")
+        story = (f' <span class="archive-story" data-lightbox-story>{words}</span>'
+                 if words else "")
         return (f'        <p class="archive-text"{at}><span class="{name_cls}" data-lightbox-name>'
                 f'{caption}</span> <span class="archive-date" data-lightbox-meta>{meta}</span>'
-                f'</p>\n')
+                f'{story}</p>\n')
 
     def archive_map(self):
         """Archive as one map (ARCHIVE_MAP, since 2026-11-24, the user's asks: images rather

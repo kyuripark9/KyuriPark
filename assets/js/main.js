@@ -245,6 +245,7 @@
     const images = lightbox.querySelector(".lightbox-images");
     const name = lightbox.querySelector(".lightbox-name");
     const meta = lightbox.querySelector(".lightbox-meta");
+    const story = lightbox.querySelector(".lightbox-story");
     const closeButton = lightbox.querySelector(".lightbox-close");
     // A stop per item, or per image of a cell whose images take turns: { thumb, frame }.
     const stopsOf = (list) => list.flatMap((thumb) => {
@@ -306,6 +307,9 @@
       // A name only for screen readers stays that way, and takes no room in the caption.
       name.classList.toggle("visually-hidden", nameSource.classList.contains("visually-hidden"));
       meta.innerHTML = text.querySelector("[data-lightbox-meta]").innerHTML;
+      // An Archive image's few lines about it ("story" in archive.json), under the caption.
+      const storySource = text.querySelector("[data-lightbox-story]");
+      story.innerHTML = storySource ? storySource.innerHTML : "";
       // A link from text only the lightbox shows (the "link" of an image on Archive's map) was
       // kept out of the page's Tab order; here it's in sight, so it takes a stop.
       for (const a of lightbox.querySelectorAll(".lightbox-caption [tabindex]")) {
@@ -365,7 +369,7 @@
     lightbox.addEventListener("click", (e) => {
       const arrow = e.target.closest(".lightbox-arrow");
       if (arrow) show(current + Number(arrow.dataset.step));
-      else if (e.target === closeButton || !e.target.closest("img, video, .lightbox-caption")) close();
+      else if (e.target === closeButton || !e.target.closest("img, video, .lightbox-caption, .lightbox-story")) close();
     });
     document.addEventListener("keydown", (e) => {
       if (current < 0) return;

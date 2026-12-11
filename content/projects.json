@@ -607,8 +607,9 @@
     "gallery": [
       {
         "src": "editorial-1-still.jpg",
+        "motion": "editorial-1-still.mp4",
         "caption": "A dance festival poster",
-        "alt": "The festival poster in red over blue, whole, on black"
+        "alt": "The festival poster in red over blue, whole, on black, its large Chinese characters lit like neon"
       },
       {
         "src": "editorial-2.webp",
@@ -618,23 +619,9 @@
       },
       {
         "src": "editorial-3-still.jpg",
+        "motion": "editorial-3-still.mp4",
         "caption": "The dance festival's poster in yellow",
-        "alt": "The festival's yellow poster, whole, on black"
-      },
-      {
-        "src": "editorial-1.webp",
-        "caption": "A dance festival poster",
-        "alt": "A festival poster in red over blue, with large Chinese characters across it"
-      },
-      {
-        "src": "editorial-2-still.jpg",
-        "caption": "An exhibition poster",
-        "alt": "Regine Schumann's exhibition poster in pink and red, whole, on black"
-      },
-      {
-        "src": "editorial-3.webp",
-        "caption": "The dance festival's poster in yellow",
-        "alt": "The festival's poster in yellow, its name, Just Jerk, in large blue letters drawn back in layers"
+        "alt": "The festival's yellow poster, whole, on black, its name, Just Jerk, in large blue letters drawn back in layers"
       },
       {
         "src": "editorial-scale.jpg",

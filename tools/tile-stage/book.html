@@ -44,11 +44,12 @@
     // after the cover, at M. Even pages on the left, as printed; no P, V, W or X (the book's
     // own labels under them are a letter off). seed: which set of small differences the
     // copies get. swap: a page shown in place of its print file, the file next to this one
-    // (since 2026-12-10, the user's ask: page 14, the grids' opener, its alphabet line and A
-    // alone, laid out again on the facing grid's lines: page14.py)
+    // (since 2026-12-10, the user's asks: page 14, the grids' opener, its alphabet line and A
+    // alone, laid out again; then the spread 14|15 as one sheet, page 15's grid drawn larger
+    // and running over the fold into page 14: page14.py makes both)
     editorial: { W: 1440, H: 1000, T: 6, PH: 680, ratio: 1749 / 2481, pages: 80, seed: 7,
       dir: '../../../Sejong/book/RGB font book/', file: n => `19011868유영인 19011863 박규리_page-${String(n).padStart(4, '0')}.jpg`,
-      swap: { 14: 'pages/editorial-14.png' },
+      swap: { 14: 'pages/editorial-14.png', 15: 'pages/editorial-15.png' },
       spreads: [[22, 23], [76, 77], [14, 15], [60, 61], [2, 3], [46, 47]] },
   };
   const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'editorial'];

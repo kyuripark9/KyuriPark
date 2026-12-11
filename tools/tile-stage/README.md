@@ -175,9 +175,15 @@ Collection, `pieces/editorial-posters.jpg` and `.mp4` (its book, the wide tile's
 page since 2026-11-30: `pieces/editorial-book.mp4`, `-left.jpg`, `-right.jpg`, its
 `"opener"`, `make.py editorial-book`, its loop 2880 × 2000 at crf 18 (`loop_scale`, `crf`), since
 near a window wide its 1440 × 1000 loop of 90ffe2c lost its hairlines and their colors ran;
-`editorial-stage-*` on disk were since overwritten by a first posters try; its page 14, the grids'
-opener, shows only its alphabet line and A, laid out again on the facing grid's lines, since
-2026-12-10: `page14.py` makes `pages/editorial-14.png`, which `book.html` shows in its place,
+`editorial-stage-*` on disk were since overwritten by a first posters try; its spread 14|15,
+Grid A's opener and its grid, is one sheet since 2026-12-10 (after many tries at page 14 alone,
+the user: "오른쪽 페이지에 있는 그리드를 훨씬 키워서 왼쪽 페이지에도 조금 넘어오게"): page 15's
+grid drawn 1.7 times as large, its lines thinned back to their printed weight, running over the
+fold into page 14 and cut off straight there;
+on page 14, in the room it leaves, on clean paper, off its lines (the user: "글자 부분이 그리드
+선에 맞춰서 있는게 디자인적으로 어색해"), the page's own GRID turned across over its A, and
+AMNVWXYZ in two rows of four; all drawn from the book's PDF by `pdfpage.swift`:
+`page14.py` makes `pages/editorial-14.png` and `-15.png`, which `book.html` shows in their place,
 `swap`, the book's print files left as they are). `content/projects.json` points
 each tile's `"detail"` at the still and its `"motion"` at the loop.
 

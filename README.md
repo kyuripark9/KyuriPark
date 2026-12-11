@@ -378,19 +378,26 @@ and so do a `row` and `chapters`.
   shapes and tinted card; on 2026-12-11 the lamp took the user's own edit of it in the
   Figma copy ("cleaner and crisper, like this"): the head black round its glass, its scale
   lit black, the base the color all over with its scale, needle and number white, and no
-  % after the numbers. A light gray screen in one face, Switzer (Indian Type Foundry,
+  % after the numbers; then, at the user's asks the same day, both lights lit alike, full
+  from the middle out as they're stronger (the base's color, the head glass's white), the
+  fade eased so it draws no edge. (The black round the head was taken off and the screen
+  made black that day too, and both put back: the user found the light screen with the
+  black head the better design.) A light screen, the site's paper (#f4f2ec), in one face, Switzer (Indian Type Foundry,
   Fontshare's free license; the variable file, 100 to 900,
   `assets/fonts/switzer-var.woff2`), labels bold in two tones (black, and gray for the
   name), a one-line title, the lamp, flat (no hairlines, no shadows), the head a black
-  squircle round a round glass, the base a pill the color all over, lit only by its own
+  squircle round a round glass, the base a pill of the color, lit only by its own
   light, a graph of the day's light, a big round black
   button; black, white and grays, and the light's color as the one accent; in a thin black
   phone frame so the light screen stands apart from the page's gray. Top to bottom: where
   you live, the weather there now as an icon and the city (it opens the city search; at the
   right, Now while another time shows, back to now, and Undo, an arrow back, while there's
   a change to take back, both white, flat (ringed in dots until 2026-12-11, when the user found
-  the dots dated)); the title, the part of the day alone (it,
-  or the down mark at the right, opens the part's scenes in a sheet, each with its small
+  the dots dated)); the title, the name of the light playing (since
+  2026-12-11, at the user's ask, each scene a light with a name of its own, such as Honey
+  hour, Tangerine drive or Firefly, in place of the part of the day; the names are Claude's,
+  for the user's review; the 2023 app's were place-and-moment names) (it,
+  or the down mark at the right, opens the part's scenes in a sheet, titled by the part, each with its small
   lamp, the one playing a card tinted its color, checked, the suggested one saying why, in
   a deep shade of that color when it plays); the lamp as it's made, each glass lit as its
   light is. Both its lights are set the same way, so they read as one control: a scale of
@@ -398,12 +405,25 @@ and so do a `row` and `chapters`.
   solid as far as the light is strong (black on the head's glass, white on the base's
   color); a needle at the light, a little longer than the ticks (the handle), black on the
   head and white on the base; and the light's number, in figures all one width, no %
-  (Off when off); no words, no glow round the lamp. The head is the sunlight: its round glass whiter from the middle out as the
-  sunlight is stronger, its scale 101 ticks (one a percent) round inside the glass's edge,
+  (Off when off); no words, no glow round the lamp. The head is the sunlight: its round glass gray, white full in the middle and the
+  white spreading out as the sunlight is stronger (as the base's color does), its scale 101 ticks (one a percent) round inside the glass's edge,
   as a dimmer's, from lower left (off) over the top to lower right (full), the needle
-  turning round the middle, the number in the middle. The base is the color: the pill the
-  color all over while it's on (a light one, as yellow, deepened so white reads on it), gray
-  when it's off, its scale 41 ticks along it, the number over it.
+  turning round the middle, the number in the middle. The black round the glass is the sky
+  outside where you live at the time showing (from the sun's times and that hour's forecast
+  there, `skyAt` in `app.js`), in gradient only and told in light and dark, near the black
+  (so the lamp's own lights, the glass's white and the base's color, stay the only color on
+  the screen; a colorful sky was hard to tell from the color light): black at night, a
+  graphite by day, with only a trace of the sky's hue from the top down to the horizon,
+  indigo before sunrise, warm low as the sun comes up and at golden hour, rust as it sets; the sun's light a wide soft
+  glow coming in from where the sun is, from the lower left corner at sunrise over the top
+  to the lower right at sunset, as the needle turns; clouds gray it and hide the glow, rain
+  darker and cooler, snow paler (a sun disc, stars, rain streaks and snow dots were tried
+  and read childish). So in a Chicago December the frame has gone a dark rust by 4:20
+  while the lamp still gives the day's light.
+  The base is the color: the pill lit
+  as the head's glass is, the color full in the middle and paler toward its edge, the full
+  part spreading out as the color is stronger (a light one, as yellow, deepened so white
+  reads on it), gray when it's off, its scale 41 ticks along it, the number over it.
   Turn the one, or slide the other (a tap sets it where you tap), or use the arrow keys, to
   set that light for the part of the day showing; picking a scene again goes back to the
   scene's own strengths. Last, Your day: a graph of the day's light from the first light

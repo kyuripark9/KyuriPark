@@ -145,7 +145,7 @@
   // For each part of the day, the scene that fits the sky where you live, and why. A part
   // with nothing to say (no forecast, or nothing unusual) is left out: it keeps its usual
   // scene and sentence. win: each part's [start, end) in minutes after today's midnight.
-  // Scene names are the 2023 app's.
+  // Scene names: each light's own (given 2026-12-11; the 2023 app's were place-and-moment names).
 
   function recommend({ city, wake, win, sun: s, weather: w, fmt }) {
     const at = city.name;
@@ -155,36 +155,36 @@
     const say = (id, scene, why, when) => { out[id] = { scene, why, when }; };
 
     // Sunrise: is it still dark when you wake?
-    if (night) say("sunrise", "Daybreak on the prairie", `The sun won't rise in ${at} today, so your lamp brings the dawn.`, "Polar-night");
-    else if (!allDay && s.rise > wake) say("sunrise", "Daybreak on the prairie", `Sunrise in ${at} isn't until ${fmt(s.rise)}, so your lamp brings the dawn.`, "Before-sunrise");
-    else if (allDay) say("sunrise", "Among misty mountains", `The sun is up all night in ${at}, so your lamp wakes you gently.`, "Midnight-sun");
-    else say("sunrise", "Among misty mountains", `The sun is up by ${fmt(s.rise)} in ${at}, so your lamp wakes you gently.`, "After-sunrise");
+    if (night) say("sunrise", "Prairie dawn", `The sun won't rise in ${at} today, so your lamp brings the dawn.`, "Polar-night");
+    else if (!allDay && s.rise > wake) say("sunrise", "Prairie dawn", `Sunrise in ${at} isn't until ${fmt(s.rise)}, so your lamp brings the dawn.`, "Before-sunrise");
+    else if (allDay) say("sunrise", "Blue mist", `The sun is up all night in ${at}, so your lamp wakes you gently.`, "Midnight-sun");
+    else say("sunrise", "Blue mist", `The sun is up by ${fmt(s.rise)} in ${at}, so your lamp wakes you gently.`, "After-sunrise");
 
     // Morning: dark, gray, or sunny?
     const morning = skyOver(w, ...win.morning);
-    if (night || (!allDay && s.rise > wake + 30)) say("morning", "Morning walk in Sydney", `${at} is still dark when you wake, so your lamp starts the day bright.`, "Dark-morning");
-    else if (morning === "gray") say("morning", "Cloudy but fresh", `A gray morning in ${at}, so your lamp adds cool, bright light.`, "Gray-morning");
-    else if (morning) say("morning", "Misty morning sands", `${morning === "clear" ? "Clear skies" : "Some sun"} in ${at} this morning, so your lamp stays gentle.`, morning === "clear" ? "Clear-morning" : "Partly-cloudy");
+    if (night || (!allDay && s.rise > wake + 30)) say("morning", "Harbor morning", `${at} is still dark when you wake, so your lamp starts the day bright.`, "Dark-morning");
+    else if (morning === "gray") say("morning", "Mint breeze", `A gray morning in ${at}, so your lamp adds cool, bright light.`, "Gray-morning");
+    else if (morning) say("morning", "Soft sand", `${morning === "clear" ? "Clear skies" : "Some sun"} in ${at} this morning, so your lamp stays gentle.`, morning === "clear" ? "Clear-morning" : "Partly-cloudy");
 
     // Daytime: does the sun set early, and how much does it come through?
     const day = skyOver(w, ...win.day);
-    if (night) say("day", "High blue sky", `No sun in ${at} today, so your lamp is your daylight.`, "Polar-night");
-    else if (!allDay && s.set < win.day[1] - 30) say("day", "High blue sky", `The sun sets at ${fmt(s.set)} in ${at}, so your lamp keeps the day going.`, "Early-sunset");
-    else if (day === "gray") say("day", "High blue sky", `A gray day in ${at}, so your lamp brings the blue sky in.`, "Gray-day");
-    else if (day === "mixed") say("day", "Fresh cloud", `Sun and clouds in ${at}, so your lamp fills in the gaps.`, "Partly-cloudy");
-    else if (day === "clear") say("day", "Spring daylight in Seoul", `A clear day in ${at}, so your lamp works alongside the sun.`, "Clear-day");
+    if (night) say("day", "Open sky", `No sun in ${at} today, so your lamp is your daylight.`, "Polar-night");
+    else if (!allDay && s.set < win.day[1] - 30) say("day", "Open sky", `The sun sets at ${fmt(s.set)} in ${at}, so your lamp keeps the day going.`, "Early-sunset");
+    else if (day === "gray") say("day", "Open sky", `A gray day in ${at}, so your lamp brings the blue sky in.`, "Gray-day");
+    else if (day === "mixed") say("day", "Leaf light", `Sun and clouds in ${at}, so your lamp fills in the gaps.`, "Partly-cloudy");
+    else if (day === "clear") say("day", "Cherry noon", `A clear day in ${at}, so your lamp works alongside the sun.`, "Clear-day");
 
     // Golden hour: has the sun already set, is it setting, or is it still out?
     const [g0, g1] = win.golden;
-    if (night) say("golden", "Endless gold light", `No sunset in ${at} today, so your lamp makes the golden hour.`, "Polar-night");
-    else if (!allDay && s.set <= g0) say("golden", "Endless gold light", `The sun sets at ${fmt(s.set)} in ${at}, so your lamp makes its own golden hour.`, "After-sunset");
-    else if (!allDay && s.set < g1) say("golden", "It's your LA Golden hour", `The sun sets at ${fmt(s.set)} in ${at}, so your lamp turns gold with it.`, "Sunset");
-    else if (allDay) say("golden", "Late time beach", `The sun stays up tonight in ${at}, so your lamp stays soft.`, "Midnight-sun");
-    else say("golden", "Late time beach", `It's light out in ${at} until ${fmt(s.set)}, so your lamp stays soft.`, "Long-day");
+    if (night) say("golden", "Honey hour", `No sunset in ${at} today, so your lamp makes the golden hour.`, "Polar-night");
+    else if (!allDay && s.set <= g0) say("golden", "Honey hour", `The sun sets at ${fmt(s.set)} in ${at}, so your lamp makes its own golden hour.`, "After-sunset");
+    else if (!allDay && s.set < g1) say("golden", "Tangerine drive", `The sun sets at ${fmt(s.set)} in ${at}, so your lamp turns gold with it.`, "Sunset");
+    else if (allDay) say("golden", "Lemon shore", `The sun stays up tonight in ${at}, so your lamp stays soft.`, "Midnight-sun");
+    else say("golden", "Lemon shore", `It's light out in ${at} until ${fmt(s.set)}, so your lamp stays soft.`, "Long-day");
 
     // Wind down: is it still light out?
-    if (allDay) say("wind", "Red ocean", `The sun stays up tonight in ${at}, so your lamp goes extra dim.`, "Midnight-sun");
-    else if (!night && s.set > win.wind[0]) say("wind", "Red ocean", `It's light out in ${at} until ${fmt(s.set)}, so your lamp goes extra dim.`, "Bright-evening");
+    if (allDay) say("wind", "Embers", `The sun stays up tonight in ${at}, so your lamp goes extra dim.`, "Midnight-sun");
+    else if (!night && s.set > win.wind[0]) say("wind", "Embers", `It's light out in ${at} until ${fmt(s.set)}, so your lamp goes extra dim.`, "Bright-evening");
 
     return out;
   }

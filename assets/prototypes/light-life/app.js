@@ -8,7 +8,7 @@
    - where you live: the weather there and the city;
    - what's playing, on one line: the part of the day (tap it for its scenes);
    - the lamp, its black head round a round glass lit by the sunlight over its long base
-     the color all over, its two lights set the same way: a scale of close long ticks,
+     the color full from the middle out, its two lights set the same way: a scale of close long ticks,
      solid as far as the light is strong, a needle at it, its number. The head is
      the sunlight (which shines on you), its scale round its glass, turned like a dimmer;
      the base is the color (which colors your space; turned by hand on the lamp itself,
@@ -20,7 +20,8 @@
      after.
    Every change keeps itself (in this browser); Undo (an arrow at the top) takes changes
    back; Now, beside it, goes back to now from another time.
-   Scene names are the 2023 app's.
+   Each scene (a light) has a name of its own, given 2026-12-11 for the title (the 2023 app's
+   were place-and-moment names, such as "Morning walk in Sydney").
 
    Times are minutes after midnight in the city. The day is laid out from where Sunrise
    starts (wake-up minus its fade), so a lights-out after midnight still works. */
@@ -49,28 +50,28 @@
   const scene = (name, sun, color, c) => ({ name, sun, color, c });
   const PARTS = [
     { id: "sunrise", name: "Sunrise", fade: 30, pick: null, rec: null, tune: null, scenes: [
-      scene("Before sunrise", 0.25, "rose", 0.5),
-      scene("Daybreak on the prairie", 0.35, "amber", 0.55),
-      scene("Among misty mountains", 0.3, "sky", 0.4) ] },
+      scene("First blush", 0.25, "rose", 0.5),
+      scene("Prairie dawn", 0.35, "amber", 0.55),
+      scene("Blue mist", 0.3, "sky", 0.4) ] },
     { id: "morning", name: "Morning", fade: 60, pick: null, rec: null, tune: null, scenes: [
-      scene("Misty morning sands", 0.66, "sand", 0.4),
-      scene("Morning walk in Sydney", 0.75, "sky", 0.4),
-      scene("Cloudy but fresh", 0.7, "mint", 0.35) ] },
+      scene("Soft sand", 0.66, "sand", 0.4),
+      scene("Harbor morning", 0.75, "sky", 0.4),
+      scene("Mint breeze", 0.7, "mint", 0.35) ] },
     { id: "day", name: "Daytime", fade: 120, pick: null, rec: null, tune: null, scenes: [
-      scene("High blue sky", 0.92, "sky", 0.45),
-      scene("Spring daylight in Seoul", 0.86, "blossom", 0.35),
-      scene("Fresh cloud", 0.82, "mint", 0.35) ] },
+      scene("Open sky", 0.92, "sky", 0.45),
+      scene("Cherry noon", 0.86, "blossom", 0.35),
+      scene("Leaf light", 0.82, "mint", 0.35) ] },
     { id: "golden", name: "Golden hour", fade: 120, pick: null, rec: null, tune: null, scenes: [
-      scene("Endless gold light", 0.45, "amber", 0.7),
-      scene("It's your LA Golden hour", 0.4, "orange", 0.7),
-      scene("Late time beach", 0.4, "yellow", 0.6) ] },
+      scene("Honey hour", 0.45, "amber", 0.7),
+      scene("Tangerine drive", 0.4, "orange", 0.7),
+      scene("Lemon shore", 0.4, "yellow", 0.6) ] },
     { id: "wind", name: "Wind down", fade: 60, pick: null, rec: null, tune: null, scenes: [
-      scene("Sunset", 0.06, "rose", 0.45),
-      scene("Orange beach", 0.08, "orange", 0.5),
-      scene("Red ocean", 0, "red", 0.3) ] },
+      scene("Pink dusk", 0.06, "rose", 0.45),
+      scene("Campfire", 0.08, "orange", 0.5),
+      scene("Embers", 0, "red", 0.3) ] },
     { id: "night", name: "Night", fade: 30, pick: null, rec: null, tune: null, scenes: [
-      scene("Lights off", 0, "red", 0),
-      scene("Night light", 0, "red", 0.1) ] },
+      scene("Deep sleep", 0, "red", 0),
+      scene("Firefly", 0, "red", 0.1) ] },
   ];
   const part = (id) => PARTS.find((p) => p.id === id);
   // A part plays the scene you picked, or else the one suggested for where you live
@@ -288,6 +289,88 @@
     level.setAttribute("aria-valuetext", text);
   }
 
+  // The sky outside, round the lamp's own light (the user's asks of 2026-12-11: the black
+  // round the head may change with the situation; then, a dark tint being too little, the
+  // day's situation must be felt): the head's frame is the sky where you live at the time
+  // showing. Its colors from the top down to the horizon (black at night, indigo before
+  // sunrise, peach on the horizon as it comes up, blue by day, gold low at golden hour, red
+  // low as it sets, violet at dusk); the sun's light, a wide soft glow from where the sun
+  // is (from the lower left corner at sunrise over the top at noon to the lower right at
+  // sunset, as the head's needle turns), no disc; that hour's clouds gray it all and hide the
+  // sun's glow, rain makes it darker and cooler, snow paler. Color and gradient only, no
+  // pictures of things (the user found a sun disc and stars "유아틱"). The stops hold their places from sunrise and sunset; a short
+  // winter day squeezes the blue between.
+  const SKY = {
+    night: [[7, 8, 13], [18, 22, 36]],
+    before: [[18, 22, 51], [58, 52, 99]],
+    rise: [[44, 58, 110], [240, 154, 120]],
+    morning: [[63, 114, 182], [169, 205, 234]],
+    day: [[47, 111, 194], [158, 200, 239]],
+    golden: [[74, 95, 147], [244, 176, 98]],
+    set: [[42, 44, 92], [238, 106, 69]],
+    dusk: [[22, 25, 54], [91, 61, 108]],
+  };
+  const SUN_HIGH = [255, 243, 207], SUN_LOW = [255, 176, 112];
+  const gray = (c, x) => { const y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return blend(c, [y, y, y], x); };
+  function skyAt(t) {
+    const s = state.sun;
+    const hour = state.weather?.hours?.[Math.floor(t / 60)];
+    const cloud = Number.isFinite(hour?.cloud) ? clamp(hour.cloud / 100, 0, 1) : 0, code = hour?.code ?? 0;
+    const rain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+    const snow = (code >= 71 && code <= 77) || code === 85 || code === 86;
+    let sky = SKY.night, sun = null;
+    if (s?.polar === "day") { sky = SKY.day; sun = 0.5; }
+    else if (s && !s.polar) {
+      const R = s.rise, S = s.set, mid = (R + S) / 2;
+      const stops = [
+        [R - 75, SKY.night], [R - 35, SKY.before], [R, SKY.rise],
+        [Math.min(R + 45, mid), SKY.morning], [Math.min(R + 120, mid), SKY.day],
+        [Math.max(S - 120, mid), SKY.day], [Math.max(S - 50, mid), SKY.golden],
+        [S, SKY.set], [S + 30, SKY.dusk], [S + 75, SKY.night],
+      ];
+      if (t > stops[0][0] && t < stops[stops.length - 1][0]) {
+        const i = stops.findIndex(([at]) => at > t);
+        const [a, ca] = stops[i - 1], [b, cb] = stops[i];
+        const x = b > a ? (t - a) / (b - a) : 1;
+        sky = [blend(ca[0], cb[0], x), blend(ca[1], cb[1], x)];
+      }
+      if (t >= R - 8 && t <= S + 8) sun = clamp((t - R) / (S - R), 0, 1);
+    }
+    // Under clouds the sky goes gray, most of the way when it's overcast; in rain darker and
+    // cooler, in snow paler toward a cold white.
+    let top = gray(sky[0], cloud * 0.85), low = gray(sky[1], cloud * 0.85);
+    if (rain) { top = blend(top, [46, 56, 70], 0.35).map((v) => v * 0.82); low = blend(low, [86, 98, 114], 0.35).map((v) => v * 0.82); }
+    if (snow) { top = blend(top, [178, 188, 202], 0.4); low = blend(low, [226, 231, 238], 0.5); }
+    // The sun's light: a wide soft glow centered just outside the head, round it as the
+    // needle goes, so its light comes in from that side.
+    let sunX = 50, sunY = 0, sunA = 0, sunC = SUN_HIGH;
+    if (sun != null) {
+      const th = (-135 + 270 * sun) * Math.PI / 180;
+      const r = 0.62;
+      sunX = 50 + r * 100 * Math.sin(th);
+      sunY = 50 - r * 100 * Math.cos(th);
+      const t0 = s?.polar ? 1 : clamp(Math.min(t - (s.rise - 8), s.set + 8 - t) / 16, 0, 1);
+      sunA = t0 * (1 - cloud * 0.85);
+      sunC = blend(SUN_LOW, SUN_HIGH, clamp(Math.sin(Math.PI * sun) * 2.2, 0, 1));
+    }
+    // In the lamp's frame the outside is told in light and dark, so the lamp's own lights (the
+    // glass's white, the base's color) stay the only color on the screen (the user found a
+    // colorful sky hard to tell from the color light, 2026-12-11): each tone most of the way
+    // to a gray as light as it, and darkened, from black at night to a graphite by day; the
+    // sun's glow a pale warm white.
+    const tone = (c) => gray(c, 0.76).map((v) => v * 0.6);
+    return { top: tone(top), low: tone(low), sunX, sunY, sunA: sunA * 0.6, sunC: gray(sunC, 0.6) };
+  }
+  function paintSky(t) {
+    const k = skyAt(t), st = screen.style;
+    st.setProperty("--sky-top", rgbCss(k.top));
+    st.setProperty("--sky-low", rgbCss(k.low));
+    st.setProperty("--sun-x", `${k.sunX.toFixed(1)}%`);
+    st.setProperty("--sun-y", `${k.sunY.toFixed(1)}%`);
+    st.setProperty("--sun-a", k.sunA.toFixed(3));
+    st.setProperty("--sun-c", rgbCss(k.sunC));
+  }
+
   let titleFor = "";
   let glow = COLOR.amber;
   function render() {
@@ -301,14 +384,18 @@
     screen.style.setProperty("--g", rgbCss(glow));
     screen.style.setProperty("--sv", l.sun.toFixed(3));
     screen.style.setProperty("--cv", l.c.toFixed(3));
+    paintSky(t);
 
     const x = part(id), i = sceneIndex(x), s = x.scenes[i];
     const suggested = x.rec && x.rec.i === i;
     const key = `${id}:${s.name}:${suggested}`;
     if (key !== titleFor) {
       titleFor = key;
-      $("part").textContent = x.name;
-      $("scene").setAttribute("aria-label", `${x.name}, ${s.name}${suggested ? `, suggested for ${state.city.name}` : ""}. Change the scene`);
+      // The title is the light playing, by its own name (the user's ask of 2026-12-11: not
+      // the part of the day, a plain fact, but the light you're using); the part names the
+      // scene sheet and lights its stretch of the graph.
+      $("part").textContent = s.name;
+      $("scene").setAttribute("aria-label", `${s.name}, ${x.name}${suggested ? `, suggested for ${state.city.name}` : ""}. Change the light`);
     }
 
     $("status-time").textContent = clock(nowMinutes()).hm;

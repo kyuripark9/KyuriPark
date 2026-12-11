@@ -18,7 +18,9 @@
    the one accent.
    2026-12-11, after the user's own edit of the lamp in the Figma copy (cleaner, crisper):
    the head black round its glass, its scale lit black; the base the color all over, its
-   scale, needle and number white; no % after the numbers.
+   scale, needle and number white; no % after the numbers. Then the base lit as the head's
+   glass is: the color full in the middle, spreading out as it's stronger; the head's glass
+   the same, its glow eased so neither draws an edge.
    Drawn for a 390 x 844 phone and scaled to fit the frame it's shown in (app.js); on a phone
    opened on its own, it fills the screen. */
 
@@ -35,12 +37,20 @@
 @property --cv { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --cs { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --g { syntax: "<color>"; inherits: true; initial-value: #ff9d1f; }
+/* The sky outside where you live at the time showing (app.js), the head's frame: its color
+   at the top and at the horizon, and the sun's light (where it comes from, how much, its color). */
+@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #07080d; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #121624; }
+@property --sun-x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --sun-y { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --sun-a { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sun-c { syntax: "<color>"; inherits: true; initial-value: #fff3cf; }
 
 :root {
-  --bg: #efefed;
+  --bg: #f4f2ec;                   /* the site's paper (#efefed until 2026-12-11, the user's ask) */
   --surface: #e4e4e1;
   --surface-hover: #dadad7;
-  --glass: #ebebe8;                /* the lamp's glass, unlit */
+  --glass: #d6d6d1;                /* the head's glass, unlit (a shade deep, so its light reads) */
   --sun-face: #ffffff;             /* the head's glass, lit by the sunlight */
   --on-color: #ffffff;             /* marks on the base's color */
   --sheet: #fcfcfb;
@@ -158,7 +168,9 @@ html.is-alone:not(.is-fill) .device {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.3;
-  transition: --sv 0.7s var(--ease), --cv 0.7s var(--ease), --cs 0.7s var(--ease), --g 0.7s var(--ease);
+  transition: --sv 0.7s var(--ease), --cv 0.7s var(--ease), --cs 0.7s var(--ease), --g 0.7s var(--ease),
+    --sky-top 0.7s var(--ease), --sky-low 0.7s var(--ease), --sun-x 0.7s var(--ease), --sun-y 0.7s var(--ease),
+    --sun-a 0.7s var(--ease), --sun-c 0.7s var(--ease);
 }
 
 /* Nothing eases into place while the page first draws (a slow connection could show a
@@ -418,10 +430,10 @@ html.is-fill .app {
 
 /* The lamp: its head (the sunlight) over its long base (the color) ----------------------
    Drawn flat, after the user's edit in Figma (2026-12-11): the head a black squircle round
-   a round glass, whiter from the middle out as the sunlight is stronger; the base a pill,
-   the color all over while it's on. Both lights are set the same way: a scale of close long
+   a round glass, whiter from the middle out as the sunlight is stronger; the base a pill
+   of the color, full from the middle out as the color is stronger. Both lights are set the same way: a scale of close long
    ticks, faint where the light hasn't reached and solid where it has (black on the head's
-   glass, white on the base's color), a needle at the light (the handle), and the light's
+   light, white on the base's color), a needle at the light (the handle), and the light's
    number, no %. The head's scale runs round inside its glass from lower left (off) over the
    top to lower right (full), as a dimmer's; the base's along it.
    --d, the head's width and the base's, comes from the room on the screen. */
@@ -547,11 +559,28 @@ html.is-fill .app {
   display: inline;
 }
 
-/* The head: black round its glass. */
+/* The head: black round its glass. (Taken off once on 2026-12-11, the whole head lit, and
+   the screen made black; the user found this, the light screen with the black round the
+   glass, the better design, so both came back.) Its black is the sky outside (the user's
+   asks the same day: "상황에 따라 검은 색이 변화해도", then "그날의 상황이 크게 느껴지지가
+   않아"): the sky where you live at the time showing (app.js), black at night, its colors
+   from the top down to the horizon, and the sun's light coming in from where the sun is
+   (round the head as the needle goes) as a wide soft glow; clouds, rain and snow only in
+   its tones. All of it in light and dark, near the black, with a trace of the sky's hue
+   (app.js), so the color light in the base stays the only color (a colorful sky was hard to
+   tell from it). Gradient only, no pictures of things (a sun disc, stars, streaks of rain
+   and dots of snow were tried that day and read childish to the user). The lamp's light,
+   in the glass, against the light out there. */
 .dial {
   height: var(--d);
   border-radius: 22%;
-  background: var(--ink);
+  background:
+    radial-gradient(circle at var(--sun-x) var(--sun-y),
+      color-mix(in srgb, var(--sun-c) calc(var(--sun-a) * 75%), transparent) 0,
+      color-mix(in srgb, var(--sun-c) calc(var(--sun-a) * 40%), transparent) calc(var(--d) * 0.2),
+      color-mix(in srgb, var(--sun-c) calc(var(--sun-a) * 12%), transparent) calc(var(--d) * 0.42),
+      transparent calc(var(--d) * 0.62)),
+    linear-gradient(var(--sky-top), var(--sky-low));
 }
 
 .dial::before {
@@ -559,7 +588,20 @@ html.is-fill .app {
   position: absolute;
   inset: calc(var(--d) * 0.05);
   border-radius: 50%;
-  background: radial-gradient(circle closest-side, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 52%), var(--glass) calc(20% + var(--sv) * 70%));
+}
+
+/* Its glass lit as the base is (the user's ask of 2026-12-11, after the base): white full
+   in the middle, the white part spreading out as the sunlight is stronger, the same spread
+   on its round as the base's on its pill (a round 1.12 times the glass, as the base's is
+   1.12 times its half-length); gray round it, so the light shows as the base's color does.
+   The white comes in over the first few percent, so off is the gray all over. */
+.dial::before,
+.mini-head::after {
+  --core: color-mix(in oklab, var(--sun-face) calc(min(1, var(--sv) * 12) * 100%), var(--glass));
+  --edge: var(--glass);
+  --from: calc(var(--sv) * 20%);
+  --to: calc(45% + var(--sv) * 125%);
+  --shape: 56% 56%;
 }
 
 /* Its scale: 101 ticks round inside the glass (app.js), lit up to the light. */
@@ -584,6 +626,11 @@ html.is-fill .app {
   height: calc(var(--d) * 0.12);
 }
 
+/* Off on the gray glass a step darker than the base's, so it still reads. */
+.dial .readout-off {
+  color: var(--ink-2);
+}
+
 .dial .readout {
   inset: 0;
   display: grid;
@@ -594,14 +641,49 @@ html.is-fill .app {
 
 /* The base: the color all over while it's on (--cs is 0.42 or more then), gray when it's
    off (a shade deeper than the screen, so the pill still reads), fading from one to the
-   other; its scale along it. */
+   other; its scale along it. Lit as the head's glass is (the user's ask of 2026-12-11): the
+   color full in the middle and paler toward the pill's edge, the full part spreading out
+   as the light is stronger (--cv), so a weak color is a spot in a pale pill and a full one
+   nearly fills it. */
+.base,
+.mini-base {
+  --on: min(1, var(--cs) * 2.4);
+  --core: color-mix(in oklab, var(--lit) calc(var(--on) * 100%), var(--surface));
+  --edge: color-mix(in oklab, color-mix(in oklab, var(--lit) 58%, #fff) calc(var(--on) * 100%), var(--surface));
+  --from: calc(var(--cv) * 20%);
+  --to: calc(45% + var(--cv) * 125%);
+  --shape: ellipse 56% 115%;
+}
+
+/* Both lights' glow: full from the middle to --from, then easing out to the edge's shade by
+   --to, slow at both ends (a cosine, in ten steps), so there's no line where the full part
+   stops or where the fade meets the edge (the user's ask of 2026-12-11: "그라데이션을 좀 더
+   자연스럽게"; a straight fade from a flat middle drew an oval). */
+.dial::before,
+.mini-head::after,
+.base,
+.mini-base {
+  background: radial-gradient(var(--shape) at 50% 50%,
+    var(--core) 0,
+    var(--core) var(--from),
+    color-mix(in oklab, var(--edge) 2.4%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.1),
+    color-mix(in oklab, var(--edge) 9.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.2),
+    color-mix(in oklab, var(--edge) 20.6%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.3),
+    color-mix(in oklab, var(--edge) 34.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.4),
+    color-mix(in oklab, var(--edge) 50.0%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.5),
+    color-mix(in oklab, var(--edge) 65.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.6),
+    color-mix(in oklab, var(--edge) 79.4%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.7),
+    color-mix(in oklab, var(--edge) 90.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.8),
+    color-mix(in oklab, var(--edge) 97.6%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.9),
+    var(--edge) var(--to));
+}
+
 .base {
   --h: calc(var(--d) * 0.34);
   --in: calc(var(--h) / 2);                          /* the scale's ends, in from the pill's */
   --step: calc((var(--d) - 2 * var(--in)) / 40);     /* one tick to the next */
   height: var(--h);
   border-radius: 999px;
-  background: color-mix(in oklab, var(--lit) calc(min(1, var(--cs) * 2.4) * 100%), var(--surface));
 }
 
 .base .scale {
@@ -856,13 +938,11 @@ html.is-fill .app {
   position: absolute;
   inset: 2px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 58%), var(--glass) calc(18% + var(--sv) * 70%));
 }
 
 .mini-base {
   height: 10px;
   border-radius: 5px;
-  background: color-mix(in oklab, var(--lit) calc(min(1, var(--cs) * 2.4) * 100%), var(--surface));
 }
 
 

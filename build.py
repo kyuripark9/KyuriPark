@@ -83,6 +83,7 @@ ROW_PAIR_SIZES = "(min-width: 768px) 33vw, 100vw"
 COVER_ROW_SIZES = "(min-width: 768px) 75vw, 100vw"  # a row's image on a page opening on its work
 INSET_SIZES = "(min-width: 768px) 67vw, 100vw"      # an image set in from the edges ("size": "inset")
 GRID_SIZES = PAIR_SIZES
+GRID3_SIZES = "(min-width: 768px) 33vw, 100vw"   # a grid three across ("columns": 3)
 # A deck's slides in a "chapters" block: two and a half across from 768px, a little over one
 # on phones (since 2026-11-30); and its arrows, the lightbox's (templates/lightbox.html).
 CHAPTER_SIZES = "(min-width: 768px) 40vw, 85vw"
@@ -2127,20 +2128,30 @@ class Builder:
         """Images in a grid, each with its own words under it (a "grid" block, since 2026-11-26,
         the user's ask: the work explained part by part): two across from 768px, from the
         window's edge to its edge, a 1px line between them as Work's tiles have; one under
-        another on phones. Each item's "title" in the text color, then its "caption" in gray."""
+        another on phones. Each item's "title" in the text color, then its "caption" in gray.
+        "columns": 3 sets them three across from 768px, inside the page's margins, as many
+        small parts of one thing seen at once; "frame": true, the site's 1px line round each
+        (since 2026-12-11, TypeLab's six parts in one grid, the user's ask: shorter, a recruiter
+        seeing at once what it does)."""
         items = b.get("items") or []
         if not items:
             raise BuildError(f'{where}: a "grid" block needs a list of "items".')
+        columns = b.get("columns", 2)
+        if columns not in (2, 3):
+            raise BuildError(f'{where}: a grid\'s "columns" should be 2 or 3.')
+        sizes = GRID3_SIZES if columns == 3 else GRID_SIZES
         cells = []
         for i in items:
             img = self.img(media_path(need(i, "src", where), folder), i.get("alt"), "wide",
-                           p["title"], "lazy", sizes=GRID_SIZES)
+                           p["title"], "lazy", sizes=sizes)
             title = (f'<span class="grid-title">{inline(i["title"])}</span> '
                      if i.get("title") else "")
             words = title + inline(i.get("caption") or "")
             cap = f'<figcaption class="caption">{words}</figcaption>' if words else ""
             cells.append(f'<figure class="grid-cell">{img}{cap}</figure>')
-        return f'<div class="media media-grid">{"".join(cells)}</div>'
+        cls = ("media media-grid" + (" is-3" if columns == 3 else "")
+               + (" is-framed" if b.get("frame") else ""))
+        return f'<div class="{cls}">{"".join(cells)}</div>'
 
     def chapters_block(self, b, p, folder, where):
         """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for

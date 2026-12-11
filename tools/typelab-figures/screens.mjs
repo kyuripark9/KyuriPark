@@ -13,6 +13,10 @@
      screen-library  My designs with twelve saved fonts
      screen-export   Vogue's Export window, five styles picked, the pointer, a pointing hand, on Download 5 fonts
 
+   Since 2026-12-11 the page shows parts of these, the letters cut close (crops.py, the user's ask: the whole windows
+   read as made by AI), from a run at DPR=4 LIBRARY_H=1000, the cursors laid at that scale (cursor.swift <folder> 4,
+   cursor.py ... 4); the screen-*.jpg wholes stay as they were.
+
    (Row 03 shows the demo video's cover, demo-cover.jpg; row 10 plays the Work tile's iMac loop and the same on a
    phone, tools/tile-stage's phone.py typelab. A Didone on Make strokes thicker, screen-reshape, was row 03's until
    2026-12-01.)
@@ -43,14 +47,18 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const OUT = process.argv[2], APP = process.env.APP || 'http://127.0.0.1:5287', W = 1280, H = 800;
+// DPR: the pixels to a CSS pixel, 2 by default; 4 since 2026-12-11, for crops.py, whose parts of these windows are shown
+// larger than the whole was. LIBRARY_H: My designs' window height (1000 since then, so all twelve fonts are in it and
+// the Sign in button at the window's foot sits under them, not over the last row)
+const DPR = +(process.env.DPR || 2), LIBRARY_H = +(process.env.LIBRARY_H || H);
 if (!OUT) { console.error('usage: screens.mjs <out-folder>'); process.exit(1); }
 mkdirSync(OUT, { recursive: true });
 const TEXT = encodeURIComponent('If you can design one thing, you can design everything.');
 const NOBAR = `(()=>{const s=document.createElement('style');s.textContent='*::-webkit-scrollbar{display:none!important}*{scrollbar-width:none!important}';document.head.appendChild(s);return 1})()`;
 
-async function tab(url) {
-  const p = await openTab({ width: W, height: H });
-  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: false });
+async function tab(url, h = H) {
+  const p = await openTab({ width: W, height: h });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: h, deviceScaleFactor: DPR, mobile: false });
   await p.go(url, 6000);
   return p;
 }
@@ -62,7 +70,7 @@ async function shot(p, name, at) {
     await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x - 20, y: at.y + 25 });
     await sleep(150);
   }
-  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at ? at.x : W - 2, y: at ? at.y : H / 2 });
+  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at ? at.x : W - 2, y: at ? at.y : 400 });
   await sleep(1000);
   await p.send('Page.bringToFront');
   const r = await p.send('Page.captureScreenshot', { format: 'png' });
@@ -126,7 +134,7 @@ p = await tab(`${APP}/d/${ids['Poster']}?text=${TEXT}&cat=effects`);
 await size(p, 80);
 await shot(p, 'effects');
 
-await shot(await tab(`${APP}/designs`), 'library');
+await shot(await tab(`${APP}/designs`, LIBRARY_H), 'library');
 
 p = await tab(`${APP}/d/${ids['Vogue']}?text=${TEXT}&cat=weight`);
 await size(p, 80);

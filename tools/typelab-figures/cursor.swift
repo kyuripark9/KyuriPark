@@ -2,15 +2,16 @@
    (NSCursor.arrow) and the pointing hand (NSCursor.pointingHand, Chrome's for CSS `cursor: pointer`), each with its
    soft shadow in the picture, and the ones Chrome shows for CSS `cursor: move` and `nwse-resize`
    (HIServices' cursors/move, its four arrows, and cursors/resizenorthwestsoutheast), as PNGs at twice the pixels, the
-   screens' own. Writes arrow.png, hand.png, move.png and nwse.png to the folder given:
+   screens' own, or the scale given (the screens' DPR). Writes arrow.png, hand.png, move.png and nwse.png to the folder:
 
-     swift tools/typelab-figures/cursor.swift <folder> */
+     swift tools/typelab-figures/cursor.swift <folder> [scale, 2] */
 import AppKit
 _ = NSApplication.shared   // (NSCursor's pictures are empty without it)
 
+let scale = CommandLine.arguments.count > 2 ? Double(CommandLine.arguments[2])! : 2
 func save(_ img: NSImage, _ path: String) {
   let size = img.size
-  let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
+  let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
                              bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                              colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0)!
   rep.size = size

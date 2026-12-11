@@ -310,6 +310,8 @@ and so do a `row` and `chapters`.
     { "src": "controls.jpg", "title": "...", "caption": "...", "alt": "..." }
   ] }
 
+{ "type": "grid", "columns": 3, "frame": true, "items": [ ... ] }
+
 { "type": "chapters", "items": [
     { "name": "Beauty", "cover": "trend-beauty.webp", "pages": [
         { "src": "deck-09.jpg", "alt": "..." }, { "src": "deck-10.jpg", "alt": "..." }
@@ -319,6 +321,11 @@ and so do a `row` and `chapters`.
   ] }
 ```
 
+- **Grid, three across** (`"columns": 3`, since 2026-12-11, TypeLab's six parts, the user's ask:
+  shorter, a recruiter seeing at once what it does): on a page opening on its work, inside the
+  margins, three across from 768px, each picture cut to 16:10 (`object-fit: cover`), `"frame":
+  true` the 1px line round each; one under another on phones. TypeLab's are made to that shape by
+  tools/typelab-figures/crops.py.
 - **Chapters** (since 2026-11-29, the user's ask for NBCUniversal: the trend reports' covers
   stand for the work, and each one's pages of the deck are with it): a section of its own,
   edge to edge, one chapter under another, each one strip of slides side by side (since

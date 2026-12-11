@@ -52,55 +52,41 @@
     },
     "blocks": [
       {
-        "type": "video",
-        "src": "demo.mp4",
-        "autoplay": true,
-        "start": "demo-start.jpg",
-        "poster": "demo-cover.jpg",
-        "band": "dark",
-        "size": "inset",
-        "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop",
-        "caption": "In this video, I make one font from start to finish, from picking a style to installing it on my laptop."
-      },
-      {
-        "type": "row",
-        "label": "Start",
-        "heading": "Start from 22 original typefaces.",
-        "body": [
-          "Pick one, then press Customize."
-        ],
-        "image": {
-          "src": "screen-style.jpg",
-          "alt": "TypeLab's Style page, Start with a style: typeface cards that read Design everything, with filters by category and feeling"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              20.33,
-              50.67,
-              30.5,
-              52.53
-            ]
+        "type": "grid",
+        "columns": 3,
+        "frame": true,
+        "items": [
+          {
+            "src": "crop-style.jpg",
+            "title": "Start from 22 original typefaces.",
+            "alt": "Six of TypeLab's starting typefaces, each card setting Design everything in its own letters, Geometric picked"
           },
-          "to": {
-            "on": "image",
-            "box": [
-              63.63,
-              96,
-              63.63,
-              96
-            ],
-            "mark": "point"
+          {
+            "src": "crop-grid.jpg",
+            "title": "Redraw any letter on its construction grid.",
+            "alt": "The Q of Ink Trap Display on its construction grid, its lines and circles in blue and pink, a resize cursor on the line of the circle that rounds its lower left corner, and TypeLab's tip: Drag to resize this circle and the curve on it, in S too, which share it"
           },
-          "curve": [
-            42.19,
-            62.5,
-            42.97,
-            97.5
-          ]
-        },
-        "frame": true
+          {
+            "src": "crop-points.jpg",
+            "title": "Edit points in one letter or all.",
+            "alt": "The same Q in Points with Only Q on: its points over the letter, the 14 on its tail picked and filled red, the pointer on one of them"
+          },
+          {
+            "src": "crop-effects.jpg",
+            "title": "Add effects like halftone.",
+            "alt": "A wood type design with the Halftone fill, setting If you can design one thing, you can design everything"
+          },
+          {
+            "src": "crop-library.jpg",
+            "title": "Keep every font in one library.",
+            "alt": "Twelve saved fonts, each card shown in its own letters: Ink Trap Display, Extended, Hand Hex, Octagon, Couture Inline, Nodes, Pixels, Vogue, My Chunky Rounded, Orbital Outline, Groovy and Poster"
+          },
+          {
+            "src": "crop-export.jpg",
+            "title": "Export real fonts you can install.",
+            "alt": "Vogue's Export window: nine weights upright and italic, five picked, and Download 5 fonts with a pointing hand on it; under it, All letters (.svg), Design file (.json) and Open design file"
+          }
+        ]
       },
       {
         "type": "row",
@@ -116,206 +102,22 @@
         },
         "aside": {
           "label": "On this site",
-          "src": "screen-site.jpg",
-          "alt": "The top of this portfolio's Work page: the sentence I'm Kyuri, a designer working where digital meets everyday life, set large in Amibes Display, over the project tiles"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              17.97,
-              28.15,
-              41.15,
-              34.35
-            ]
-          },
-          "to": {
-            "on": "aside",
-            "box": [
-              2.33,
-              8.83,
-              96.91,
-              26.67
-            ]
-          }
+          "src": "crop-site.jpg",
+          "alt": "The sentence at the top of this portfolio's Work page, I'm Kyuri, a designer working where digital meets everyday life, set large in Amibes Display"
         },
         "feature": true,
         "frame": true
       },
       {
-        "type": "row",
-        "label": "Redraw",
-        "heading": "Redraw any letter on its construction grid.",
-        "body": [
-          "Drag a line or circle. Every letter built on it changes too."
-        ],
-        "image": {
-          "src": "screen-points.jpg",
-          "alt": "The Q of Ink Trap Display open on its construction grid, its lines and circles in blue and pink, the pointer, a resize cursor, on the line of the circle that rounds its lower left corner: the circle drawn bolder, the points on it marked, and TypeLab's tip Drag to resize this circle and the curve on it, in S too, which share it, In smaller, Out larger"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              17.08,
-              85.33,
-              36.25,
-              86.93
-            ]
-          },
-          "to": {
-            "on": "image",
-            "box": [
-              31.75,
-              54.67,
-              42.58,
-              72
-            ],
-            "round": true,
-            "mark": "point"
-          },
-          "bend": 0.2
-        },
-        "size": "wide",
-        "frame": true
-      },
-      {
-        "type": "row",
-        "label": "Points",
-        "heading": "Edit points in one letter or all.",
-        "body": [
-          "With Only Q, the change stays in the Q."
-        ],
-        "image": {
-          "src": "screen-pen.jpg",
-          "alt": "The Q of Ink Trap Display in Points mode with Only Q on: its 45 points over the letter, the 14 on its tail picked and filled red with their handles, the pointer on one of them, under TypeLab's note Only Q changes here, weight, width and heights still move it"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              50.33,
-              8.53,
-              56.33,
-              11.2
-            ]
-          },
-          "to": {
-            "on": "image",
-            "box": [
-              58.44,
-              64.38,
-              58.44,
-              64.38
-            ],
-            "mark": "point"
-          },
-          "bend": 0.55
-        },
-        "frame": true
-      },
-      {
-        "type": "row",
-        "label": "Effects",
-        "heading": "Add effects like halftone.",
-        "image": {
-          "src": "screen-effects.jpg",
-          "alt": "TypeLab's Effects page with the Halftone fill on a wood type design, setting If you can design one thing, you can design everything"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              92.33,
-              28.93,
-              97.92,
-              38.67
-            ],
-            "round": true
-          },
-          "to": {
-            "on": "image",
-            "box": [
-              19,
-              17.07,
-              47.92,
-              26
-            ]
-          },
-          "bend": -0.24
-        },
-        "frame": true
-      },
-      {
-        "type": "row",
-        "label": "My designs",
-        "heading": "Keep every font in one library.",
-        "body": [
-          "Download any of them as an .otf in one click."
-        ],
-        "image": {
-          "src": "screen-library.jpg",
-          "alt": "My designs with twelve saved fonts, each shown in its own letters: Ink Trap Display, Extended, Hand Hex, Octagon, Couture Inline, Nodes, Pixels, Vogue, My Chunky Rounded, Orbital Outline, Groovy and Poster"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              16.92,
-              11.6,
-              20.75,
-              13.47
-            ]
-          },
-          "to": {
-            "on": "image",
-            "box": [
-              21.75,
-              43.47,
-              22.92,
-              45.47
-            ],
-            "round": true
-          },
-          "bend": -0.2
-        },
-        "size": "wide",
-        "frame": true
-      },
-      {
-        "type": "row",
-        "label": "Export",
-        "heading": "Export real fonts you can install.",
-        "body": [
-          "Choose weights and italics, then download them as .otf files."
-        ],
-        "image": {
-          "src": "screen-export.jpg",
-          "alt": "TypeLab's Export window for the font Vogue, with five styles picked, upright and italic, and Download 5 fonts, the pointer, a pointing hand, on it; under it, All letters (.svg), Design file (.json) and Open design file"
-        },
-        "sketch": {
-          "from": {
-            "on": "image",
-            "box": [
-              23.42,
-              66.13,
-              65,
-              71.33
-            ]
-          },
-          "to": {
-            "on": "image",
-            "box": [
-              67.89,
-              36.25,
-              84.69,
-              40.63
-            ],
-            "mark": "point"
-          },
-          "bend": -0.25
-        },
-        "frame": true
+        "type": "video",
+        "src": "demo.mp4",
+        "autoplay": true,
+        "start": "demo-start.jpg",
+        "poster": "demo-cover.jpg",
+        "band": "dark",
+        "size": "inset",
+        "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop",
+        "caption": "In this video, I make one font from start to finish, from picking a style to installing it on my laptop."
       },
       {
         "type": "row",

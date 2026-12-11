@@ -6041,6 +6041,49 @@ section.project-section.is-row {
   border-top: 0;
 }
 
+/* Many small parts of one thing seen at once (a "grid" with "columns": 3, build.py's grid_block,
+   since 2026-12-11, TypeLab's six parts, the user's ask: shorter, a recruiter seeing at once what
+   it does): inside the page's margins, three across from 768px with the gutter between, each
+   picture 16:10, its one line under it in the small words; one under another on phones. */
+.is-cover .project-blocks > .media.media-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--step-5) var(--gutter);
+  padding-inline: var(--gutter);
+  background: none;
+}
+
+.is-cover .project-blocks > .media.media-grid > .grid-cell {
+  grid-column: auto;
+  padding-bottom: 0;
+  border-top: 0;
+  background: none;
+}
+
+.is-cover .media-grid .grid-cell .caption {
+  max-width: none;
+  margin-top: var(--step-2);
+}
+
+.is-cover .media-grid img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.is-cover .media-grid.is-framed img {
+  outline: 1px solid var(--color-trace);
+  outline-offset: -1px;
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-blocks > .media.media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .is-cover .project-blocks > .media.media-grid.is-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* A screen whose paper-like color would melt into the page ("frame"): the site's 1px line
    round it, drawn on its own edge so it adds nothing to its size. */
 .is-cover .is-framed :is(.row-images img, .pair img),

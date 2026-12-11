@@ -630,16 +630,16 @@
         "alt": "Two posters hung on a concrete wall: stacked black shapes with a blue dot, and white looping lines on black"
       },
       {
-        "src": "editorial-mock-proper.jpg",
-        "motion": "editorial-mock-proper.mp4",
-        "alt": "Mock & Proper, its red wordmark and ribbon over five photos in turn: a smile over a glass, bottles on a long table, a couple in silver under the words Impeccably Improper, two glasses raised, and drinks among fruit"
-      },
-      {
         "src": "editorial-dots.jpg",
         "motion": "editorial-dots.mp4",
         "cell": "editorial-dots-cell.jpg",
         "cellMotion": "editorial-dots-cell.mp4",
         "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching"
+      },
+      {
+        "src": "editorial-mock-proper.jpg",
+        "motion": "editorial-mock-proper.mp4",
+        "alt": "Mock & Proper, its red wordmark and ribbon over five photos in turn: a smile over a glass, bottles on a long table, a couple in silver under the words Impeccably Improper, two glasses raised, and drinks among fruit"
       }
     ],
     "detail": [

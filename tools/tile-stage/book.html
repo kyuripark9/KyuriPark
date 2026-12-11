@@ -43,9 +43,12 @@
     // near the back, at the grids' opener near the front, at T, at the magenta spread right
     // after the cover, at M. Even pages on the left, as printed; no P, V, W or X (the book's
     // own labels under them are a letter off). seed: which set of small differences the
-    // copies get
+    // copies get. swap: a page shown in place of its print file, the file next to this one
+    // (since 2026-12-10, the user's ask: page 14, the grids' opener, its alphabet line and A
+    // alone, laid out again on the facing grid's lines: page14.py)
     editorial: { W: 1440, H: 1000, T: 6, PH: 680, ratio: 1749 / 2481, pages: 80, seed: 7,
       dir: '../../../Sejong/book/RGB font book/', file: n => `19011868유영인 19011863 박규리_page-${String(n).padStart(4, '0')}.jpg`,
+      swap: { 14: 'pages/editorial-14.png' },
       spreads: [[22, 23], [76, 77], [14, 15], [60, 61], [2, 3], [46, 47]] },
   };
   const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'editorial'];
@@ -55,7 +58,7 @@
   const LIGHT = (() => { const v = [-0.15, -0.2, 1], m = Math.hypot(...v); return v.map(c => c / m); })();  // toward the light: above, a little to the left and top
   const AMBIENT = 0.3;
   const PH = S.PH, PW = Math.round(PH * S.ratio), CX = S.W / 2, CY = S.H / 2, TOP = CY - PH / 2;
-  const url = n => new URL(S.dir + S.file(n), location.href).href;
+  const url = n => new URL((S.swap || {})[n] || S.dir + S.file(n), location.href).href;
   const css = n => `url("${url(n)}")`;
   const px = v => v + 'px';
 

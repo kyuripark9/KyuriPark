@@ -175,7 +175,10 @@ Collection, `pieces/editorial-posters.jpg` and `.mp4` (its book, the wide tile's
 page since 2026-11-30: `pieces/editorial-book.mp4`, `-left.jpg`, `-right.jpg`, its
 `"opener"`, `make.py editorial-book`, its loop 2880 × 2000 at crf 18 (`loop_scale`, `crf`), since
 near a window wide its 1440 × 1000 loop of 90ffe2c lost its hairlines and their colors ran;
-`editorial-stage-*` on disk were since overwritten by a first posters try). `content/projects.json` points
+`editorial-stage-*` on disk were since overwritten by a first posters try; its page 14, the grids'
+opener, shows only its alphabet line and A, laid out again on the facing grid's lines, since
+2026-12-10: `page14.py` makes `pages/editorial-14.png`, which `book.html` shows in its place,
+`swap`, the book's print files left as they are). `content/projects.json` points
 each tile's `"detail"` at the still and its `"motion"` at the loop.
 
 | Tile | What's on the stage | Its one thing |

@@ -288,6 +288,10 @@ ARCHIVE_GRID_COLS = (2, 3)
 ARCHIVE_FILL_LAST_ROW = False
 # A Work item's page of many works (build_collection) keeps Work's 3 from 768px.
 COLLECTION_GRID_COLS = (2, 3)
+# As ARCHIVE_FILL_LAST_ROW, for that page: False since 2026-12-10, when the Mock & Proper reel (4:5)
+# came last on the Editorial page (the user's ask: "Editorial 페이지에 ... Mock&Proper.mp4 이
+# 영상도 추가해줘") and, spanning two columns on the last row, lost its wordmark to the crop.
+COLLECTION_FILL_LAST_ROW = False
 # The shapes a row of Archive's grid can take, a cell's width over its height, each row taking
 # the one that crops its images least. One since later on 2026-11-26 (the user's ask: every cell
 # one height): Work's tiles' 18:25, so the two pages share one rhythm (18:25 to 5:4 crop about
@@ -4224,7 +4228,8 @@ class Builder:
         rels = [media_path(g["src"], PIECE_FOLDER) for g in gallery]
         boxes = [(exists(rel) and media_size(rel)) or PLACEHOLDER_SIZES["piece"] for rel in rels]
         (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = (
-            self.placed_rows(boxes, [g.get("wide") for g in gallery], cols)
+            self.placed_rows(boxes, [g.get("wide") for g in gallery], cols,
+                             COLLECTION_FILL_LAST_ROW)
             for cols in COLLECTION_GRID_COLS)
         meta, title = self.piece_meta(p), p["title"]
         cells = []

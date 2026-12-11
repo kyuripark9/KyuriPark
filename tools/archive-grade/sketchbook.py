@@ -81,6 +81,11 @@ glow .3 -> .08, the haze (diffuse .05 -> .015, the sea's haze .10 -> 0), the sen
 a firmer curve (.05 -> .18), deeper blacks (black .02 -> .06), the falloff a little deeper (.55 ->
 .65), the exposure .95. Of three tries (the sea at .65, .45, .38 with the rest in step) the darkest
 was taken, seen in its row between 034 and 032.
+Then (the user's ask of 2026-12-11: "다른 이미지들에 비해 살짝 너무 노란끼가 있는 거 같애 살짝
+줄여줘") the paper a little less yellow: paper_g .91 -> .915, paper_b .85 -> .88, the light's
+warmth .025 -> .012 (the bare paper, blue minus red in the JPEG, -24 -> -16; still ivory); then
+(the user's ask, a little later: "아주 아주 살짝만 노란끼를 다시 더해줘") a touch of it back: paper_g
+.913, paper_b .868, warmth .017 (-16 -> -18.6, a quarter of the way back).
 
     python3 tools/archive-grade/sketchbook.py OUT [--name=value ...] [--seed=N]
     python3 tools/archive-grade/sketchbook.py --bake PHOTO X0 Y0 HEIGHT   # the sea's piece of PHOTO
@@ -128,9 +133,9 @@ SHEET = dict(x0=300, x1=1500, y0=470, y1=1910, r=44, r_in=10, draw_top=12, fit=1
 
 DEFAULTS = dict(
     # paper and light
-    paper_r=0.935, paper_g=0.91, paper_b=0.85,    # ivory, as shown (sRGB)
+    paper_r=0.935, paper_g=0.913, paper_b=0.868,  # ivory, as shown (sRGB)
     tooth=0.012,
-    light=1.0, amb=0.55, warm=0.025,
+    light=1.0, amb=0.55, warm=0.017,
     fall=0.24,                                     # the light falling off away from the bright sky
     # the sea behind
     bokeh=7.0, sea_sat=0.5, haze=0.0, sea_exp=0.38,

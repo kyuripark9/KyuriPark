@@ -1,0 +1,4 @@
+Switzer, by Indian Type Foundry (ITF), from Fontshare (https://www.fontshare.com/fonts/switzer).
+Free for personal and commercial use under the ITF Free Font License:
+https://www.fontshare.com/licenses/itf-ffl
+switzer-var.woff2 is the variable file (weights 100 to 900) Fontshare serves, unchanged.

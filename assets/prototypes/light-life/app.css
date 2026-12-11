@@ -1,69 +1,55 @@
-/* Light Life, phone prototype (2026 redesign), built on the Light Life design system
-   (Night theme): its tokens and its ll- components, copied here because the system lives
-   on claude.ai. Change a value there first, then here.
-   One screen, drawn at 390 x 844 and scaled to fit the frame it's shown in (app.js), or
-   filling a phone's screen when opened on its own. */
+/* Light Life, phone prototype. Redrawn on 2026-12-08 after the user's two references from
+   their moodboard (Pinterest, portfolio / Light life): Geex Arts' Air OS alarm (a soft round
+   dial set into a light screen, a black round button, a dotted arc with one colored mark)
+   and a water-quality screen (two black capsules filled white to their levels); then laid out
+   as the alarm, whose round over a long pill is the lamp's own shape (its head over its
+   base), then drawn as the lamp is made (its head a squircle round a round glass), flat,
+   lit only by its own light: the head for the sunlight, the base for the color, each with
+   a black knob; a two-line title; the day as the dotted arc. Black, white and grays, and the
+   light's color as the one accent.
+   Drawn for a 390 x 844 phone and scaled to fit the frame it's shown in (app.js); on a phone
+   opened on its own, it fills the screen. */
 
 @font-face {
-  font-family: "Inter";
-  src: url("../../fonts/inter-latin.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Switzer";
+  src: url("../../fonts/switzer-var.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Martian Mono";
-  src: url("../../fonts/martian-mono-latin.woff2") format("woff2");
-  font-weight: 400 600;
-  font-display: swap;
-}
+/* The light showing, set on the screen by app.js and eased from one to the next: --sv and
+   --cv the two lights' strengths (0-1), --g the color and --cs how strongly it shows. */
+@property --sv { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cv { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cs { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --g { syntax: "<color>"; inherits: true; initial-value: #ff9d1f; }
 
-/* Tokens (Night) -------------------------------------------------------- */
 :root {
-  --bg: #0a0a0b;
-  --surface: #141416;
-  --surface-raised: #1e1e21;
-  --glass: #ffffff1f;
-  --line: #ffffff1a;
-  --ink: #f5f3ef;
-  --ink-muted: #f5f3efb8;   /* the ink at 72% (#a7a39c, a warm gray, until late 2026-11-15, when the color filled the screen) */
-  --ink-on-light: #141210;
-  --signal: #ffd84d;
-  --on-signal: #141210;
-  --glow-sunrise: #f2917a;
-  --glow-morning: #f6ead6;
-  --glow-day: #dde7f7;
-  --glow-golden: #f4b85e;
-  --glow-winddown: #e8734d;
-  --glow-night: #5a4fa8;
-  /* The lamp's two lights, apart. Above, white light like the sun's, shining on you; below,
-     a color that colors your space, turned by hand on the lamp (not in the design system yet). */
-  --lamp-sun: #ffffff;
-  --lamp-rose: #f2917a;
-  --lamp-amber: #f4b85e;
-  --lamp-orange: #e8734d;
-  --lamp-red: #e0533f;
-  --lamp-sand: #f0d3a2;
-  --lamp-yellow: #f7e97e;
-  --lamp-mint: #9fdcc0;
-  --lamp-sky: #92b9f0;
-  --lamp-blossom: #f3a9c4;
-  --focus-ring: 0 0 0 2px #0a0a0b, 0 0 0 4px #ffd84d;
-  --shadow-sheet: 0 -12px 40px #00000073;
-  --shadow-knob: 0 2px 8px #00000080;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 32px;
-  --radius-pill: 999px;
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --bg: #efefed;
+  --surface: #e4e4e1;
+  --surface-hover: #dadad7;
+  --body: #e3e3e0;                 /* the lamp's body, head and base */
+  --glass: #ebebe8;                /* its glass, unlit */
+  --sun-face: #ffffff;             /* its glass, lit by the sunlight */
+  --edge: rgb(14 14 15 / 0.09);    /* the hairline round each part */
+  --sheet: #fcfcfb;
+  --ink: #0e0e0f;
+  --ink-2: rgb(14 14 15 / 0.56);   /* second lines, labels: 4.9:1 on --bg */
+  --ink-3: #a2a19d;                /* the title's gray line, parts not showing (large type) */
+  --line: rgb(14 14 15 / 0.08);
+  /* The color light's colors (the scenes'), named in app.js: full and bright, as light is. */
+  --lamp-rose: #ff6079;
+  --lamp-amber: #ff9d1f;
+  --lamp-orange: #ff6a1f;
+  --lamp-red: #f2392c;
+  --lamp-sand: #f6b878;
+  --lamp-yellow: #ffcf26;
+  --lamp-mint: #2fdca0;
+  --lamp-sky: #3f7cff;
+  --lamp-blossom: #ff5fb4;
+  --font: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }
 
 * {
@@ -79,27 +65,33 @@ body {
 
 body {
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Opened on its own on a computer: a gray room, like the portfolio's media. */
+/* Opened on its own on a computer: the phone on a gray table, like the portfolio's media. */
 html.is-alone body {
-  background: #e9e8e3;
+  background: #dedede;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
 
 button {
-  font: inherit;
-  color: inherit;
   background: none;
   border: 0;
   cursor: pointer;
+  text-align: inherit;
 }
 
 :focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus);
 }
 
 .icon {
@@ -125,377 +117,995 @@ button {
   left: 50%;
   width: 390px;
   height: 844px;
-  overflow: hidden;
-  overflow: clip;   /* hidden alone can still be scrolled by focus(), shifting the screen */
+  padding: 7px;
   border-radius: 47px;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
+  background: #0c0c0d;
   transform: translate(-50%, -50%);
   transform-origin: 50% 50%;
 }
 
-html.is-fill .device {
-  top: 0;
-  left: 0;
-  width: 100%;
+html.is-alone:not(.is-fill) .device {
+  box-shadow: 0 0 0 1px #3a3a3d, 0 40px 80px -30px rgb(0 0 0 / 0.45);
+}
+
+.screen {
+  position: relative;
   height: 100%;
+  overflow: hidden;
+  overflow: clip;   /* hidden alone can still be scrolled by focus(), shifting the screen */
+  container-type: size;
+  border-radius: 40px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  transition: --sv 0.7s var(--ease), --cv 0.7s var(--ease), --cs 0.7s var(--ease), --g 0.7s var(--ease);
+}
+
+/* Nothing eases into place while the page first draws (a slow connection could show a
+   sheet sliding shut); app.js lifts this after the first frame. */
+.is-loading *,
+.is-loading *::before,
+.is-loading *::after {
+  transition: none !important;
+}
+
+/* The first time it's seen, the lamp's lights and the bars fill to where they are. */
+.screen.is-intro {
+  --sv: 0 !important;
+  --cv: 0 !important;
+  --cs: 0 !important;
+}
+
+.screen.is-waking {
+  transition-duration: 1.4s;
+}
+
+/* While a day plays (or a light is dragged) the light follows at once. */
+.screen.is-instant {
+  transition: none;
+}
+
+html.is-fill .device {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
   border-radius: 0;
   transform: none;
 }
 
-/* The time, level with the middle of the camera pill (as on the phone). */
+html.is-fill .screen {
+  border-radius: 0;
+}
+
 .status {
   position: absolute;
   inset: 0 0 auto;
   height: 47px;
-  padding: 19px 0 0 50px;
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 26px 0 32px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  z-index: 3;
+}
+
+.status-icons {
+  width: 68px;
+  height: 12px;
+}
+
+.island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 120px;
+  height: 34px;
+  margin-left: -60px;
+  border-radius: 20px;
+  background: #000;
+  z-index: 6;
 }
 
 .home-bar {
   position: absolute;
-  left: 50%;
   bottom: 8px;
+  left: 50%;
   width: 134px;
   height: 5px;
   margin-left: -67px;
   border-radius: 3px;
-  background: rgba(245, 243, 239, 0.7);
-  pointer-events: none;
+  background: var(--ink);
   z-index: 6;
+  pointer-events: none;
 }
 
-/* The phone's camera (Dynamic Island size: 126 x 37, 11px down), gray rather than the
-   real one's black so it shows on the black screen; solid, so it stays the same gray over
-   the dimmed screen when a sheet is up. */
-.island {
-  position: absolute;
-  left: 50%;
-  top: 11px;
-  width: 126px;
-  height: 37px;
-  margin-left: -63px;
-  border-radius: 19px;
-  background: #2b2b2c;
-  pointer-events: none;
-  z-index: 6;
-}
-
-html.is-fill :is(.status, .island, .home-bar) {
+html.is-fill .status,
+html.is-fill .island,
+html.is-fill .home-bar {
   display: none;
 }
 
+/* The screen ------------------------------------------------------------ */
+
 .app {
   position: absolute;
-  inset: 47px 0 0;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-4) 30px;
-}
-
-/* Nothing on the screen gives way when it's short; a short phone scrolls instead. */
-.app > * {
-  flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 56px 22px 22px;
+  scrollbar-width: none;
 }
 
 html.is-fill .app {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  top: env(safe-area-inset-top, 0px);
-  padding-top: var(--space-3);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
 
-/* Where you live, in one quiet line at the top (no box, no labels): the weather there now as
-   an icon and the city's name (its time left for the ruler since 2026-11-15). A button: it
-   opens the city sheet. A long name ends in an ellipsis. */
-.place {
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 17px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s, transform 0.2s var(--ease);
+}
+
+.pill:active {
+  transform: scale(0.96);
+}
+
+.pill-quiet {
+  background: var(--surface);
+}
+
+.pill-quiet:hover {
+  background: var(--surface-hover);
+}
+
+.pill-ink {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pill-ink:hover {
+  background: #2b2b2e;
+}
+
+/* Undo shows only while there's a change to take back. */
+.undo {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s, visibility 0.2s, background-color 0.2s;
+}
+
+.undo.is-on {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Where you live, and Undo --------------------------------------------- */
+
+.top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 34px;
+  margin: -6px -10px 6px;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  max-width: calc(100% + 16px);
   min-width: 0;
-  margin: 2px -8px 0;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.01em;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.place:hover,
-.place:active {
-  background: #ffffff0a;
-}
-
-.place .weather-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.place-text {
-  min-width: 0;
+.place span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Components (from the design system) ------------------------------------ */
-
-.ll-label { font-family: var(--font-mono); font-size: 11px; line-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
-.ll-data { font-family: var(--font-mono); font-size: 12px; line-height: 16px; letter-spacing: 0.02em; text-transform: uppercase; }
-
-.ll-tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 9px; border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: inherit; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
-.ll-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
-.ll-tag[hidden] { display: none; }
-
-/* The top: the scene playing as the title, and under it one quiet line, the city and the part
-   of the day showing, muted: "Chicago · Wind down" (its time on the ruler and Back to now a
-   ring there since 2026-11-15; the part's name back in sight late that day, once the lamp's
-   color names were gone and nothing else said it). A grid, so the part's heading stays first
-   in the page's order and shows after the city; a long city name ends in an ellipsis first. */
-.now-head { display: grid; grid-template-columns: minmax(0, max-content) 1fr; align-items: center; row-gap: 2px; min-width: 0; margin: var(--space-2) 0 var(--space-4); padding-left: var(--space-1); }
-.now-head .scene-title { grid-area: 1 / 1 / 2 / -1; justify-self: start; }
-.now-head .place { grid-area: 2 / 1; justify-self: start; }
-.part-name { grid-area: 2 / 2; margin-top: 2px; color: var(--ink-muted); font-size: 15px; font-weight: 400; line-height: 20px; letter-spacing: -0.01em; white-space: nowrap; }   /* 2px down, as .place is */
-.part-name::before { content: "·"; content: "·" / ""; margin: 0 7px; }   /* the dot is only drawn: the heading reads "Wind down" (the first content for browsers without alt text) */
-
-/* The lamp in the real one's shape, each part a dark shape lit at its rim, like neon (the
-   user's ask, 2026-11-20, with a sketch and a reference): the head, a rounded square, over the
-   base, a pill as wide and 132px tall, 8px apart, on the black screen. (Until 2026-11-20 the
-   color filled the screen behind a frosted white panel; before that a glowing circle over a
-   pill.) The head is as big as the room the screen leaves it, never wider than the screen; the
-   lamp is a size container so it can measure that room (--side). On a phone too short for
-   it, the head stays 240px and the screen scrolls. Each part holds its strength and its
-   ruler on its dark middle, kept in from the rim's light. A drag anywhere in either sets
-   that light. */
-.lamp { --gap: 8px; --base-h: 132px; --side: max(240px, min(100cqw, 100cqh - var(--base-h) - var(--gap))); display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap); min-height: calc(240px + var(--base-h) + var(--gap)); container-type: size; }
-.lamp-head,
-.lamp-base { position: relative; isolation: isolate; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: var(--side); padding: 0 44px; background: var(--surface); box-shadow: inset 0 0 0 1px #ffffff12; color: var(--ink); cursor: ew-resize; transition: color 0.4s; touch-action: pan-y; -webkit-user-select: none; user-select: none; }   /* off: a dark shape with a faint edge */
-.lamp-head { height: var(--side); gap: 14px; border-radius: 19%; }
-.lamp-base { height: var(--base-h); gap: 6px; border-radius: var(--radius-pill); }
-
-/* The light: brightest right at the rim, fading inward over some 30px to leave the middle
-   dark, and spilling a little past the edge into the screen, as the reference's shapes do.
-   Layers of shadow, from a tight one that draws the edge (soft, not a line) to broad ones
-   inside and out. Its color is --fill: the sunlight's white on the head, the color on the
-   base (app.js), a registered color so a new one fades in; made more vivid toward the edge
-   (--vivid: in OKLCH, its hue kept, chroma raised, so a yellow goes gold, not olive). As
-   strong as the light is (opacity, app.js). */
-@property --fill { syntax: "<color>"; inherits: true; initial-value: transparent; }
-.lamp-glow { --fill: var(--lamp-sun); --vivid: color-mix(in srgb, var(--fill) 80%, #fff); position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; box-shadow: inset 0 0 3px 1px var(--vivid), inset 0 0 12px 3px color-mix(in oklab, var(--vivid) 85%, transparent), inset 0 0 32px 6px color-mix(in oklab, var(--fill) 38%, transparent), 0 0 10px color-mix(in oklab, var(--vivid) 55%, transparent), 0 0 36px 4px color-mix(in oklab, var(--fill) 22%, transparent); transition: opacity 0.6s var(--ease), --fill 0.6s var(--ease); pointer-events: none; }
-@supports (color: oklch(from red l c h)) {
-  .lamp-glow { --vivid: oklch(from var(--fill) min(l * 1.08, 0.97) calc(c * 1.3) h); }
+.place .icon {
+  width: 15px;
+  height: 15px;
 }
 
-/* Each part's strength in plain type (the user, 2026-11-15: not in dots), Inter as the rest
-   of the screen, the number large and tight with a smaller % beside it on its baseline; the
-   base's smaller, as the part is. Light ink on the dark middle, at any strength. */
-.disc-value { position: relative; display: flex; flex: none; align-items: baseline; gap: 2px; font-variant-numeric: tabular-nums; }
-.disc-num { font-size: 76px; font-weight: 400; line-height: 1; letter-spacing: -0.045em; }
-.disc-unit { font-size: 28px; font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
-.lamp-base .disc-num { font-size: 32px; font-weight: 500; letter-spacing: -0.035em; }
-.lamp-base .disc-unit { font-size: 15px; font-weight: 500; }
+.place-time {
+  flex: none;
+  color: var(--ink-3);
+}
 
-/* Dragging a light: it follows the finger, with no easing behind. */
-.is-tuning :is(.lamp-glow, .ll-tape-track) { transition-duration: 0s; }
-.is-tuning .lamp-head,
-.is-tuning .lamp-base { cursor: grabbing; }
+.place:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
 
-/* Tape: a ruler that slides under a fixed yellow mark, the value under the mark; ticks fade
-   out toward the ends, and the ones up to the value are lit. 4px per percent: a tick every
-   5%, a taller one every 25%, few enough to stay quiet (a tick every 2% until 2026-11-14).
-   app.js builds the ticks and sets --v (0-100). */
-.ll-tape { position: relative; flex: none; width: 100%; height: 34px; border-radius: var(--radius-sm); color: var(--ink); transition: color 0.4s; }
-.ll-tape-window { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
-.ll-tape-track { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(calc(var(--v, 0) * -4px)); transition: transform 0.5s var(--ease); }
-.ll-tape-track i { position: absolute; bottom: 7px; width: 1.5px; height: 10px; margin-left: -0.75px; border-radius: 1px; background: currentColor; opacity: 0.26; }
-.ll-tape-track i.is-major { height: 18px; }
-.ll-tape-track i.on { opacity: 0.9; }
-.ll-tape-mark { position: absolute; left: 50%; bottom: 3px; width: 2px; height: 28px; margin-left: -1px; border-radius: 1px; background: var(--signal); box-shadow: 0 0 0 1px #00000066; pointer-events: none; }   /* edged in black, so it stays crisp over the lit ticks */
-.lamp-base .ll-tape { height: 30px; }
-.lamp-base .ll-tape-mark { height: 24px; }
+/* The title ----------------------------------------------------------- */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Room is kept for a scene's name on two lines, so nothing moves when it's longer. */
+.titles {
+  min-width: 0;
+  min-height: calc(3 * 1.08em + 2px);
+  font-size: 26px;
+}
+
+.title {
+  display: block;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.title-scene {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  padding-bottom: 2px;
+  color: var(--ink-3);
+  text-wrap: balance;
+  transition: color 0.2s;
+}
+
+.title-scene:hover {
+  color: var(--ink-2);
+}
+
+.title-scene:focus-visible {
+  border-radius: 8px;
+}
+
+.head .round {
+  margin: -4px -8px 0 0;
+}
+
+/* The lamp: its head (the sunlight) over its long base (the color) ----------------------
+   Drawn as it's made: a body, flat, with a hairline edge, holding its glass. The head is a
+   squircle round a round glass, the base a pill round a long one. The only light is the
+   lamp's own: the glass whiter as it's stronger, the sunlight spilling out round the head.
+   --d, the head's width and the base's, comes from the room on the screen. */
+.lamp {
+  --d: clamp(180px, min(100cqw - 44px, (100cqh - 392px) * 0.74), 336px);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--d) * 0.03);
+  margin-top: 14px;
+  flex: none;
+}
+
+.dial,
+.base {
+  position: relative;
+  width: var(--d);
+  background: var(--body);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dial:active,
+.base:active {
+  cursor: grabbing;
+}
+
+.dial:focus-visible,
+.base:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* The head. Its glass whiter from the middle out as the sunlight is stronger; its knob, a
+   black dot, goes round inside the glass's edge from lower left (off) to lower right
+   (full), as a dimmer's does. */
+.dial {
+  height: var(--d);
+  border-radius: 22%;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 0 calc(var(--sv) * 56px) calc(var(--sv) * 6px) rgb(255 255 255 / calc(var(--sv) * 0.9));
+}
+
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--d) * 0.05);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 58%), var(--glass) calc(18% + var(--sv) * 70%));
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+.dial-knob {
+  --a: calc(-135deg + 270deg * var(--sv));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  translate: calc(sin(var(--a)) * var(--d) * 0.37) calc(cos(var(--a)) * var(--d) * -0.37);
+}
+
+.dial-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--d) * 0.025);
+}
+
+.dial-name {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* The number in the face's own weight, its % beside it on the same line, its figures all
+   one width so it doesn't shift while it's turned. */
+.dial-value,
+.dial-off {
+  font-size: calc(var(--d) * 0.25);
+  font-weight: 450;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-unit {
+  margin-left: 0.06em;
+  font-size: 0.42em;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+.dial-off {
+  display: none;
+  color: var(--ink-3);
+}
+
+.dial.is-off .dial-value {
+  display: none;
+}
+
+.dial.is-off .dial-off {
+  display: block;
+}
+
+/* The base. Its glass filled with the color, from the left, as far as it's strong; its
+   knob, black, sits in the fill's end with a rim of the color round it (so even a little
+   color shows its color). Off, the knob rests at the left on the bare glass. */
+.base {
+  --h: calc(var(--d) * 0.36);
+  --pad: calc(var(--d) * 0.03);
+  --f: calc(var(--h) - 2 * var(--pad));       /* the glass's height */
+  --run: calc(var(--cv) * (100% - 2 * var(--pad) - var(--f)));
+  height: var(--h);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.base::before,
+.base-fill {
+  content: "";
+  position: absolute;
+  left: var(--pad);
+  top: var(--pad);
+  bottom: var(--pad);
+  border-radius: 999px;
+}
+
+.base::before {
+  right: var(--pad);
+  background: var(--glass);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+.base-fill {
+  width: calc(var(--f) + var(--run));
+  background: var(--g);
+}
+
+.base-knob {
+  position: absolute;
+  top: calc(var(--pad) + 4px);
+  left: calc(var(--pad) + 4px + var(--run));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: calc(var(--f) - 8px);
+  height: calc(var(--f) - 8px);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.base-name {
+  color: rgb(255 255 255 / 0.6);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.base-value,
+.base-off {
+  font-size: clamp(14px, calc(var(--f) * 0.19), 19px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.base-off {
+  display: none;
+}
+
+.base.is-off .base-fill,
+.base.is-off .base-value {
+  display: none;
+}
+
+.base.is-off .base-off {
+  display: block;
+}
+
+/* Your day: the dotted arc ---------------------------------------------------- */
+
+.day {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.arc {
+  position: relative;
+  height: 62px;
+}
+
+.arc-dots span,
+.arc-part,
+.arc-mark {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.arc-dots span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(14 14 15 / 0.22);
+}
+
+/* Each part's start: a dot you can tap. */
+.arc-part {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.arc-part::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.arc-part:hover::after {
+  box-shadow: 0 0 0 4px rgb(14 14 15 / 0.1);
+}
+
+.arc-part:focus-visible {
+  box-shadow: none;
+}
+
+.arc-part:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+}
+
+/* Now, while another time shows: a ring. */
+.arc-now {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  pointer-events: none;
+}
+
+.arc-now[hidden] {
+  display: none;
+}
+
+/* The time showing: a dot of the light's color, ringed. */
+.arc-mark {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--mark, var(--ink));
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px rgb(14 14 15 / 0.25);
+  pointer-events: none;
+}
+
+.arc-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px -8px 0;
+}
+
+.arc-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.arc-end .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.arc-end:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.transport {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.step-part {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 10px 0 6px;
+  border-radius: 18px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.step-part span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-next {
+  justify-self: end;
+  padding: 0 6px 0 10px;
+}
+
+.step-part:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.step-part:disabled {
+  visibility: hidden;
+}
+
+.play .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.play {
+  width: 52px;
+  height: 52px;
+}
+
+/* A small lamp, in the scene sheet: its head and its base, drawn and lit as the big one. */
+.mini-lamp {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 36px;
+}
+
+.mini-head,
+.mini-base {
+  position: relative;
+  width: 26px;
+  background: var(--body);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.mini-head {
+  height: 26px;
+  border-radius: 22%;
+}
+
+.mini-head::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--sun-face) 0, var(--sun-face) calc(var(--sv) * 58%), var(--glass) calc(18% + var(--sv) * 70%));
+}
+
+.mini-base {
+  height: 10px;
+  border-radius: 5px;
+}
+
+.mini-base::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: calc(8px + var(--cv) * 16px);
+  border-radius: 4px;
+  background: var(--g);
+  opacity: var(--on);
+}
 
 
-/* LightRuler */
-.ruler-block { margin-top: var(--space-5); }
-.ruler-head { display: flex; align-items: center; justify-content: flex-end; margin-bottom: var(--space-2); }
-/* Play a day, filled in the light ink as the sheets' Done is: the one filled button on the
-   screen, the first thing to try (late 2026-11-15; the dark pill read as a side control). */
-.ll-pill.is-small.play { gap: 6px; padding: 0 14px 0 12px; background: var(--ink); color: var(--bg); }
-.play-icon { width: 12px; height: 12px; }
-/* Back to now, as a round ↺ button left of Play a day (the user, 2026-11-15: the ring alone
-   didn't say you could go back). Only while the time showing isn't now (app.js, .is-on): it
-   fades and grows in, and out of the way of the keyboard when it's gone. Play doesn't move. */
-.ruler-actions { display: flex; align-items: center; gap: var(--space-2); }
-.ll-pill.is-small.to-now { justify-content: center; width: 32px; padding: 0; background: var(--glass); opacity: 0; visibility: hidden; transform: scale(0.8); transition: opacity 0.2s, transform 0.2s var(--ease), visibility 0s 0.2s; }
-.ll-pill.is-small.to-now.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s, transform 0.2s var(--ease), visibility 0s; }
-.to-now .icon { width: 16px; height: 16px; }
-/* Undo, at the row's left (margin-right: auto), apart from the two buttons on the right that
-   move through the time: it takes back a change (app.js). In glass, as the ↺ button, and like
-   it there only while there's something to take back: it fades and grows in, and is out of
-   the keyboard's way when gone. */
-.ll-pill.is-small.undo { margin-right: auto; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; visibility: hidden; transform: scale(0.8); transition: opacity 0.2s, transform 0.2s var(--ease), visibility 0s 0.2s; }
-.ll-pill.is-small.undo.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s, transform 0.2s var(--ease), visibility 0s; }
-.ll-ruler { position: relative; height: 80px; cursor: ew-resize; touch-action: pan-y; border-radius: var(--radius-sm); }
-.ll-ruler::after { content: ""; position: absolute; inset: -8px 0 -46px; }   /* the times under it are part of the drag area */
-/* The lamp through the day (app.js paints both): two strips, head over base as the lamp is
-   built, the top one lit white as the lamp's sunlight is, the one under it in the base's
-   color, each as strongly as that light is at that moment; where a light is off its strip
-   shows the lamp's dark surface. (Until late 2026-11-15 a white line over a horizon with a
-   colored line under it; the user: its meaning didn't read at once.) */
-.day-strip { position: absolute; left: 0; right: 0; background-color: var(--surface); pointer-events: none; }   /* off: the lamp's dark surface */
-.day-strip.is-sun { top: 24px; height: 30px; border-radius: 10px; }
-.day-strip.is-color { top: 58px; height: 18px; border-radius: 9px; }
-/* The time showing, in the design system's yellow for now, as the lamp's tapes mark theirs
-   (a gray disc with a sun or moon until 2026-11-15: it read as a button, weighed more than the
-   data, and made a third sun): a fine yellow line down through both strips, edged in black
-   so it shows on the white too, like a video's playhead, its time over it in mono, always
-   (since 2026-11-15, when the time left the top line). --label-x from app.js. */
-.day-now { position: absolute; top: 0; left: 0; width: 0; height: 100%; pointer-events: none; z-index: 1; }
-.day-now i { position: absolute; top: 16px; bottom: 0; left: -1px; width: 2px; border-radius: 1px; background: var(--signal); box-shadow: 0 0 0 1px #00000073; }
-.day-now-time { position: absolute; z-index: 2; top: 0; left: var(--label-x, 0px); padding: 2px 6px; border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 400; line-height: 14px; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Now, while the mark is at another time (the Back to now button until 2026-11-15, the user:
-   too many things): a small hollow yellow ring just over the strips, at now. Tap it to come
-   back (app.js: a tap or drag that lands within a few px of it snaps to now). It fades in
-   when the mark leaves now and out when it's back. --x from app.js. */
-.day-live { position: absolute; top: 14px; left: var(--x, 0%); width: 9px; height: 9px; margin-left: -4.5px; border: 1.5px solid var(--signal); border-radius: 50%; background: var(--bg); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-.ll-ruler.is-away .day-live { opacity: 1; }
-.ll-axis { position: relative; height: 14px; margin-top: var(--space-2); color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; line-height: 14px; letter-spacing: 0.02em; text-transform: uppercase; }
-/* Under the strips only your two times, each under its spot in the day (app.js places
-   them, kept inside the row): the time over what it is. (The hours 12 AM, 6 AM, 12 PM,
-   6 PM, 12 AM until 2026-11-14.) Each is a handle: its grip is a white bar across the
-   strips at the time's spot (--spot, app.js), in a strip of the ruler that is the handle's
-   own. Drag the bar or the time sideways to move it, or tap either for the times sheet; the
-   rest of the row stays part of the ruler's drag area. (A hairline with a knob until
-   2026-11-15, then a dot on a horizon.) */
-.day-ends { height: 36px; margin-top: 8px; pointer-events: none; }
-.day-end { position: absolute; top: 0; display: inline-flex; flex-direction: column; align-items: center; padding: 0 4px; border-radius: 6px; font-family: var(--font-sans); letter-spacing: 0; text-transform: none; white-space: nowrap; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; pointer-events: auto; }
-.end-time { color: var(--ink); font-size: 15px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.end-caption { color: var(--ink-muted); font-size: 12px; line-height: 16px; transition: color 0.2s; }
-.day-end:hover .end-caption,
-.day-end.is-dragging .end-caption { color: var(--ink); }
-.day-end.is-dragging { cursor: grabbing; }
-/* The grip: a 28px strip of the ruler, its mark a white bar across both strips at the time,
-   where your day's light starts or ends, like a video clip's trim handle (a dot on the
-   horizon until late 2026-11-15), cut out by a ring of the screen's black. It widens under
-   the pointer, more while dragged. */
-.end-grip { position: absolute; bottom: calc(100% + 8px); left: var(--spot, 50%); width: 28px; height: 80px; margin-left: -14px; }
-.end-grip i { position: absolute; top: 20px; left: 50%; width: 3px; height: 60px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); transition: transform 0.2s var(--ease); }
-.day-end:hover .end-grip i { transform: scaleX(1.5); }
-.day-end.is-dragging .end-grip i { transform: scaleX(2); }
 
-/* SceneChip: names in plain type, so the screen's mono capitals stay for small labels and
-   numbers. It runs from the scene's sunlight to its color (--a, --b; app.js). */
-.ll-chip { flex: none; height: 40px; padding: 0 var(--space-4); border: 1.5px solid transparent; border-radius: var(--radius-pill); background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(90deg, var(--a), var(--b)) border-box; color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: -0.005em; white-space: nowrap; }
-.ll-chip[aria-checked="true"],
-.ll-chip.is-filled { background: linear-gradient(90deg, var(--a), var(--b)) border-box; color: var(--ink-on-light); }
-.ll-chip.is-dark:is([aria-checked="true"], .is-filled) { color: var(--ink); }
-/* Each scene wears a small picture of where it is (index.html, sc-*): a line icon, its
-   stroke the weight of the text beside it. */
-.scene-icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Sheets ------------------------------------------------------------------ */
 
-/* The scene playing, as the screen's title (no box since 2026-11-15, the user's ask): its
-   picture, its name in the old part-of-day title's type (28px), and a small muted up-down
-   mark saying it opens the scene sheet. Plain ink: the lamp under it shows the scene's
-   light. The longest name ("Among misty mountains", 293px) fits the 390px phone; a narrower
-   one ends it in an ellipsis. Tapped, it shades softly, as the city line does. */
-.scene-title { display: flex; align-items: center; gap: 10px; max-width: calc(100% + 16px); min-width: 0; margin: 0 -8px; padding: 2px 8px; border-radius: 14px; color: var(--ink); font-size: 28px; font-weight: 500; line-height: 34px; letter-spacing: -0.025em; white-space: nowrap; transition: background-color 0.2s; }
-.scene-title:hover,
-.scene-title:active { background: #ffffff0a; }
-.scene-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.scene-title .scene-icon { width: 22px; height: 22px; stroke-width: 1.6; }
-.scene-chevron { flex: none; width: 16px; height: 16px; margin-left: -2px; opacity: 0.45; }
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgb(18 18 18 / 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
 
-/* PillButton */
-.ll-pill { display: inline-flex; align-items: center; gap: var(--space-3); height: 52px; padding: 0 6px 0 22px; border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink); font-size: 15px; font-weight: 500; line-height: 20px; }
-.ll-pill.is-glass { background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.ll-pill.is-small { height: 32px; padding: 0 14px; font-size: 13px; }
-.ll-pill[hidden] { display: none; }
-.ll-pill-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--bg); }
-.ll-pill-icon svg { width: 16px; height: 16px; }
+.screen.has-sheet .scrim {
+  opacity: 1;
+  visibility: visible;
+}
 
-/* Sheet: a card that floats up from the bottom, a little in from the screen's edges, every
-   corner rounded to follow the phone's (47px, less the 8px gap). */
-.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; z-index: 4; }
-.has-sheet .scrim { opacity: 1; visibility: visible; transition: opacity 0.35s; }
-.sheet { position: absolute; inset: auto 8px 8px; transform: translateY(calc(100% + 8px)); visibility: hidden; transition: transform 0.4s var(--ease), visibility 0s 0.4s; z-index: 5; }
-.sheet.is-open { transform: none; visibility: visible; transition: transform 0.4s var(--ease); }
-.ll-sheet { padding: var(--space-2) var(--space-4) 28px; border-radius: 39px; background: var(--surface); box-shadow: var(--shadow-sheet); color: var(--ink); }
-html.is-fill .ll-sheet { border-radius: var(--radius-lg); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
-.ll-grabber { display: block; width: 36px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--surface-raised); }
-.ll-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: 0 4px var(--space-4); }
-.ll-sheet-title { font-size: 24px; font-weight: 500; line-height: 28px; letter-spacing: -0.02em; outline: none; box-shadow: none; }
-.ll-sheet-sub { margin-top: 4px; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
-.ll-done { flex: none; height: 36px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 500; }
-.ll-fields { border-radius: var(--radius-md); background: var(--surface-raised); }
-.ll-field { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 var(--space-4); }
-.ll-field + .ll-field { border-top: 1px solid var(--line); }
-.ll-field-label { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-.ll-field-label svg { width: 16px; height: 16px; color: var(--ink-muted); }
-.ll-stepper { display: flex; align-items: center; gap: 6px; }
-.ll-stepper output { min-width: 96px; font-size: 20px; font-weight: 500; line-height: 24px; letter-spacing: -0.02em; text-align: center; font-variant-numeric: tabular-nums; }
-.ll-round { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--glass); color: var(--ink); font-size: 20px; line-height: 1; }
-.ll-round:disabled { opacity: 0.3; cursor: default; }
+.sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 64px);
+  padding: 24px 20px 22px;
+  border-radius: 34px;
+  background: var(--sheet);
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.14);
+  transform: translateY(calc(100% + 16px));
+  visibility: hidden;
+  transition: transform 0.4s var(--ease), visibility 0.4s;
+}
 
-/* The scene sheet: it glows faintly from the top with the light of the scene picked (--glow,
-   app.js), fading out like the lamp's own light. One row per scene: a small lamp lit as the
-   scene lights it (the big lamp in small: a dark rounded square over a dark pill, each lit
-   at its rim, the head white, the base in the scene's color, --fill, each as strong as it
-   shows on the big lamp, --a; from app.js), the scene's picture and name, and for the
-   recommended scene, why; a check on the one playing. */
-@property --glow { syntax: "<color>"; inherits: false; initial-value: transparent; }
-.scene-sheet { background: radial-gradient(130% 75% at 50% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 75%), var(--surface); transition: transform 0.4s var(--ease), visibility 0s 0.4s, --glow 0.6s var(--ease); }
-.scene-sheet.is-open { transition: transform 0.4s var(--ease), --glow 0.6s var(--ease); }
-.scenes { overflow: hidden; }
-.scene-option { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px var(--space-4); text-align: left; transition: background-color 0.2s; }
-.scene-option + .scene-option { border-top: 1px solid var(--line); }
-.scene-option:hover { background: #ffffff0a; }
-.scene-option:focus-visible { box-shadow: inset 0 0 0 2px var(--signal); }
-.scene-option-text { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
-.scene-option-name { display: flex; align-items: center; font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; }
-.scene-option-name .scene-icon { margin-right: 8px; }
-.scene-why { color: var(--ink-muted); font-size: 13px; line-height: 18px; }
-.scene-check { width: 18px; height: 18px; opacity: 0; transition: opacity 0.2s; }
-.scene-option[aria-checked="true"] .scene-check { opacity: 1; }
-.mini-lamp { display: flex; flex: none; flex-direction: column; align-items: center; gap: 2px; width: 30px; }
-.mini-lamp i { --fill: #fff; display: block; width: 26px; background: var(--bg); box-shadow: inset 0 0 0 1px #ffffff1a, inset 0 0 0 1.5px color-mix(in oklab, var(--fill) var(--a, 0%), transparent), inset 0 0 6px 1px color-mix(in oklab, color-mix(in oklab, var(--fill) 70%, transparent) var(--a, 0%), transparent); }
-.mini-lamp i:first-child { height: 26px; border-radius: 19%; }
-.mini-lamp i:last-child { height: 11px; border-radius: 6px; }
+.sheet.is-open {
+  transform: none;
+  visibility: visible;
+}
 
-/* The city sheet: tall, so the search field sits at the top, above a phone's keyboard. */
-.sheet.is-tall { top: 56px; display: flex; flex-direction: column; }
-.search { display: flex; flex: none; align-items: center; gap: 10px; height: 48px; padding: 0 var(--space-4); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink-muted); cursor: text; }
-.search:focus-within { box-shadow: var(--focus-ring); }
-.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 17px; letter-spacing: -0.01em; -webkit-appearance: none; appearance: none; }
-.search input:focus-visible { box-shadow: none; }   /* the field wears the ring */
-.search input::placeholder { color: var(--ink-muted); }
-.search input::-webkit-search-cancel-button { display: none; }
-.search-status { padding: var(--space-3) 4px 0; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
-.search-status:empty { display: none; }
-.results { position: relative; flex: 0 1 auto; min-height: 0; margin-top: var(--space-3); overflow-y: auto; list-style: none; overscroll-behavior: contain; }
-.results:empty { display: none; }
-.result { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: 10px var(--space-4); cursor: pointer; }
-.result + .result { border-top: 1px solid var(--line); }
-.result.is-active { background: var(--glass); }
-.result-text { display: flex; flex-direction: column; min-width: 0; }
-.result-name { font-weight: 500; }
-.result-where { overflow: hidden; color: var(--ink-muted); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.result .icon { margin-left: auto; }
-.credit { margin-top: auto; padding-top: var(--space-4); color: var(--ink-muted); font-size: 12px; line-height: 16px; text-align: center; }
-.credit a { color: inherit; }
+.sheet.is-tall {
+  height: calc(100% - 64px);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.sheet-title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.sheet-title:focus,
+.sheet-title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.sheet-sub {
+  max-width: 30ch;
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.rows {
+  display: grid;
+  gap: 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* A scene: its small card, its name, why it's suggested (if it is), a check if it plays. */
+.scene-option {
+  display: grid;
+  grid-template-columns: 38px 1fr 20px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border-radius: 22px;
+}
+
+.scene-option:hover {
+  background: var(--bg);
+}
+
+.scene-option[aria-checked="true"] {
+  background: var(--surface);
+}
+
+
+
+.scene-option:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.scene-text {
+  display: grid;
+  gap: 3px;
+}
+
+.scene-option-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.scene-why {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.scene-tag {
+  justify-self: start;
+  margin-bottom: 1px;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scene-option .icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+}
+
+.scene-option[aria-checked="true"] .icon {
+  opacity: 1;
+}
+
+/* Your times */
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper output {
+  min-width: 88px;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.round:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.round-quiet {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+}
+
+.round-quiet .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.round-ink {
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--bg);
+  transition: background-color 0.2s, transform 0.2s var(--ease);
+}
+
+.round-ink:hover:not(:disabled) {
+  background: #2b2b2e;
+}
+
+.round-ink:active {
+  transform: scale(0.95);
+}
+
+.round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Where you live */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.search input:focus-visible {
+  box-shadow: none;
+}
+
+.search input::placeholder {
+  color: var(--ink-2);
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-status {
+  margin: 10px 4px 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.search-status:empty {
+  display: none;
+}
+
+.results {
+  flex: 1;
+  align-content: start;
+  margin-top: 10px;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.result:hover,
+.result.is-active {
+  background: var(--bg);
+}
+
+.result-text {
+  display: grid;
+  gap: 2px;
+}
+
+.result-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.result-where {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.credit {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.credit a {
+  color: inherit;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01s !important;
+  .screen,
+  .sheet,
+  .scrim {
+    transition: none;
   }
 }

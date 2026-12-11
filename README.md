@@ -256,85 +256,56 @@ and so do a `row` and `chapters`.
   weather and the city search from Open-Meteo (free, no key; credited in the app), the first
   city guessed from the computer's time zone, and a recommended scene per part of the day,
   with its one-sentence reason (`recommend()`, the rules and the words; it shows under the
-  recommended scene in the scene sheet, and on hover over the scene chip). The weather there
-  now is an icon before the city's name (a pin until the forecast arrives). Like the lamp,
-  each scene has two lights, apart, each with its own job: white sunlight that shines on you
-  (how strong) and a color that colors your space (which color, how strong; the `--lamp-` colors in
-  `app.css`). The screen draws the lamp in the real one's shape (since 2026-11-20, the user's
-  ask, with a sketch and a reference of dark shapes lit at their edges like neon): the head,
-  a rounded square (its corners 19% of its side), over the base, a pill as wide and 132px
-  tall, 8px apart, both dark inside and lit at their rim on the black screen. The sunlight,
-  the light that shines on you, lights the head's rim white; the color, the light that colors
-  your space, lights the base's rim in its color; each as strongly as that light is, brightest
-  right at the rim, fading inward over some 30px so the middle stays dark, and spilling a
-  little past the edge (layers of shadow, the color a little more vivid toward the edge, in
-  OKLCH, so a yellow goes gold, not olive). A light that's off leaves a dark shape with a faint
-  edge. (From late 2026-11-15 until 2026-11-20 the color filled the whole screen as a room
-  behind the head, drawn as a frosted white panel; earlier that evening both lights shared
-  one box, and before that, as in the 2023 renders, the head, a circle and before that a
-  rounded square, glowed white at its rim over a pill filled with the color.) On each part's dark
-  middle, its strength in plain type (Inter, the number large with a smaller % beside it;
-  dot digits until 2026-11-15, the user's ask), the base's smaller, as the part is, both in
-  light ink at any strength. No labels on the lamp since 2026-11-15 (the user: the scene
-  title at the top already names what's playing); screen readers hear each light's name on
-  its ruler, Sunlight, and the color named for your situation, from today's sky where you
-  live or else the part of the day: Gray-day blue, Early-sunset blue, Wind-down rose, Night
-  red (paint names like "Sky blue" didn't say anything about you, the user, 2026-11-15).
-  Each light has its own tape, a ruler that slides under a fixed yellow mark: drag its part
-  of the lamp (or its ruler) sideways, tap the ruler, or use the arrow keys to set how strong that light is for
-  the part of the day showing; picking a scene again goes back to the scene's own strengths.
-  The lamp shows each part of the day as set; the day's ruler shows the slow fades between
-  them. The day's ruler shows the lamp through the day, built as the lamp is, head over
-  base: two strips across the day, the top one lit white as strongly as the sunlight is at
-  each moment, the one under it lit in the color the base shows then, as strongly, dark
-  where a light is off, so the day reads at once (bright white through the day, warm color
-  toward evening, dark at night) and the moment under the playhead looks like the lamp
-  above it. (Since late 2026-11-15, the user: a line chart's meaning didn't read at once.
-  That day it was first 96 thin bars, then a line chart the user found dated, capsule
-  columns, an arc that showed only where you are in your day, then a white line over a
-  horizon with a colored line under it.) The time showing is marked in the design system's
-  yellow for now, as the lamp's tapes mark theirs: a fine line down through both strips,
-  like a video's playhead, its time over it in mono, always (only while you dragged or
-  played until 2026-11-15, when the time left the top line). While the mark is at another
-  time, now stays over the strips as a small hollow yellow ring and a round ↺ button comes
-  up left of Play a day; tap it (or the ring, or drag the mark onto it, or press Escape) to
-  come back to now (a Back to now text button until 2026-11-15; the user: the time and the
-  button were too many things, then that the ring alone didn't say you could go back).
-  Undo sits at that row's left, apart from those two, only while there's a change to take
-  back (since 2026-11-15, the user's idea of undo, save, then play): there's no Save, as
-  every change keeps itself (your times, and each part's scene, by name, and strengths are
-  remembered in this browser, `localStorage` `light-life`; the scene and strengths were lost
-  on reload until then), and Play a day is the preview, so you make a change, play the day
-  to see it, and Undo takes it back, one change at a time back to how the visit began (or
-  Cmd/Ctrl+Z). A change is one gesture: a drag from press to let-go, a run of arrow keys, or
-  everything done in one visit to a sheet (scenes, times, where you live); Undo goes back to
-  the time that was showing when the change was made, so you see it come undone on the lamp. The screen is kept quiet (no boxes or labels it can do without) and reads top to
-  bottom (no logo over it since 2026-11-15, the user's ask: the lamp is the product): the scene playing
-  as the screen's title (its picture, its name in big plain type, a small up-down mark; a chip under the lamp until
-  2026-11-15, then the user asked for it at the top and as a title, not a box; tap
-  it and the part's scenes come up in a sheet, with its hours and a small lamp per scene lit
-  as that scene lights it; picking one closes the sheet so you see the lamp change), one quiet line under it for the city, with the
-  weather there as an icon (it opens the city search; its time is on the ruler since 2026-11-15), and after the city, muted, the part of the day showing, "Chicago · Wind down"
-  (for screen readers only for a while on 2026-11-15, while the color's name on the lamp
-  still said it; back in sight once that name left the lamp, since a scene named for the sky,
-  "Sunset" at 10:30 PM, read as the time), then the lamp, and the
-  day (the ruler, with Play a day beside its label, and under it only the wake-up and
-  lights-out times, as handles: a white bar across the strips at the time, where your day's
-  light starts or ends, like a video clip's trim handle, and under it the time over what it is ("Wake up", "Lights out"); drag the bar or the time sideways to move that time a
-  quarter hour at a time, the day's light moving with it (the bar widens), or tap either for the times sheet). The ruler runs 24
-  hours from 3 AM, not midnight, so a day from as early as 4:30 AM to as late as 1:00 AM never
-  wraps around its ends: wake-up stays left, lights out right. The boxed
-  strip of city, time and both times at the top, the Now tag and the ruler's hour labels came
-  out on 2026-11-14 to clear the screen, and the tapes thinned to a tick every 5%. Every sheet is
-  a card that floats up from the bottom, a little in from the screen's edges, all corners
-  rounded. On a
-  phone too short for all of it, the screen scrolls. The color part turns by hand on the
-  real lamp, not in the app, so the app doesn't show which way it points (a turning dial was
-  there on 2026-11-13, ef0bc7e, and came out the same day). It is built on
-  the Light Life design system (https://claude.ai/artifact/EM7wMb1WZ6GntbUNgzRzLW, private):
-  `app.css` copies its Night tokens and `ll-` components, so change a value there first.
-  The two-part lamp, the tape, the weather icons and the `--lamp-` colors aren't in the
-  system yet.
+  suggested scene in the scene sheet). The weather there now is an icon before the city's
+  name (a pin until the forecast arrives). Like the lamp, each scene has two lights, apart,
+  each with its own job: white sunlight that shines on you (how strong) and a color that
+  colors your space (which color, how strong; the `--lamp-` colors in `app.css`).
+  Redrawn on 2026-12-08, seven times in the day (the user: the last version was hard to read
+  and not well made; a silver lamp drawn in metal over tiles that filled, "crude", not the
+  moodboard's mood; the light as a glowing card and the day as six small cards, not the
+  lamp's form and not readable as a schedule; a glossy dark lamp in a glow, rulers and a
+  schedule list, "dated and complicated"; then two pins from the moodboard to follow,
+  Geex Arts' Air OS alarm and a water-quality screen; then the alarm alone, "like the lamp's
+  shape": its big round over a long pill is the lamp's head over its base; then, to look
+  less AI-made, drawn as the real lamp is made, its head a squircle round a round glass,
+  flat, without the stock soft shadows), laid out as that alarm: a light gray screen in one face, Switzer (Indian Type Foundry, Fontshare's
+  free license; the variable file, 100 to 900, `assets/fonts/switzer-var.woff2`), a
+  two-line title, the lamp, flat, each part a body with a hairline edge round its glass
+  (the head a squircle round a round glass, the base a pill round a long one), each with a
+  black knob, lit only by its own light, a dotted arc for the day, a round black button; black, white and grays, and
+  the light's color as the one accent; in a thin black phone frame so the light screen
+  stands apart from the page's gray. Top to bottom: where you live, the weather there now
+  as an icon, the city and the time showing (it opens the city search; Undo at the right
+  while there's a change to take back); the title, the part of the day, then its scene in
+  gray (it, or the down mark at the right, opens the part's scenes in a sheet, each with
+  its small lamp, the suggested one saying why); the lamp as it's made. Its head is the
+  sunlight: its round glass whiter and brighter from the middle as the sunlight is stronger,
+  the light spilling out round the head, with Sunlight and its % (Off when off) in it, the
+  figures all one width, and a knob, a black dot, that turns round inside the glass's edge
+  from lower left (off) to lower right (full), as a dimmer's does. Its base is the color: a
+  pill as wide whose glass fills with the color from the left as far as it's
+  strong, a black round knob at the fill's end (a rim of the color round it) reading Color
+  and its %, at rest on the bare glass at the left reading Off when off. Turn the one, or
+  slide the other (a tap sets it where you tap), or use the arrow keys, to set that light
+  for the part of the day showing; picking a scene again goes back to the scene's own
+  strengths. Last, Your day: a dotted arc, like the sun's path, from the first light before
+  wake-up to an hour after lights out, a dot at each part's start (tap one to see it), a
+  mark in the light's color at the time showing, a ring at now while another time shows;
+  your two times at its ends (they open the times sheet); under it the part before, a round
+  Play (the whole day in 12 seconds, fading part to part as the lamp does; press again to
+  stop there) and the part after. The lamp shows each part as set; a played day shows the
+  fades between them. The first time the screen is in view, the lamp's knobs and light
+  come up to where they are. No Save: every change keeps itself
+  in this browser (`localStorage` `light-life`: the city once you choose it, your times,
+  each part's scene by name and its strengths), Play is the preview,
+  and Undo (or Cmd/Ctrl+Z) takes changes back
+  one at a time to how the visit began; a change is one gesture (a drag, a run of arrow keys,
+  or one visit to a sheet), and Undo goes back to the time that was showing when it was
+  made. Every sheet is a card that floats up from the bottom. The color part turns by hand
+  on the real lamp, not in the app, so the app doesn't show which way it points. The
+  versions before (2026-11-08 to 2026-12-07: a black screen, the lamp as dark shapes lit at
+  their rims, tapes and a day ruler) are in git history; the Light Life design system
+  artifact (https://claude.ai/artifact/EM7wMb1WZ6GntbUNgzRzLW, private) describes those.
 
 ## Locked projects (shown on request)
 
@@ -1024,7 +995,8 @@ and title's 0.93 (1.02 and 0.9 before), the lines as far apart as before.
 
 Set where they are, in the display face: About's questions (numbered 01 to 06 in the text
 face) and the globe's line. Source Serif 4 (Display and Text) and IBM Plex Mono stay in
-`assets/fonts/` for going back; Inter and Martian Mono for the Light Life prototype. The
+`assets/fonts/` for going back, and Inter and Martian Mono, which the Light Life prototype used
+until 2026-12-08 (Switzer since). The
 figures TypeLab's page showed until 2026-12-01 (drawn by `tools/typelab-figures/make.py`)
 used the same two faces.
 
@@ -1055,8 +1027,8 @@ tokens named after it, each set once, under "Shared text styles":
 
 Set where they are, in the display face: About's questions (20 to
 28px, numbered 01 to 06 in the mono), the scales' fields, an Archive sheet's field, and Space's
-"I never became one." in its italic. Inter and Martian Mono stay in `assets/fonts/` for the Light
-Life prototype; Kalnia (below) stays for going back.
+"I never became one." in its italic. Inter and Martian Mono stay in `assets/fonts/` (the Light
+Life prototype used them until 2026-12-08); Kalnia (below) stays for going back.
 
 **2026-11-11 to 2026-11-23**, after titarvl.framer.website/about: Inter and Martian Mono in the
 six styles in the table that follows (display and title in Inter Display capitals, names in

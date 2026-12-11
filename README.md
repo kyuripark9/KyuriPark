@@ -82,6 +82,15 @@ assets/images/<slug>/   images and videos for each project
 assets/images/pieces/   images of the items with no page
 assets/images/archive/  images on Archive
 assets/images/about/    the website's pages as prints on About's identity sheet (ABOUT_IDENTITY, off)
+assets/images/opening/ Home opening's two prints, the city and the Bean, their letters taken
+                        out and carried out to 16:9 with their own texture (the city's towers;
+                        beside the Bean, the towers behind it, its left end its right end
+                        mirrored), part of their lights in layers of their own (-lights,
+                        -flare, -flare2) so they twinkle and flash, the city print's own K and
+                        R as layers of their own (city-k, city-r), and each print blurred as a
+                        fast pan blurs it (-whip) (made by tools/opening/: plates.py,
+                        extend.py, lights.py, export.py, in turn, quilt.py shared; see Motion,
+                        "Home intro")
 assets/images/og.png    link-preview image (1200×630)
 assets/icons/           the browser tab and home-screen icons: favicon.svg, favicon-32.png,
                         apple-touch-icon.png (180×180). A halftone K: Inter Display's K as
@@ -103,7 +112,7 @@ assets/css/style.css    all styling; colors, type sizes, and spacing are at the 
 assets/js/main.js       Work's sentence's size, filter, lightbox, fade-ups, count-up
 assets/js/track.js      the project loop (Work's slider; Home's with HOME_TRACK), its dots and lean on phones
 assets/js/ring.js       Work's RING view (WORK_RING): the objects on a turning oval ring
-assets/js/intro.js      Home's opening, the first time Home opens in a tab
+assets/js/intro.js      Home's opening, the first time Home opens in a tab: sets the words, runs it
 assets/js/globe.js      About's drawing of the user as a designer, a globe that turns (ABOUT_GLOBE)
 templates/              page structure (header, footer, home, work and its toggle, archive and
                         its plan, lightbox, project, about, 404, and the /contact/ redirect)
@@ -1110,7 +1119,8 @@ and title's 0.93 (1.02 and 0.9 before), the lines as far apart as before.
 | title | Amibes Display 400, as typed | 18px, 23px from 768px, 29px from 1200px, 36px from 1440px | 0.93, 0 | impact numbers, Previous / Next titles, a project's section headings |
 | lead | Libre Franklin 400, as typed | 20px, growing with the window to 28px | 1.35, 0 | a project's statement |
 | body | Libre Franklin 400, as typed; links 500 | 16px | 1.5, 0 | text, captions, About's Q&A answers |
-| name | Libre Franklin 500, as typed | 13px; the opening's words 14 to 16px (`--size-opening`) | 1.5, 0 | the header's links, the footer, project names, the lightbox's Close, the opening's words |
+| opening | capitals drawn for it (`OPENING_GLYPHS`), every word but the city's big K and R (the print's own) | as large as fits its place (`intro.js`, `setLines`) | 0.32 of a cap between lines (0.3 on the Bean) | Home's opening (see Motion, "Home intro") |
+| name | Libre Franklin 500, as typed | 13px | 1.5, 0 | the header's links, the footer, project names, the lightbox's Close |
 | label | Libre Franklin 400, as typed | 13px; Work's counts 10px | 16px, 0 | Work's tiles' numbers and titles, a project's facts and section numbers, the drawing system's words |
 
 Set where they are, in the display face: About's questions (numbered 01 to 06 in the text
@@ -1280,7 +1290,7 @@ In `assets/css/style.css` the tokens are under Tokens (`--axis-d`, `--callout-d`
 | Paper and grain (`--color-bg`, `--grain`) | the page, a light warm gray, and a fine still grain over the whole window, images too | every page |
 | Tracing paper (`--vellum`) | the paper's color, part see-through, frosted: what's under it goes soft. Thick (`--vellum-thick-blur`, 24px) over the whole window, thin (`--vellum-thin`, 50%, 5px) over a tile; a card's (`--vellum-card`, 60%, 3px, since 2026-11-25) thin enough that the image under it still shows, milky, its dots and edges a little soft | the header (as the page scrolls under it), the opening (since 2026-11-24 a sheet over the whole window, smooth and milky, the user's portrait under it as a print), the lightbox, Work's and Archive's tiles not hovered while one is until 2026-11-28 / 2026-11-29 (Work's cards too, 2026-11-24 to 2026-11-25) |
 | Prints (`--print`) | an image as a copy prints it on the paper: in grays, a little flat (contrast 94%) and soft (0.3px), multiplied into the paper so its grain shows through; in its own colors while hovered (with a mouse; on phones they stay in grays) | none now: Work's tiles on 2026-11-24, each set in its tile with paper round it (`--gutter`), in their own colors and filling their tiles since 2026-11-25 (the user's ask); Archive's map in grays (no `--print`, grays alone, multiplied in) until later on 2026-11-25, in their own colors since (the user's ask) |
-| Ink (`--ink`, `--ink-texture`) | type printed on the paper: a dark gray, part see-through, multiplied in, uneven in strength (a fine noise as its mask) | none now: Work's sentence and its tiles' numbers and titles from 2026-11-24 to 2026-11-26, solid black since (the opening's words have their own ink, `#intro-ink`) |
+| Ink (`--ink`, `--ink-texture`) | type printed on the paper: a dark gray, part see-through, multiplied in, uneven in strength (a fine noise as its mask) | none now: Work's sentence and its tiles' numbers and titles from 2026-11-24 to 2026-11-26, solid black since (the opening's words had their own ink, `#intro-ink`, until 2026-12-10) |
 | Spec cards (`.work-caption`) | a box of tracing paper (`--vellum-card`, thin, since 2026-11-25: frosted `--vellum` before) in 1px ink lines over an image's foot, 24px in from its sides and foot (8px on phones; on 2026-11-24 over a print's foot, the rest on the paper under it), the image showing through it; ruled in two rows: the item's number in the label style and, in a cell at the right, its mark (→ a project's page, + an item the lightbox opens), over its title in the title style | none now: Work's tiles from 2026-11-24 to 2026-11-25 (a bar under the image, 001 at the left and the title at the right, before and since) |
 | Lines | 1px, in ink (the text color), from the window's left edge to its right | the header, a project's facts, About's scales, the footer |
 | Construction lines (`--trace-rule`) | 1px, lighter than ink (the text color at 30%): the lines a drawing is laid out on | Archive's plan; About's orbits' dotted rays (Work's grid from 2026-11-23 to 2026-11-26: since, it and Archive's grid are solid black 1px, `--trace-rule` reset on them) |
@@ -1479,79 +1489,105 @@ it ran into the next tile's title 12px away, then for part of that day right aft
 Home intro: the first time Home opens in a browser tab, an opening says who this is before the
 work shows (since 2026-11-09; over Work's grid since 2026-11-10, over the home loop before).
 
-Since 2026-11-24 (the user's asks, from their moodboard: a portrait seen through frosted paper
-with type printed on it, a card with a soft gray picture under it and small type on it, and
-their own blurred portrait) it's a sheet of tracing paper over the whole window from the start,
-the user's portrait under it as a print. The paper is as in those pictures: smooth, the
-paper's color at 42% over the whole window (`--intro-vellum`), diffusing what's under it
-(`--intro-diffuse`, 5px, so the print's edges go soft through it, as in the user's picture of a
-vellum card over a gray print), with a fine grain like a film's (the page's grain, `--grain`,
-laid once more on the sheet at 50%, `--intro-grain-strength`). The portrait (`"openingImage"` in `content/site.json`,
-`assets/images/opening.jpg`: the user's own motion-blurred black-and-white portrait, 1200 x
-1600, its metadata taken out) lies under it as a landscape print (3:2), as wide as the window
-but for the paper's margin (`--intro-inset`, 5% of the window's shorter side, 16 to 56px), or
-as tall on a wider window, in the middle; the photo cropped to the head and the top of the
-shoulders, the whole head in (`--intro-zoom`, 1, to come in closer), so the words fall on the
-face's lighter middle and read; blurred only a little more than it is (`--intro-frost`, 0.25%
-of the window's longer side, 2 to 5px) and its darks and lights kept apart
-(`--intro-contrast`, 1.45), so it still reads as a person through the paper. (That morning the paper was at 50% and 6px,
-the portrait blurred 22 to 52px and filling the window; the user couldn't tell it for a person
-and asked for contrast and for it to read. Then for an hour the print was in the photo's own
-shape, 3:4, as tall as the window, and the words were hard to read on it; a piece of tracing
-paper under the words alone was tried and the user didn't like it; they asked for the photo
-larger, in landscape; then for an hour the paper was at 22% and not diffused, and the user
-found it no longer read as tracing paper laid over it and asked for it back, the portrait kept
-about as clear.) The words are printed on the sheet (the same evening, the user's ask), and
-typed onto it as ink takes on tracing paper (since that night, the user's ask, from a
-photocopied sheet of heavy type and a typewriter's mono printed over a photo): one SVG filter,
-`#intro-ink`, written into the page by `build.py` (`INTRO_INK`, its numbers, in CSS pixels at
-the opening's size): the paper's fibers pull the letters' edges a little ragged; the ink pools
-a little, so the strokes come out a touch heavier (heavier, rounder and full of specks at
-first that night, like a photocopy; the user found it too much and untidy); it bleeds a little
-way into the paper round each letter; and the whole is a touch soft. The letters keep the
-mono's own corners (since 2026-11-25, the user's ask: less rounded; the ink pooled more and
-the edges wavered more before). Its noise is fixed to the
-words, so a letter keeps its texture as the rest are typed. One even black (since 2026-11-25,
-the user's ask: the night before, the ink took unevenly, lighter in blotches and specks,
-`faint` and `specks` in `INTRO_INK`, now 0, and a letter now and then struck lighter, toward a
-gray, and the gray mixed with the black looked awkward), multiplied into the paper and what
-shows through it. Each letter is struck a little differently, as on a typewriter (`intro.js`):
-its line up to 0.35px up or down (`STRIKE_SHIFT`), new each time it plays. (Before that night: a dark gray at 86%, a 0.8px
-shadow round it, and a fine noise in a mask for its strength.) The caret is in the same ink. First the sheet alone (0.2 s); then the
-portrait comes up through it (1.4 s, quick and then a long settle), its blur settling from 20px
-more as it does, as if pressed closer to the paper, and 0.3 s in, the sentence that says who
-this is is typed on the sheet in its middle (since that afternoon, the user's ask; a 0.6 s fade
-before), a letter at a time, both in the mono in capitals (since that afternoon, the user's
-ask: one face; the name in the display face before) and at one size, as two lines of one
-typed note (the user's ask, that evening; the name at 24px over the sentence's 12px before):
-`--size-opening`, the label's 12px on phones growing with the window to 14px (about 13px at
-1440px; since 2026-11-25, the user's ask: a little smaller, in the label's mono, picked over
-the display serif as typed; 14 to 18px before), a line's height apart: the
-name, and under it the line that finishes it ("DESIGNS WHERE DIGITAL MEETS EVERYDAY LIFE", `"opening"`; the role
-without it). A caret, a thin upright in ink 1em tall, shows a little before the name's first
-letter (0.45 s), the name is typed, the caret goes to the sentence's first letter (0.35 s),
-and the sentence is typed, every letter of both at one steady beat, 50 ms a letter (`KEY`, 3
-frames at 60 Hz, 6 at 120), each shown on the frame it's due by the clock from the line's
-first frame, so no gap is longer than the next (the user's ask, that evening: an even speed;
-the name at about 75 ms a letter and the sentence at about 30 before, each 0.7 to 1.3 times
-that, on timers); the caret steady while typing, blinking while it waits. Every letter is laid out from the start, hidden until typed,
-so a line doesn't move as it's typed. The words stay while the caret blinks twice after the
-last letter, on and off and on and off (`BLINKS`, a blink 1.06 s, `--intro-blink`; 2.1 s, the
-user's ask, that evening: to see it blink at the end; 1.4 s before, a single blink, easy to
-miss; and the caret past the sentence's ends didn't show at all, cut off by the ink's mask,
-which ends at the words' box: the box has a quarter of a letter's room at each side now), and
-it's on again as they fade; then the portrait sinks back under the paper, its blur growing again (0.9 s), the
-words fading, and the page is that paper: the work comes up on it (0.45 s, from 0.2 s before
-the portrait is gone); about 7.1 s in all. A click or tap, a key, or the wheel cuts it short (it
-all just fades, 0.3 s). The opening waits for the portrait as for the fonts (up to 2 s). To tune
-it: the numbers at the top of `assets/js/intro.js` (`DELAY`, `PHOTO_IN`, `TYPE_AT`, `LEAD`,
-`KEY`, `BREAK`, `BLINKS`, `SINK`, `OUT`, `CUT`, `FAR`); "Home intro" in
-`assets/css/style.css` has the paper (`--intro-vellum`, `--intro-diffuse`, `--intro-grain-strength`), the print
-(`--intro-inset`, `--intro-frost`, `--intro-contrast`, `--intro-zoom`, its shape and crop), and
-the letters, their ink (`--intro-ink`; how it takes on the paper is `INTRO_INK` in `build.py`, each letter's strike `STRIKE_SHIFT` in `intro.js`) and the caret (`--intro-blink`); `build.py`'s `home_intro` writes it. Without
-`assets/images/opening.jpg`, a deep gray stand-in shows in its place.
+Since 2026-12-10 (the user's asks: the old opening gone and a new one in a new style, from their
+moodboard of black-and-white Midjourney prints of their own, their initials KR rolled out as
+"Krrrr"; then the scenes as they told them; then, in turn, how each should go: the prints whole,
+not cut, the letters part of the print, the R's typed on and on, the words on the Bean as on a
+sign along its curve, POP after the line and bursting in the prints' own light and grain; then,
+on 2026-12-11, the city readable as a city at night from the start, its lights twinkling and
+flashing, the night's grain glinting like stars; the light bleeding at once with the letters,
+the R's alone on the window for less time, the R's left over the Bean just going, the line
+coming at once, all of it shorter; and, at 2 am, two other prints of theirs instead: "차라리 처음
+부분의 이미지의 글자를 이렇게 꽉차게 하는 건 어때?", a big K over an R in dotted light over the city
+at night, and the Bean, black, KRR on it, the towers behind it) it's two scenes on those prints,
+about 8.7 s at 1440 x 900 (8.9 s on a phone; the typing's length goes with the window):
 
-Before, that morning: the portrait filled the window first, sharp, and a sheet of tracing paper
+1. The city (`assets/images/opening/city.webp`), clear, its towers' lights twinkling. "HI, I'M
+   KYURI." (`"hello"`) streaks in from the right (0.75 s), a letter every 55 ms, each letter's
+   light bled out sideways behind it (`#intro-bleed`) and its slices snapping together, in the
+   middle; all but its K and R streak off to the left (2.15 s).
+2. The K and R grow till they fill the window (2.25 s to 2.97 s), turning into the print's own K
+   and R as they come (`city-k.webp`, `city-r.webp`, their light added to the print): side by
+   side on a wide window, as large as the two fit; on a tall one (a phone, a tablet upright) one
+   over the other, where the print has them, so the window is the print. As they land, the
+   city's light bleeds sideways at once (the print as a pan blurs it, `city-whip.webp`, laid
+   over it in part).
+3. R after R is typed on the end (from 3.4 s, quicker and quicker), each growing in from
+   thin at the word's end as the word moves back (left, or up) to make room, pushing the K off
+   the window, and one more; as the K goes, the view whips (the city off to the left in
+   streaks).
+4. The Bean (`bean.webp`) whips in from the right (`bean-whip.webp`), coming clear, the R's left
+   over it; they go, one after another from the end, each thinning to its left, and "I'LL MAKE
+   YOUR PRODUCTS" (`"line"`) runs in behind them from round the Bean's right, word by word,
+   stopping, lit in dots as on a sign, where the print had its KRR, each letter squeezed as the
+   Bean turns away and its row bending down toward the Bean's ends as its top does, on as many
+   lines as let it be largest with "POP" (`"word"`) at the end of the last (two at 1440px, four
+   on a phone).
+5. "POP" pops on in its place (about 6.5 s), swells, and bursts (about 7.4 s): the Bean's lights
+   blooming out from it, flaring outward, a flash from the word, and the window washes to the
+   page's paper, then gives way to the page.
+
+All through, each print's lights twinkle, each on its own, brighter and dimmer, the specks of
+grain in the night glinting like stars: part of their light is in a layer of its own
+(`*-lights.webp`), laid back over the print in light (`plus-lighter`, or `screen`) through two
+layers of soft spots drifting different ways (`.intro-spots`, drawn by `intro.js`); a few of the
+brightest flash now and then (`*-flare.webp`, `*-flare2.webp`); and a sheen goes over the Bean
+every 4.2 s (`.intro-sheen`).
+
+The words other than the K and R are in capitals drawn for them, not set in a font: a heavy,
+wide grotesque, the letters they need (A C D E H I K L M O P R S T U Y and ' , .) as SVG
+outlines in `build.py` (`OPENING_GLYPHS`; the words can use no others, and the build says which
+are missing; `"mark"` must start with KR, the print's letters). In the city they're light added
+to the print (screen), broken by the pan's streaks and a few specks (`.intro-ink`'s mask), their
+light trailing behind them as fast as they go; on the Bean, dashes of light in rows
+(`.intro-led`), pale blue-white, glowing. The prints are the user's own with their letters
+taken out, filled patch by patch from the prints' own night (`tools/opening/plates.py`, with
+`quilt.py`), the city's K and R kept as their light on black, each in its own shape; carried
+out to 16:9 the same way (`extend.py`): each side patch by patch from the print at about the
+same height, each patch the one of many that best goes on from what's beside and above it, the
+print fading into it over its outer 200 px, the brightest lights kept out of the sides so none
+comes twice; beside the Bean, the towers behind it go down to the plaza, and its left end, cut
+off in the print, is its right end mirrored, drawn out 3 times as wide and 1.23 times as tall
+(that end is nearer), meeting the print where their tops are as high and as steep. Part of
+their lights lifted into layers of their own (`lights.py`); and written for the web
+(`export.py`). They cover the window, the whole height shown in a wide one (the sides cut in a
+narrower one). Every part is one animation set going at the start with its delay, so a click or
+tap, a key, or the wheel jumps it to the burst (5), played 1.6 times quicker (before it has
+started, the black just fades). It waits for the prints and the letters (up to 3 s). The words
+are all in `content/site.json`'s `"opening"`. To tune it: the numbers at the top of
+`assets/js/intro.js` (the times, the typing's pace, the twinkle's spots, where the letters are
+in their images and in the print, where the Bean and its sign are); "Home intro" in
+`assets/css/style.css` has the letters' look in each scene, the lights' layers and the burst;
+`build.py`'s `home_intro` writes it.
+
+Before, on 2026-12-10 and on 2026-12-11 till 2 am (not committed): the same two scenes on two
+other prints of the user's, KRRR over the city streaked by a pan and KRR on the Bean with the
+user's back in front of it, the sides carried out as streaks and a dome; the R's typed small,
+the word kept in the middle and growing both ways till the K went off; the Bean given its own
+wide shape with the arch under it shown; the user's head a layer of its own, lifting slowly to
+look up at the line (for a while it looked like the neck stretching); for a moment the Bean
+redrawn narrower from a photo's proportions (the user: squashed); the R's pushed out after a K
+that stayed put, snapping back like a tape, then shrinking back to KRRR and landing on the
+Bean; a film grain jumping over it all.
+
+Before, earlier on 2026-12-10 (not committed): the same two scenes with the prints as wide as the
+window (top and bottom cut), KR growing in the middle and three R's rolling out, the view
+whipping and then moving up the Bean, KRRR on it tilted, the line and POP in plain lit lines.
+
+Before, earlier on 2026-12-10 (in git after c7c6ddd, if committed; otherwise only this): a
+night drawn in vector, the city's lights streaking past, KRRR slamming in, the Bean's dome
+rising out of rows of dots with KRRR going up onto it as its sign, "Hi, I'm Kyuri." and "I'll
+make your products" scanned in in the text face, POP popping with a wave of warm light through
+the dome, and the night smearing off in bands.
+
+Before, from 2026-11-24 to 2026-12-10 (in git at c7c6ddd): a sheet of smooth, milky tracing
+paper over the whole window from the start, the user's own motion-blurred black-and-white
+portrait (`assets/images/opening.jpg`, still About's) coming up under it as a landscape print,
+the name and "Designs where digital meets everyday life" typed on the paper a letter at a time
+in an ink filter (`#intro-ink`, `INTRO_INK` in `build.py`), a caret leading and blinking twice
+at the end, then the portrait sinking back and the page coming up on the paper; about 7.1 s.
+
+Before that, on the morning of 2026-11-24: the portrait filled the window first, sharp, and a sheet of tracing paper
 the shape of A4 (the paper at 55%, frosted 24px) slid up over it from under the window and
 settled in its middle, the words on it, then spread to the window's edges and became the page;
 the user asked for the paper to be over the portrait from the start. Then, for an hour, the

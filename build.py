@@ -48,7 +48,7 @@ PLACEHOLDER_SIZES = {
     "piece": (1440, 2000),     # 18:25, the images of an item with no page of its own, as a
                                # cover (4:3 until 2026-11-14)
     "archive": (1200, 1500),   # 4:5, an Archive image whose size can't be read
-    "opening": (1200, 1600),   # 3:4, the print under the opening's sheet (cropped to the window)
+    "opening": (3016, 1696),   # 16:9, the opening's prints (the city, the Bean)
 }
 # The gray boxes that stand in for Archive images in the lightbox until the files exist, in
 # turn: 4:5, 1:1, 3:2, 3:4, 16:9, 2:3, 5:4, 3:5. Real images keep their own shape there. (On the
@@ -395,25 +395,51 @@ QA_LOGO = True
 # the words may overlap it), with a fine grain over it drawn at the screen's own size. (Made in
 # Chrome's canvas from opening.jpg.) False: none.
 ABOUT_PORTRAIT = True
-# The opening's words take on the tracing paper as ink does (since 2026-11-24 night, the user's
-# ask, from a photocopied sheet of heavy type and a typewriter's mono printed over a photo): one
-# SVG filter, #intro-ink, on the words (style.css, "Home intro"), in CSS pixels at the opening's
-# 12 to 14px: how far the paper's fibers pull the letters' edges (fiber, the noise's fineness;
-# ragged, how far, in px); how much the ink pools (pool, a blur, and spread, where the blurred
-# ink's edge is cut: lower, heavier strokes and more of the narrowest gaps filled); how unevenly
-# it takes (blotch, the blotches' size as a noise's fineness, across and down; faint, how much
-# lighter the lightest is; specks, how many specks where none took, as the level of a noise
-# (about 0.2 to 0.8) under which none did: 0 for none); how far it bleeds into the
-# paper round each letter (bleed, a blur, and bleed_ink, how strong); and how soft the whole
-# print is (soft). The noise is fixed to the words, so a letter's texture holds as it's typed.
-# (That night at first heavier: ragged 1.6, pool 0.7, spread 0.12, faint 0.3, specks 0.28; the
-# user found it too much and untidy, too bold, round and full of holes.)
-# (Until 2026-11-25 faint 0.25 and specks 0.2: the user asked for one even black, the gray in
-# the blotches and specks mixed with the black looking awkward; then ragged 1.2, pool 0.5 and
-# soft 0.3, until the user asked for the letters less rounded, the same day.)
-INTRO_INK = {"fiber": 0.75, "ragged": 0.8, "pool": 0.3, "spread": 0.22,
-             "blotch": "0.045 0.09", "faint": 0, "specks": 0,
-             "bleed": 1.6, "bleed_ink": 0.4, "soft": 0.25}
+# The opening's words, in capitals drawn for it (since 2026-12-10, the user's ask: the opening
+# made anew from their moodboard, two black-and-white prints of KRR and KRRR in a classic bold
+# type, KR their initials, over Chicago's Bean and its city lights at night; then, that night,
+# every word of it in that type: "HI, I'M KYURI.", "KRRR", "I'LL MAKE YOUR PRODUCTS", "POP"):
+# a heavy, wide grotesque, one shape a letter, so they're vector from the start and print as the
+# moodboard's do. A letter: its advance and its outline, cap height 100, y down, as SVG path
+# data (outer contours clockwise, counters the other way, filled nonzero). Only these letters
+# are drawn; site.json's "opening" can use no others (home_intro says which are missing).
+OPENING_GLYPHS = {
+    "A": (128, "M38 0H86L124 100H91L84 80H40L33 100H0Z" "M49 57L75 57L62 21Z"),
+    "C": (122, "M117 34C111 10 92 -1.5 63 -1.5C21.4 -1.5 0 16 0 50C0 84 21.4 101.5 63 101.5"
+               "C92 101.5 111 90 117 66H86C82 75 74 79 63 79C43.2 79 31 68 31 50"
+               "C31 32 43.2 21 63 21C74 21 82 25 86 34Z"),
+    "D": (122, "M0 0H62C100 0 120 18 120 50C120 82 100 100 62 100H0Z"
+               "M31 22V78H58C78 78 89 68 89 50C89 32 78 22 58 22Z"),
+    "E": (106, "M0 0H100V22H31V39H94V60H31V78H102V100H0Z"),
+    "H": (124, "M0 0H31V39H87V0H118V100H87V61H31V100H0Z"),
+    "I": (37, "M0 0H31V100H0Z"),
+    "K": (120, "M0 0H31V100H0Z"
+               "M31 49.4L74 0H118L31 100Z"
+               "M53 71L75 41L120 100H76Z"),
+    "L": (100, "M0 0H31V78H96V100H0Z"),
+    "M": (150, "M0 0H48L72 56.6L96 0H144V100H113V31.6L84 100H60L31 31.6V100H0Z"),
+    "O": (128, "M63 -1.5C104.6 -1.5 126 16 126 50C126 84 104.6 101.5 63 101.5"
+               "C21.4 101.5 0 84 0 50C0 16 21.4 -1.5 63 -1.5Z"
+               "M63 21C43.2 21 31 32 31 50C31 68 43.2 79 63 79C82.8 79 95 68 95 50"
+               "C95 32 82.8 21 63 21Z"),
+    "P": (112, "M0 0H66.8C94 0 108 11.2 108 33C108 54.8 94 66 66.8 66H31V100H0Z"
+               "M31 22V45H59.8C71.1 45 77 41.1 77 33.5C77 25.9 71.1 22 59.8 22Z"),
+    "R": (116, "M0 0H71.2C96.8 0 110 10.5 110 31C110 51.5 96.8 62 71.2 62H31V100H0Z"
+               "M31 22V41H64.8C74.2 41 79 37.8 79 31.5C79 25.2 74.2 22 64.8 22Z"
+               "M51.5 50H84.5L115 100H80Z"),
+    "S": (122, "M115 31C111 9 92 -1.5 60 -1.5C24 -1.5 3 11 3 31C3 52 22 57 52 61L74 64"
+               "C85 65.5 89 68 89 72.5C89 77 82 80 62 80C44 80 35 76 32 68H0"
+               "C3 91 25 101.5 62 101.5C100 101.5 121 89 121 68C121 47 103 42 74 38L52 35"
+               "C41 33.5 36 31.5 36 27.5C36 23 44 20 60 20C75 20 83 23 86 31Z"),
+    "T": (110, "M0 0H110V22H70.5V100H39.5V22H0Z"),
+    "U": (124, "M0 0H31V58C31 72 42 79 62 79C82 79 93 72 93 58V0H124V58"
+               "C124 86 102 101.5 62 101.5C22 101.5 0 86 0 58Z"),
+    "Y": (124, "M0 0H38L62 29.9L86 0H124L77.5 58V100H46.5V58Z"),
+    "'": (31, "M0 0H25L20 38H5Z"),
+    ",": (31, "M0 78H25V100L15 118H3L9 100H0Z"),
+    ".": (31, "M0 78H25V100H0Z"),
+}
+OPENING_GLYPH_IDS = {"'": "apos", ",": "comma", ".": "period"}  # the rest by their letter
 LOADING_ATTRS = {"lazy": 'loading="lazy"', "eager": "", "high": 'fetchpriority="high"'}
 # Old addresses that now live elsewhere: /contact/ was a menu item and is now About's Contact
 # label, with the footer's links under it.
@@ -618,61 +644,26 @@ def placeholder_svg(width, height, title, label, dark=False):
     )
 
 
-def intro_ink(ink=INTRO_INK):
-    """The opening's ink filter, #intro-ink (INTRO_INK has its numbers), in an SVG of its own
-    with nothing to see, for style.css's url("#intro-ink"). In order: the letters' edges pulled
-    ragged by a fine noise; the ink pooled, a blur cut back to a crisp edge further out, so the
-    strokes come out heavier and the narrowest gaps fill; then, if faint or specks is on, taken
-    unevenly, faint in blotches and missing in specks, two noises multiplied into it (both off
-    since 2026-11-25: one even black); a soft bleed of it under the letters; and the whole a
-    touch soft."""
-    pool_slope = 4  # how sharply the pooled ink's edge is cut: full ink a quarter further in
-    n = lambda v: f"{v:.4g}"
-    uneven = ""
-    printed = "inked"
-    if ink["faint"] or ink["specks"]:
-        faint = ink["faint"]
-        # Where the blotches' noise (about 0.2 to 0.8) is 0.35 or less, the ink is faint less
-        # strong; at 0.6 or more, full; between, in proportion.
-        blotch_slope = faint / 0.25
-        blotch_at = 1 - faint - blotch_slope * 0.35
-        # Where the specks' noise (about 0.2 to 0.8) is under specks, no ink took; full ink
-        # 0.1 over that.
-        speck_at = ink["specks"]
-        uneven = (
-            f'<feTurbulence type="fractalNoise" baseFrequency="{ink["blotch"]}" numOctaves="2"'
-            ' seed="3" result="blotchNoise"/>'
-            '<feColorMatrix in="blotchNoise" type="matrix"'
-            f' values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 {n(blotch_slope)} 0 0 0 {n(blotch_at)}"'
-            ' result="blotch"/>'
-            '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="11"'
-            ' result="speckNoise"/>'
-            '<feColorMatrix in="speckNoise" type="matrix"'
-            f' values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 10 0 0 0 {n(-10 * speck_at)}"'
-            ' result="speck"/>'
-            '<feComposite in="blotch" in2="speck" operator="in" result="took"/>'
-            '<feComposite in="inked" in2="took" operator="in" result="printed"/>')
-        printed = "printed"
-    return (
-        '      <svg class="intro-ink-defs" aria-hidden="true" focusable="false">'
-        '<filter id="intro-ink" x="-4%" y="-20%" width="108%" height="140%"'
-        ' color-interpolation-filters="sRGB">'
-        f'<feTurbulence type="fractalNoise" baseFrequency="{n(ink["fiber"])}" numOctaves="2"'
-        ' seed="7" result="fiber"/>'
-        f'<feDisplacementMap in="SourceGraphic" in2="fiber" scale="{n(ink["ragged"])}"'
-        ' xChannelSelector="R" yChannelSelector="G" result="ragged"/>'
-        f'<feGaussianBlur in="ragged" stdDeviation="{n(ink["pool"])}" result="pooled"/>'
-        '<feComponentTransfer in="pooled" result="inked">'
-        f'<feFuncA type="linear" slope="{pool_slope}" intercept="{n(-pool_slope * ink["spread"])}"/>'
-        '</feComponentTransfer>'
-        f'{uneven}'
-        f'<feGaussianBlur in="{printed}" stdDeviation="{n(ink["bleed"])}" result="wide"/>'
-        '<feComponentTransfer in="wide" result="bleed">'
-        f'<feFuncA type="linear" slope="{n(ink["bleed_ink"])}"/>'
-        '</feComponentTransfer>'
-        f'<feMerge result="wet"><feMergeNode in="bleed"/><feMergeNode in="{printed}"/></feMerge>'
-        f'<feGaussianBlur in="wet" stdDeviation="{n(ink["soft"])}"/>'
-        '</filter></svg>\n')
+def opening_text(text):
+    """A line of the opening's as its capitals spell it: upper case, a curly apostrophe as the
+    straight one it's drawn as."""
+    return text.replace("\u2019", "'").upper()
+
+
+def opening_defs():
+    """The opening's letters (OPENING_GLYPHS), each a path to <use> (intro.js sets the words
+    from them), in an SVG of its own with nothing to see."""
+    paths = "".join(f'<path id="intro-g-{OPENING_GLYPH_IDS.get(c, c)}" d="{d}"/>'
+                    for c, (_, d) in OPENING_GLYPHS.items())
+    # A letter's light bleeding out sideways, as the moodboard's letters' does (a pan's blur): its
+    # shape blurred sideways only, brighter (intro.js lays it under each letter in the city and
+    # stretches it as the letter moves; the streaks in it come from the type's mask, style.css).
+    bleed = ('<filter id="intro-bleed" x="-90%" y="-10%" width="280%" height="120%">'
+             '<feGaussianBlur stdDeviation="16 0.5"/>'
+             '<feComponentTransfer><feFuncA type="linear" slope="1.1"/></feComponentTransfer>'
+             '</filter>')
+    return ('      <svg class="intro-defs" aria-hidden="true" focusable="false"><defs>'
+            f'{paths}{bleed}</defs></svg>\n')
 
 
 def num(v):
@@ -2534,33 +2525,81 @@ class Builder:
                       count=count)
 
     def home_intro(self):
-        """Home's opening (assets/js/intro.js). Since 2026-11-24 (the user's asks, from their
-        moodboard: a portrait seen through frosted paper, a card with a soft gray picture under
-        it and small type on it, their own blurred portrait): a sheet of tracing paper covers
-        the window from the start, smooth and milky with a fine grain, and their portrait
-        ("openingImage" in content/site.json) comes up under it as a print with the paper's
-        margin round it, only soft grays; the sentence that says who this is is typed on the
-        sheet, a letter at a time (intro.js splits the lines into letters): the name, and under
-        it the line that finishes the sentence ("opening", "Designs where digital meets everyday
-        life", the name being its subject; the role without it).
-        Then the portrait sinks back under the paper and the page is that paper. (Earlier that
-        day: the portrait first and an A4 sheet sliding up over it; then the paper cloudy, the
-        name on a center line drawn out to the window's edges; the logo's two suns drawn as
-        orbits on a sheet of vellum over the work from 2026-11-23; a black screen with the name,
-        then the line, from 2026-11-10; About's first sentence, made of dots, from 2026-11-09.)"""
-        s = self.site
-        photo_rel = s.get("openingImage") or "assets/images/opening.jpg"
-        photo = self.img(photo_rel, "", "opening", "Opening", loading="high", decorative=True)
-        line = s.get("opening") or s["role"]
-        return ('    <div class="intro" aria-hidden="true">\n'
-                f'{intro_ink()}'
-                f'      <div class="intro-photo">{photo}</div>\n'
-                '      <div class="intro-sheet">\n'
-                '        <div class="intro-text">\n'
-                f'          <p class="intro-line intro-name">{esc(s["name"])}</p>\n'
-                f'          <p class="intro-line intro-role">{esc(line)}</p>\n'
-                '        </div>\n'
-                '      </div>\n'
+        """Home's opening (assets/js/intro.js, which sets the words and runs it). Since
+        2026-12-10 (the user's asks: the old opening gone, a new one in a new style from their
+        moodboard of black-and-white prints, their initials KR rolled out as "Krrrr"; then the
+        scenes as they told them, and then, in turn, how each should go; since 2026-12-11 on
+        two of their prints, a big K over an R in light over the city at night, and KRR on
+        Chicago's Bean): two scenes on those prints, their letters taken out and carried out to
+        the sides so a wide window shows each whole, their lights layers of their own so they
+        twinkle and flash, and the city's K and R layers of their own too (tools/opening/). The
+        city: "HI, I'M KYURI." ("hello") streaking in, all but its K and R streaking off, those
+        two growing till they fill the window, turning into the print's own K and R, and R after
+        R typed on the end ("mark" gives the K and the R, the print's), pushing the K off the
+        window; the view whipping to the Bean; the R's left over it going from the end and
+        "I'LL MAKE YOUR PRODUCTS" ("line") running in at once along the Bean's curve, lit in
+        dots, where the print had its KRR, then "POP" ("word") popping on after it and bursting,
+        the Bean's light flaring out, white, then the page. Every other word is in the drawn
+        capitals (OPENING_GLYPHS); all of them are in content/site.json's "opening". (Before,
+        from earlier on 2026-12-10, a night drawn in vector, the Bean's dome in rows of dots;
+        from 2026-11-24 the user's portrait under tracing paper, the name and a line typed on
+        it; earlier ones are in intro.js.)"""
+        o = need(self.site, "opening", "content/site.json")
+        if not isinstance(o, dict):
+            raise BuildError('content/site.json: "opening" should be like {"hello": "...", '
+                             '"mark": "KRRR", "line": "...", "word": "pop"}.')
+        words = {k: need(o, k, 'content/site.json ("opening")')
+                 for k in ("hello", "mark", "line", "word")}
+        for k, text in words.items():
+            missing = sorted({c for c in opening_text(text) if c != " "} - set(OPENING_GLYPHS))
+            if missing:
+                raise BuildError(f'content/site.json ("opening", "{k}"): the opening has no '
+                                 f'capital drawn for {", ".join(repr(c) for c in missing)}; '
+                                 f'it has {"".join(OPENING_GLYPHS)}.')
+        mark = opening_text(words["mark"])
+        hello = opening_text(words["hello"])
+        if len(mark) < 2 or mark[0] not in hello or mark[1] not in hello[hello.index(mark[0]):]:
+            raise BuildError('content/site.json ("opening"): "mark" should start with two '
+                             'letters "hello" has in that order (KR, from KYURI), as the '
+                             'opening keeps them from it.')
+        if mark[:2] != "KR":
+            raise BuildError('content/site.json ("opening"): "mark" should start with KR: the '
+                             "opening's big letters are the city print's own K and R "
+                             '(assets/images/opening/city-k.webp, city-r.webp).')
+        def print_img(name, cls, loading="eager"):
+            tag = self.img(f"assets/images/opening/{name}.webp", "", "opening", "Opening",
+                           loading=loading, decorative=True)
+            return tag.replace("<img ", f'<img class="{cls}" ', 1)
+        advances = json.dumps({c: adv for c, (adv, _) in OPENING_GLYPHS.items()},
+                              separators=(",", ":"))
+        data = " ".join(f'data-{k}="{esc(opening_text(v))}"' for k, v in words.items())
+        # the prints (tools/opening/): each with its lights (to twinkle, through spots intro.js
+        # adds), its brightest lights' glows in two halves (to flash), and its whip, the print as
+        # a fast pan blurs it; the Bean with its lights again (a sheen goes over them); and the
+        # city print's own K and R, for intro.js to copy as it types them
+        def plate(name, extra=""):
+            return (f'{print_img(name, "intro-print", "high" if name == "city" else "eager")}'
+                    f'<div class="intro-glints">{print_img(name + "-lights", "intro-lights")}</div>'
+                    f'{print_img(name + "-flare", "intro-flare")}'
+                    f'{print_img(name + "-flare2", "intro-flare")}{extra}'
+                    f'{print_img(name + "-whip", "intro-whip")}')
+        bean_extra = f'<div class="intro-sheen">{print_img("bean-lights", "intro-lights")}</div>'
+        letters = "".join(print_img(f"city-{c.lower()}", "intro-kr-src").replace(
+            "<img ", f'<img data-letter="{c}" ', 1) for c in "KR")
+        return (f'    <div class="intro" aria-hidden="true" {data}\n'
+                f'         data-glyphs="{esc(advances)}">\n'
+                f'{opening_defs()}'
+                '      <div class="intro-shutter"></div>\n'
+                f'      <div class="intro-scene intro-city"><div class="intro-plate">{plate("city")}'
+                '</div></div>\n'
+                f'      <div class="intro-scene intro-bean"><div class="intro-plate">'
+                f'{plate("bean", bean_extra)}</div></div>\n'
+                '      <div class="intro-sign"></div>\n'
+                f'      <div class="intro-kr">{letters}</div>\n'
+                '      <div class="intro-type"><div class="intro-ink"></div></div>\n'
+                '      <div class="intro-burst"></div>\n'
+                '      <div class="intro-expose"></div>\n'
+                '      <div class="intro-grain"></div>\n'
                 '    </div>\n')
 
     def build_home(self):

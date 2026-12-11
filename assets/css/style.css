@@ -201,14 +201,6 @@
   --size-identity: var(--size-name);  /* 14px, the name in the header (since 2026-11-13 only in
                                          the logo's place, while its file is missing) */
   --size-menu: var(--size-label);     /* 12px, the header's links */
-  --size-opening: clamp(0.875rem, 0.7rem + 0.25vw, 1rem);  /* 14px to 16px (about 15px at
-                                       1440px), Home's opening's words, the name and the
-                                       sentence alike, in the text face as typed since
-                                       2026-11-29, about as big to the eye as the mono's
-                                       capitals were at 12-14px (since 2026-11-25, the user's
-                                       ask: a little smaller, the label's mono, picked over
-                                       Source Serif Display at 17-21px; 14px to 18px before,
-                                       and 24px, the name alone, before that) */
 
   --leading-display: 1.05;     /* 1.02 in Source Serif Display until 2026-11-29: Amibes's
                                   ascenders and descenders reach 1.038em, so 1.05 leaves the
@@ -630,7 +622,6 @@ button {
 .scale-name,
 .scale-link,
 .about-label,
-.intro-role,
 .sheet-name,
 .sheet-number,
 .seq-name,
@@ -667,15 +658,13 @@ button {
    before), for the menu bar (the name, the links, and
    the lightbox's Close, which stands in for it), the footer (since 2026-11-13, in the label
    style before), project names (Home's cards, Work's tiles,
-   Archive and the lightbox), and Home's opening (the name and then the role on a black
-   screen, at 600 and --size-opening), and About's Experience under its paragraph (since
+   Archive and the lightbox), and About's Experience under its paragraph (since
    2026-11-13, at --size-menu as the footer; from 2026-11-12 all of About). Set by
    name, so it wins over the label its caption is in. The header's links are at --size-menu
    (12px, 14px from 768px); the name, in the header until 2026-11-13, at 600 (below). About's
    row label (Q&A) is a label, as a project's section headings are (since 2026-11-14). */
 .site-header,
 .site-footer,
-.intro-name,
 .lightbox-close,
 .card-title,
 .ring-title,
@@ -1790,28 +1779,19 @@ mark.placeholder {
 /* Home intro ------------------------------------------------------------ */
 
 /* The first time Home opens in a browser tab, an opening says who this is before the work shows.
-   Since 2026-11-24 (the user's asks, from their moodboard: a portrait seen through frosted paper
-   with type printed on it, a card with a soft gray picture under it, their own blurred
-   portrait): a sheet of tracing paper covers the whole window from the start, smooth and milky
-   with a fine grain, the user's portrait under it as a print with the paper's margin round it.
-   The sentence that says who this is is typed on the sheet, the name and the sentence under
-   it, and the portrait comes up through the paper, only soft grays, its blur settling as if
-   pressed closer to the sheet. Then the portrait sinks back under the paper and the page is that
-   paper: the work comes up on it. assets/js/intro.js runs it (timings at its top). Later
+   Since 2026-12-10 (the user's asks: the old opening gone and a new one in a new style, from
+   their moodboard of black-and-white prints, KR their initials rolled out as "Krrrr"; then, that
+   night, the scenes as they told them, and how each should go; since 2026-12-11 on two of their
+   prints, a big K over an R in light over the city at night, and KRR on Chicago's Bean), two
+   scenes on those prints (their letters taken out and the prints carried out to the sides, so a
+   wide window shows each whole: assets/images/opening/, tools/opening/), the city's K and R
+   growing into the print's own, every other word in capitals drawn for it (build.py's
+   OPENING_GLYPHS). assets/js/intro.js sets the words and runs it (what happens when,
+   at its top); build.py's home_intro writes the rest from content/site.json's "opening". Later
    arrivals at Home come with the 300 ms fade between pages, as every page does.
-   (Before: that morning the portrait filled the window first and an A4 sheet slid up over it,
-   then spread to the edges, changed at the user's ask: the paper is there from the start; then,
-   for an hour, the paper cloudy (its fibers' mottle) and the name on a center line drawn out to
-   the window's edges, changed at the user's ask: the paper as smooth as in their pictures, the
-   words shown plainly; from
-   2026-11-23, on the user's earlier moodboard, a sheet of vellum over the work, the logo's two
-   suns drawn on it as orbits, DIGITAL dashed and EVERYDAY LIFE solid, the name where they meet,
-   then the sheet lifting; from 2026-11-10 a black screen, the name and then the sentence, after
-   mastak.framer.website; from 2026-11-09, About's first sentence made of dots, blurring away as
-   a cover of the page's color faded; that morning, the page fading in over 1 s, after
-   soren-template.framer.website; until 2026-11-08 a black screen with the name and role and the
-   covers taking turns in a corner, after titarvl; between them several intros made of the dust,
-   dropped: see the README.)
+   (Before: earlier that evening a night drawn in vector, the Bean's dome in rows of dots; from
+   2026-11-24 the user's portrait under tracing paper, the name and a line typed on it; the
+   ones before that are listed in intro.js and the README.)
    Until intro.js has decided, the work and the header stay hidden, so they can't show for a
    moment first. The page is found by its cover (.intro): since 2026-11-10 the first page is
    Work's grid, not Home's track (HOME_TRACK in build.py), and the opening goes over either. */
@@ -1825,184 +1805,270 @@ mark.placeholder {
 }
 
 .intro-on .intro {
+  --intro-night: #050506;
   display: block;
   position: fixed;
   inset: 0;
-  z-index: 25;  /* over the work and the header (20), under the skip link (30) */
+  z-index: 25;  /* over the work and the header (20), under the skip link (30) and the grain */
   overflow: hidden;
-  background: var(--color-bg);
 }
 
-/* The sheet's paper, as in the user's pictures (a vellum card over a gray print, the print's
-   edges going soft through it): smooth and milky over the whole window, diffusing what's under
-   it so the print's edges go soft, a fine grain over it; and still the portrait under it reads
-   as a person, head and shoulders, its darks and lights apart. (That evening, the user's ask:
-   keep it as sharp as it was but bring the tracing paper back over it all, as at 22% and not
-   diffused, for an hour, it no longer read as paper; at 50%, 6px and a 22-52px blur that
-   morning, the portrait couldn't be told for a person.) Its color, part see-through
-   (--intro-vellum); how far it diffuses what's under it (--intro-diffuse); the paper's margin
-   round the print (--intro-inset); how soft the portrait is under it (--intro-frost, a little,
-   as the photo is blurred already and the paper diffuses it, growing with the window) and how
-   far its darks and lights are kept apart (--intro-contrast, as the paper brings them
-   together); and its grain, the paper's own (--grain, as over every page) laid
-   once more on the sheet at --intro-grain-strength (0 for none), so it shows as a film's grain
-   does in the user's pictures. */
-.intro {
-  --intro-vellum: rgb(var(--paper-rgb) / 0.42);
-  --intro-diffuse: 5px;
-  --intro-inset: clamp(16px, 5vmin, 56px);
-  --intro-frost: clamp(2px, 0.25vmax, 5px);
-  --intro-contrast: 1.45;
-  --intro-zoom: 1;
-  --intro-grain-strength: 0.5;
-  /* The words' ink, one even black (since 2026-11-25, the user's ask: gray and black mixed
-     looked awkward); how it takes on the paper is the ink filter's (#intro-ink, build.py's
-     INTRO_INK: see the words, below). */
-  --intro-ink: rgb(20 20 19);
-  --intro-blink: 1060ms;  /* the caret's blink, on and then off, in ms (intro.js reads it) */
-}
-
-/* The portrait, under the sheet: a landscape print (3:2, the user's ask; their photo's own
-   3:4 for an hour before), as wide as the window but for the paper's margin, or as tall on a
-   wider window, in its middle; the photo cropped to the head and the top of the shoulders, the
-   whole head in (--intro-zoom to come in closer), so the words fall on the face's lighter
-   middle. Its own edges kept (the picture is drawn past them, so its blur doesn't fade at
-   them). intro.js brings it up. */
-.intro-photo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(100% - 2 * var(--intro-inset));
-  max-height: calc(100% - 2 * var(--intro-inset));
-  aspect-ratio: 3 / 2;
-  translate: -50% -50%;
-  overflow: hidden;
-  opacity: 0;
-}
-
-.intro-photo img {
-  position: absolute;
-  top: calc(-3 * var(--intro-frost));
-  left: calc(-3 * var(--intro-frost));
-  display: block;
-  width: calc(100% + 6 * var(--intro-frost));
-  max-width: none;  /* past the print's edges, as the site's images are kept inside their box */
-  height: calc(100% + 6 * var(--intro-frost));
-  object-fit: cover;
-  object-position: 50% 38%;
-  transform: scale(var(--intro-zoom));
-  transform-origin: 50% 38%;
-  filter: blur(var(--intro-frost)) contrast(var(--intro-contrast));
-}
-
-/* The sheet, over the whole window, the words printed on it, in the middle. */
-.intro-sheet {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding-inline: var(--gutter);
-  background: var(--intro-vellum);
-  -webkit-backdrop-filter: blur(var(--intro-diffuse));
-  backdrop-filter: blur(var(--intro-diffuse));
-}
-
-.intro-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  opacity: var(--intro-grain-strength);
-  pointer-events: none;
-}
-
-/* The words, both in the name style (the text face, as typed, since 2026-11-29; the mono in
-   capitals from 2026-11-24), at one size (the user's asks: one face, then one size; the name in the display face, as typed, and then at 24px over the
-   sentence's 12px, before): the name and then the sentence as two lines of one typed note,
-   at --size-opening, a line's height apart. On a narrow window the sentence can wrap: it
-   breaks in even lines, centered. They're typed out (since 2026-11-24, the user's ask; a
-   plain fade before): intro.js splits each line into its letters (.intro-char), all laid out
-   from the start, so the line doesn't move as it's typed, and shows each as it's typed
-   (.is-typed), with a caret (.intro-caret) at the next letter, steady while typing and
-   blinking while it waits (.is-idle). */
-.intro-text {
-  position: relative;  /* over the grain, and the caret's frame */
-  display: grid;
-  justify-items: center;
-  /* Room for the caret past the longest line's ends, and for the ink's bleed: the ink's filter
-     (below) shows nothing far outside this box (a mask did until 2026-11-24 night, and the
-     caret after the sentence's last letter, blinking at the end, and before its first was cut
-     off without it). */
-  padding: calc(0.25 * var(--size-opening));
-}
-
-.intro-line {
-  margin: 0;
-  font-size: var(--size-opening);  /* the name's and the label's styles otherwise */
-  line-height: 1.5;
-  text-align: center;
-  text-wrap: balance;
-  visibility: hidden;  /* until typed, and the plain text before intro.js splits it */
-}
-
-/* Typed onto the tracing paper, as in the user's pictures (2026-11-24 night: a photocopied
-   sheet of heavy type, a typewriter's mono printed over a photo): the ink takes on the paper
-   as ink does, not as a screen's crisp type, through one SVG filter, #intro-ink (build.py's
-   INTRO_INK writes it into the page, its numbers there): the paper's fibers pull the letters'
-   edges a little ragged; the ink pools a little, so the strokes come out a touch heavier; it
-   bleeds a little way into the paper round each letter; and the whole is a touch soft,
-   printed. One even black (since 2026-11-25, the user's ask: the night before, the ink took
-   unevenly, lighter in blotches and specks, and a letter now and then struck lighter, and the
-   gray mixed with the black looked awkward). Multiplied into the paper and what shows
-   through it. Each letter is struck a little differently, as on a typewriter (intro.js): its
-   line a fraction of a pixel up or down (--strike-shift). (Before, that evening: a dark gray
-   at 86%, a 0.8px shadow round it, and a fine noise in a mask for its strength; the user
-   asked for the texture and the bleed of type printed and typed on tracing paper.) */
-.intro-text {
-  color: var(--intro-ink);
-  mix-blend-mode: multiply;
-  filter: url("#intro-ink");
-}
-
-.intro-char {
-  position: relative;  /* --strike-shift moves it without moving the line */
-  top: var(--strike-shift, 0);
-}
-
-.intro-char.is-typed {
-  visibility: visible;
-}
-
-/* The filter's own SVG, nothing to see. */
-.intro-ink-defs {
+.intro-defs {
   position: absolute;
   width: 0;
   height: 0;
   overflow: hidden;
 }
 
-/* The caret: a thin upright in ink, its place and size set by intro.js from the letters'. */
-.intro-caret {
+.intro-shutter {
+  position: absolute;
+  inset: 0;
+  background: var(--intro-night);
+}
+
+/* A scene: its print, the window covered, the whole height shown in a wide window (16:9; the
+   sides, carried out from the print, cut on a narrower one); intro.js places it. Hidden until
+   intro.js starts. */
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.intro.is-playing .intro-scene {
+  visibility: visible;
+}
+
+.intro-plate {
   position: absolute;
   top: 0;
   left: 0;
-  background: var(--intro-ink);
+  will-change: transform, opacity;
+}
+
+.intro-plate img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* The print as a fast pan blurs it, carried out past both its sides so it can slide without an
+   edge showing (intro.js fades it in and out as the view whips from one scene to the other). */
+.intro-plate .intro-whip {
+  left: -30%;
+  width: 160%;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* A print's lights (taken out of it in part: tools/opening/lights.py), laid back over it in light
+   through soft spots that drift (intro.js), so each light comes and goes on its own; and again
+   through a band of light going over the Bean, its sheen. */
+.intro-glints,
+.intro-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+}
+
+.intro-sheen {
+  opacity: 0.5;
+}
+
+.intro-spots {
+  position: absolute;
+  inset: -700px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+
+.intro-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -100%;
+  width: 300%;
+  background: linear-gradient(100deg, #000 0 41%, #4a4a4a 46%, #fff 50%, #4a4a4a 54%, #000 59% 100%);
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+
+/* Its brightest lights as glows, flaring now and then (intro.js). */
+.intro-plate .intro-flare {
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  opacity: 0.12;
+  will-change: opacity;
+}
+
+/* Copies of a print's lights laid over it in light: bleeding off to one side, and flaring out
+   when the Bean bursts; and blurred and bright, the Bean's glow (intro.js makes them). */
+.intro-plate .intro-smear,
+.intro-plate .intro-bloom {
+  mix-blend-mode: screen;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.intro-plate .intro-bloom {
+  filter: blur(14px) brightness(2.3);
+}
+
+/* The words. A letter: a box its advance wide (in the letters' units, cap height 100, as px)
+   and 100px tall, set in place and to size by intro.js with a transform. */
+.intro-sign,
+.intro-type,
+.intro-ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.intro-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100px;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.intro-letter svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.intro-slice {
+  position: absolute;
+  inset: 0;
+}
+
+/* Its light bled out sideways (#intro-bleed), under it; stretched as it moves (intro.js). */
+.intro-letter .intro-trail {
+  opacity: 0.45;
+  will-change: transform, opacity;
+}
+
+/* The city print's own K and R, filling the window (intro.js copies them, places and sizes each
+   with a transform): light added to the print (screen, as their images are their light on
+   black), each with a copy under it, stretched sideways as it moves, its light bleeding. */
+.intro-kr {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.intro-kr-src {
+  display: none;
+}
+
+.intro-big {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.intro-big img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  mix-blend-mode: screen;
+}
+
+.intro-big .intro-big-trail {
+  filter: blur(1.5px);
+  will-change: transform, opacity;
+}
+
+/* In the city the words are light in the print, as the moodboard's KRRR is: added to the print
+   (screen), a little warm, soft, glowing, broken by the pan's streaks (long thin gaps across)
+   and specks where the light didn't take. */
+.intro-type {
+  color: #f3efe6;
+  mix-blend-mode: screen;
+  filter: blur(0.35px) drop-shadow(0 0 0.6rem rgb(255 246 230 / 0.32));
+}
+
+.intro-ink {
+  --intro-streaks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='360'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0022 .19' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --intro-worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -3.0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--intro-streaks), var(--intro-worn);
+  mask-image: var(--intro-streaks), var(--intro-worn);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* On the Bean the words are lit in its dots, as on a sign along its curve (intro.js bends and
+   squeezes each letter to it): short dashes in rows, --pitch apart (the dome's own, or closer
+   on a small window, so a letter has at least ten rows), pale blue-white, glowing. */
+.intro-sign {
+  color: #e6f6ff;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 3px rgb(175 222 255 / 0.95)) drop-shadow(0 0 14px rgb(150 205 245 / 0.5));
+}
+
+.intro-led {
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 calc(var(--pitch) * 0.56), transparent 0 var(--pitch)),
+    repeating-linear-gradient(to right, #000 0 calc(var(--pitch) * 0.7), transparent 0 var(--pitch));
+  mask-image: repeating-linear-gradient(to bottom, #000 0 calc(var(--pitch) * 0.56), transparent 0 var(--pitch)),
+    repeating-linear-gradient(to right, #000 0 calc(var(--pitch) * 0.7), transparent 0 var(--pitch));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* The burst: light flaring out from POP, white at its heart (intro.js grows it), then the
+   window washed toward the page's paper (screen, so the print shows through it as it goes). */
+.intro-burst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0, rgb(255 255 255 / 0.85) 22%, rgb(232 244 255 / 0.35) 55%, rgb(232 244 255 / 0) 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.intro-expose {
+  position: absolute;
+  inset: 0;
+  background: #f7f6f1;
+  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
 }
 
-.intro-caret.is-on {
-  opacity: 1;
-}
-
-.intro-caret.is-on.is-idle {
-  animation: intro-blink var(--intro-blink) steps(1, end) infinite;
-}
-
-@keyframes intro-blink {
-  50% {
-    opacity: 0;
-  }
+/* A film's grain over it all: off since 2026-12-11 (the prints' own grain glints instead, in
+   their lights' layers); the page's own paper grain (body::after) lies over it too. */
+.intro-grain {
+  position: absolute;
+  inset: -120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 4 0 0 0 -2.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Work ------------------------------------------------------------------ */

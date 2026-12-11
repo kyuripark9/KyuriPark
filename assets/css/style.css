@@ -5617,16 +5617,23 @@ section.project-section.is-row {
   min-height: 0;
 }
 
-/* The stage's loops side by side, in the middle of their box, each as tall as its --h times
-   the box (cqh), its sides' black running on into the band's; never wider than the box, so on
-   a phone a laptop shows whole. A loop marked for wide windows only (.is-desktop) is left out
-   on phones. */
+/* The stage's loops side by side on their black box, each as tall as its --h times the stage's
+   unit, --unit: the box's height, or less, so that all of them side by side (--span units wide,
+   build.py's stage) fit inside the page's side margins, never cut off; the width to spare goes
+   evenly round and between them, so on a wide window they stand apart across it, not huddled in
+   its middle (since 2026-12-11, the user's asks, of TypeLab's iMac and phone: "큰 화면에서는 두
+   제품이 너무 중앙에 붙어있어", "작은 화면에서는 화면들이 잘려"). A loop's sides cut by its trim
+   (build.py: its --ratio narrower than its frame's) are cropped off its empty black (cover). A
+   loop marked for wide windows only (.is-desktop) is left out on phones, the unit then from
+   those a phone shows (--span-phone). */
 .stage {
+  --unit: min(100cqh, 100cqw / var(--span, 1));
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-evenly;
+  padding-inline: var(--gutter);
   overflow: hidden;
   container-type: size;
 }
@@ -5634,11 +5641,16 @@ section.project-section.is-row {
 .stage .stage-loop {
   flex: none;
   width: auto;
-  height: min(calc(var(--h, 1) * 100cqh), calc(100cqw / (var(--ratio))));
+  height: calc(var(--h, 1) * var(--unit));
   aspect-ratio: var(--ratio);
-  margin-left: calc(var(--overlap, 0) * -100cqh);
-  object-fit: contain;
+  margin-left: calc(var(--overlap, 0) * -1 * var(--unit));
+  object-fit: cover;
   background: #000;
+  /* drawn in over the one before by --overlap, a loop's black, its stage's empty sides, lets the
+     one under it show through (lighten: black adds nothing), so only the work meets the work:
+     opaque, the phone's black cut off the right of TypeLab's iMac (the user's ask, 2026-12-11:
+     "모니터의 오른쪽의 화면이 짤려") */
+  mix-blend-mode: lighten;
 }
 
 .stage .stage-loop.is-fade {
@@ -5646,9 +5658,47 @@ section.project-section.is-row {
   mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
 
+/* A split stage (build.py's "split"): each loop in a frame of its own, the paper's hairline
+   between them from the header to the bar, as Work's grid lines, so things of different sizes,
+   each filling its frame, read as shots of their own, not as one scene where their sizes clash
+   (since 2026-12-11, the user's ask, of TypeLab's iMac and phone on one black). Each frame as
+   wide as its loop and the margins round it, the width to spare shared evenly between them. */
+.stage.is-split {
+  --unit: min(100cqh, (100cqw - var(--cells, 1) * 2 * var(--gutter)) / var(--span, 1));
+  padding-inline: 0;
+}
+
+.stage.is-split > .stage-cell {
+  flex: 1 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--gutter);
+}
+
+/* half a CSS px: one pixel on a 2x screen, the thinnest a screen draws (1px, two of its pixels,
+   before; the user's ask, 2026-12-11: "선을 조금 더 얇게"); a 1x screen draws it at 1px */
+.stage.is-split > .stage-cell + .stage-cell {
+  border-left: 0.5px solid var(--color-bg);
+}
+
 @media (max-width: 767px) {
-  .stage .stage-loop.is-desktop {
+  .stage {
+    --unit: min(100cqh, 100cqw / var(--span-phone, var(--span, 1)));
+  }
+
+  .stage.is-split {
+    --unit: min(100cqh, (100cqw - var(--cells-phone, 1) * 2 * var(--gutter)) / var(--span-phone, var(--span, 1)));
+  }
+
+  .stage .stage-loop.is-desktop,
+  .stage .stage-cell.is-desktop {
     display: none;
+  }
+
+  .stage .stage-cell.is-desktop + .stage-cell {
+    border-left: 0;
   }
 
   .stage .stage-loop {

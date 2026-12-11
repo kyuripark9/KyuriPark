@@ -6,7 +6,8 @@
     python3 tools/tile-stage/make.py nbcu --out /some/folder   (somewhere else, to compare)
 
 Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent; TypeLab's
-and Clack's 1440 x 2000, their loop_scale) into the project's image folder. (A wide tile, made as Editorial Collection's book was until
+and Clack's 1440 x 2000, their loop_scale) into the project's image folder. (typelab-page: not a
+tile, TypeLab's page's opening iMac, stage-desktop.jpg and .mp4, 2160 x 2000.) (A wide tile, made as Editorial Collection's book was until
 2026-11-28, `halves`: its two halves, <out>-left.jpg and -right.jpg, and one loop for both,
 1440 x 1000.)
 Needs Google Chrome, the node in ~/Documents/Portfolio/Ai projects/TypeLab/.tools (or NODE),
@@ -37,6 +38,15 @@ TILES = {
     # tile (the user's ask, 2026-11-28: "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로 보여")
     "typelab": dict(capture=True, device="desktop", glow="255,246,232", start=0, loop_scale=2,
                     out="assets/images/typelab/stage"),
+    # TypeLab's page opens on that iMac, beside its phone (content/projects.json's "hero"), near
+    # a window tall, where the tile's loop, its app captured at 1.25x and staged at 1440 x 2000,
+    # showed its type soft beside the phone's (the user's ask, 2026-12-11: "타입랩의 이 랩탑의
+    # 화면의 화질이 모바일 화면에 비해 너무 떨어져"): the same drag captured at 2x (dpr), staged at 3
+    # (2160 x 3000), cut to the middle two thirds the page shows of it (crop_h: 2160 x 2000), kept
+    # finer (crf 18). Its own file, stage-desktop, so the tile's loop stays its size.
+    "typelab-page": dict(capture="typelab", dpr=2, device="desktop", glow="255,246,232", start=0,
+                         loop_scale=3, still_scale=3, crop_h=2 / 3, crf=18,
+                         out="assets/images/typelab/stage-desktop"),
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
                   loop_scale=2, out="assets/images/clack/stage"),  # its screen sharp too, the same day
     # Light Life's is the lamp itself in a sky since 2026-11-28 (the user's asks): lamp.py
@@ -99,12 +109,13 @@ def make(name, t, work, ff, out_dir):
     assert start >= xf, "the still can't be one of the crossfaded frames"
     if t.get("capture"):
         print("capturing, ", end="", flush=True)
-        node(os.path.join(HERE, "capture.mjs"), name, frames)
+        app = t["capture"] if isinstance(t["capture"], str) else name
+        node(os.path.join(HERE, "capture.mjs"), app, frames, *([str(t["dpr"])] if t.get("dpr") else []))
         print("staging, ", end="", flush=True)
         node(os.path.join(HERE, "render.mjs"), "screen", frames, staged, str(t.get("loop_scale", 1)),
              t["glow"], t["device"])
-        node(os.path.join(HERE, "render.mjs"), "screen", frames, still, "2", t["glow"], t["device"],
-             str(start))
+        node(os.path.join(HERE, "render.mjs"), "screen", frames, still, str(t.get("still_scale", 2)),
+             t["glow"], t["device"], str(start))
     else:
         print("staging, ", end="", flush=True)
         kind = next(k for k in ("book", "globe", "print") if t.get(k))
@@ -130,8 +141,12 @@ def make(name, t, work, ff, out_dir):
     print("encoding", flush=True)
     base = (os.path.join(out_dir, f"{name}-{os.path.basename(t['out'])}") if out_dir
             else os.path.join(ROOT, t["out"]))
+    # crop_h: only the middle of the frame's height, that share of it (even, for H.264)
+    crop = ([f"crop=iw:trunc(ih*{t['crop_h']}/2)*2:0:trunc(ih*(1-{t['crop_h']})/4)*2"]
+            if t.get("crop_h") else [])
+    vf = ["-vf", crop[0]] if crop else []
     subprocess.run([ff, "-loglevel", "error", "-y", "-framerate", "30",
-                    "-i", os.path.join(seq, "%04d.jpg"), "-c:v", "libx264", "-preset", "slow",
+                    "-i", os.path.join(seq, "%04d.jpg"), *vf, "-c:v", "libx264", "-preset", "slow",
                     "-crf", str(t.get("crf", 22)), "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
                     base + ".mp4"], check=True)
     png = os.path.join(still, f"{start:04d}.png")
@@ -140,6 +155,10 @@ def make(name, t, work, ff, out_dir):
             subprocess.run([ff, "-loglevel", "error", "-y", "-i", png, "-vf",
                             f"crop=1440:2000:{x}:0", "-q:v", "3", f"{base}-{side}.jpg"], check=True)
     else:
+        if crop:
+            cut = os.path.join(tmp, "still-cut.png")
+            subprocess.run([ff, "-loglevel", "error", "-y", "-i", png, *vf, cut], check=True)
+            png = cut
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88", png,
                         "--out", base + ".jpg"], check=True, capture_output=True)
     shutil.rmtree(tmp)

@@ -126,6 +126,17 @@ under one light, doing its one thing, so the grid reads as one wall, as gougouco
   no safe-area room; nothing drawn in it), a soft gray touch mark where the finger is. No grain or
   grade, as the iMac's screen. `typelab/stage-phone.jpg` and `.mp4`, 1080 × 1500, 6 s. Not a tile,
   so not in `make.py`.
+- **TypeLab's iMac, opening its page** (`make.py typelab-page`; since 2026-12-11, the user's ask,
+  of the page's first screen, the tile's iMac beside the phone: "타입랩의 이 랩탑의 화면의 화질이
+  모바일 화면에 비해 너무 떨어져"): the tile's drag, captured at 2x (`dpr`), staged at 3, cut to the
+  middle two thirds of the frame, all the page shows of it (`crop_h`), at crf 18:
+  `typelab/stage-desktop.jpg` and `.mp4`, 2160 × 2000, 6 s, in step with the phone's; the page's
+  `"hero"` shows it at `"height": 1` (the tile's, at 1.5, showed the same middle). Since the same
+  day `render.mjs` stages a screen at its scale by the page's zoom, not the device's scale
+  factor: Chrome draws a layer turned in 3D (the iMac's screen leaning back, the MacBook's lid) at
+  one pixel per CSS px whatever the device's scale and stretches it, so a sharp capture still came
+  out soft. The tiles' own loops (TypeLab's, Clack's) were made before that and are as they were
+  until remade.
 - **Palette's cell on Archive, its walkthrough on a phone** (`phone.py`; since 2026-11-29, the
   user's ask, with the cell of its phone among tubes in a sky, 010, and TypeLab's tile: "이 gif
   대신에, ... 위에 비디오를 보여주는 폰 화면을 틀어줘. ... 예를 들어 이렇게"): `stage.html`'s

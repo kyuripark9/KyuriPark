@@ -33,19 +33,20 @@
     "intro": "At Clayco, a brand project needed new letterforms. Drawing each idea by hand took days, and existing fonts couldn't show anything new.",
     "hero": {
       "type": "stage",
+      "split": true,
       "alt": "TypeLab on a desktop screen and on a phone, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up on both, every lowercase letter growing and shrinking with it",
       "loops": [
         {
-          "src": "stage.mp4",
-          "poster": "stage.jpg",
-          "height": 1.5,
+          "src": "stage-desktop.mp4",
+          "poster": "stage-desktop.jpg",
+          "height": 1,
           "phones": false
         },
         {
           "src": "stage-phone.mp4",
           "poster": "stage-phone.jpg",
           "height": 0.95,
-          "overlap": 0.18
+          "trim": 0.22
         }
       ]
     },

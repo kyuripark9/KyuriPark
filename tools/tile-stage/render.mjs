@@ -31,9 +31,17 @@ if (mode === 'screen') {
   const ptrs = P && (Array.isArray(P) ? P : P.at), vw = (P && P.vw) || 960;
   let files = readdirSync(src).filter(f => /^\d{4}\.(png|jpg)$/.test(f)).sort();
   if (only) { const keep = new Set(only.split(',').map(Number)); files = files.filter(f => keep.has(+f.slice(0, 4))); }
-  const p = await openTab({ width: 720, height: 1000 });
-  await p.send('Emulation.setDeviceMetricsOverride', { width: 720, height: 1000, deviceScaleFactor: +scale, mobile: false });
+  // at SCALE by the page's zoom, not the device's scale factor: Chrome draws a layer turned in 3D
+  // (the iMac's screen leaning back, the MacBook's lid) at one pixel per CSS px whatever the
+  // device's scale, then stretches it, so the app's type came out soft however sharp its capture
+  // (TypeLab's page, 2026-12-11: its iMac beside the phone, "화질이 모바일 화면에 비해 너무
+  // 떨어져"). Zoomed, the stage lays out SCALE times as large at 1x: the same picture, every
+  // layer drawn at full size.
+  const S = +scale;
+  const p = await openTab({ width: 720 * S, height: 1000 * S });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: 720 * S, height: 1000 * S, deviceScaleFactor: 1, mobile: false });
   await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?glow=${encodeURIComponent(glow)}&device=${device}`, 800);
+  await p.ev(`document.documentElement.style.zoom = ${S}; 1`);
   for (const f of files) {
     const n = +f.slice(0, 4);
     await p.ev(`show(${JSON.stringify(pathToFileURL(resolve(src, f)).href)}, ${ptrs ? JSON.stringify(ptrs[n]) : 'null'}, ${vw})`);

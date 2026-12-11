@@ -1810,17 +1810,48 @@ class Builder:
             return f'<figure class="media {kind}">{inner}{cap}</figure>'
         return figure(kind, inner, b.get("caption"))
 
-    def stage_loops(self, loops, folder, where):
+    def stage(self, b, folder, where):
+        """The black stage with a block's or hero's "loops" on it (stage_loops), the box round them
+        saying what they show (stage_alt), and how wide they are side by side, in the box's
+        heights: --span, and --span-phone, those a phone shows (style.css's .stage: the loops shrink
+        together until they fit the box's width, never cut off at its sides, and the width to
+        spare goes evenly round and between them; since 2026-12-11, the user's asks, of TypeLab's
+        iMac and phone: "큰 화면에서는 두 제품이 너무 중앙에 붙어있어", "작은 화면에서는 화면들이
+        잘려"). "split": true, each loop in a frame of its own, a 1px line of the paper between
+        them, so loops of things of different sizes, each filling its frame, read as shots of
+        their own and not as one scene where their sizes clash (since the same day, the user's
+        ask, of the iMac and the phone on one black: "같은 거리에 있는 크기에 대한 인식이 잘
+        안돼"; of the three ways shown, one floor at their real sizes and the phone nearer the eye
+        the others)."""
+        split = bool(b.get("split"))
+        loops, span, span_phone = self.stage_loops(need(b, "loops", where), folder, where, split)
+        if split:
+            media = "".join(f'<div class="stage-cell{"" if phones else " is-desktop"}">{video}</div>'
+                            for video, phones in loops)
+        else:
+            media = "".join(video for video, _ in loops)
+        style = [f"--span: {span:.4g}", f"--span-phone: {span_phone or span:.4g}"] if span > 0 else []
+        if split:
+            style += [f"--cells: {len(loops)}", f"--cells-phone: {sum(1 for _, ph in loops if ph) or 1}"]
+        attr = f' style="{"; ".join(style)}"' if style else ""
+        return (f'<div class="stage{" is-split" if split else ""}"{attr}{self.stage_alt(b, where)}>'
+                f'{media}</div>')
+
+    def stage_loops(self, loops, folder, where, split=False):
         """Short silent loops of the work on the black stage, side by side on black (the tiles'
         stage, tools/tile-stage): each its "src" (an .mp4) over its still ("poster"), as tall as
-        "height" times the band's height (1: the band's; more crops the stage's black over and
-        under it), drawn in toward the one before it by "overlap" (a share of the band's height;
-        the stage's black at their sides is empty), and with "phones": false left out on phones,
-        so a phone shows the phone; "fade": true fades its sides into the black, for a stage
-        whose light reaches its frame's edges (NBCUniversal's floor). Played while on screen (main.js's data-loop), the still with
-        reduced motion. Hidden from screen readers: the box round them says what they show, its
-        block's "alt" (stage_alt)."""
+        "height" times the stage's unit (the band's height, or less to fit its width; more than 1
+        crops the stage's black over and under it), its sides cut by "trim" (a share of its
+        frame's width off each, the stage's empty black there), drawn in toward the one before it
+        by "overlap" (a share of the unit; not on a split stage, each in its own frame), and with
+        "phones": false left out on phones, so a phone shows the phone; "fade": true fades its
+        sides into the black, for a stage whose light reaches its frame's edges (NBCUniversal's
+        floor). Played while on screen (main.js's data-loop), the still with reduced motion.
+        Hidden from screen readers: the box round them says what they show, its block's "alt"
+        (stage_alt). Returns them, each with whether a phone shows it, and how wide they are side
+        by side in units (all of them, and those a phone shows)."""
         out = []
+        span = span_phone = 0.0
         for n, lp in enumerate(loops):
             rel = media_path(need(lp, "src", where), folder)
             if not exists(rel):
@@ -1833,24 +1864,32 @@ class Builder:
             if poster and exists(poster):
                 attrs.append(f'poster="{url_for(poster)}"')
             attrs += ['aria-hidden="true"', 'tabindex="-1"']
-            style = [f"--h: {float(lp.get('height', 1)):g}", f"--ratio: {w} / {h}"]
-            if n and lp.get("overlap"):
-                style.append(f"--overlap: {float(lp['overlap']):g}")
-            cls = ("stage-loop" + (" is-desktop" if lp.get("phones") is False else "")
+            tall, trim = float(lp.get("height", 1)), float(lp.get("trim", 0))
+            if not 0 <= trim < 0.5:
+                raise BuildError(f'{where}: a loop\'s "trim" is a share of its width off each side, under 0.5.')
+            ratio = w / h * (1 - 2 * trim)
+            style = [f"--h: {tall:g}", f"--ratio: {ratio:.5g}"]
+            overlap = float(lp.get("overlap", 0)) if n and not split else 0
+            if overlap:
+                style.append(f"--overlap: {overlap:g}")
+            phones = lp.get("phones") is not False
+            span += tall * ratio - overlap
+            if phones:
+                span_phone += tall * ratio
+            cls = ("stage-loop" + ("" if phones else " is-desktop")
                    + (" is-fade" if lp.get("fade") else ""))
-            out.append(f'<video class="{cls}" style="{"; ".join(style)}" {" ".join(attrs)}></video>')
-        return "".join(out)
+            out.append((f'<video class="{cls}" style="{"; ".join(style)}" {" ".join(attrs)}></video>',
+                        phones))
+        return out, span, span_phone
 
     def stage_block(self, b, p, folder, where):
         """The work on the black stage, mid-page (a "stage" block, since 2026-12-10, with
         PROJECT_COVER): its "loops" (stage_loops) on a black band from edge to edge, as tall as
         the window, and a line or two under them, "heading" and "body", in the paper's color."""
-        loops = b.get("loops") or []
-        if not loops:
+        if not b.get("loops"):
             raise BuildError(f'{where}: a "stage" block needs a list of "loops".')
-        media = self.stage_loops(loops, folder, where)
         words = self.beat_words(b)
-        return (f'<figure class="media stage-band is-dark"><div class="stage"{self.stage_alt(b, where)}>{media}</div>'
+        return (f'<figure class="media stage-band is-dark">{self.stage(b, folder, where)}'
                 + (f'<figcaption class="caption beat-words">{words}</figcaption>' if words else "")
                 + "</figure>")
 
@@ -4062,9 +4101,8 @@ class Builder:
                 img = img.replace("<img ", f'<img style="object-position: {i["focus"]}" ', 1)
             return img
         if kind == "stage":
-            loops = self.stage_loops(need(hero, "loops", where), folder, where)
-            return (f'        <div class="cover-media is-stage is-dark"><div class="stage"'
-                    f'{self.stage_alt(hero, where)}>{loops}</div></div>\n')
+            return (f'        <div class="cover-media is-stage is-dark">'
+                    f'{self.stage(hero, folder, where)}</div>\n')
         if kind == "image":
             return f'        <div class="cover-media">{one(hero)}</div>\n'
         if kind == "images":

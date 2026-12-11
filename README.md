@@ -175,9 +175,9 @@ Collection's (`templates/collection-cover.html`), opens on its work:
 The `hero`:
 
 ```json
-{ "type": "stage", "alt": "What the loops show", "loops": [
-    { "src": "stage.mp4", "poster": "stage.jpg", "height": 1.5, "phones": false },
-    { "src": "stage-phone.mp4", "poster": "stage-phone.jpg", "height": 0.95, "overlap": 0.18 }
+{ "type": "stage", "split": true, "alt": "What the loops show", "loops": [
+    { "src": "stage-desktop.mp4", "poster": "stage-desktop.jpg", "height": 1, "phones": false },
+    { "src": "stage-phone.mp4", "poster": "stage-phone.jpg", "height": 0.95, "trim": 0.22 }
   ] }
 
 { "type": "image", "src": "hero.webp", "focus": "30% 30%", "alt": "..." }
@@ -186,10 +186,22 @@ The `hero`:
 ```
 
 - `stage`: the tiles' black stage (`tools/tile-stage`): its `loops` side by side on black, each
-  `height` times the box's (more crops the stage's black over and under it), drawn in toward
-  the one before by `overlap` (a share of the box's height), `"phones": false` left out on
+  `height` times the stage's unit (more than 1 crops the stage's black over and under it), its
+  sides cut by `trim` (a share of its frame's width off each, the stage's empty black), drawn in
+  toward the one before by `overlap` (a share of the unit), `"phones": false` left out on
   phones (TypeLab's phone shows the phone), `"fade": true` its sides fading into the black (a
-  stage whose light reaches its frame's edges: NBCUniversal's). A locked page may show one: it's
+  stage whose light reaches its frame's edges: NBCUniversal's). The unit is the box's height, or
+  less so that all the loops side by side fit between the page's side margins, never cut off;
+  the width to spare goes evenly round and between them (since 2026-12-11, the user's asks, of
+  TypeLab's iMac and phone: huddled in the middle of a wide window, cut off on a narrow one;
+  TypeLab's iMac its own sharper loop, `make.py typelab-page`, and its phone's black sides
+  trimmed, no longer drawn over the iMac). `"split": true` puts each loop in a frame of its own,
+  the paper's hairline (0.5px: one pixel on a 2x screen) between them from the header to the bar, as Work's grid lines, each frame
+  as wide as its loop and the margins round it, the spare width shared evenly: things of
+  different sizes, each filling its frame, read as shots of their own, not as one scene where
+  their sizes clash (TypeLab's, the same day, the user's ask: on one black, "같은 거리에 있는
+  크기에 대한 인식이 잘 안돼"; chosen over one floor at their real sizes, and the phone nearer
+  the eye). A locked page may show one: it's
   the Work tile, not the work.
 - `image`: cut to the box round `focus` (two percentages, the point kept in view: on a phone the
   box is tall, so set the across one too).

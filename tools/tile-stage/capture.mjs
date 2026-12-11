@@ -1,10 +1,11 @@
 /* The real apps, frame by frame, for the stage tiles (make.py runs this; README.md here).
-   node capture.mjs typelab|typelab-phone|clack|light-life OUT_DIR   (CDP_PORT: a headless Chrome's port)
+   node capture.mjs typelab|typelab-phone|clack|light-life OUT_DIR [DPR]   (CDP_PORT: a headless Chrome's port)
 
    typelab     typelab.ink, DM Serif Display's h (the Headline Serif card) on its construction
                grid: the cursor drags its x-height line up (Lowercase height ~97), down (~22)
                and back, the h's shoulder and every lowercase letter with it. 180 frames,
-               1440 x 810 at 1.25x (16:9, the desktop's screen), and ptr.json, where the cursor
+               1440 x 810 at 1.25x (16:9, the desktop's screen; DPR: at that instead, 2 for
+               TypeLab's page's opening, make.py's typelab-page), and ptr.json, where the cursor
                was (a headless screen draws none; stage.html does).
    typelab-phone  the same on a phone, by touch: typelab.ink at 390 x 797 at 2x (an iPhone's 390 x 844
                under its status bar, which phone.py lays over it), the x-height line held by a finger at
@@ -23,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
-const [which, OUT] = process.argv.slice(2);
+const [which, OUT, DPR] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '../..');
 const CLACK = process.env.CLACK_HTML || resolve(homedir(), 'Documents/Portfolio/Ai projects/Keyboard/index.html');
@@ -65,7 +66,7 @@ if (which === 'typelab') {
   // frame to the next, in its fastest part, and a frame that would still show the line is moved
   // on along the drag until it doesn't.
   const W = 1440, H = 810, N = 180, UP = -45, DOWN = 100;  // px from 74 (its own): ~97, ~22
-  const p = await tab(W, H, 1.25);
+  const p = await tab(W, H, +DPR || 1.25);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.construction','1')}catch{}" });
   await p.go('https://typelab.ink/?style=headline&inspect=h&cat=curves', 7000);
   await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.cg line,.cg ellipse{stroke-width:2.2!important}.cg-hot path{stroke-width:4!important}.i-trace{vector-effect:non-scaling-stroke;stroke-width:6px!important}'; document.head.appendChild(s); return 1})()`);

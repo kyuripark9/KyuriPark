@@ -184,6 +184,53 @@
   .stage.mask .lid::after, .stage.mask .btn { display: none; }
   .stage.mask .display { background: #fff; }
   .stage.mask .display > img { display: none; }
+
+  /* ?room=day (since 2026-12-11, the user's ask: the site read dark and gloomy, and they want to
+     come across as a positive designer people want to work with; Work's tiles were three black
+     rooms and an overcast sky): the same machine, the same view, in a bright studio by day. A
+     seamless sweep, warm white, lighter up and to the right where a window's light comes from
+     (the light still from the right, as the black room's one light); the machine in its daylight
+     colors, the MacBook's deck and the iMac's chin and stand in aluminum, black keys, black
+     bezels; its screen lighting nothing round it now, the room brighter than its light; a soft
+     shadow under it on the floor, thrown a little to the left. A fine noise in the room only,
+     so its gradients don't band in a video, none on the screen. */
+  .stage.day { background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .45 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(90% 55% at 88% 8%, rgba(255,254,249,.95), rgba(255,254,249,0) 70%),
+      linear-gradient(#f4f2ed 0%, #efece6 48%, #e5e1d9 var(--horizon, 76%), #ebe8e1 90%, #efece6 100%); }
+  html:has(.stage.day), body:has(.stage.day) { background: #efece6; }
+  .day .floor { position: absolute; left: 50%; top: var(--fy); width: var(--fw); height: var(--fh); pointer-events: none;
+    transform: translate(calc(-50% - var(--fx, 0px)), -50%); border-radius: 50%; filter: blur(var(--fb, 18px));
+    background: radial-gradient(closest-side, rgba(60,50,40,var(--fa, .32)), rgba(60,50,40,0)); }
+  .day .floor.tight { --fb: 4px; }
+  .stage:not(.day) .floor { display: none; }
+  .day { --cast: 0; }
+  .day .flat .light { display: none; }
+
+  /* the MacBook by day: a silver deck, black keys and bezel; its edges read by a darker line on
+     the side away from the light and a white one toward it */
+  .day.laptop { --horizon: 76%; }
+  .day.laptop .floor { --fy: 797px; --fw: 800px; --fh: 56px; --fx: 30px; --fa: .36; }
+  .day.laptop .floor.tight { --fy: 794px; --fw: 690px; --fh: 10px; --fx: 4px; --fa: .75; --fb: 3px; }
+  .day.laptop .lid { background: #0c0c0d; box-shadow: 0 0 0 1.25px #b9bbbf; }
+  .day.laptop .base { background: linear-gradient(90deg, #c5c7cb, #d6d8db 45%, #e2e3e6); }
+  .day.laptop .keys { background: #b4b6ba; }
+  .day.laptop .keys i { background: #1b1b1d; box-shadow: none; }
+  .day.laptop .pad { background: #ccced2; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .day.laptop .front { background: linear-gradient(90deg, #a9abb0, #c3c5c9 40%, #d9dade); }
+  .day.laptop .front::before { background: #9a9ca0; }
+  .day.laptop :is(.lid, .base, .front)::after { --hl: rgba(255,255,255,.9); --lo: rgba(0,0,0,.18); }
+
+  /* the iMac by day: a black bezel over an aluminum chin, the stand aluminum, lit from the right */
+  .day.desktop { --horizon: 76%; }
+  .day.desktop .floor { --fy: 797px; --fw: 600px; --fh: 64px; --fx: 30px; --fa: .36; }
+  .day.desktop .floor.tight { --fy: 794px; --fw: 230px; --fh: 12px; --fx: 4px; --fa: .7; --fb: 3px; }
+  .day.desktop .monitor { box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .day.desktop .chin { background: linear-gradient(#d8d9dc, #cbccd0 70%, #bdbec2); box-shadow: inset 0 1px 0 rgba(0,0,0,.12); }
+  .day.desktop .neck { background: linear-gradient(90deg, #a9abaf, #c4c6ca 35%, #d6d7da 70%, #e2e3e6);
+    box-shadow: inset 1px 0 0 rgba(0,0,0,.12), inset -1px 0 0 rgba(255,255,255,.6); }
+  .day.desktop .foot { background: linear-gradient(90deg, #bfc1c5, #d3d4d8 50%, #e0e1e4); }
+  .day.desktop .foot .front { background: linear-gradient(90deg, #a3a5a9, #c2c4c8 50%, #d4d5d8); }
 </style>
 </head>
 <body>
@@ -192,6 +239,7 @@
   <div class="bloom"><img id="b" alt=""></div>
   <div class="pool"></div>
   <div class="shadow"></div>
+  <div class="floor"></div><div class="floor tight"></div>
   <div class="rig"><div class="obj" id="obj"></div></div>
   <svg class="grain" width="720" height="1000"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
 </div>
@@ -200,6 +248,7 @@
   if (q.get('glow')) document.documentElement.style.setProperty('--glow', q.get('glow'));
   const device = ['laptop', 'desktop', 'phone'].includes(q.get('device')) ? q.get('device') : 'laptop';
   st.classList.add(device);
+  if (q.get('room') === 'day') st.classList.add('day');  // a bright studio by day (the day room)
 
   const screen = `<div class="display"><img id="s" alt=""><div class="pix"></div>
     <svg class="pointer" id="p" viewBox="-1 -1 14 21"><path d="M0 0V16.2L3.9 12.5L6.4 18.3L9.1 17.2L6.6 11.5H12Z" fill="#000" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg></div>`;

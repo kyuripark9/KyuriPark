@@ -40,7 +40,8 @@ if (mode === 'screen') {
   const S = +scale;
   const p = await openTab({ width: 720 * S, height: 1000 * S });
   await p.send('Emulation.setDeviceMetricsOverride', { width: 720 * S, height: 1000 * S, deviceScaleFactor: 1, mobile: false });
-  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?glow=${encodeURIComponent(glow)}&device=${device}`, 800);
+  // ROOM=day: stage.html's day room, a bright studio (make.py's "room"); unset, the black room
+  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?glow=${encodeURIComponent(glow)}&device=${device}&room=${encodeURIComponent(process.env.ROOM || '')}`, 800);
   await p.ev(`document.documentElement.style.zoom = ${S}; 1`);
   for (const f of files) {
     const n = +f.slice(0, 4);
@@ -54,7 +55,7 @@ if (mode === 'screen') {
   const W = src === 'editorial' ? 1440 : 720;
   const p = await openTab({ width: W, height: 1000 });
   await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: 1000, deviceScaleFactor: +scale, mobile: false });
-  await p.go(`${pathToFileURL(resolve(HERE, `${mode}.html`)).href}?setup=${src}`, 2500);
+  await p.go(`${pathToFileURL(resolve(HERE, `${mode}.html`)).href}?setup=${src}&room=${encodeURIComponent(process.env.ROOM || '')}`, 2500);
   const frames = (await p.ev('window.FRAMES')) || 180;  // a page may loop longer (globe.html)
   for (const n of only ? only.split(',').map(Number) : [...Array(frames).keys()]) {
     await p.ev(`at(${n / 30})`);

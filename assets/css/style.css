@@ -70,10 +70,15 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #eeede8;         /* tracing paper (since 2026-11-23, the user's moodboard: an
+  --paper-rgb: 244 242 236;    /* the paper's r g b, for its see-through sheets (--vellum...) */
+  --color-bg: rgb(var(--paper-rgb));
+                               /* tracing paper (since 2026-11-23, the user's moodboard: an
                                   architect's drawings on tracing paper), a light warm gray, the
-                                  header's too, so the page is one sheet; white #fff from
-                                  2026-11-14, #f5f4f0 under a white header before */
+                                  header's too, so the page is one sheet. A little lighter and
+                                  warmer since 2026-12-11 (the user's ask: the site read dark
+                                  and gloomy; they want to come across as a positive designer
+                                  people want to work with): #f4f2ec, #eeede8 before; white
+                                  #fff from 2026-11-14, #f5f4f0 under a white header before */
   --color-text: #161616;
   --color-muted: #585753;      /* 6.2:1 on the paper: a link, hovered (the site's gray text
                                   too until 2026-11-07; #62615d on white until 2026-11-23) */
@@ -103,20 +108,20 @@
   --color-trace: rgb(22 22 22 / 0.3);
   /* Fills, a shade under the paper (since 2026-11-23; a neutral gray, #e9e9e9 and #e8e8e8, on
      the white page from 2026-11-14, warm grays on the off-white page before). */
-  --color-fill: #e2e1db;       /* behind media while it loads */
+  --color-fill: #e8e6df;       /* behind media while it loads (#e2e1db on the darker paper until 2026-12-11) */
   --color-mark: #dfded8;       /* [PLACEHOLDER] highlight; gray text on it is at 4.3:1, under
                                   AA, but a placeholder never ships */
 
   /* Tracing paper (since 2026-11-23, the user's moodboard; see Drawing system): the paper's
      color, part see-through, frosted: what's under it shows as soft shapes. The header, the
      opening, the lightbox, and Work's tiles not hovered while one is. */
-  --vellum: rgb(238 237 232 / 0.72);
+  --vellum: rgb(var(--paper-rgb) / 0.72);
   --vellum-blur: 16px;
-  --vellum-thin: rgb(238 237 232 / 0.5);  /* a thinner sheet, over a tile */
+  --vellum-thin: rgb(var(--paper-rgb) / 0.5);  /* a thinner sheet, over a tile */
   --vellum-thick-blur: 24px;   /* a sheet over the whole window, so the page is only shapes: the
                                   opening's and the lightbox's */
   --vellum-thin-blur: 5px;
-  --vellum-card: rgb(238 237 232 / 0.6);  /* Work's cards (2026-11-25; none now, kept to bring
+  --vellum-card: rgb(var(--paper-rgb) / 0.6);  /* Work's cards (2026-11-25; none now, kept to bring
                                              them back), a thin sheet the image shows through,
                                              milky enough for their words over a black image */
   --vellum-card-blur: 3px;                /* the image's dots and edges a little soft under it,
@@ -124,7 +129,7 @@
   /* The paper's grain: fine noise, dark specks at a few percent, one 180px tile repeated over
      the whole window, still (Base), shown at --grain-strength (0 for none, 1 for the tile as
      drawn). */
-  --grain-strength: 0.45;
+  --grain-strength: 0.3;        /* 0.45 until 2026-12-11 (lighter: the same ask as the paper's) */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .15 .15 .15 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   /* Printed on the paper (since 2026-11-24, the user's moodboard: an archive's photocopied page,
      a shop's ruled box over its photo): an image as a copy prints it, in grays, a little flat
@@ -1843,7 +1848,7 @@ mark.placeholder {
    once more on the sheet at --intro-grain-strength (0 for none), so it shows as a film's grain
    does in the user's pictures. */
 .intro {
-  --intro-vellum: rgb(238 237 232 / 0.42);
+  --intro-vellum: rgb(var(--paper-rgb) / 0.42);
   --intro-diffuse: 5px;
   --intro-inset: clamp(16px, 5vmin, 56px);
   --intro-frost: clamp(2px, 0.25vmax, 5px);
@@ -3449,7 +3454,7 @@ body[data-page="archive"] .site-header::after {
 }
 
 .sheet {
-  --sheet-paper: rgb(238 237 232 / 0.86);
+  --sheet-paper: rgb(var(--paper-rgb) / 0.86);
   position: relative;
   display: grid;
   align-content: start;
@@ -5580,7 +5585,7 @@ section.project-section.is-row {
   --beat-gap: clamp(6rem, 11vw, 11rem);  /* between the page's pieces: 96px, 158px at 1440 */
   --size-cover: clamp(2.75rem, 8vw, 9rem);  /* the title on the first screen: 44px, 115px at 1440 */
   --dark-text: var(--color-bg);
-  --dark-subtle: rgb(238 237 232 / 0.62);
+  --dark-subtle: rgb(var(--paper-rgb) / 0.62);
 }
 
 /* The first screen: picture and bar together as tall as the window under the header. */
@@ -6028,6 +6033,27 @@ section.project-section.is-row {
    quarter's top. */
 .is-cover .project-blocks > .stage-band.is-dark {
   padding-block: 0;
+}
+
+/* A stage by day (a block's or hero's "room": "day", build.py's stage_room; since 2026-12-11, the
+   user's ask: the site read dark and gloomy): its loops made in tools/tile-stage's day room, on a
+   band of that room's warm white, the words in ink. Drawn as they are (lighten, for loops on
+   black, would take out their floor's shadows), their sides faded into the band so no frame's
+   edge shows. */
+.is-cover .is-day {
+  background: #efece6;
+  color: var(--color-text);
+}
+
+.is-cover .project-blocks > .stage-band.is-day {
+  padding-block: 0;
+}
+
+.is-day .stage .stage-loop {
+  background: transparent;
+  mix-blend-mode: normal;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
 
 .stage-band .stage {

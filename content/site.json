@@ -40,11 +40,11 @@
     "qa": [
       {
         "q": "What did you want to be as a kid?",
-        "open": true,
         "a": "An architect. I grew up poring over buildings in magazines, and at Temple University I took architecture classes and interned in spatial UX at Philly Fashion Week. I never became one. Instead, I ended up working on the rebrand of Clayco, an architecture and construction company."
       },
       {
         "q": "What brought you to Chicago?",
+        "open": true,
         "a": "A fresh start, and the buildings. I came for an M.S. in HCI at DePaul and fell in love with the city. My favorites: the tulips in front of the Wrigley Building every May, and Jeanne Gang's Aqua tower."
       },
       {

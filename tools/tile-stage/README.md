@@ -3,6 +3,21 @@
 Makes Work's tile images (README's Thumbnail rule, Stage): every work on one black stage,
 under one light, doing its one thing, so the grid reads as one wall, as gougoucore.com's does.
 
+**A day room, tried on 2026-12-11** (the user's ask: the site read dark and gloomy, and they want to
+come across as a positive designer people want to work with) **and taken back the same day** for
+TypeLab's, Clack's and NBCUniversal's tiles (the user: "검은 배경이었던 work 썸네일들이 더
+디자인적으로 나았던거 같아"): they are in the black room again. It stays here to use: a tile made
+in the **day room** (`room="day"` in `make.py`'s TILES; `ROOM=day` for `render.mjs`;
+`?room=day` on `stage.html` and `globe.html`): the same machine or globe, the same view, in a
+bright studio, a seamless warm-white sweep (#efece6 round the middle), lighter toward the upper
+right; the MacBook's deck and the iMac's chin and stand in aluminum, black keys and bezels; a
+soft floor shadow, thrown a little left; the globe's steel mirroring a mid-gray room with dark
+flags, so it still reads as steel, printed in its own colors (no sepia, glow or dark corners,
+less grain). Light Life's lamp floats in a sunny sky since the same day, and that one stays
+(`lamp.py`'s SKY_DAY: the same cloud photo, its gaps made blue, its clouds white). Without
+`room`, the black room below. On a project page a stage made by day is
+marked `"room": "day"` in content/projects.json, so its band is that warm white, not black.
+
 - **Work that is a screen** (`stage.html`): a MacBook seen from nearly level, the eye at its
   deck's height, its keyboard only a sliver, its metal edges catching one light from the right in crisp white lines (Clack), or an iMac seen from a little above, no keyboard (TypeLab), both as
   wide as each other and on one baseline (both a little bigger since 2026-11-29, the user's ask:

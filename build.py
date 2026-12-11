@@ -1889,9 +1889,16 @@ class Builder:
         if not b.get("loops"):
             raise BuildError(f'{where}: a "stage" block needs a list of "loops".')
         words = self.beat_words(b)
-        return (f'<figure class="media stage-band is-dark">{self.stage(b, folder, where)}'
+        return (f'<figure class="media stage-band {self.stage_room(b)}">{self.stage(b, folder, where)}'
                 + (f'<figcaption class="caption beat-words">{words}</figcaption>' if words else "")
                 + "</figure>")
+
+    @staticmethod
+    def stage_room(b):
+        """The band a stage's loops lie on: black ("is-dark"), as the black room they were made
+        in, or, with "room": "day", the day room's warm white ("is-day"; since 2026-12-11, the
+        user's ask: the site read dark and gloomy; tools/tile-stage's day room)."""
+        return "is-day" if b.get("room") == "day" else "is-dark"
 
     def stage_alt(self, b, where):
         """What a stage's loops show, for screen readers, as an image's alt: its "alt"."""
@@ -4101,7 +4108,7 @@ class Builder:
                 img = img.replace("<img ", f'<img style="object-position: {i["focus"]}" ', 1)
             return img
         if kind == "stage":
-            return (f'        <div class="cover-media is-stage is-dark">'
+            return (f'        <div class="cover-media is-stage {self.stage_room(hero)}">'
                     f'{self.stage(hero, folder, where)}</div>\n')
         if kind == "image":
             return f'        <div class="cover-media">{one(hero)}</div>\n'

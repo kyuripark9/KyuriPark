@@ -42,6 +42,7 @@
   .stage { position: relative; overflow: hidden; background: #000; }
   canvas { position: absolute; inset: 0; }
   .grain { position: absolute; inset: 0; opacity: .6; mix-blend-mode: overlay; pointer-events: none; }
+  .day .grain { opacity: .22; }
 </style>
 </head>
 <body>
@@ -55,6 +56,14 @@
     nbcu: { W: 720, H: 1000, T: 24 },  // T: seconds for a whole turn, the loop's length
   };
   const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'nbcu'];
+  // ?room=day (since 2026-12-11, the user's ask: the site read dark and gloomy; they want to come
+  // across as a positive designer people want to work with): the globe in the bright studio the
+  // machines stand in by day (stage.html's day room), the same warm white, the floor running into
+  // it with no line; a soft fill from all round, the one light kept for the modelling, its cone
+  // wide enough that no pool shows; the steel mirroring a lit room, so it reads as bright silver;
+  // printed in its own colors, a little soft, no sepia, glow or dark corners, less grain
+  const DAY = q.get('room') === 'day';
+  const ROOM = 0xefece6;  // stage.html's day room
   const D = Math.PI / 180, DATA = window.GLOBE_DATA;
   const SS = 1.5;  // drawn at 1.5 times the pixels and scaled down: the straps are thin
 
@@ -76,6 +85,7 @@
   // the light: its cone, its shadow's depth range, and its size (a lamp's, so its shadows soften
   // with how far they fall from what casts them), how far a shadow may fall
   const SPOT = { angle: .22, near: 6, far: 14, size: .15, reach: 3 };
+  if (DAY) SPOT.angle = .42;
   // contact shadows: where parts meet (small) and where one stands on another (large), radii
   const AO = { small: .05, large: .28, strength: [1.1, .9] };
   // the lens: in focus at the word; a point off it blurs to `aperture` page px x (its distance
@@ -161,6 +171,12 @@
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);  // pure black, as the unlit floor is
+  if (DAY) {
+    stage.classList.add('day');
+    scene.background = new THREE.Color(ROOM);
+    scene.fog = new THREE.Fog(ROOM, 11, 19);  // the floor running into the room's wall, no line
+    scene.add(new THREE.HemisphereLight(0xfffcf6, 0xd8d0c4, .55));
+  }
 
   // what the steel mirrors: a dark room (not a void: steel in shadow still mirrors something),
   // the light's softbox overhead, a faint card in front (so the letters' faces read) and the lit
@@ -170,7 +186,9 @@
   let lettersEnv;
   {
     const env = new THREE.Scene();
-    env.background = new THREE.Color(.016, .015, .014);
+    // by day a mid-gray room, so the steel still has darks to mirror and reads as steel, not as
+    // white plastic; dark flags at its sides (DAY, below)
+    env.background = DAY ? new THREE.Color(.3, .29, .28) : new THREE.Color(.016, .015, .014);
     const panel = (w, h, v, pos, look) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(v[0], v[1], v[2]), side: THREE.DoubleSide }));
@@ -178,10 +196,11 @@
     };
     panel(7, 7, [2.1, 2.0, 1.87], [-1.4, 7, 1.8], [0, 0, 0]);    // the light
     panel(12, 5, [.85, .85, .85], [0, 1.5, 9], [0, 0, 0]);       // in front
-    panel(10, 10, [.07, .06, .05], [0, -6, 0], [0, 0, 0]);       // the floor
+    panel(10, 10, DAY ? [.62, .6, .56] : [.07, .06, .05], [0, -6, 0], [0, 0, 0]);       // the floor
+    if (DAY) for (const x of [-1, 1]) panel(4, 9, [.02, .02, .02], [8 * x, 1, 2], [0, 0, 0]);  // the flags
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(env, .015).texture;
-    const card = .6;
+    const card = DAY ? .05 : .6;  // by day dark cards, so the letters' returns read dark against the room
     for (const x of [-1, 1]) panel(3, 6, [card, card, card * .95], [7 * x, .5, -2.5], [0, 0, 0]);
     lettersEnv = pmrem.fromScene(env, .015).texture;
   }
@@ -255,7 +274,7 @@
     envMap: lettersEnv, ...steelMaps(1 / 900) });
   // the stone and the floor take a little of the light bounced off the lit floor round them, so
   // their shadows aren't a void (as a lit floor's are not), fading out well before the dark
-  const bounce = { value: new THREE.Color(1, .94, .86) };
+  const bounce = { value: DAY ? new THREE.Color(.12, .11, .1) : new THREE.Color(1, .94, .86) };
   const bounced = m => {
     m.onBeforeCompile = sh => {
       sh.uniforms.bounce = bounce;
@@ -267,7 +286,7 @@
     };
     return m;
   };
-  const stone = bounced(new THREE.MeshStandardMaterial({ color: 0x1c1b19, metalness: 0, roughness: .6, envMapIntensity: .3,
+  const stone = bounced(new THREE.MeshStandardMaterial({ color: DAY ? 0xa8a298 : 0x1c1b19, metalness: 0, roughness: .6, envMapIntensity: .3,
     map: texture(stoneTint, 2) }));
   const mesh = (geo, mat, parent) => {
     const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
@@ -539,12 +558,13 @@
   }
   { // the floor, and a soft dark where the plinth meets it
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
-      bounced(new THREE.MeshStandardMaterial({ color: 0x141312, metalness: 0, roughness: .93, envMapIntensity: 0,
+      bounced(new THREE.MeshStandardMaterial({ color: DAY ? 0xd2cdc4 : 0x141312, metalness: 0, roughness: .93, envMapIntensity: 0,
         map: texture(stoneTint, 24) })));
     floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; floor.receiveShadow = true; scene.add(floor);
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
     const x = cv.getContext('2d'), grd = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grd.addColorStop(0, 'rgba(0,0,0,.85)'); grd.addColorStop(.72, 'rgba(0,0,0,.6)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    const a = DAY ? .55 : 1;
+    grd.addColorStop(0, `rgba(0,0,0,${.85 * a})`); grd.addColorStop(.72, `rgba(0,0,0,${.6 * a})`); grd.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = grd; x.fillRect(0, 0, 256, 256);
     const ao = new THREE.Mesh(new THREE.PlaneGeometry(PLINTH.r * 2.3, PLINTH.r * 2.3),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
@@ -691,6 +711,11 @@
     const w = print.width, h = print.height, k = w / S.W;
     pc.globalCompositeOperation = 'source-over'; pc.globalAlpha = 1;
     pc.imageSmoothingQuality = 'high';
+    if (DAY) {  // its own colors, a little soft; no sepia, glow or dark corners
+      pc.filter = 'saturate(.9) contrast(1.03)'; pc.drawImage(renderer.domElement, 0, 0, w, h);
+      pc.filter = 'none';
+      return;
+    }
     pc.filter = GRADE; pc.drawImage(renderer.domElement, 0, 0, w, h);
     pc.globalCompositeOperation = 'screen';
     pc.filter = GLOW.replace('VALUE', 16 * k); pc.globalAlpha = .45; pc.drawImage(renderer.domElement, 0, 0, w, h);

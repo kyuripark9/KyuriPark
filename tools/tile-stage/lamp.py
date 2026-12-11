@@ -8,7 +8,8 @@ Since 2026-11-28 (the user's asks: the product, not its app; then in a sky, "sun
 (1500 x 844, 6 s, a light gray studio): the head turned down upright, the base's flash, its color
 coming in. It is keyed off the studio (the render draws a dark outline round the lamp, so all
 the frame's border reaches without crossing a dark pixel is studio; the base, which never moves,
-is one clean pill), and floats in an overcast sky (`light-life-sky.jpg`, below) with the
+is one clean pill), and floats in a sky (`light-life-sky.jpg`, below; overcast until 2026-12-11,
+a sunny day's blue with white clouds since: SKY_DAY) with the
 render's own floor shadow and floor light laid on the sky under it (each pixel of the studio
 floor against the studio's unlit gray, per channel, so the base's color shows), so they move as
 the lamp does. Its sun spills a little light into the gray round the head.
@@ -41,6 +42,27 @@ SKY = os.path.join(HERE, "light-life-sky.jpg")
 OUT = "assets/images/light-life/stage"
 sys.path.insert(0, HERE)
 from make import find_ffmpeg  # noqa: E402
+
+# A sunny day (since 2026-12-11, the user's ask: the site read dark and gloomy; they want to come
+# across as a positive designer people want to work with): the same cloud photo, its darker
+# parts made the blue between clouds (deep overhead, paler toward the foot) and its brighter
+# parts white clouds (day_sky). False: the overcast photo as it is, as from 2026-11-28.
+SKY_DAY = True
+SKY_TOP, SKY_FOOT, CLOUD = (58, 128, 214), (196, 224, 244), (250, 250, 248)
+
+
+def day_sky(img):
+    """The overcast photo as a blue sky with white clouds: by its lightness, from its 20th
+    percentile (all blue) to its 92nd (all cloud), eased so the clouds keep soft edges."""
+    c = np.asarray(img).astype(np.float32)
+    h = c.shape[0]
+    l = c.mean(2)
+    lo, hi = np.percentile(l, 20), np.percentile(l, 92)
+    m = (np.clip((l - lo) / (hi - lo), 0, 1) ** 1.6)[..., None]
+    g = (np.linspace(0, 1, h, dtype=np.float32) ** .85)[:, None, None]
+    blue = np.array(SKY_TOP, np.float32) * (1 - g) + np.array(SKY_FOOT, np.float32) * g
+    return Image.fromarray((blue * (1 - m) + np.array(CLOUD, np.float32) * m).clip(0, 255).astype(np.uint8))
+
 
 # the render: its studio's unlit gray, the base (rows), the base's top face (seen while the
 # head is tilted), and the box the lamp is cut to
@@ -158,6 +180,8 @@ def main():
         print("reading the render, ", end="", flush=True)
         subprocess.run([ff, "-loglevel", "error", "-i", AVI, os.path.join(frames, "%04d.png")], check=True)
         sky = Image.open(SKY).convert("RGB")
+        if SKY_DAY:
+            sky = day_sky(sky)
         base_pill = pill(frames)
         print("keying and staging, ", end="", flush=True)
         for n in sorted(set(SEQ)):  # each render frame once; the loop repeats some

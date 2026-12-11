@@ -36,6 +36,10 @@ N = 180  # frames in a loop: 6 s at 30 fps (a tile's "frames" may make it longer
 TILES = {
     # loop_scale 2: its loop 1440 x 2000, not 720 x 1000, so the app's small type stays sharp on a
     # tile (the user's ask, 2026-11-28: "여전히 화면이 침침하고 그리드가 시야를 방해하는 것으로 보여")
+    # room="day" would make a tile in stage.html's day room, a bright studio (README.md here); tried
+    # on TypeLab's, Clack's and NBCUniversal's on 2026-12-11 (the user's ask: the site read dark
+    # and gloomy) and taken back the same day (the user: "검은 배경이었던 work 썸네일들이 더
+    # 디자인적으로 나았던거 같아"), so all three are in the black room again
     "typelab": dict(capture=True, device="desktop", glow="255,246,232", start=0, loop_scale=2,
                     out="assets/images/typelab/stage"),
     # TypeLab's page opens on that iMac, beside its phone (content/projects.json's "hero"), near
@@ -106,6 +110,7 @@ def make(name, t, work, ff, out_dir):
     tmp = os.path.join(work, name)
     frames, staged, still = (os.path.join(tmp, d) for d in ("frames", "staged", "still"))
     start, xf, n = t["start"], t.get("crossfade", 0), t.get("frames", N)
+    os.environ["ROOM"] = t.get("room", "")  # render.mjs: stage.html's room
     assert start >= xf, "the still can't be one of the crossfaded frames"
     if t.get("capture"):
         print("capturing, ", end="", flush=True)

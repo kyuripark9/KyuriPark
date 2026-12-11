@@ -903,6 +903,13 @@
     if (!state.playing) render();
   }, 15000);
 
+  // Rings for the keyboard only: a press hides them, a key (not a shortcut) brings them back.
+  document.addEventListener("pointerdown", () => document.documentElement.classList.add("is-pointer"), true);
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    document.documentElement.classList.remove("is-pointer");
+  }, true);
+
   recall();
   fit();
   replan();

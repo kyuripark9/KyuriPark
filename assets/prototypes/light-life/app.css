@@ -101,6 +101,12 @@ button {
   box-shadow: var(--focus);
 }
 
+/* A press with a finger or the mouse draws no ring: only the keyboard shows where it is. */
+html.is-pointer :focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .icon {
   width: 16px;
   height: 16px;

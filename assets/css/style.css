@@ -7075,11 +7075,12 @@ section.project-section.is-row {
     height: var(--sheet-hold);
   }
 
-  /* As the next sheet comes over, the one it covers goes soft and pale under it, as if a sheet
-     of tracing paper came down on it, more the further the next has come (since 2026-12-11, the
-     user's ask: "이렇게 다음 섹션이 나올때, 이전 섹션은 흐려지게"). main.js sets --recede, 0 to 1,
-     and .is-receding only while it is partly seen. The hero and its tracing paper go together,
-     the veil on the paper's layer reaching up over the hero. */
+  /* As the next sheet comes over, the one it covers goes darker under it, as into the next
+     one's shadow, more the further the next has come (since 2026-12-11, the user's asks: "이렇게
+     다음 섹션이 나올때, 이전 섹션은 흐려지게"; then, blurred and paled, "너무 과하게 흐려져";
+     then "블러 되는 게 아니라 어두워 지는 걸로": the ink over it, no blur). main.js sets
+     --recede, 0 to 1, eased in, and .is-receding only while it is partly seen. The hero and its
+     tracing paper go together, the veil on the paper's layer reaching up over the hero. */
   .js .is-sheets > .is-receding::after,
   .js .is-sheets > .project-blocks > .is-receding::after {
     content: "";
@@ -7087,14 +7088,12 @@ section.project-section.is-row {
     inset: 0;
     z-index: 10;
     pointer-events: none;
-    background: rgb(var(--paper-rgb) / calc(var(--recede, 0) * var(--recede-pale)));
-    -webkit-backdrop-filter: blur(calc(var(--recede, 0) * var(--recede-blur)));
-    backdrop-filter: blur(calc(var(--recede, 0) * var(--recede-blur)));
+    background: rgb(22 22 22 / calc(var(--recede, 0) * var(--recede-dark)));
   }
 
+  /* at most: the ink at 0.6 (blur, 12px then 5px, and the paper at 0.3 then 0.12, before) */
   .js .is-sheets {
-    --recede-blur: 12px;
-    --recede-pale: 0.3;
+    --recede-dark: 0.6;
   }
 
   .js .is-sheets > .cover-layer.is-receding::after {

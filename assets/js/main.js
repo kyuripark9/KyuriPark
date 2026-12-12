@@ -583,11 +583,11 @@
     }
   }
 
-  // A project page's sheet goes soft as the next comes over it (since 2026-12-11; style.css's
+  // A project page's sheet goes darker as the next comes over it (since 2026-12-11; style.css's
   // .is-receding): --recede runs 0 to 1 from the next one's top at the window's foot to its top
   // under the header, where it hides this one whole. The hero's tracing paper stands for the hero.
   // Eased in (RECEDE_EASE, a power): barely at first, most of it as the next nears the top (a
-  // straight run blurred it too soon, the user: "흐려지는게 너무 빨리 흐려져").
+  // straight run took it too soon, the user: "흐려지는게 너무 빨리 흐려져").
   const RECEDE_EASE = 2.5;
   const stack = [...document.querySelectorAll(
     ".is-sheets > .cover-layer, .is-sheets > .project-blocks > *")];

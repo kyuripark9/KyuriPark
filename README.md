@@ -204,12 +204,13 @@ put for a beat (`--sheet-hold`, half a window of scrolling; a whole window after
 paper, `--sheet-hold-cover`, so the next does not come up on its heels) and then the next is laid over it, a
 soft shadow at its edge (a sheet taller than the window, as the grid on a phone, stays once its
 foot reaches the window's foot; main.js sets `--sheet-top`, as for About's sheets). As the next
-comes over, the one it covers goes soft and pale under it, barely at first and most of it as
-the next nears the top (since 2026-12-11, the user's ask: "이렇게 다음 섹션이 나올때, 이전
-섹션은 흐려지게"; then "너무 빨리 흐려져": eased in, `RECEDE_EASE`; main.js
-sets `--recede`, style.css's `.is-receding` veil blurs it up to `--recede-blur` and lays the
-paper's color over it up to `--recede-pale`; the hero and its tracing paper go together). With
-reduced motion they scroll by one after another, no hold, nothing going soft.
+comes over, the one it covers goes darker under it, barely at first and most of it as the next
+nears the top (since 2026-12-11, the user's asks: "이렇게 다음 섹션이 나올때, 이전 섹션은
+흐려지게"; "너무 빨리 흐려져": eased in, `RECEDE_EASE`; "너무 과하게 흐려져"; then "블러 되는
+게 아니라 어두워 지는 걸로": blurred and paled before, now darkened; main.js sets `--recede`,
+style.css's `.is-receding` veil lays the ink over it up to `--recede-dark`, 0.6; the hero and
+its tracing paper go together). With reduced motion they scroll by one after another, no hold,
+nothing darkening.
 
 The `hero`:
 

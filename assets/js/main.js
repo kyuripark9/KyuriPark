@@ -710,8 +710,7 @@
       })
       .catch(() => {}));
     const peck = () => {
-      if (!frames || pecking || reduceMotion.matches
-          || document.documentElement.classList.contains("intro-on")) return;
+      if (!frames || pecking || reduceMotion.matches) return;
       pecking = true;
       const start = performance.now();
       const step = (now) => {

@@ -122,8 +122,8 @@ CATEGORIES = ("digital", "brand", "physical")  # Work's filters, in toggle order
 # were ("category" still sorts every item, so nothing else needs to change).
 WORK_FILTERS = False
 # What the site opens on. False (since 2026-11-12, the user's ask: the projects first, plainly,
-# with Home's wheel hard to bring to a finish): Work's grid at /, with the opening over it
-# (intro.js), and /work/ sends visitors on to /. True (2026-11-10 to 11-12, laid out from the
+# with Home's wheel hard to bring to a finish): Work's grid at /, with no opening over it since
+# 2026-12-12 (intro.js and the opening before), and /work/ sends visitors on to /. True (2026-11-10 to 11-12, laid out from the
 # user's own sketch): Home, at /: the intro sentence, the featured projects on a wheel
 # (track.js), and the middle one's name; the grid at /work/. Home's code and styles stay, so
 # True brings it back as it was.
@@ -410,51 +410,6 @@ QA_LOGO = True
 # the words may overlap it), with a fine grain over it drawn at the screen's own size. (Made in
 # Chrome's canvas from opening.jpg.) False: none.
 ABOUT_PORTRAIT = True
-# The opening's words, in capitals drawn for it (since 2026-12-10, the user's ask: the opening
-# made anew from their moodboard, two black-and-white prints of KRR and KRRR in a classic bold
-# type, KR their initials, over Chicago's Bean and its city lights at night; then, that night,
-# every word of it in that type: "HI, I'M KYURI.", "KRRR", "I'LL MAKE YOUR PRODUCTS", "POP"):
-# a heavy, wide grotesque, one shape a letter, so they're vector from the start and print as the
-# moodboard's do. A letter: its advance and its outline, cap height 100, y down, as SVG path
-# data (outer contours clockwise, counters the other way, filled nonzero). Only these letters
-# are drawn; site.json's "opening" can use no others (home_intro says which are missing).
-OPENING_GLYPHS = {
-    "A": (128, "M38 0H86L124 100H91L84 80H40L33 100H0Z" "M49 57L75 57L62 21Z"),
-    "C": (122, "M117 34C111 10 92 -1.5 63 -1.5C21.4 -1.5 0 16 0 50C0 84 21.4 101.5 63 101.5"
-               "C92 101.5 111 90 117 66H86C82 75 74 79 63 79C43.2 79 31 68 31 50"
-               "C31 32 43.2 21 63 21C74 21 82 25 86 34Z"),
-    "D": (122, "M0 0H62C100 0 120 18 120 50C120 82 100 100 62 100H0Z"
-               "M31 22V78H58C78 78 89 68 89 50C89 32 78 22 58 22Z"),
-    "E": (106, "M0 0H100V22H31V39H94V60H31V78H102V100H0Z"),
-    "H": (124, "M0 0H31V39H87V0H118V100H87V61H31V100H0Z"),
-    "I": (37, "M0 0H31V100H0Z"),
-    "K": (120, "M0 0H31V100H0Z"
-               "M31 49.4L74 0H118L31 100Z"
-               "M53 71L75 41L120 100H76Z"),
-    "L": (100, "M0 0H31V78H96V100H0Z"),
-    "M": (150, "M0 0H48L72 56.6L96 0H144V100H113V31.6L84 100H60L31 31.6V100H0Z"),
-    "O": (128, "M63 -1.5C104.6 -1.5 126 16 126 50C126 84 104.6 101.5 63 101.5"
-               "C21.4 101.5 0 84 0 50C0 16 21.4 -1.5 63 -1.5Z"
-               "M63 21C43.2 21 31 32 31 50C31 68 43.2 79 63 79C82.8 79 95 68 95 50"
-               "C95 32 82.8 21 63 21Z"),
-    "P": (112, "M0 0H66.8C94 0 108 11.2 108 33C108 54.8 94 66 66.8 66H31V100H0Z"
-               "M31 22V45H59.8C71.1 45 77 41.1 77 33.5C77 25.9 71.1 22 59.8 22Z"),
-    "R": (116, "M0 0H71.2C96.8 0 110 10.5 110 31C110 51.5 96.8 62 71.2 62H31V100H0Z"
-               "M31 22V41H64.8C74.2 41 79 37.8 79 31.5C79 25.2 74.2 22 64.8 22Z"
-               "M51.5 50H84.5L115 100H80Z"),
-    "S": (122, "M115 31C111 9 92 -1.5 60 -1.5C24 -1.5 3 11 3 31C3 52 22 57 52 61L74 64"
-               "C85 65.5 89 68 89 72.5C89 77 82 80 62 80C44 80 35 76 32 68H0"
-               "C3 91 25 101.5 62 101.5C100 101.5 121 89 121 68C121 47 103 42 74 38L52 35"
-               "C41 33.5 36 31.5 36 27.5C36 23 44 20 60 20C75 20 83 23 86 31Z"),
-    "T": (110, "M0 0H110V22H70.5V100H39.5V22H0Z"),
-    "U": (124, "M0 0H31V58C31 72 42 79 62 79C82 79 93 72 93 58V0H124V58"
-               "C124 86 102 101.5 62 101.5C22 101.5 0 86 0 58Z"),
-    "Y": (124, "M0 0H38L62 29.9L86 0H124L77.5 58V100H46.5V58Z"),
-    "'": (31, "M0 0H25L20 38H5Z"),
-    ",": (31, "M0 78H25V100L15 118H3L9 100H0Z"),
-    ".": (31, "M0 78H25V100H0Z"),
-}
-OPENING_GLYPH_IDS = {"'": "apos", ",": "comma", ".": "period"}  # the rest by their letter
 LOADING_ATTRS = {"lazy": 'loading="lazy"', "eager": "", "high": 'fetchpriority="high"'}
 # Old addresses that now live elsewhere: /contact/ was a menu item and is now About's Contact
 # label, with the footer's links under it.
@@ -629,6 +584,13 @@ def embed_url(url):
     return url
 
 
+# Folders under assets/ kept with the site's files but not copied to the site: the user's own
+# Midjourney clips (assets/Opening), made for an opening on 2026-12-11 that was taken away the
+# same day (the user's ask); the clips are theirs, kept, 5.5 MB not served. (Since 2026-12-12 the
+# site has no opening at all: every one so far taken away, the user's ask, to make a new one.)
+ASSET_SOURCES = {"assets/Opening"}
+
+
 def file_version(rel):
     """Short content hash, appended to CSS/JS URLs so browsers pick up changes."""
     try:
@@ -657,28 +619,6 @@ def placeholder_svg(width, height, title, label, dark=False):
         f'fill="{note}">{esc(label)}</text>\n'
         '</g>\n</svg>\n'
     )
-
-
-def opening_text(text):
-    """A line of the opening's as its capitals spell it: upper case, a curly apostrophe as the
-    straight one it's drawn as."""
-    return text.replace("\u2019", "'").upper()
-
-
-def opening_defs():
-    """The opening's letters (OPENING_GLYPHS), each a path to <use> (intro.js sets the words
-    from them), in an SVG of its own with nothing to see."""
-    paths = "".join(f'<path id="intro-g-{OPENING_GLYPH_IDS.get(c, c)}" d="{d}"/>'
-                    for c, (_, d) in OPENING_GLYPHS.items())
-    # A letter's light bleeding out sideways, as the moodboard's letters' does (a pan's blur): its
-    # shape blurred sideways only, brighter (intro.js lays it under each letter in the city and
-    # stretches it as the letter moves; the streaks in it come from the type's mask, style.css).
-    bleed = ('<filter id="intro-bleed" x="-90%" y="-10%" width="280%" height="120%">'
-             '<feGaussianBlur stdDeviation="16 0.5"/>'
-             '<feComponentTransfer><feFuncA type="linear" slope="1.1"/></feComponentTransfer>'
-             '</filter>')
-    return ('      <svg class="intro-defs" aria-hidden="true" focusable="false"><defs>'
-            f'{paths}{bleed}</defs></svg>\n')
 
 
 def num(v):
@@ -1449,9 +1389,12 @@ class Builder:
             f.write(data)
 
     def copy_assets(self):
-        """Copy assets/ into dist/assets/, skipping files that haven't changed."""
+        """Copy assets/ into dist/assets/, skipping files that haven't changed, and the folders
+        in ASSET_SOURCES (what the site's files are made from, not served)."""
         for dirpath, dirnames, filenames in os.walk(ASSET_DIR):
-            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            dirnames[:] = [d for d in dirnames if not d.startswith(".")
+                           and os.path.relpath(os.path.join(dirpath, d), ROOT).replace(os.sep, "/")
+                           not in ASSET_SOURCES]
             for name in filenames:
                 if name.startswith("."):
                     continue
@@ -2749,92 +2692,12 @@ class Builder:
         return render("track.html", cards=cards, caption=self.card_caption(items[0]), dots=dots,
                       count=count)
 
-    def home_intro(self):
-        """Home's opening (assets/js/intro.js, which sets the words and runs it). Since
-        2026-12-10 (the user's asks: the old opening gone, a new one in a new style from their
-        moodboard of black-and-white prints, their initials KR rolled out as "Krrrr"; then the
-        scenes as they told them, and then, in turn, how each should go; since 2026-12-11 on
-        two of their prints, a big K over an R in light over the city at night, and KRR on
-        Chicago's Bean): two scenes on those prints, their letters taken out and carried out to
-        the sides so a wide window shows each whole, their lights layers of their own so they
-        twinkle and flash, and the city's K and R layers of their own too (tools/opening/). The
-        city: "HI, I'M KYURI." ("hello") streaking in, all but its K and R streaking off, those
-        two growing till they fill the window, turning into the print's own K and R, and R after
-        R typed on the end ("mark" gives the K and the R, the print's), pushing the K off the
-        window; the view whipping to the Bean; the R's left over it going from the end and
-        "I'LL MAKE YOUR PRODUCTS" ("line") running in at once along the Bean's curve, lit in
-        dots, where the print had its KRR, then "POP" ("word") popping on after it and bursting,
-        the Bean's light flaring out, white, then the page. Every other word is in the drawn
-        capitals (OPENING_GLYPHS); all of them are in content/site.json's "opening". (Before,
-        from earlier on 2026-12-10, a night drawn in vector, the Bean's dome in rows of dots;
-        from 2026-11-24 the user's portrait under tracing paper, the name and a line typed on
-        it; earlier ones are in intro.js.)"""
-        o = need(self.site, "opening", "content/site.json")
-        if not isinstance(o, dict):
-            raise BuildError('content/site.json: "opening" should be like {"hello": "...", '
-                             '"mark": "KRRR", "line": "...", "word": "pop"}.')
-        words = {k: need(o, k, 'content/site.json ("opening")')
-                 for k in ("hello", "mark", "line", "word")}
-        for k, text in words.items():
-            missing = sorted({c for c in opening_text(text) if c != " "} - set(OPENING_GLYPHS))
-            if missing:
-                raise BuildError(f'content/site.json ("opening", "{k}"): the opening has no '
-                                 f'capital drawn for {", ".join(repr(c) for c in missing)}; '
-                                 f'it has {"".join(OPENING_GLYPHS)}.')
-        mark = opening_text(words["mark"])
-        hello = opening_text(words["hello"])
-        if len(mark) < 2 or mark[0] not in hello or mark[1] not in hello[hello.index(mark[0]):]:
-            raise BuildError('content/site.json ("opening"): "mark" should start with two '
-                             'letters "hello" has in that order (KR, from KYURI), as the '
-                             'opening keeps them from it.')
-        if mark[:2] != "KR":
-            raise BuildError('content/site.json ("opening"): "mark" should start with KR: the '
-                             "opening's big letters are the city print's own K and R "
-                             '(assets/images/opening/city-k.webp, city-r.webp).')
-        def print_img(name, cls, loading="eager"):
-            tag = self.img(f"assets/images/opening/{name}.webp", "", "opening", "Opening",
-                           loading=loading, decorative=True)
-            return tag.replace("<img ", f'<img class="{cls}" ', 1)
-        advances = json.dumps({c: adv for c, (adv, _) in OPENING_GLYPHS.items()},
-                              separators=(",", ":"))
-        data = " ".join(f'data-{k}="{esc(opening_text(v))}"' for k, v in words.items())
-        # the prints (tools/opening/): each with its lights (to twinkle, through spots intro.js
-        # adds), its brightest lights' glows in two halves (to flash), and its whip, the print as
-        # a fast pan blurs it; the Bean with its lights again (a sheen goes over them); and the
-        # city print's own K and R, for intro.js to copy as it types them
-        def plate(name, extra=""):
-            return (f'{print_img(name, "intro-print", "high" if name == "city" else "eager")}'
-                    f'<div class="intro-glints">{print_img(name + "-lights", "intro-lights")}</div>'
-                    f'{print_img(name + "-flare", "intro-flare")}'
-                    f'{print_img(name + "-flare2", "intro-flare")}{extra}'
-                    f'{print_img(name + "-whip", "intro-whip")}')
-        bean_extra = f'<div class="intro-sheen">{print_img("bean-lights", "intro-lights")}</div>'
-        letters = "".join(print_img(f"city-{c.lower()}", "intro-kr-src").replace(
-            "<img ", f'<img data-letter="{c}" ', 1) for c in "KR")
-        return (f'    <div class="intro" aria-hidden="true" {data}\n'
-                f'         data-glyphs="{esc(advances)}">\n'
-                f'{opening_defs()}'
-                '      <div class="intro-shutter"></div>\n'
-                f'      <div class="intro-scene intro-city"><div class="intro-plate">{plate("city")}'
-                '</div></div>\n'
-                f'      <div class="intro-scene intro-bean"><div class="intro-plate">'
-                f'{plate("bean", bean_extra)}</div></div>\n'
-                '      <div class="intro-sign"></div>\n'
-                f'      <div class="intro-kr">{letters}</div>\n'
-                '      <div class="intro-type"><div class="intro-ink"></div></div>\n'
-                '      <div class="intro-burst"></div>\n'
-                '      <div class="intro-expose"></div>\n'
-                '      <div class="intro-grain"></div>\n'
-                '    </div>\n')
-
     def build_home(self):
         """Home, as the user drew it (2026-11-10): the sentence that says who this is (its h1,
         "lead" in content/site.json's "home"), and the featured projects, in "order", on the
         track, with the middle one's name."""
         lead = need(need(self.site, "home", "content/site.json"), "lead", "content/site.json (home)")
         content = render("home.html", lead=inline(lead), track=self.track(self.featured),
-                         intro=self.home_intro(),
-                         intro_version=file_version("assets/js/intro.js"),
                          track_version=file_version("assets/js/track.js"))
         self.page("index.html", "home", "/", self.site["title"], self.site["description"],
                   content, "page-home", image=self.og_image(), footer=False)
@@ -3252,9 +3115,6 @@ class Builder:
         cards = "\n".join(self.work_card(p, i, places[i]) for i, p in enumerate(self.items))
         lightbox = (render("lightbox.html")  # for the items with no page of their own
                     if len(self.items) > len(self.pages) else "")
-        opening = "" if HOME_TRACK else (
-            f'{self.home_intro()}    <script src="/assets/js/intro.js'
-            f'?v={file_version("assets/js/intro.js")}"></script>\n')
         views = slider = ring = ""
         if WORK_VIEWS:
             views = self.work_views()
@@ -3268,7 +3128,7 @@ class Builder:
                 + (render("work-tabs.html", tabs=tabs) if WORK_FILTERS else "") + views)
         if head:
             head = f'    <div class="work-head wrap">\n{head}    </div>\n'
-        content = render("work.html", cards=cards, lightbox=lightbox, opening=opening,
+        content = render("work.html", cards=cards, lightbox=lightbox,
                          head=head, slider=slider, ring=ring, axes=self.axes("      "),
                          grid_class=grid_class)
         rel, path, title = (("work/index.html", "/work/", f"Work — {s['name']}") if HOME_TRACK

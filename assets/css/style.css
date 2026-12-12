@@ -1132,6 +1132,22 @@ mark.placeholder {
      site-header.) */
 }
 
+/* Over a black band (main.js sets .is-on-dark; since 2026-12-12, the user's ask, of Editorial
+   Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단 메뉴바 부분을
+   검은 색으로"): black, as the stage under it, its words and logo in the paper's color and its
+   lines in the black, so it and the band are one black field; back to the paper once paper comes
+   under it, the colors fading across (.is-toned, from just after arriving, so a page opening on
+   black opens with its header black). */
+.site-header.is-on-dark {
+  background: #000;
+  border-color: #000;
+  color: var(--color-bg);
+}
+
+.site-header.is-toned {
+  transition: background-color var(--fade), border-color var(--fade), color var(--fade);
+}
+
 /* Three parts across: the links at the left, the logo, the links at the right. The logo's part
    is as wide as it needs on a phone, with the two sides sharing the rest equally; from 768px the
    three are 3, 2, and 3 eighths, so the window's eighths line up with the links (below). Either
@@ -1318,6 +1334,13 @@ mark.placeholder {
 
 .site-header .identity:hover {
   color: var(--color-subtle);
+}
+
+/* on black, the paper's color thinned, as the black bands' own gray words */
+.site-header.is-on-dark .site-menu a:hover,
+.site-header.is-on-dark .site-menu a:focus-visible,
+.site-header.is-on-dark .identity:hover {
+  color: rgb(var(--paper-rgb) / 0.62);
 }
 
 .site-header .identity:has(.is-kr):hover {

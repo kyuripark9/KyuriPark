@@ -615,6 +615,35 @@
     recede();
   }
 
+  // The header in black while a black band is right under it (since 2026-12-12, the user's ask,
+  // of Editorial Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단
+  // 메뉴바 부분을 검은 색으로"): a project's hero on the black stage, a page of works' opener, a
+  // black sheet or band mid-page; the header and the band one black field, back to the paper
+  // once paper comes under it (style.css's .site-header.is-on-dark). Read just under the
+  // header's foot at the window's left edge (the bands run edge to edge), whatever is on top
+  // there, so a sheet laid over a band takes the header back to paper with it. Set at once on
+  // arriving, fading only after (.is-toned).
+  const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark";
+  const siteHeader = document.querySelector(".site-header");
+  if (siteHeader && document.querySelector(DARK_BANDS)) {
+    let asked = false;
+    const tone = () => {
+      asked = false;
+      const y = siteHeader.getBoundingClientRect().bottom + 1;
+      const hit = y < innerHeight && document.elementFromPoint(1, y);
+      siteHeader.classList.toggle("is-on-dark", Boolean(hit && hit.closest(DARK_BANDS)));
+    };
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      requestAnimationFrame(tone);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    tone();
+    requestAnimationFrame(() => requestAnimationFrame(() => siteHeader.classList.add("is-toned")));
+  }
+
   // The work to play on the page (build.py's play_block, since 2026-12-11, Clack's): it opens on
   // its "start" material, and each button turns it to its own, through the frame's own __clack
   // (the frame is this site's page), sound on (the press is the visitor's); the one showing in

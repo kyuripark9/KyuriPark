@@ -1,0 +1,194 @@
+/* The lamp beside the app (lamp.html): Light Life's lamp alone on black, as big as the frame
+   lets it be, lit as the app beside it sets it (the user's ask of 2026-12-11, last: "그냥
+   어두운 검은 배경에 제품이 있는 걸로 바꿔줘. 제품이 화면에 꽉차 보이는 사이즈로"). Before
+   that, the same day: the lamp in the day going by under the sky; then in a room (read
+   "촌스러운"); then on a low stage in a dark hall with the sky in an opening at its back
+   (tools/tile-stage/lamp_hall.py, lamp/hall-*.webp, no longer used). The black is the app's
+   stage's beside it, so the two read as one. Then, the user's ask: filling the frame, the
+   render (its lamp 633 pixels tall) looked soft, "화질이 떨어져보여"; and the colors, pink and
+   blue, read fluorescent, "색상을 방 안에 쏘고싶게 만드는 은은한 파스텔 빛을 활용해줘": so the
+   lamp is about half the frame's height, near the render's own size, and its color light a
+   soft pastel of the app's color (glowing into the dark round it, at first; taken off later
+   that day as milky, "뿌연": its light now falls only on the floor).
+   Then, with the frame round the app's head: "왼쪽 이미지 배경색을 이 블랙 테두리의 색상과
+   동기화해줘": the black is that frame's, as the app paints it (app.js skyAt; lamp.js), the
+   sky outside in light and dark from the top down, and the sun's pale glow from the same side
+   of the head, as far from it, as wide, for the head's size here. Then: "썸네일 이미지처럼
+   바닥에 반사와 그림자가 보이게": the render's own floor shadow and the base's light on the
+   floor, as the Work tile (tools/tile-stage/lamp.py) lays them, over a faint pool of the
+   lamp's own light on the floor, so the shadow shows on the dark too.
+
+   The lamp is its render's layers (tools/tile-stage/lamp_layers.py): unlit, dim on the black;
+   its head lit from the middle of its glass out as far as the sunlight is strong, and its
+   base's light in the app's color the same way, as the app's own lamp is lit; round it, its
+   light in the black, faint. lamp.js sets the values; each eases as the app's own lamp does
+   (.7s), or follows at once while the app is being dragged or a day plays (is-instant). */
+
+@property --g { syntax: "<color>"; inherits: true; initial-value: #3f7cff; }
+@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #050505; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #0b0b0c; }
+@property --sun-dx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sun-dy { syntax: "<number>"; inherits: true; initial-value: -.62; }
+@property --sun-a { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sun-c { syntax: "<color>"; inherits: true; initial-value: #f3eee2; }
+@property --hv { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --bv { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --core { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/* The lamp about half the frame's height, never past its render's own 633 pixels, nor wider
+   than 64% of the frame, in the middle. Its color light, --soft: the app's color made a pastel,
+   lighter and much less saturated (without relative colors, mixed with white). */
+.scene {
+  --ease: .7s cubic-bezier(0.2, 0.8, 0.2, 1);   /* the app's own */
+  --lh: min(54cqh, 64cqw * 633 / 466, 633px);
+  --soft: color-mix(in oklab, var(--g) 68%, #fff);
+  --head-y: calc(50% - var(--lh) * .138);
+  --d: calc(var(--lh) * 466 / 633);   /* the head's size, as the app's --d is its dial's */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(circle at calc(50% + var(--sun-dx) * var(--d)) calc(var(--head-y) + var(--sun-dy) * var(--d)),
+      color-mix(in srgb, var(--sun-c) calc(var(--sun-a) * 75%), transparent) 0,
+      color-mix(in srgb, var(--sun-c) calc(var(--sun-a) * 40%), transparent) calc(var(--d) * 0.2),
+      color-mix(in srgb, var(--sun-c) calc(var(--sun-a) * 12%), transparent) calc(var(--d) * 0.42),
+      transparent calc(var(--d) * 0.62)),
+    linear-gradient(var(--sky-top), var(--sky-low));
+  transition: --g var(--ease), --hv var(--ease), --bv var(--ease), --core var(--ease),
+    --sky-top var(--ease), --sky-low var(--ease), --sun-dx var(--ease), --sun-dy var(--ease),
+    --sun-a var(--ease), --sun-c var(--ease);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .scene {
+    --soft: oklch(from var(--g) calc(l * .45 + .42) calc(c * .62) h);
+  }
+}
+
+.scene.is-instant {
+  transition: none;
+}
+
+/* Before the app has said anything, nothing yet. */
+.scene.is-waiting > * {
+  opacity: 0;
+}
+
+/* The lamp. Its layers share one box of the render, 1000 x 824, the lamp 633 tall in it from
+   y 88 and 466 wide, in the middle. */
+.lamp {
+  position: absolute;
+  left: calc(50% - var(--lh) * 500 / 633);
+  top: calc(50% - var(--lh) * (88 + 316.5) / 633);
+  width: calc(var(--lh) * 1000 / 633);
+  height: calc(var(--lh) * 824 / 633);
+  transition: opacity 1s ease;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The floor under it: its own light on the floor round its foot (the sunlight's white and the
+   color's pastel, each as strong as it is), strongest at the foot and falling off as light
+   does, a bell with no edge anywhere (the user's ask of 2026-12-11: "빛 퍼짐 더 자연스럽게",
+   with the first pool's oval edge, a straight fade, in sight); then the render's floor shadow
+   over it, and the base's light on the floor. No light hangs in the air (the same ask: the
+   glows round the lamp spread "뿌연", milky). */
+.pool {
+  background:
+    radial-gradient(42% 10% at 50% 88.5%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 100.0%), transparent) 0%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 96.1%), transparent) 10%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 85.4%), transparent) 20%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 70.0%), transparent) 30%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 52.9%), transparent) 40%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 36.8%), transparent) 50%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 23.3%), transparent) 60%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 13.3%), transparent) 70%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 6.5%), transparent) 80%,
+      color-mix(in srgb, rgb(255 252 244) calc(var(--hv) * .2 * 2.3%), transparent) 90%,
+      color-mix(in srgb, rgb(255 252 244) 0%, transparent) 100%),
+    radial-gradient(42% 10% at 50% 88.5%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 100.0%), transparent) 0%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 96.1%), transparent) 10%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 85.4%), transparent) 20%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 70.0%), transparent) 30%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 52.9%), transparent) 40%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 36.8%), transparent) 50%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 23.3%), transparent) 60%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 13.3%), transparent) 70%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 6.5%), transparent) 80%,
+      color-mix(in srgb, var(--soft) calc(var(--bv) * .3 * 2.3%), transparent) 90%,
+      color-mix(in srgb, var(--soft) 0%, transparent) 100%);
+}
+
+/* The shadow twice over itself (its own darks squared), so it reads as the tile's does on a
+   ground darker than the tile's sky. */
+.shadow {
+  background: url("lamp/shadow.webp") center / 100% 100%, url("lamp/shadow.webp") center / 100% 100%;
+  background-blend-mode: multiply;
+  mix-blend-mode: multiply;
+}
+
+.floor-light {
+  background: var(--soft);
+  -webkit-mask: url("lamp/floor-light.webp") center / 100% 100%;
+  mask: url("lamp/floor-light.webp") center / 100% 100%;
+  opacity: calc(var(--bv) * .85);
+}
+
+/* Light, added (screen where plus-lighter isn't known). */
+.pool,
+.floor-light,
+.base,
+.core {
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+}
+
+/* Unlit, dim on the black, so it shows with both lights off. */
+.off {
+  filter: brightness(.55);
+}
+
+/* The head lit is the render itself, laid over the unlit head, lit from the middle of its glass
+   out as far as the sunlight is strong, as the app's glass is: a weak light a glow in the
+   middle, a full one the whole head. (The glass's middle is the box's 50% 40.3%; its radius
+   .311 of the lamp's height.) */
+.head {
+  --r: calc(var(--lh) * (.02 + .32 * var(--hv)));
+  --edge: calc(var(--lh) * (.2 + .5 * var(--hv)));
+  -webkit-mask: radial-gradient(circle at 50% 40.3%, #000 var(--r), rgb(0 0 0 / .55) calc((var(--r) + var(--edge)) / 2), transparent var(--edge));
+  mask: radial-gradient(circle at 50% 40.3%, #000 var(--r), rgb(0 0 0 / .55) calc((var(--r) + var(--edge)) / 2), transparent var(--edge));
+  opacity: min(1, var(--hv) * 2.5);
+}
+
+/* The base's light the same way, from the middle of its glass out along it (the box's 50% 77%),
+   its pattern from the render. */
+.base {
+  --w: calc(var(--lh) * (.12 + .52 * var(--bv)));
+  background: radial-gradient(var(--w) calc(var(--w) * .5) at 50% 77%, var(--soft) 30%, color-mix(in srgb, var(--soft) 60%, transparent) 65%, transparent);
+  -webkit-mask: url("lamp/base.webp") center / 100% 100%;
+  mask: url("lamp/base.webp") center / 100% 100%;
+  opacity: min(.85, var(--bv) * 1.3);
+}
+
+.core {
+  background: color-mix(in srgb, var(--soft) 75%, white);
+  -webkit-mask: url("lamp/core.webp") center / 100% 100%;
+  mask: url("lamp/core.webp") center / 100% 100%;
+  opacity: calc(var(--core) * .7);
+}

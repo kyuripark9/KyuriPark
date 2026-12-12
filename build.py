@@ -1808,8 +1808,8 @@ class Builder:
         if kind == "impact":
             return self.impact_block(b, where)
         if kind == "prototype":
-            return self.beat_figure(self.beat("media-full prototype-band", b, where),
-                                    self.prototype(b, where), b)
+            band = "media-full prototype-band" + (" is-pair" if b.get("lamp") else "")
+            return self.beat_figure(self.beat(band, b, where), self.prototype(b, where), b)
         if kind == "row":
             return self.row_block(b, p, folder, where)
         if kind == "grid":
@@ -2272,14 +2272,33 @@ class Builder:
     def prototype(self, b, where):
         """A working prototype: a folder in assets/prototypes/ with its own index.html, shown in
         a phone-sized frame on a gray stage (the page scales itself to the frame), and a link
-        to open it alone, which fills the screen on a phone. Added 2026-11-08 for Light Life."""
+        to open it alone, which fills the screen on a phone. Added 2026-11-08 for Light Life.
+        "lamp": a page of the same folder, the product the prototype runs, shown beside it (since
+        2026-12-11, Light Life's lamp; the user's ask: the product on the left in the day going
+        by, the app on the right, both changing together as the app is set and used, so they
+        read as one product): the two frames side by side, a line of the paper between, as
+        TypeLab's split first screen ("lampTitle" says what the product's frame shows); the app
+        opened with ?demo, so it uses itself until it's touched, and tells the product's page
+        what it shows, and &stage, the phone on a black stage as TypeLab's (app.js)."""
         folder = need(b, "src", where).strip("/")
         if not exists(f"{folder}/index.html"):
             raise BuildError(f'{where}: a "prototype" block needs {folder}/index.html.')
         url = url_for(folder) + "/"
         title = esc(b.get("title") or "Prototype")
-        return (f'<div class="prototype"><iframe src="{url}" title="{title}" loading="lazy">'
-                '</iframe></div>'
+        lamp = b.get("lamp")
+        if lamp:
+            if not exists(f"{folder}/{lamp}"):
+                raise BuildError(f'{where}: "lamp" names {folder}/{lamp}, which isn\'t there.')
+            what = esc(b.get("lampTitle") or "The product, as the prototype beside it sets it")
+            frames = (f'<div class="prototype is-pair">'
+                      f'<div class="prototype-cell is-product"><iframe src="{url}{esc(lamp)}" '
+                      f'title="{what}" loading="lazy" tabindex="-1"></iframe></div>'
+                      f'<div class="prototype-cell"><iframe src="{url}?demo&amp;stage" title="{title}" '
+                      'loading="lazy"></iframe></div></div>')
+        else:
+            frames = (f'<div class="prototype"><iframe src="{url}" title="{title}" loading="lazy">'
+                      '</iframe></div>')
+        return (frames +
                 f'<p class="prototype-open"><a class="text-link" href="{url}" target="_blank" '
                 'rel="noopener">Open in a new <span class="link-end">tab</span>'
                 '<span class="visually-hidden"> (opens in a new tab)</span></a></p>')

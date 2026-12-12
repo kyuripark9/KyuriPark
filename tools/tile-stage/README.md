@@ -86,6 +86,34 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   `light-life-sky.jpg`, is "Cloudy Sky (Via Andrea Costa) in 2024.01.jpg" by CAPTAIN RAJU on
   Wikimedia Commons, CC0 (no credit needed), cropped to its clouds. Needs numpy, Pillow, and
   scipy.
+- **Light Life, the lamp in layers** (`lamp_layers.py`; since 2026-12-11, for the lamp beside
+  the app on Light Life's page, lit as the app sets it: the user's ask, the product and the
+  app changing together): the same render's frame 172 (both lights on) and frame 60 (the
+  base's off), keyed as `lamp.py` keys them, cut into `assets/prototypes/light-life/lamp/`:
+  the lamp unlit (`off.webp`; the render never turns its head off, so the unlit head is drawn
+  from the render's own tones: the tube's inside the darkest gray of its face, the glass a
+  frosted gray lit from above), the head lit (`head.webp`), where the base's light is and its
+  white-hot middle (`base.webp`, `core.webp`, white masks the page colors), the floor's
+  shadow and the base's light on it (`shadow.webp`, `floor-light.webp`), all in one box of the
+  render (x 250 to 1250, y 20 to 844); and `clouds.webp`, the sky photo's clouds as a mask, for
+  the sky the page painted in the time's colors (no longer used since that evening, nor kept in
+  the site: the lamp stands alone on the app's head's frame's colors).
+- **Light Life, the dark hall round the lamp** (`lamp_hall.py`; since later on 2026-12-11, the
+  user's asks: the lamp's two functions didn't show in the sky alone, a room round it read
+  "촌스러운", then, with a picture of a dark exhibition hall, a great white screen at its
+  back over a low stage, a dark space to go with the app's black stage): the hall as a
+  camera sees it, drawn here (a box of concrete, two rails and a light strip in its ceiling,
+  a low stage, an opening on the sky in its back wall), and lit one light at a time, so the
+  page can mix them as the app sets them: `hall-day.webp` (by the sky in the opening),
+  `hall-house.webp` (by the ceiling's strip, and the strip), `hall-color.webp` (by the lamp's
+  base) and `hall-sun.webp` (by the lamp's head, its round glass facing you), each a white
+  mask, its alpha the light. The opening, the strip and the head are area lights (Lambert's
+  formula, exact), the base a row of points; the stage's edge and the lamp shade them; the
+  floor's gloss mirrors each, blurred. It prints where the opening and the lamp fall, for
+  `lamp.css`. Floor and walls from Poly Haven's "Concrete Floor Worn 001" and "Hangar
+  Concrete Floor" (CC0, no credit needed; fetched once into `~/.cache/polyhaven`). No longer
+  used since that evening (the user's asks: the lamp alone on a dark ground, then that ground
+  the app's head's frame's colors); its pictures aren't kept in the site.
 - **Editorial Collection, its posters on a wall** (`posters.py`; since 2026-11-28, the user's
   ask, with a gougoucore.com tile of a banner hung on an old stone wall: "포스터들로 ... 같은
   배경 위에 포스터 여러개가 번갈아가며 나오게"): a poster pasted flat on a raw concrete wall
@@ -191,6 +219,8 @@ python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-b
 python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
 python3 tools/tile-stage/phone.py typelab          # TypeLab's phone, on its page (below)
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
+python3 tools/tile-stage/lamp_layers.py            # Light Life's lamp in layers, for its page (below)
+python3 tools/tile-stage/lamp_hall.py              # the dark hall round it, its lights apart (below)
 python3 tools/tile-stage/posters.py                # Editorial Collection's (below)
 python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to compare
 ```

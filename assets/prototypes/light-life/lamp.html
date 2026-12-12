@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Life lamp</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="lamp.css">
+</head>
+<body>
+<!-- The lamp beside the app on Light Life's page (the user's asks of 2026-12-11): the product
+     on a dark ground, the app's head's frame's colors, lit as the app beside it sets it, its
+     shadow and its light on the floor under it, as on its Work tile. lamp.js
+     listens to the app; the lamp's layers are its own 2024 render's
+     (tools/tile-stage/lamp_layers.py). -->
+<div class="scene" id="scene" role="img" aria-label="The Light Life lamp on black, lit as the app beside it sets it: its head's sunlight and its base's color">
+  <div class="lamp">
+    <div class="layer pool"></div>
+    <div class="layer shadow"></div>
+    <div class="layer floor-light"></div>
+    <img class="layer off" src="lamp/off.webp" alt="">
+    <img class="layer head" src="lamp/head.webp" alt="">
+    <div class="layer base"></div>
+    <div class="layer core"></div>
+  </div>
+</div>
+<script src="lamp.js"></script>
+</body>
+</html>

@@ -309,6 +309,9 @@ and so do a `row` and `chapters`.
 
 { "type": "prototype", "src": "assets/prototypes/light-life", "title": "Light Life app prototype" }
 
+{ "type": "prototype", "src": "assets/prototypes/light-life", "title": "Light Life app prototype",
+  "lamp": "lamp.html", "lampTitle": "The Light Life lamp, lit as the app beside it sets it" }
+
 { "type": "row", "label": "The problem", "heading": "The point, in one line.",
   "body": ["A few sentences."], "notes": ["What pin 1 shows", "What pin 2 shows"],
   "image": { "src": "problem.jpg", "alt": "..." } }
@@ -435,9 +438,13 @@ and so do a `row` and `chapters`.
   2026-12-11, at the user's ask, each scene a light with a name of its own, such as Honey
   hour, Tangerine drive or Firefly, in place of the part of the day; the names are Claude's,
   for the user's review; the 2023 app's were place-and-moment names) (it,
-  or the down mark at the right, opens the part's scenes in a sheet, titled by the part, each with its small
-  lamp, the one playing a card tinted its color, checked, the suggested one saying why, in
-  a deep shade of that color when it plays); the lamp as it's made, each glass lit as its
+  or the down mark at the right, opens the part's scenes in a sheet, titled by the part, as
+  tiles side by side since 2026-12-11 (the user's ask: cards in tiles, not a list; a list of
+  rows with small lamps before), each tile lit by its scene, abstract, the lamp's two glows,
+  the sunlight white from its top and the color (the light's own, not deepened) rising from
+  its foot, each spreading as that light is stronger, gray if both are off; its name at the
+  top, the one playing checked on its foot, the suggested one marked and why under the
+  tiles); the lamp as it's made, each glass lit as its
   light is. Both its lights are set the same way, so they read as one control: a scale of
   close long ticks (SVG lines drawn by `app.js`, as wide as the lamp is big), faint, and
   solid as far as the light is strong (black on the head's glass, white on the base's
@@ -491,6 +498,51 @@ and so do a `row` and `chapters`.
   versions before (2026-11-08 to 2026-12-07: a black screen, the lamp as dark shapes lit at
   their rims, tapes and a day ruler) are in git history; the Light Life design system
   artifact (https://claude.ai/artifact/EM7wMb1WZ6GntbUNgzRzLW, private) describes those.
+- **The product beside its prototype** (`"lamp"`: a page of the prototype's folder; since
+  2026-12-11, the user's ask: the lamp in the day going by on the left, the app on the right
+  with the day going by in it and being used, both changing together as the app is set, so
+  they read as one connected product). The two frames side by side from edge to edge, as tall
+  as the window under the header, a line of the paper between them (as TypeLab's split first
+  screen); on phones the lamp over the app, shorter, so both are seen at once; the words and
+  the Open link under them. `"lampTitle"` names the product's frame for screen readers.
+  Light Life's is `lamp.html` (`lamp.css`, `lamp.js`), the lamp's own 2024 render cut into
+  layers (`assets/prototypes/light-life/lamp/`, made by `tools/tile-stage/lamp_layers.py`),
+  alone on a dark ground (the user's ask of 2026-12-11: "그냥 어두운 검은 배경에 제품이 있는 걸로
+  바꿔줘. 제품이 화면에 꽉차 보이는 사이즈로"), that ground the app's head's frame's own colors,
+  as the app paints them at that moment (then: "왼쪽 이미지 배경색을 이 블랙 테두리의 색상과
+  동기화해줘"): the sky outside in light and dark, near black at night to a graphite or a
+  cloudy gray by day, warm at golden hour, and the sun's pale glow from the same side of the
+  head; about
+  half the frame's height, never past the render's own 633 pixels (filling the frame, the
+  render looked soft: "화질이 떨어져보여"), in the middle: unlit, dim on the black; its head lit
+  from the middle of the glass out as far as the sunlight is strong, and its base's light the
+  same way, as the app's own lamp is lit, in a soft pastel of the app's color (the app's full
+  colors read fluorescent there: "방 안에 쏘고싶게 만드는 은은한 파스텔 빛"). Under it the floor
+  as on its Work tile (then: "썸네일 이미지처럼 바닥에 반사와 그림자가 보이게"): the render's
+  own floor shadow (twice over, so it reads on a dark ground) and the base's light on the floor
+  in its pastel, over the lamp's own light on the floor round its foot, strongest at the foot
+  and falling off as a bell with no edge (then: "빛 퍼짐 더 자연스럽게"); no light hangs in the
+  air round it (glows into the dark were tried that day and read milky, "뿌연"). (Before, the same day: the lamp in the
+  day going by under the sky; in a room, read "촌스러운"; then on a low stage in a dark hall
+  with the sky in an opening at its back, `lamp/hall-*.webp` by
+  `tools/tile-stage/lamp_hall.py`, no longer used.) The words under
+  the pair say the two functions in a line each (the user's own telling, put into English). The app stands on a black stage as
+  TypeLab's phone does on its page (`?stage`: the phone straight on in the black, a bezel a
+  hair lighter, its buttons, its metal edge catching one light from the right, as
+  `tools/tile-stage/stage.html` draws it; the same ask, with that phone: "이런 느낌으로").
+  The two frames talk
+  with `postMessage`: after every change the app (`app.js`, "The lamp beside") says the time,
+  the two lights, the color, the sun's times and its head's frame's colors to the frames
+  beside it; the lamp's page asks
+  when it loads after the app. The app's frame opens it with `?demo` ("Shown at work"): a
+  touch mark, as a phone shows touches, plays the day from first light and stops at midday,
+  picks another light for the day in its sheet, turns the sunlight down and all the way up,
+  slides the color up, plays on into the night, waits, puts back what it changed and begins
+  again (about 28 s). Nothing it does is kept or put on Undo, and it takes no focus. Touched
+  (or a key pressed in it), it stops at once, its changes put back, the time it showed kept:
+  the app is the visitor's, the lamp following them. Left alone 12 s with nothing of theirs
+  changed it begins again; out of sight it stops; with reduced motion it never runs. The app
+  opened on its own (the Open link) is as before.
 
 ## Locked projects (shown on request)
 

@@ -114,9 +114,10 @@
 
   <div class="scrim" id="scrim"></div>
 
-  <!-- The scenes for one part of the day, each with a small lamp lit as it lights the lamp. The one
-       suggested for where you live says why. Picking one closes the sheet so you see the lamp
-       change; arrow keys try them without closing. -->
+  <!-- The scenes for one part of the day, as tiles side by side, each lit as it lights the lamp
+       (the user's ask of 2026-12-11: cards in tiles, not a list). The one suggested for where
+       you live is marked, and why under the tiles. Picking one closes the sheet so you see the
+       lamp change; arrow keys try them without closing. -->
   <section class="sheet" id="scene-sheet" role="dialog" aria-modal="true" aria-labelledby="scene-title">
     <div class="sheet-head">
       <div>
@@ -125,7 +126,8 @@
       </div>
       <button class="pill pill-ink" type="button" data-close>Done</button>
     </div>
-    <div class="rows" id="scenes" role="radiogroup" aria-label="Scene"></div>
+    <div class="tiles" id="scenes" role="radiogroup" aria-label="Scene"></div>
+    <p class="scene-why" id="scene-why" hidden></p>
   </section>
 
   <section class="sheet" id="times-sheet" role="dialog" aria-modal="true" aria-labelledby="times-title">

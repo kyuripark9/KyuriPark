@@ -93,6 +93,9 @@
     playing: false,
     sheet: null,
   };
+  // While the app shows itself at work on Light Life's page ("Shown at work", below): what it
+  // changes then is never kept, nor put on Undo, and nothing takes the keyboard's focus.
+  const demo = { on: false, run: 0, saved: null };
 
   // The day ---------------------------------------------------------------------------------
 
@@ -181,7 +184,6 @@
   const graph = $("graph");
   let scale = 1;
 
-  // A small lamp, its head over its base, as the big one (in the scene sheet).
   // The two scales, as close long ticks (drawn here so each is a line): the head's 101 round
   // inside its glass, one a percent, every 2.7 degrees from lower left to lower right, in its
   // 100 x 100; the base's 41 along its glass, one every 2.5 percent. Each twice: the ticks
@@ -198,8 +200,6 @@
   sunLevel.querySelector(".scale").innerHTML = ticks(ring, "0 0 100 100");
   colorLevel.querySelector(".scale").innerHTML = ticks(row, "-5 0 410 10", ' preserveAspectRatio="none"');
 
-  const MINI_LAMP = '<span class="mini-lamp" aria-hidden="true"><span class="mini-head"></span><span class="mini-base"></span></span>';
-
   // The day's graph: a bar every few minutes, from the first light before wake-up to an hour
   // after lights out.
   const BARS = 64;
@@ -210,7 +210,7 @@
   // both are off. Both pieces at their fullest fill the bars' 60px but for a pixel.
   const BAR_MIN = 3, BAR_PER = 25, BAR_GAP = 3, BAR_STUB = 2;
 
-  // A small lamp, lit as a scene lights the big one.
+  // A scene's tile, lit as the scene lights the lamp.
   function paintLamp(el, s) {
     const l = asLight(s);
     el.style.setProperty("--sv", l.sun.toFixed(3));
@@ -361,8 +361,9 @@
     const tone = (c) => gray(c, 0.76).map((v) => v * 0.6);
     return { top: tone(top), low: tone(low), sunX, sunY, sunA: sunA * 0.6, sunC: gray(sunC, 0.6) };
   }
+  let frameSky = null;   // as last painted, for the lamp beside (tell)
   function paintSky(t) {
-    const k = skyAt(t), st = screen.style;
+    const k = frameSky = skyAt(t), st = screen.style;
     st.setProperty("--sky-top", rgbCss(k.top));
     st.setProperty("--sky-low", rgbCss(k.low));
     st.setProperty("--sun-x", `${k.sunX.toFixed(1)}%`);
@@ -405,7 +406,8 @@
     paintDay(id, t);
     // For screen readers, said again only when it changes (not on every tick of the clock).
     const says = `${x.name}, ${s.name}: ${saySun(l.sun)}, ${sayColor(l)}.`;
-    if (!state.playing && $("lamp-says").textContent !== says) $("lamp-says").textContent = says;
+    if (!state.playing && !demo.on && $("lamp-says").textContent !== says) $("lamp-says").textContent = says;
+    tell(t, l);
   }
 
   // Where you live, at the top: the weather there now as an icon (the moon once it's dark
@@ -627,26 +629,27 @@
   function takeOver() { stopPlay(true); }
 
   // Scenes, in their sheet ------------------------------------------------------------------
-  // For the part showing when it opened: its hours, then one row per scene, each with its
-  // small lamp; the suggested one says why. Picking one changes the lamp right away.
+  // For the part showing when it opened: its hours, then its scenes as tiles side by side,
+  // each lit by its light (app.css); the suggested one marked, and why under the tiles.
+  // Picking one changes the lamp right away.
 
   let sheetPart = "golden";
   function renderScenes() {
     const x = part(sheetPart), on = sceneIndex(x), rec = x.rec ? x.rec.i : -1;
     $("scene-title").textContent = x.name;
     $("scene-when").textContent = `${fmt(startOf(sheetPart))} – ${fmt(endOf(sheetPart))}`;
+    $("scenes").style.setProperty("--n", x.scenes.length);
     $("scenes").innerHTML = x.scenes.map((s, i) => {
-      return `<button class="scene-option" type="button" role="radio" aria-checked="${i === on}" tabindex="${i === on ? 0 : -1}" data-i="${i}">
-        ${MINI_LAMP}
-        <span class="scene-text">
-          ${i === rec ? `<span class="scene-tag">Suggested for ${esc(state.city.name)}</span>` : ""}
-          <span class="scene-option-name">${esc(s.name)}</span>
-          ${i === rec ? `<span class="scene-why">${esc(x.rec.why)}</span>` : ""}
-        </span>
-        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+      return `<button class="scene-option" type="button" role="radio" aria-checked="${i === on}" tabindex="${i === on ? 0 : -1}" data-i="${i}"${i === rec ? ' aria-describedby="scene-why"' : ""}>
+        <span class="scene-option-name">${esc(s.name)}</span>
+        ${i === rec ? '<span class="scene-tag">Suggested</span>' : ""}
+        <span class="scene-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
       </button>`;
     }).join("");
-    // Each card carries its scene's light, for its small lamp (and, picked, its tint).
+    const why = $("scene-why");
+    why.hidden = rec < 0;
+    why.textContent = rec < 0 ? "" : x.rec.why;
+    // Each tile carries its scene's light, as you set it if it's the one playing.
     [...$("scenes").children].forEach((b, i) => paintLamp(b, i === on ? { ...x.scenes[i], ...x.tune } : x.scenes[i]));
   }
   function pickScene(i) {
@@ -696,7 +699,7 @@
     $(id).classList.add("is-open");
     screen.classList.add("has-sheet");
     const first = $(id).querySelector("input, [aria-checked='true']") || $(id).querySelector("h2");
-    setTimeout(() => first.focus({ preventScroll: true }), 60);
+    setTimeout(() => { if (!demo.on) first.focus({ preventScroll: true }); }, 60);
   }
   function closeSheet() {
     if (!state.sheet) return;
@@ -705,7 +708,7 @@
     screen.classList.remove("has-sheet");
     state.sheet = null;
     commit();
-    if (opener) opener.focus({ preventScroll: true });
+    if (opener && !demo.on) opener.focus({ preventScroll: true });
   }
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", closeSheet);
   $("scrim").addEventListener("click", closeSheet);
@@ -803,6 +806,7 @@
   // two times, and each part's scene and strengths if you changed them.
   const KEY = "light-life";
   function remember() {
+    if (demo.on) return;
     const parts = {};
     for (const x of PARTS) if (x.pick !== null || x.tune) parts[x.id] = { scene: x.pick === null ? null : x.scenes[x.pick].name, tune: x.tune };
     try { localStorage.setItem(KEY, JSON.stringify({ city: chosen ? state.city : null, wake: state.wake, bed: state.bed, parts })); } catch { /* private mode */ }
@@ -851,6 +855,7 @@
   function release() { held = false; commit(); }
   function commit() {
     clearTimeout(settleTimer);
+    if (demo.on) pending = null;
     if (!pending) return;
     const was = pending;
     pending = null;
@@ -977,16 +982,31 @@
   // Fit the phone to its frame -----------------------------------------------------------------
   // In the portfolio's frame, the 390 x 844 phone scales to fill it. Opened on its own: on a
   // phone the screen fills it; on a computer the phone stands in the window at up to full size.
+  // On the black stage (?stage: beside the lamp on Light Life's page; since 2026-12-11, the
+  // user's ask, with TypeLab's phone on its page: "이런 느낌으로"), the phone as TypeLab's
+  // stands on its black (app.css), black round it, up to full size.
 
   const inFrame = window.self !== window.top;
+  const STAGE = inFrame && new URLSearchParams(location.search).has("stage");
+  if (STAGE) {
+    // its buttons by an iPhone's, as tools/tile-stage/stage.html draws them: the action button
+    // and volume on the left, the side button on the right
+    device.insertAdjacentHTML("beforeend", [["l", 138, 47], ["l", 207, 66], ["l", 293, 66], ["r", 219, 102]]
+      .map(([side, top, h]) => `<i class="phone-btn ${side}" style="top:${top}px;height:${h}px" aria-hidden="true"></i>`).join(""));
+  }
   function fit() {
     const root = document.documentElement;
     const fill = !inFrame && window.innerWidth <= 520;
     root.classList.toggle("is-fill", fill);
     root.classList.toggle("is-alone", !inFrame);
+    root.classList.toggle("is-stage", STAGE);
     if (fill) {
       scale = 1;
       device.style.transform = "";
+    } else if (STAGE) {
+      const room = 2 * Math.max(14, window.innerHeight * 0.085);
+      scale = Math.min((window.innerWidth - room) / W, (window.innerHeight - room) / H, 1);
+      device.style.transform = `translate(-50%, -50%) scale(${scale})`;
     } else {
       const room = inFrame ? 0 : 48;
       scale = Math.min((window.innerWidth - room) / W, (window.innerHeight - room) / H, inFrame ? Infinity : 1);
@@ -994,6 +1014,239 @@
     }
   }
   window.addEventListener("resize", fit);
+
+  // The lamp beside ---------------------------------------------------------------------------
+  // On Light Life's page the lamp stands in a frame beside this one (lamp.html; the user's ask
+  // of 2026-12-11: the product and the app changing together, so they read as one product).
+  // After every change the app says what it shows: the time, the two lights and the color, the
+  // sun's times where you live, and whether the light follows at once (a drag, a played day).
+  // The lamp's page asks again if it loads after the app.
+  let told = "";
+  function tell(t, l) {
+    if (!inFrame) return;
+    // frame: the head's frame as painted (the sky outside, in light and dark, and the sun's
+    // glow), which the lamp beside takes for its own background (the user's ask of 2026-12-11).
+    const k = frameSky, r = (c) => c.map(Math.round);
+    const msg = {
+      type: "light-life", t: Math.round(t * 10) / 10, sun: l.sun, c: l.c, rgb: glow.map(Math.round),
+      sky: state.sun, instant: screen.classList.contains("is-instant"),
+      frame: k && { top: r(k.top), low: r(k.low), sunX: +k.sunX.toFixed(1), sunY: +k.sunY.toFixed(1), sunA: +k.sunA.toFixed(3), sunC: r(k.sunC) },
+    };
+    const key = JSON.stringify(msg);
+    if (key === told) return;
+    told = key;
+    try {
+      for (let i = 0; i < parent.frames.length; i++) {
+        if (parent.frames[i] !== window) parent.frames[i].postMessage(msg, location.origin);
+      }
+    } catch { /* no page round it */ }
+  }
+  addEventListener("message", (e) => {
+    if (e.origin === location.origin && e.data?.type === "light-life-hello") { told = ""; render(); }
+  });
+
+  // Shown at work -----------------------------------------------------------------------------
+  // On Light Life's page (the frame's address ends in ?demo) the app uses itself, the lamp
+  // beside changing with it, until it's touched (the user's ask of 2026-12-11: the app with the
+  // day going by in it and being used, the lamp in step with it). A touch mark, as a phone shows
+  // touches, plays the day from first light and stops it at midday; picks another light for the
+  // day in its sheet; turns the sunlight down and then all the way up; slides the color up; and
+  // plays on into the night. A moment later what it changed goes back and it begins again.
+  // Touched (or a key pressed in it), it stops at once, what it changed put back, the time it
+  // showed kept, and the app is yours; left alone a while with nothing of yours changed, it
+  // begins again. Out of sight it stops. Not with reduced motion: there the app waits to be used.
+  const DEMO = inFrame && new URLSearchParams(location.search).has("demo") &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STOP = Symbol("stop");
+  const touch = document.createElement("span");
+  touch.className = "touch";
+  touch.setAttribute("aria-hidden", "true");
+  const at = { x: W / 2, y: H };   // the touch mark, in the phone's own px
+  const place = () => { touch.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`; };
+
+  // A wait, and a run of frames; either ends the act (STOP) once the demo has stopped.
+  const later = (ms, run) => new Promise((ok, no) => setTimeout(() => (run === demo.run ? ok() : no(STOP)), ms));
+  // (Its clock is performance.now(): a frame's own time can be from before the run began.)
+  const over = (ms, run, each) => new Promise((ok, no) => {
+    const t0 = performance.now();
+    const step = () => {
+      if (run !== demo.run) { no(STOP); return; }
+      const x = ms > 0 ? clamp((performance.now() - t0) / ms, 0, 1) : 1;
+      each(x);
+      if (x < 1) requestAnimationFrame(step); else ok();
+    };
+    requestAnimationFrame(step);
+  });
+  const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+  // Where things are, in the phone's own px (it's scaled in its frame): a thing's middle; the
+  // head's scale at v, round it; the base's at v, along it.
+  function local(x, y) {
+    const r = device.getBoundingClientRect();
+    return { x: (x - r.left) / scale, y: (y - r.top) / scale };
+  }
+  const middleOf = (el) => { const r = el.getBoundingClientRect(); return local(r.left + r.width / 2, r.top + r.height / 2); };
+  function onDial(v) {
+    const r = sunLevel.getBoundingClientRect(), a = (-135 + 270 * v) * Math.PI / 180, k = r.width * 0.375;
+    return local(r.left + r.width / 2 + k * Math.sin(a), r.top + r.height / 2 - k * Math.cos(a));
+  }
+  function onSlide(v) {
+    const r = colorLevel.getBoundingClientRect();
+    return local(r.left + r.height / 2 + v * (r.width - r.height), r.top + r.height / 2);
+  }
+
+  const lift = (on) => touch.classList.toggle("is-on", !on);
+  const glide = (to, ms, run) => {
+    const from = { ...at };
+    return over(ms, run, (x) => {
+      const k = inOut(x);
+      at.x = from.x + (to.x - from.x) * k;
+      at.y = from.y + (to.y - from.y) * k;
+      place();
+    });
+  };
+  async function tap(run, then) {
+    touch.classList.add("is-down");
+    await later(150, run);
+    then();
+    touch.classList.remove("is-down");
+    await later(200, run);
+  }
+  // A light held and turned (or slid) through values, the touch mark on its scale.
+  async function drag(id, key, path, onScale, run) {
+    let v = sceneOf(id)[key];
+    touch.classList.add("is-down");
+    screen.classList.add("is-instant");
+    for (const [to, ms] of path) {
+      const from = v;
+      await over(ms, run, (x) => {
+        v = from + (to - from) * inOut(x);
+        setLight(id, key, v);
+        Object.assign(at, onScale(v));
+        place();
+      });
+      await later(120, run);
+    }
+    screen.classList.remove("is-instant");
+    touch.classList.remove("is-down");
+  }
+  // Play, from the time showing on to `to`, at Play's own pace (a day in 12 seconds).
+  function playTo(to, run) {
+    const p = plan(), from = viewTime(), d = mod(to - from), ms = d / spanOf(p) * PLAY_MS;
+    state.playing = true;
+    screen.classList.add("is-instant");
+    setPlayButton();
+    return { ms, done: over(ms, run, (x) => { state.preview = mod(from + d * x); render(); }) };
+  }
+  function pause() {
+    state.playing = false;
+    screen.classList.remove("is-instant");
+    setPlayButton();
+    render();
+  }
+
+  async function act(run) {
+    const p = plan();
+    // First light; the touch mark comes up to Play.
+    state.preview = mod(p.origin + 10);
+    render();
+    Object.assign(at, { x: W * 0.64, y: H * 0.98 });
+    place();
+    await later(1000, run);
+    lift(false);
+    await glide(middleOf($("play")), 750, run);
+    await tap(run, () => {});
+    // The morning goes by; stopped at midday.
+    const morning = playTo(mod(startOf("day", p) + 150), run);
+    await later(250, run);
+    lift(true);
+    await later(Math.max(0, morning.ms - 950), run);
+    lift(false);
+    await morning.done;
+    await tap(run, pause);
+    await later(250, run);
+    // Another light for the day, from its sheet.
+    await glide(middleOf($("scene")), 700, run);
+    await tap(run, () => {
+      sheetPart = partAt(viewTime());
+      renderScenes();
+      openSheet("scene-sheet", null);
+    });
+    await later(650, run);
+    const pick = sceneIndex(part(sheetPart)) === 1 ? 0 : 1;
+    await glide(middleOf($("scenes").children[pick]), 650, run);
+    await tap(run, () => { pickScene(pick); closeSheet(); });
+    await later(700, run);
+    // The sunlight turned down, then all the way up; the color slid up.
+    const id = partAt(viewTime());
+    await glide(onDial(sceneOf(id).sun), 700, run);
+    await drag(id, "sun", [[0.25, 1100], [1, 1400]], onDial, run);
+    await later(300, run);
+    await glide(onSlide(sceneOf(id).c), 650, run);
+    await drag(id, "c", [[0.95, 1300]], onSlide, run);
+    await later(300, run);
+    // On into the night.
+    await glide(middleOf($("play")), 750, run);
+    await tap(run, () => {});
+    const evening = playTo(mod(p.origin + spanOf(p) - 1), run);
+    await later(250, run);
+    lift(true);
+    await evening.done;
+    pause();
+    await later(2200, run);
+  }
+
+  const restore = () => PARTS.forEach((x, n) => { x.pick = demo.saved[n].pick; x.tune = demo.saved[n].tune; });
+  function startDemo() {
+    if (!DEMO || demo.on) return;
+    demo.on = true;
+    const run = ++demo.run;
+    demo.saved = PARTS.map((x) => ({ pick: x.pick, tune: x.tune }));
+    if (!touch.isConnected) device.append(touch);
+    (async () => {
+      try {
+        for (;;) { await act(run); restore(); }
+      } catch (e) {
+        if (e !== STOP) throw e;
+      }
+    })();
+  }
+  // keep: the time it showed (a touch takes over from there); otherwise back to now.
+  function stopDemo(keep) {
+    if (!demo.on) return;
+    demo.run++;
+    if (state.sheet) closeSheet();
+    restore();
+    pending = null;
+    state.playing = false;
+    screen.classList.remove("is-instant");
+    setPlayButton();
+    touch.classList.remove("is-on", "is-down");
+    demo.on = false;
+    if (!keep) state.preview = null;
+    render();
+  }
+  let handAt = 0, inView = false;
+  for (const type of ["pointerdown", "keydown"]) {
+    document.addEventListener(type, (e) => {
+      if (!e.isTrusted) return;
+      handAt = performance.now();
+      stopDemo(true);
+    }, true);
+  }
+  function watchDemo() {
+    new IntersectionObserver((entries) => {
+      inView = entries.some((e) => e.isIntersecting);
+      if (inView && !handAt) setTimeout(() => { if (inView) startDemo(); }, 400);
+      else if (!inView) stopDemo(false);
+    }, { threshold: 0.3 }).observe(screen);
+    // Begin again once it's been left alone, if nothing of yours is changed or under way.
+    setInterval(() => {
+      if (demo.on || !inView || document.hidden || !handAt) return;
+      if (undos.length || pending || held || state.sheet || state.playing) return;
+      if (performance.now() - handAt > 12000) startDemo();
+    }, 1000);
+  }
 
   // Follow the clock while nothing else is showing; plan again when the city's day turns
   // over; fetch the forecast again every half hour.
@@ -1037,7 +1290,9 @@
     render();
     requestAnimationFrame(step);
   }
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // On Light Life's page it shows itself at work instead (above).
+  if (DEMO) watchDemo();
+  else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     screen.classList.add("is-intro");
     sweep = 0;   // the playhead waits at the day's start
     render();

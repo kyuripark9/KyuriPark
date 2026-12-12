@@ -99,6 +99,62 @@ html.is-alone body {
   background: #dedede;
 }
 
+/* On the black stage, beside the lamp on Light Life's page (?stage; since 2026-12-11, the user's
+   ask, with TypeLab's phone on its page: "이런 느낌으로"): the phone as tools/tile-stage/
+   stage.html draws TypeLab's, straight on in the black: a bezel a hair lighter than the black,
+   rounder corners, its buttons a hair proud of its sides, its metal edge catching one light
+   from the right (one line all the way round, brightest from the top-right corner down the
+   right side, a trace on the left). */
+html.is-stage body {
+  background: #000;
+}
+
+html.is-stage .device {
+  padding: 8px;
+  border-radius: 58px;
+  background: #0a0a0b;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+html.is-stage .screen {
+  border-radius: 50px;
+}
+
+html.is-stage .device::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg at 50% 50%,
+    rgb(255 255 255 / 0.14) 0deg, rgb(255 255 255 / 0.3) 9deg, rgb(255 255 255 / 0.8) 20deg,
+    rgb(255 255 255 / 0.85) 28deg, rgb(255 255 255 / 0.8) 95deg, rgb(255 255 255 / 0.55) 115deg,
+    rgb(255 255 255 / 0.25) 135deg, rgb(255 255 255 / 0.3) 155deg, rgb(255 255 255 / 0.12) 172deg,
+    rgb(255 255 255 / 0.1) 205deg, rgb(255 255 255 / 0.03) 240deg, rgb(255 255 255 / 0.03) 300deg,
+    rgb(255 255 255 / 0.18) 338deg, rgb(255 255 255 / 0.1) 352deg, rgb(255 255 255 / 0.14) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.phone-btn {
+  position: absolute;
+  width: 3px;
+  border-radius: 1.5px;
+  background: #0c0c0d;
+}
+
+.phone-btn.l {
+  left: -2.5px;
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
+}
+
+.phone-btn.r {
+  right: -2.5px;
+  box-shadow: inset -1.25px 0 0 rgb(255 255 255 / 0.8);
+}
+
 button,
 input {
   font: inherit;
@@ -451,14 +507,12 @@ html.is-fill .app {
 
 /* The base's color: the light's, as full as it is, only deepened if it's a light one
    (yellow, sand, mint), so white reads on it. Without relative colors, a shade deeper. */
-.lamp,
-.mini-lamp {
+.lamp {
   --lit: color-mix(in oklab, var(--g) 88%, #000);
 }
 
 @supports (color: oklch(from red l c h)) {
-  .lamp,
-  .mini-lamp {
+  .lamp {
     --lit: oklch(from var(--g) min(l, 0.72) c h);
   }
 }
@@ -595,8 +649,7 @@ html.is-fill .app {
    on its round as the base's on its pill (a round 1.12 times the glass, as the base's is
    1.12 times its half-length); gray round it, so the light shows as the base's color does.
    The white comes in over the first few percent, so off is the gray all over. */
-.dial::before,
-.mini-head::after {
+.dial::before {
   --core: color-mix(in oklab, var(--sun-face) calc(min(1, var(--sv) * 12) * 100%), var(--glass));
   --edge: var(--glass);
   --from: calc(var(--sv) * 20%);
@@ -646,7 +699,7 @@ html.is-fill .app {
    as the light is stronger (--cv), so a weak color is a spot in a pale pill and a full one
    nearly fills it. */
 .base,
-.mini-base {
+.scene-option::before {
   --on: min(1, var(--cs) * 2.4);
   --core: color-mix(in oklab, var(--lit) calc(var(--on) * 100%), var(--surface));
   --edge: color-mix(in oklab, color-mix(in oklab, var(--lit) 58%, #fff) calc(var(--on) * 100%), var(--surface));
@@ -660,10 +713,10 @@ html.is-fill .app {
    stops or where the fade meets the edge (the user's ask of 2026-12-11: "그라데이션을 좀 더
    자연스럽게"; a straight fade from a flat middle drew an oval). */
 .dial::before,
-.mini-head::after,
 .base,
-.mini-base {
-  background: radial-gradient(var(--shape) at 50% 50%,
+.scene-option::before,
+.scene-option::after {
+  background: radial-gradient(var(--shape) at var(--at, 50% 50%),
     var(--core) 0,
     var(--core) var(--from),
     color-mix(in oklab, var(--edge) 2.4%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.1),
@@ -913,40 +966,6 @@ html.is-fill .app {
   height: 22px;
 }
 
-/* A small lamp, in the scene sheet: its head and its base, drawn and lit as the big one. */
-.mini-lamp {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: 36px;
-}
-
-.mini-head,
-.mini-base {
-  position: relative;
-  width: 26px;
-}
-
-.mini-head {
-  height: 26px;
-  border-radius: 22%;
-  background: var(--ink);
-}
-
-.mini-head::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-}
-
-.mini-base {
-  height: 10px;
-  border-radius: 5px;
-}
-
-
-
 /* Sheets ------------------------------------------------------------------ */
 
 .scrim {
@@ -1026,56 +1045,81 @@ html.is-fill .app {
   list-style: none;
 }
 
-/* A scene: its small card, its name, why it's suggested (if it is), a check if it plays. */
-.scene-option {
+/* The scenes, as tiles side by side (the user's ask of 2026-12-11: cards in tiles, not a
+   list, after a meditation app's gradient tiles and a lemonade site's glowing shapes): each
+   tile lit by its scene as the lamp would be, abstract, the lamp's own two glows: its
+   sunlight white from the top (as the head shines over the base) and its color rising from
+   the bottom, each spreading as that light is stronger, eased as the lamp's glass is; a
+   scene with both off is the gray of an unlit glass. Its name at the top; the one playing
+   checked; the suggested one marked, and why under the tiles. */
+.tiles {
   display: grid;
-  grid-template-columns: 38px 1fr 20px;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 10px 14px 10px 10px;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scene-option {
+  --lit: var(--g);   /* the light's own color: no white marks on it to keep readable */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  height: 156px;
+  padding: 13px 12px;
   border-radius: 22px;
+  background: var(--surface);
+  text-align: left;
+  transition: scale 0.2s var(--ease), box-shadow 0.2s;
+}
+
+.scene-option::before,
+.scene-option::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* The color, from the middle of the tile's foot. */
+.scene-option::before {
+  --at: 50% 100%;
+  --shape: ellipse 85% 80%;
+}
+
+/* The sunlight, from the middle of its top, white fading to nothing over the color. */
+.scene-option::after {
+  --at: 50% 0%;
+  --core: color-mix(in oklab, var(--sun-face) calc(min(1, var(--sv) * 12) * 100%), transparent);
+  --edge: transparent;
+  --from: calc(var(--sv) * 20%);
+  --to: calc(45% + var(--sv) * 125%);
+  --shape: ellipse 85% 80%;
 }
 
 .scene-option:hover {
-  background: var(--bg);
+  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px rgb(14 14 15 / 0.16);
 }
 
-/* The one playing, a card tinted its color, its second line in a deep shade of it. */
-.scene-option[aria-checked="true"] {
-  background: color-mix(in srgb, var(--g) 20%, var(--sheet));
+.scene-option:active {
+  scale: 0.97;
 }
-
-.scene-option[aria-checked="true"] .scene-why {
-  color: color-mix(in oklab, var(--g) 48%, #000);
-}
-
-
 
 .scene-option:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-.scene-text {
-  display: grid;
-  gap: 3px;
+  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink);
 }
 
 .scene-option-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
-.scene-why {
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
 .scene-tag {
-  justify-self: start;
-  margin-bottom: 1px;
   padding: 2px 8px;
   border-radius: 9px;
   background: var(--ink);
@@ -1084,14 +1128,35 @@ html.is-fill .app {
   font-weight: 600;
 }
 
-.scene-option .icon {
-  width: 18px;
-  height: 18px;
+/* The one playing: a check on its foot. */
+.scene-check {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sheet);
   opacity: 0;
 }
 
-.scene-option[aria-checked="true"] .icon {
+.scene-check .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.scene-option[aria-checked="true"] .scene-check {
   opacity: 1;
+}
+
+.scene-why {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 /* Your times */
@@ -1292,4 +1357,32 @@ html.is-fill .app {
   .scrim {
     transition: none;
   }
+}
+
+/* The touch mark, while the app shows itself at work on Light Life's page (app.js, "Shown at
+   work"): a soft gray disc with a light rim, as a phone shows touches (and as TypeLab's phone
+   loop draws them, tools/tile-stage/phone.py), pressed a little smaller. */
+.touch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: rgb(40 40 40 / 0.2);
+  box-shadow: inset 0 0 0 1.2px rgb(255 255 255 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, scale 0.14s ease, background-color 0.14s ease;
+}
+
+.touch.is-on {
+  opacity: 1;
+}
+
+.touch.is-down {
+  scale: 0.84;
+  background: rgb(40 40 40 / 0.32);
 }

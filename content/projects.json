@@ -408,9 +408,13 @@
         "type": "prototype",
         "src": "assets/prototypes/light-life",
         "title": "Light Life app prototype",
+        "lamp": "lamp.html",
+        "lampTitle": "The Light Life lamp, lit as the app beside it sets it",
         "heading": "The app",
         "body": [
-          "Tell it your day and your city, and it suggests the light you need."
+          "Tell it your day and your city, and it suggests the light you need.",
+          "The lamp's sunlight faces you, so you get the daylight your body needs, even indoors.",
+          "Its color light turns toward any wall, bringing color and life into your room, whatever the weather or the hour."
         ]
       },
       {

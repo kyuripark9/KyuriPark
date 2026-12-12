@@ -506,6 +506,8 @@
   }, { rootMargin: "0px 0px -10% 0px" });
   document.querySelectorAll(`.project-blocks .media, .row-media, .seq-figure, .map-fig, ${STAGGER}`).forEach((figure) => {
     if (figure.getBoundingClientRect().top < window.innerHeight) return;  // already on screen
+    // a project page's sheet itself stays opaque as it comes over the one under it
+    if (figure.matches(".is-sheets > .project-blocks > *")) return;
     figure.classList.add("reveal");
     revealer.observe(figure);
   });
@@ -559,14 +561,19 @@
   // over it. A sheet shorter than the window under the header stops under the header; a taller
   // one stops once its foot reaches the window's foot, so all of it has been seen before the
   // next covers it. Set again when the window or a sheet changes size.
+  // A project page's parts too, when its "sheets" is on (since 2026-12-11, TypeLab's); its
+  // tracing paper over the hero (.cover-layer) stops with its foot on the window's foot always,
+  // over the hero's lower part.
   const sheets = [...document.querySelectorAll(
-    ".sheet, .about-sheets > :is(.wrap, .scales, .about-list)")];
+    ".sheet, .about-sheets > :is(.wrap, .scales, .about-list), "
+    + ".is-sheets > :is(.cover, .cover-layer), .is-sheets > .project-blocks > *")];
   if (sheets.length) {
     const header = document.querySelector(".site-header");
     const place = () => {
       const under = header ? header.getBoundingClientRect().height : 0;
       sheets.forEach((sheet) => sheet.style.setProperty("--sheet-top",
-        `${Math.min(under, innerHeight - sheet.offsetHeight)}px`));
+        `${sheet.matches(".cover-layer") ? innerHeight - sheet.offsetHeight
+          : Math.min(under, innerHeight - sheet.offsetHeight)}px`));
     };
     place();
     addEventListener("resize", place);
@@ -574,6 +581,38 @@
       const watch = new ResizeObserver(place);
       sheets.forEach((sheet) => watch.observe(sheet));
     }
+  }
+
+  // A project page's sheet goes soft as the next comes over it (since 2026-12-11; style.css's
+  // .is-receding): --recede runs 0 to 1 from the next one's top at the window's foot to its top
+  // under the header, where it hides this one whole. The hero's tracing paper stands for the hero.
+  // Eased in (RECEDE_EASE, a power): barely at first, most of it as the next nears the top (a
+  // straight run blurred it too soon, the user: "흐려지는게 너무 빨리 흐려져").
+  const RECEDE_EASE = 2.5;
+  const stack = [...document.querySelectorAll(
+    ".is-sheets > .cover-layer, .is-sheets > .project-blocks > *")];
+  if (stack.length > 1) {
+    const header = document.querySelector(".site-header");
+    let asked = false;
+    const recede = () => {
+      asked = false;
+      const under = header ? header.getBoundingClientRect().height : 0;
+      stack.slice(0, -1).forEach((sheet, i) => {
+        const top = stack[i + 1].getBoundingClientRect().top;
+        const p = reduceMotion.matches ? 0
+          : Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight - under)));
+        sheet.classList.toggle("is-receding", p > 0 && p < 0.995);
+        sheet.style.setProperty("--recede", (p ** RECEDE_EASE).toFixed(3));
+      });
+    };
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      requestAnimationFrame(recede);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    recede();
   }
 
   // The work to play on the page (build.py's play_block, since 2026-12-11, Clack's): it opens on

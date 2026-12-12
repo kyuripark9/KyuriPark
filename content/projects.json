@@ -50,7 +50,18 @@
         }
       ]
     },
+    "sheets": true,
     "blocks": [
+      {
+        "type": "video",
+        "src": "demo.mp4",
+        "autoplay": true,
+        "start": "demo-start.jpg",
+        "poster": "demo-cover.jpg",
+        "band": "dark",
+        "size": "wide",
+        "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop"
+      },
       {
         "type": "grid",
         "columns": 3,
@@ -90,37 +101,6 @@
       },
       {
         "type": "row",
-        "label": "Reshape",
-        "heading": "The headings on this site use a font I made with it.",
-        "body": [
-          "It's called Amibes Display."
-        ],
-        "image": {
-          "label": "In TypeLab",
-          "src": "demo-cover.jpg",
-          "alt": "TypeLab's editor with the font named Amibes Display, from Didone, setting NOUVELLES AMIBES DOMESTIQUES 302 in its sharp, high-contrast capitals"
-        },
-        "aside": {
-          "label": "On this site",
-          "src": "crop-site.jpg",
-          "alt": "The sentence at the top of this portfolio's Work page, I'm Kyuri, a designer working where digital meets everyday life, set large in Amibes Display"
-        },
-        "feature": true,
-        "frame": true
-      },
-      {
-        "type": "video",
-        "src": "demo.mp4",
-        "autoplay": true,
-        "start": "demo-start.jpg",
-        "poster": "demo-cover.jpg",
-        "band": "dark",
-        "size": "inset",
-        "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop",
-        "caption": "In this video, I make one font from start to finish, from picking a style to installing it on my laptop."
-      },
-      {
-        "type": "row",
         "label": "How I built it",
         "heading": "Built with AI in a month.",
         "body": [
@@ -144,16 +124,9 @@
           "key": "One broken design",
           "axis": "Test round",
           "alt": "A dot chart of the broken designs found in each of 12 test rounds, one dot for each, in a ruled cell for each round: 149 dots fill round 1's cell, then 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, and 1 dot in round 12's"
-        }
-      },
-      {
-        "type": "row",
-        "label": "Usability test",
-        "heading": "13 problems found. 12 fixed two days later.",
-        "feature": true,
-        "body": [
-          "I went through eight tasks as a first-time user would, at three screen widths. Next, I'll test with three to five real users."
-        ]
+        },
+        "size": "wide",
+        "words": "top"
       }
     ]
   },

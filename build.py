@@ -2099,6 +2099,13 @@ class Builder:
         cls += f" is-{side}" if has_media else " is-words"
         if b.get("size"):
             cls += f" is-{b['size']}"
+        # "words": "top", with a "full" or "wide" picture: its words over it, not under (since
+        # 2026-12-11, TypeLab's chart, from the user's Figma layout)
+        words = b.get("words")
+        if words is not None and (words != "top" or b.get("size") not in ("full", "wide")):
+            raise BuildError(f'{where}: a row\'s "words" can only be "top", with "size" "full" or "wide".')
+        if words:
+            cls += " is-words-top"
         if b.get("feature"):
             cls += " is-feature"
         return cls
@@ -4409,8 +4416,20 @@ class Builder:
         if intro is not None and not isinstance(intro, str):
             raise BuildError(f'content/projects.json ({p["slug"]}): "intro" should be text.')
         statement = p.get("statement")
+        # "sheets": true (since 2026-12-11, TypeLab's, the user's ask after laying the page out
+        # in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록"): the
+        # page's parts as a stack of sheets, each a window tall under the header, staying put as
+        # the next is laid over it: first the hero alone, then a sheet of tracing paper holding
+        # the title's bar, the intro and the facts, as wide as the window, coming up over the
+        # hero's lower half with the scroll (since later that night, from the user's Figma mock: "이 설명 부분은 첫 화면
+        # 위에 오버랩핑되는 연출로 해줘. 이런 트레이싱지 컨셉을 활용", then "스크롤을 내리면 이
+        # 트레이싱지가 위로 올라오는 걸로", then "좀 더 감각적으로"; the statement left off it, as
+        # in the mock), then each block
+        # (style.css's .is-sheets; main.js sets --sheet-top). Otherwise the title's bar under
+        # the hero on the first screen.
+        sheets = p.get("sheets") is True and not locked
         return render(
-            "project-cover.html",
+            "project-sheets.html" if sheets else "project-cover.html",
             hero=self.cover_hero(p, folder),
             title=inline(p["title"]),
             chars=len(p["title"]),  # its length, so a long title is set smaller (style.css)

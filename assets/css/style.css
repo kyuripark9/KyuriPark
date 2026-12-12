@@ -6875,6 +6875,234 @@ section.project-section.is-row {
   from { opacity: 0; transform: translateY(0.35em); }
 }
 
+/* A row's words over its picture ("words": "top", with a "full" or "wide" one; since
+   2026-12-11, TypeLab's chart, from the user's Figma layout), the gutter between. */
+.is-cover .row.is-words-top > .row-text {
+  grid-row: 1;
+  margin-top: 0;
+}
+
+.is-cover .row.is-words-top > .row-media {
+  grid-row: 2;
+  margin-top: var(--step-4);
+}
+
+/* A project page as a stack of sheets ("sheets": true in projects.json, build.py's
+   project-sheets.html; since 2026-12-11, TypeLab's, the user's ask after laying the page out in
+   Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록"): each part a
+   window tall under the header, its work fitted into it, in its middle: first the hero with the
+   title, the words and the facts on a sheet of tracing paper over it (.cover-sheet, below), then
+   each block. Each stays as the page scrolls on, under the header or, if taller than the window,
+   where its foot meets the window's foot (main.js sets --sheet-top, as for About's), and the
+   next is laid over it, a soft shadow at its top edge; Previous / Next comes up after the last.
+   With reduced motion they scroll by one after another, each still a window tall. */
+.is-sheets {
+  --sheet-h: calc(100svh - var(--header-h));
+  --sheet-pad: clamp(var(--step-6), 7svh, var(--step-12));  /* over and under its work */
+}
+
+.is-sheets > .project-blocks {
+  display: contents;
+}
+
+.is-sheets > .project-blocks > * {
+  box-sizing: border-box;
+  min-height: var(--sheet-h);
+  margin: 0;
+  background: var(--color-bg);
+}
+
+.is-sheets > .project-blocks > * {
+  align-content: center;
+  padding-block: var(--sheet-pad);
+}
+
+.is-sheets > .project-blocks > .media.is-dark {
+  padding-block: var(--sheet-pad);
+  background: #000;
+}
+
+/* (a grid's own "background: none", above, would let the sheet under it show through) */
+.is-sheets > .project-blocks > .media.media-grid {
+  background: var(--color-bg);
+}
+
+/* The title, the words and the facts on a sheet of tracing paper laid over the hero (since
+   2026-12-11 night, from the user's Figma mock: "이 설명 부분은 첫 화면 위에 오버랩핑되는
+   연출로 해줘. 이런 트레이싱지 컨셉을 활용"; then "스크롤을 내리면 이 트레이싱지가 위로
+   올라오는 걸로, 처음부터 나오는게 아니라"; then "오버랩 되는 부분을 좀 더 감각적으로 디자인해줘.
+   크기, 비율, 질감, 투명도, 색상, 배치, 레이아웃, 형태, 디테일 등등 모두 고려").
+   The hero alone on the first screen; with the scroll a sheet as wide as the window comes up
+   from under its foot, the hero held, and stays over its lower half (at least), its cut edge
+   straight across the iMac and the phone: above the edge they are sharp, under it seen through
+   the paper, soft, their light coming through, the black milky gray (the paper part clear,
+   --vellum-cover, the blur strong, --vellum-cover-blur). The edge catches the light, a hairline
+   brighter than the sheet, and the sheet lifts off what it lies on by a shadow just over it.
+   On it the page's quarters, as every project page's bar: the title in the first three, its
+   type in the last, on the bar's foot; the line from edge to edge, then the words in the first
+   two and the facts in the last two. Its grays are the ink thinned (--on-vellum-...), not a
+   gray of their own, so they read wherever the paper is dark or light. With reduced motion or
+   without the script it lies there from the start (the layer, the hero's height, drawn back
+   over the hero, the sheet at its foot). */
+.is-sheets {
+  --vellum-cover: rgb(var(--paper-rgb) / 0.78);
+  --vellum-cover-blur: 16px;
+  --on-vellum-subtle: rgb(22 22 22 / 0.58);
+  --on-vellum-trace: rgb(22 22 22 / 0.16);
+  --cover-h: max(28rem, var(--sheet-h));  /* the hero's height (.cover's) */
+}
+
+.cover-layer {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: var(--cover-h);
+  margin-top: calc(-1 * var(--cover-h));
+}
+
+.cover-sheet {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--step-6);
+  box-sizing: border-box;
+  padding-bottom: var(--step-5);
+  background: var(--vellum-cover);
+  -webkit-backdrop-filter: blur(var(--vellum-cover-blur)) brightness(1.06);
+  backdrop-filter: blur(var(--vellum-cover-blur)) brightness(1.06);
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.85),
+    0 -12px 28px -18px rgb(0 0 0 / 0.6);
+}
+
+.cover-sheet .cover-bar {
+  padding: var(--step-3) 0 0;
+}
+
+.cover-sheet .cover-kind > :not(:first-child),
+.cover-sheet .project-facts dt {
+  color: var(--on-vellum-subtle);
+}
+
+.cover-sheet .project-facts > div {
+  border-top-color: var(--on-vellum-trace);
+}
+
+.cover-sheet .project-intro {
+  padding-top: 0;
+}
+
+.cover-sheet .project-intro > .project-about {
+  margin-top: 0;
+}
+
+/* (not on the first screen: no rising into the bar there) */
+.cover-sheet .cover-bar > * {
+  animation: none;
+}
+
+@media (min-width: 768px) {
+  .cover-sheet {
+    min-height: calc(var(--cover-h) / 2);
+    padding-bottom: var(--step-6);
+  }
+}
+
+/* The video whole in its sheet: as wide as the margins let it, or as the sheet's height does. */
+.is-sheets > .project-blocks > .media.is-dark > video {
+  justify-self: center;
+  width: min(100%, calc((var(--sheet-h) - 2 * var(--sheet-pad)) * 16 / 9));
+}
+
+@media (min-width: 768px) {
+  /* Three across, two rows: each 16:10 picture and its line, as wide as the margins let them,
+     or narrower, so both rows fit the sheet's height, in its middle. */
+  .is-sheets > .project-blocks > .media-grid.is-3 {
+    --cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem) / 2 * 1.6);
+    padding-inline: max(var(--gutter), calc((100% - 3 * var(--cell-w) - 2 * var(--gutter)) / 2));
+  }
+
+  /* The chart no taller than the sheet leaves under the words. */
+  .is-sheets .chart {
+    --chart-field: min(30cqw, calc(var(--sheet-h) - 2 * var(--sheet-pad) - 15rem));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .is-sheets > :is(.cover, .cover-layer),
+  .js .is-sheets > .project-blocks > * {
+    position: sticky;
+    top: var(--sheet-top, var(--header-h));
+  }
+
+  /* the tracing paper after the hero, not over it, as tall as the sheet alone: it comes up with
+     the first of the scroll and stays once its foot is on the window's (main.js's --sheet-top) */
+  .js .is-sheets > .cover-layer {
+    min-height: 0;
+    margin-top: 0;
+  }
+
+  .js .is-sheets > .project-blocks > * {
+    box-shadow: 0 -14px 28px -22px rgb(22 22 22 / 0.45);
+  }
+
+  /* A beat with each whole and still in the window before the next comes over it (since
+     2026-12-11, the user's ask: "스티키함을 좀 더 추가해줘", as About's globe is held before its
+     Q&A): each sheet starts --sheet-hold further on, nothing painted in the gap, the one held
+     filling the window meanwhile; the last held as long before Previous / Next comes up. */
+  .js .is-sheets {
+    --sheet-hold: 50svh;
+    --sheet-hold-cover: 100svh;
+  }
+
+  .js .is-sheets > .project-blocks > *,
+  .js .is-sheets > .project-blocks > .media:first-child {
+    margin-top: var(--sheet-hold);
+  }
+
+  /* After the hero's tracing paper, a whole window's beat (since 2026-12-11 night, the user's
+     ask: "아래로 내리면서 그 다음 섹션까지 딸려 올라와"): the paper comes up in half a window
+     or less, and with half a window after it one turn of the wheel brought the next sheet up on
+     its heels; now the paper settles, and it and the hero stay still a while before it. */
+  .js .is-sheets > .cover-layer + .project-blocks > :first-child {
+    margin-top: var(--sheet-hold-cover);
+  }
+
+  .js .is-sheets::after {
+    content: "";
+    display: block;
+    height: var(--sheet-hold);
+  }
+
+  /* As the next sheet comes over, the one it covers goes soft and pale under it, as if a sheet
+     of tracing paper came down on it, more the further the next has come (since 2026-12-11, the
+     user's ask: "이렇게 다음 섹션이 나올때, 이전 섹션은 흐려지게"). main.js sets --recede, 0 to 1,
+     and .is-receding only while it is partly seen. The hero and its tracing paper go together,
+     the veil on the paper's layer reaching up over the hero. */
+  .js .is-sheets > .is-receding::after,
+  .js .is-sheets > .project-blocks > .is-receding::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    background: rgb(var(--paper-rgb) / calc(var(--recede, 0) * var(--recede-pale)));
+    -webkit-backdrop-filter: blur(calc(var(--recede, 0) * var(--recede-blur)));
+    backdrop-filter: blur(calc(var(--recede, 0) * var(--recede-blur)));
+  }
+
+  .js .is-sheets {
+    --recede-blur: 12px;
+    --recede-pale: 0.3;
+  }
+
+  .js .is-sheets > .cover-layer.is-receding::after {
+    top: auto;
+    height: 100lvh;
+  }
+}
+
 /* Impact numbers: only built when the project lists real numbers. */
 .impact {
   display: grid;

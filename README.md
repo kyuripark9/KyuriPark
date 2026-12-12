@@ -189,6 +189,28 @@ Collection's (`templates/collection-cover.html`), opens on its work:
    no labels, no rules between them. Pictures large, a line or two beside or under each.
 4. Previous / Next, their titles in the display style, a line between the two.
 
+A project with `"sheets": true` (TypeLab's, since 2026-12-11, the user's ask after laying the
+page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록";
+`templates/project-sheets.html`, style.css's `.is-sheets`) is a stack of sheets instead, each
+a window tall under the header: the hero alone, then the title, the intro and the facts on a
+sheet of tracing paper as wide as the window that comes up over the hero's lower half as the
+page is scrolled and stays there, its edge across the iMac and the phone, sharp above it and
+soft under it (`.cover-layer` / `.cover-sheet`, from the user's Figma mock that night: "이 설명
+부분은 첫 화면 위에 오버랩핑되는 연출로 해줘", then "스크롤을 내리면 이 트레이싱지가 위로
+올라오는 걸로", then "좀 더 감각적으로"; no statement on it, as in the mock; with reduced
+motion it lies there from the start), then each block, its work fitted in the middle (a video as large
+as the sheet's height lets it, a three-across grid narrower so its two rows fit). Each stays
+put for a beat (`--sheet-hold`, half a window of scrolling; a whole window after the tracing
+paper, `--sheet-hold-cover`, so the next does not come up on its heels) and then the next is laid over it, a
+soft shadow at its edge (a sheet taller than the window, as the grid on a phone, stays once its
+foot reaches the window's foot; main.js sets `--sheet-top`, as for About's sheets). As the next
+comes over, the one it covers goes soft and pale under it, barely at first and most of it as
+the next nears the top (since 2026-12-11, the user's ask: "이렇게 다음 섹션이 나올때, 이전
+섹션은 흐려지게"; then "너무 빨리 흐려져": eased in, `RECEDE_EASE`; main.js
+sets `--recede`, style.css's `.is-receding` veil blurs it up to `--recede-blur` and lays the
+paper's color over it up to `--recede-pale`; the hero and its tracing paper go together). With
+reduced motion they scroll by one after another, no hold, nothing going soft.
+
 The `hero`:
 
 ```json
@@ -249,6 +271,7 @@ What a block takes on such a page:
 | `"frame": true` | any picture | The site's 1px line round it, for a screen whose paper-like color would melt into the page |
 | `"band": "dark"` | any picture | On black from edge to edge, as on the stage |
 | `"feature": true` | `row` | The heading in the display style over the picture: the one point a page leans on |
+| `"words": "top"` | a `row` with `"size"` `full` or `wide` | Its words over the picture, not under (TypeLab's chart) |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
 | `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt` |
 | `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |

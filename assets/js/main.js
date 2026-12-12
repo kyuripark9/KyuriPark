@@ -22,7 +22,9 @@
     statement.after(copy);
     const size = parseFloat(getComputedStyle(copy).fontSize);
     const words = [];  // each word's [left, right], in px
+    const lines = [];  // with a <br> in the sentence (site.json's "\n"), each given line's [left, right]
     const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+    let top = -Infinity;
     for (let node; (node = walker.nextNode());) {
       for (const word of node.data.matchAll(/\S+/g)) {
         const range = document.createRange();
@@ -30,6 +32,12 @@
         range.setEnd(node, word.index + word[0].length);
         const box = range.getBoundingClientRect();
         words.push([box.left, box.right]);
+        if (box.top - top > size / 2) {
+          lines.push([box.left, box.right]);
+          top = box.top;
+        } else {
+          lines[lines.length - 1][1] = box.right;
+        }
       }
     }
     copy.remove();
@@ -39,10 +47,15 @@
     let longer = Infinity;
     let shorter = 0;
     let first = 0;  // the first line's length at that split
-    for (let i = 1; i < words.length; i++) {
-      const a = words[i - 1][1] - start;
-      const b = end - words[i][0];
-      if (Math.max(a, b) < longer) [longer, shorter, first] = [Math.max(a, b), Math.min(a, b), a];
+    if (lines.length > 1) {  // the sentence's own lines
+      const lengths = lines.map(([left, right]) => right - left);
+      [longer, shorter, first] = [Math.max(...lengths), Math.min(...lengths), lengths[0]];
+    } else {
+      for (let i = 1; i < words.length; i++) {
+        const a = words[i - 1][1] - start;
+        const b = end - words[i][0];
+        if (Math.max(a, b) < longer) [longer, shorter, first] = [Math.max(a, b), Math.min(a, b), a];
+      }
     }
     statement.style.setProperty("--statement-ems", (longer / size * 1.005).toFixed(3));
     const even = shorter / longer > 0.98;

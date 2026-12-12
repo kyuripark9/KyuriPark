@@ -3211,11 +3211,15 @@ class Builder:
         """The sentence over Work's grid (since 2026-11-13, after gougoucore.com's Work, whose
         sentence says who made the work and how): "statement" in content/site.json's "work",
         in the display style, across the page. None there, no sentence. Words in *asterisks* are
-        set in the accent face, Kalnia (since 2026-11-14: "I'm Kyuri, a designer")."""
+        set in the accent face, Kalnia (since 2026-11-14: "I'm Kyuri, a designer"). A line break
+        ("\\n") is kept as one (since 2026-12-11: "Hi, I'm Kyuri. / I'll make your products
+        POP!"), and main.js sizes the sentence by those lines instead of finding its
+        own split."""
         text = (self.site.get("work") or {}).get("statement")
         if not text:
             return ""
-        text = EMPHASIS_RE.sub(r"<em>\1</em>", inline(text))
+        text = "<br>".join(EMPHASIS_RE.sub(r"<em>\1</em>", inline(line))
+                           for line in text.split("\n"))
         return f'      <p class="work-statement">{text}</p>\n'
 
     def build_work(self):

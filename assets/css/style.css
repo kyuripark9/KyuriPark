@@ -2167,9 +2167,11 @@ mark.placeholder {
    (.work-head has no --page-max: the header and the grid don't either). main.js measures
    --statement-ems from the sentence, at the split that makes its two lines most alike (for
    "I'm Kyuri, a designer working / where digital meets everyday life.", 17.20em and 17.19em),
-   0.5% over so the longer line can't spill; the number here is that one, for before the fonts
-   load and without JavaScript. Justified, the longer line takes up that 0.5%; the other one too
-   (.is-even) when it's within 2% of it, so a sentence that splits unevenly keeps a ragged last
+   or at its own line break when it has one (since 2026-12-11, "Hi, I'm Kyuri. / I'll make
+   your products POP!", the second line the longer, 17.69em), 0.5% over so the longer line
+   can't spill; the number here is that one, for before the fonts load and without
+   JavaScript. Justified, the longer line takes up that 0.5%; the other one too (.is-even)
+   when it's within 2% of it, so a sentence that splits unevenly keeps a ragged last
    line and not wide gaps. 41.6px at 768px (the display's 41px there), 80px at 1440px, 89px at
    1600px.
    (From 2026-11-13 the sentence was justified from 768px at the display's size, inside the
@@ -2182,7 +2184,7 @@ mark.placeholder {
 }
 
 .work-statement {
-  --statement-ems: 17.29;
+  --statement-ems: 17.78;
   padding-block: var(--step-2) var(--step-1);
   text-wrap: pretty;
 }

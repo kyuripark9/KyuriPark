@@ -1358,31 +1358,3 @@ html.is-fill .app {
     transition: none;
   }
 }
-
-/* The touch mark, while the app shows itself at work on Light Life's page (app.js, "Shown at
-   work"): a soft gray disc with a light rim, as a phone shows touches (and as TypeLab's phone
-   loop draws them, tools/tile-stage/phone.py), pressed a little smaller. */
-.touch {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 10;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  background: rgb(40 40 40 / 0.2);
-  box-shadow: inset 0 0 0 1.2px rgb(255 255 255 / 0.55);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease, scale 0.14s ease, background-color 0.14s ease;
-}
-
-.touch.is-on {
-  opacity: 1;
-}
-
-.touch.is-down {
-  scale: 0.84;
-  background: rgb(40 40 40 / 0.32);
-}

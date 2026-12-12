@@ -2278,8 +2278,11 @@ class Builder:
         by, the app on the right, both changing together as the app is set and used, so they
         read as one product): the two frames side by side, a line of the paper between, as
         TypeLab's split first screen ("lampTitle" says what the product's frame shows); the app
-        opened with ?demo, so it uses itself until it's touched, and tells the product's page
-        what it shows, and &stage, the phone on a black stage as TypeLab's (app.js)."""
+        opened with ?demo, so it plays a day by itself, over and over, not to be touched (the
+        user's ask of 2026-12-11: the day changing as an animation rather than a thing to use),
+        and tells the product's page what it shows, and &stage, the phone on a black stage as
+        TypeLab's (app.js). Neither frame takes a touch or the keyboard; the link under them
+        opens the app alone, to use."""
         folder = need(b, "src", where).strip("/")
         if not exists(f"{folder}/index.html"):
             raise BuildError(f'{where}: a "prototype" block needs {folder}/index.html.')
@@ -2294,7 +2297,7 @@ class Builder:
                       f'<div class="prototype-cell is-product"><iframe src="{url}{esc(lamp)}" '
                       f'title="{what}" loading="lazy" tabindex="-1"></iframe></div>'
                       f'<div class="prototype-cell"><iframe src="{url}?demo&amp;stage" title="{title}" '
-                      'loading="lazy"></iframe></div></div>')
+                      'loading="lazy" tabindex="-1"></iframe></div></div>')
         else:
             frames = (f'<div class="prototype"><iframe src="{url}" title="{title}" loading="lazy">'
                       '</iframe></div>')

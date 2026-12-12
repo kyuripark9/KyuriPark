@@ -93,9 +93,9 @@
     playing: false,
     sheet: null,
   };
-  // While the app shows itself at work on Light Life's page ("Shown at work", below): what it
-  // changes then is never kept, nor put on Undo, and nothing takes the keyboard's focus.
-  const demo = { on: false, run: 0, saved: null };
+  // While the app plays a day by itself on Light Life's page ("A day going by", below): nothing
+  // is kept, nor put on Undo, and nothing takes the keyboard's focus.
+  const demo = { on: false, run: 0 };
 
   // The day ---------------------------------------------------------------------------------
 
@@ -1045,207 +1045,76 @@
     if (e.origin === location.origin && e.data?.type === "light-life-hello") { told = ""; render(); }
   });
 
-  // Shown at work -----------------------------------------------------------------------------
-  // On Light Life's page (the frame's address ends in ?demo) the app uses itself, the lamp
-  // beside changing with it, until it's touched (the user's ask of 2026-12-11: the app with the
-  // day going by in it and being used, the lamp in step with it). A touch mark, as a phone shows
-  // touches, plays the day from first light and stops it at midday; picks another light for the
-  // day in its sheet; turns the sunlight down and then all the way up; slides the color up; and
-  // plays on into the night. A moment later what it changed goes back and it begins again.
-  // Touched (or a key pressed in it), it stops at once, what it changed put back, the time it
-  // showed kept, and the app is yours; left alone a while with nothing of yours changed, it
-  // begins again. Out of sight it stops. Not with reduced motion: there the app waits to be used.
-  const DEMO = inFrame && new URLSearchParams(location.search).has("demo") &&
-    !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STOP = Symbol("stop");
-  const touch = document.createElement("span");
-  touch.className = "touch";
-  touch.setAttribute("aria-hidden", "true");
-  const at = { x: W / 2, y: H };   // the touch mark, in the phone's own px
-  const place = () => { touch.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`; };
+  // A day going by ----------------------------------------------------------------------------
+  // On Light Life's page (the frame's address ends in ?demo) the app isn't there to be used:
+  // it plays a day by itself, over and over, the lamp beside changing with it (the user's ask
+  // of 2026-12-11: "유저가 조작하게 해보는 것보다는 그냥 하루의 변화를 보여주는 에니메이션으로";
+  // earlier that day a touch mark used it, playing, picking a light, turning the dimmers, and
+  // a visitor's touch took over). From the first light before wake-up to an hour after lights
+  // out, as Play plays it but slower (DAY_MS), then a breath of night, then first light again,
+  // the lights easing across the jump. It can't be touched or reached with the keyboard
+  // (inert), keeps nothing and takes no focus (demo.on). Out of sight it stops, and comes back
+  // from first light. With reduced motion it shows the light now, still.
+  const DEMO = inFrame && new URLSearchParams(location.search).has("demo");
+  const DAY_MS = 20000, DAWN_MS = 900, NIGHT_MS = 1600;
 
-  // A wait, and a run of frames; either ends the act (STOP) once the demo has stopped.
+  // A wait, and a run of frames; either stops (STOP) once another run has begun.
+  const STOP = Symbol("stop");
   const later = (ms, run) => new Promise((ok, no) => setTimeout(() => (run === demo.run ? ok() : no(STOP)), ms));
-  // (Its clock is performance.now(): a frame's own time can be from before the run began.)
   const over = (ms, run, each) => new Promise((ok, no) => {
     const t0 = performance.now();
     const step = () => {
       if (run !== demo.run) { no(STOP); return; }
-      const x = ms > 0 ? clamp((performance.now() - t0) / ms, 0, 1) : 1;
+      const x = clamp((performance.now() - t0) / ms, 0, 1);
       each(x);
       if (x < 1) requestAnimationFrame(step); else ok();
     };
     requestAnimationFrame(step);
   });
-  const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-  // Where things are, in the phone's own px (it's scaled in its frame): a thing's middle; the
-  // head's scale at v, round it; the base's at v, along it.
-  function local(x, y) {
-    const r = device.getBoundingClientRect();
-    return { x: (x - r.left) / scale, y: (y - r.top) / scale };
-  }
-  const middleOf = (el) => { const r = el.getBoundingClientRect(); return local(r.left + r.width / 2, r.top + r.height / 2); };
-  function onDial(v) {
-    const r = sunLevel.getBoundingClientRect(), a = (-135 + 270 * v) * Math.PI / 180, k = r.width * 0.375;
-    return local(r.left + r.width / 2 + k * Math.sin(a), r.top + r.height / 2 - k * Math.cos(a));
-  }
-  function onSlide(v) {
-    const r = colorLevel.getBoundingClientRect();
-    return local(r.left + r.height / 2 + v * (r.width - r.height), r.top + r.height / 2);
-  }
-
-  const lift = (on) => touch.classList.toggle("is-on", !on);
-  const glide = (to, ms, run) => {
-    const from = { ...at };
-    return over(ms, run, (x) => {
-      const k = inOut(x);
-      at.x = from.x + (to.x - from.x) * k;
-      at.y = from.y + (to.y - from.y) * k;
-      place();
-    });
-  };
-  async function tap(run, then) {
-    touch.classList.add("is-down");
-    await later(150, run);
-    then();
-    touch.classList.remove("is-down");
-    await later(200, run);
-  }
-  // A light held and turned (or slid) through values, the touch mark on its scale.
-  async function drag(id, key, path, onScale, run) {
-    let v = sceneOf(id)[key];
-    touch.classList.add("is-down");
-    screen.classList.add("is-instant");
-    for (const [to, ms] of path) {
-      const from = v;
-      await over(ms, run, (x) => {
-        v = from + (to - from) * inOut(x);
-        setLight(id, key, v);
-        Object.assign(at, onScale(v));
-        place();
-      });
-      await later(120, run);
-    }
+  async function oneDay(run) {
+    const p = plan(), from = p.origin, span = spanOf(p);
+    // First light, eased into from wherever the lights were.
     screen.classList.remove("is-instant");
-    touch.classList.remove("is-down");
-  }
-  // Play, from the time showing on to `to`, at Play's own pace (a day in 12 seconds).
-  function playTo(to, run) {
-    const p = plan(), from = viewTime(), d = mod(to - from), ms = d / spanOf(p) * PLAY_MS;
-    state.playing = true;
+    state.preview = mod(from);
+    render();
+    await later(DAWN_MS, run);
+    // The day, the lights following the playhead at once.
     screen.classList.add("is-instant");
-    setPlayButton();
-    return { ms, done: over(ms, run, (x) => { state.preview = mod(from + d * x); render(); }) };
-  }
-  function pause() {
-    state.playing = false;
+    await over(DAY_MS, run, (x) => { state.preview = mod(from + span * x); render(); });
     screen.classList.remove("is-instant");
-    setPlayButton();
     render();
+    await later(NIGHT_MS, run);
   }
-
-  async function act(run) {
-    const p = plan();
-    // First light; the touch mark comes up to Play.
-    state.preview = mod(p.origin + 10);
-    render();
-    Object.assign(at, { x: W * 0.64, y: H * 0.98 });
-    place();
-    await later(1000, run);
-    lift(false);
-    await glide(middleOf($("play")), 750, run);
-    await tap(run, () => {});
-    // The morning goes by; stopped at midday.
-    const morning = playTo(mod(startOf("day", p) + 150), run);
-    await later(250, run);
-    lift(true);
-    await later(Math.max(0, morning.ms - 950), run);
-    lift(false);
-    await morning.done;
-    await tap(run, pause);
-    await later(250, run);
-    // Another light for the day, from its sheet.
-    await glide(middleOf($("scene")), 700, run);
-    await tap(run, () => {
-      sheetPart = partAt(viewTime());
-      renderScenes();
-      openSheet("scene-sheet", null);
-    });
-    await later(650, run);
-    const pick = sceneIndex(part(sheetPart)) === 1 ? 0 : 1;
-    await glide(middleOf($("scenes").children[pick]), 650, run);
-    await tap(run, () => { pickScene(pick); closeSheet(); });
-    await later(700, run);
-    // The sunlight turned down, then all the way up; the color slid up.
-    const id = partAt(viewTime());
-    await glide(onDial(sceneOf(id).sun), 700, run);
-    await drag(id, "sun", [[0.25, 1100], [1, 1400]], onDial, run);
-    await later(300, run);
-    await glide(onSlide(sceneOf(id).c), 650, run);
-    await drag(id, "c", [[0.95, 1300]], onSlide, run);
-    await later(300, run);
-    // On into the night.
-    await glide(middleOf($("play")), 750, run);
-    await tap(run, () => {});
-    const evening = playTo(mod(p.origin + spanOf(p) - 1), run);
-    await later(250, run);
-    lift(true);
-    await evening.done;
-    pause();
-    await later(2200, run);
-  }
-
-  const restore = () => PARTS.forEach((x, n) => { x.pick = demo.saved[n].pick; x.tune = demo.saved[n].tune; });
-  function startDemo() {
-    if (!DEMO || demo.on) return;
-    demo.on = true;
+  function startDay() {
     const run = ++demo.run;
-    demo.saved = PARTS.map((x) => ({ pick: x.pick, tune: x.tune }));
-    if (!touch.isConnected) device.append(touch);
+    state.playing = true;   // the Play button shows the day playing
+    setPlayButton();
     (async () => {
       try {
-        for (;;) { await act(run); restore(); }
+        for (;;) await oneDay(run);
       } catch (e) {
         if (e !== STOP) throw e;
       }
     })();
   }
-  // keep: the time it showed (a touch takes over from there); otherwise back to now.
-  function stopDemo(keep) {
-    if (!demo.on) return;
+  function stopDay() {
     demo.run++;
-    if (state.sheet) closeSheet();
-    restore();
-    pending = null;
     state.playing = false;
     screen.classList.remove("is-instant");
     setPlayButton();
-    touch.classList.remove("is-on", "is-down");
-    demo.on = false;
-    if (!keep) state.preview = null;
-    render();
-  }
-  let handAt = 0, inView = false;
-  for (const type of ["pointerdown", "keydown"]) {
-    document.addEventListener(type, (e) => {
-      if (!e.isTrusted) return;
-      handAt = performance.now();
-      stopDemo(true);
-    }, true);
   }
   function watchDemo() {
+    demo.on = true;
+    document.body.inert = true;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { render(); return; }
+    let inView = false;
     new IntersectionObserver((entries) => {
+      const was = inView;
       inView = entries.some((e) => e.isIntersecting);
-      if (inView && !handAt) setTimeout(() => { if (inView) startDemo(); }, 400);
-      else if (!inView) stopDemo(false);
+      if (inView && !was) startDay();
+      else if (!inView && was) stopDay();
     }, { threshold: 0.3 }).observe(screen);
-    // Begin again once it's been left alone, if nothing of yours is changed or under way.
-    setInterval(() => {
-      if (demo.on || !inView || document.hidden || !handAt) return;
-      if (undos.length || pending || held || state.sheet || state.playing) return;
-      if (performance.now() - handAt > 12000) startDemo();
-    }, 1000);
   }
 
   // Follow the clock while nothing else is showing; plan again when the city's day turns
@@ -1290,7 +1159,7 @@
     render();
     requestAnimationFrame(step);
   }
-  // On Light Life's page it shows itself at work instead (above).
+  // On Light Life's page it plays a day by itself instead (above).
   if (DEMO) watchDemo();
   else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     screen.classList.add("is-intro");

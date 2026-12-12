@@ -534,15 +534,16 @@ and so do a `row` and `chapters`.
   with `postMessage`: after every change the app (`app.js`, "The lamp beside") says the time,
   the two lights, the color, the sun's times and its head's frame's colors to the frames
   beside it; the lamp's page asks
-  when it loads after the app. The app's frame opens it with `?demo` ("Shown at work"): a
-  touch mark, as a phone shows touches, plays the day from first light and stops at midday,
-  picks another light for the day in its sheet, turns the sunlight down and all the way up,
-  slides the color up, plays on into the night, waits, puts back what it changed and begins
-  again (about 28 s). Nothing it does is kept or put on Undo, and it takes no focus. Touched
-  (or a key pressed in it), it stops at once, its changes put back, the time it showed kept:
-  the app is the visitor's, the lamp following them. Left alone 12 s with nothing of theirs
-  changed it begins again; out of sight it stops; with reduced motion it never runs. The app
-  opened on its own (the Open link) is as before.
+  when it loads after the app. The app's frame opens it with `?demo` ("A day going by"): it
+  plays a day by itself, over and over, from the first light before wake-up to an hour after
+  lights out in 20 s, a breath of night, then first light again (about 22 s a turn), the lamp
+  changing with it. It is to watch, not to use (the user's ask of 2026-12-11: "유저가 조작하게
+  해보는 것보다는 그냥 하루의 변화를 보여주는 에니메이션으로"; until then a touch mark used the
+  app, playing, picking a light, turning the dimmers, and a visitor's touch took over): the app
+  is `inert`, both frames take no pointer (`pointer-events: none`, so a touch or the wheel
+  scrolls the page) and no Tab (`tabindex="-1"`). Out of sight it stops, and comes back from
+  first light; with reduced motion it shows the light now, still. Nothing is kept. The app
+  opened on its own (the Open link) is the one to use, as before.
 
 ## Locked projects (shown on request)
 

@@ -6317,6 +6317,8 @@ section.project-section.is-row {
   background: #000;
 }
 
+/* Both are to watch, not to use (the app plays a day by itself, app.js): a touch or the wheel
+   over them goes to the page. */
 .is-pair .prototype-cell iframe {
   position: absolute;
   inset: 0;
@@ -6324,6 +6326,7 @@ section.project-section.is-row {
   height: 100%;
   aspect-ratio: auto;
   border-radius: 0;
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {

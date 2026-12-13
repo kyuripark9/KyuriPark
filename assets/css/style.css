@@ -6075,19 +6075,24 @@ section.project-section.is-row {
 
 /* Features in use, a checkerboard of loops (a "cells" block, build.py's cells_block; since
    2026-12-13, the user's Figma frame of TypeLab's page, "TypeLab — Desktop 1440", with "이 부분은
-   각 feature 를 사용하는 모습을 담은 gif 로 해줘"): three across and two down from the window's
-   edge to its edge, no gap and no words, black and the app's own paper by turns; on phones one
-   under another, black and paper still by turns. Every cell in the shape of the app's whole
+   각 feature 를 사용하는 모습을 담은 gif 로 해줘"): three across and two down from margin to
+   margin, 24px of white between the cells (16px on phones), no words, black and the app's own
+   paper by turns, a paper cell in the site's 1px line so it doesn't melt into the page's white
+   (since 2026-12-13, the user's ask, after mockups: "기능 그리드에도 여백이랑 틈 넣어줘"; until
+   then from the window's edge to its edge with no gap, as in the frame); on phones one under
+   another, black and paper still by turns. Every cell in the shape of the app's whole
    window as the paper ones show it, 780 x 1258 (the user, of pieces of a landscape recording cut
    to the frame's tall cells: "이 화면들 화면이 잘려보이지 않게, 가로 세로로. 그리고 위 아래 부분을
-   여백으로 두지 말것"): the window fills its cell, nothing cut, no paper over or under it, 766px
-   tall at 1440 wide (the frame's 818: a cell as tall as the window under the header, or 1.7
-   times its width, until then); a phone fills its cell's height, the black of its stage running
-   on into the cell's. ("screen": a piece of a screen across its cell, --scale times its width,
-   more than 1 running off both sides, as first laid out from the frame.) */
+   여백으로 두지 말것"): the window fills its cell, nothing cut, no paper over or under it, 714px
+   tall at 1440 wide (766px edge to edge with no gap; the frame's 818: a cell as tall as the
+   window under the header, or 1.7 times its width, until then); a phone fills its cell's
+   height, the black of its stage running on into the cell's. ("screen": a piece of a screen
+   across its cell, --scale times its width, more than 1 running off both sides, as first laid
+   out from the frame.) */
 .is-cover .project-blocks > .media.media-cells {
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 0;
+  gap: var(--step-2);
+  padding-inline: var(--gutter);
 }
 
 .is-cover .project-blocks > .media.media-cells > .cell {
@@ -6101,12 +6106,14 @@ section.project-section.is-row {
   background: #000;
 }
 
-/* the app's own paper, so a screen has no edge on it */
+/* the app's own paper, so a screen has no edge on it but the 1px line, on its own edge */
 .media-cells > .cell.is-paper {
   background: #fcf9f2;
+  outline: 1px solid var(--color-trace);
+  outline-offset: -1px;
 }
 
-.is-cover .project-blocks .media-cells .cell > video {
+.is-cover .project-blocks .media-cells .cell > :is(video, img) {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -6114,18 +6121,18 @@ section.project-section.is-row {
   transform: translate(-50%, -50%);
 }
 
-.is-cover .project-blocks .media-cells .cell.is-whole > video {
+.is-cover .project-blocks .media-cells .cell.is-whole > :is(video, img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.is-cover .project-blocks .media-cells .cell.is-phone > video {
+.is-cover .project-blocks .media-cells .cell.is-phone > :is(video, img) {
   width: auto;
   height: 100%;
 }
 
-.is-cover .project-blocks .media-cells .cell.is-screen > video {
+.is-cover .project-blocks .media-cells .cell.is-screen > :is(video, img) {
   width: calc(var(--scale, 1) * 100%);
   height: auto;
 }
@@ -6133,6 +6140,7 @@ section.project-section.is-row {
 @media (min-width: 768px) {
   .is-cover .project-blocks > .media.media-cells {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--step-3);
   }
 }
 
@@ -6951,6 +6959,15 @@ section.project-section.is-row {
 .is-sheets {
   --sheet-h: calc(100svh - var(--header-h));
   --sheet-pad: clamp(var(--step-6), 7svh, var(--step-12));  /* over and under its work */
+  /* The white between one part and the next, the same everywhere on the page: from the facts
+     to the features, the features to the demo, the demo to How I built it, its chart to
+     Previous / Next (since 2026-12-13, the user's ask, the demo's black band gone: "섹션간
+     충분한 여백 간격을 줘"): a fifth of the window's height, 96px at the least, 200px at most
+     (180px at 1440 x 900). --cover-foot: the paper's own white under the facts (50px from
+     768px, as in the user's Figma frame, else a gutter), which the features take off theirs so
+     the white from the facts to them is the same --section-gap. */
+  --section-gap: clamp(var(--step-12), 20svh, 200px);
+  --cover-foot: var(--gutter);
 }
 
 .is-sheets > .project-blocks {
@@ -6974,15 +6991,25 @@ section.project-section.is-row {
   background: #000;
 }
 
-/* The checkerboard of features (a "cells" block) between the paper's words and a black band
-   (TypeLab's, since 2026-12-13, the user's asks, of drafts drawn): more white over it than a
-   sheet's pad, 96px more ("여기 흰 여백을 좀 더 늘려줘"), and none under it, where a strip of
-   white read as a seam between the cells and the black ("바로 맞닿게"); where a black cell
-   meets the black band, black on black, a hairline of the paper between them ("검은 부분끼리
-   만나는 부분은 선 하나를 추가해서 구분"), as thin as the hero's split line, 0.5px at 75%. Three
-   across from 768px, so the last three are the last row; on phones the last is a paper cell. */
+/* The checkerboard of features (a "cells" block) between the paper's words and the demo
+   (TypeLab's, since 2026-12-13, the user's asks, of drafts drawn): the page's white between
+   parts over it and under it (--section-gap; over it a sheet's pad and 96px until the demo's
+   black band went, "여기 흰 여백을 좀 더 늘려줘", and none under it, where it met that band
+   directly, "바로 맞닿게"). If a black band comes right after it again, where a black cell
+   meets it, black on black, a hairline of the paper between them ("검은 부분끼리 만나는 부분은
+   선 하나를 추가해서 구분"), as thin as the hero's split line, 0.5px at 75%. Three across from
+   768px, so the last three are the last row; on phones, one under another, the last one
+   (since 2026-12-13, the user's ask, the library phone and Export swapped, a black cell). */
 .is-sheets > .project-blocks > .media.media-cells {
-  padding-block: calc(var(--sheet-pad) + 96px) 0;
+  padding-block: calc(var(--section-gap) - var(--cover-foot)) var(--section-gap);
+}
+
+.is-sheets > .project-blocks > .media.media-cells:has(+ .is-dark) > .cell.is-dark:last-child::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 0.5px solid rgb(var(--paper-rgb) / 0.75);
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
@@ -7082,7 +7109,7 @@ section.project-section.is-row {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  padding-bottom: var(--gutter);
+  padding-bottom: var(--cover-foot);
 }
 
 .cover-sheet .project-intro {
@@ -7166,8 +7193,8 @@ section.project-section.is-row {
     padding-bottom: 11px;
   }
 
-  .cover-sheet {
-    padding-bottom: 50px;
+  .is-sheets {
+    --cover-foot: 50px;
   }
 
   .cover-sheet .project-intro > .project-about {
@@ -7189,6 +7216,61 @@ section.project-section.is-row {
 .is-sheets > .project-blocks > .media.is-dark > video {
   justify-self: center;
   width: min(100%, calc((var(--sheet-h) - 2 * var(--sheet-pad)) * 16 / 9));
+}
+
+/* With its name over it (TypeLab's "Demo", since 2026-12-12): the name where every sheet's
+   stands (--sheet-inset), in the paper's color, and the video the name's room shorter. */
+.is-sheets > .project-blocks > .media.is-dark.has-section {
+  padding-top: calc(var(--sheet-pad) + var(--section-h));
+}
+
+.is-sheets > .project-blocks > .media.is-dark.has-section > video {
+  width: min(100%, calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--section-h)) * 16 / 9));
+}
+
+/* (grid-column: auto, as a grid's name: a wide picture's columns, 2 / 6, would set it from the
+   second column's edge, a gutter in from every other sheet's) */
+.is-sheets > .project-blocks > .media.is-dark > .section-title {
+  grid-column: auto;
+  color: var(--dark-text);
+}
+
+/* The one-minute video from margin to margin (since 2026-12-13, the user's Figma frame: its band
+   the page's width, the video 1376px wide at 1440), or as wide as the window's height lets it
+   be, a gutter over and under it. */
+.is-sheets > .project-blocks > .media.is-dark > video[data-autoplay] {
+  width: min(100%, calc((var(--sheet-h) - 2 * var(--gutter)) * 16 / 9));
+}
+
+/* The one-minute video on the page's white (TypeLab's since 2026-12-13, its "band": "dark"
+   taken off, the user's ask with a screenshot of it on its black: "이 섹션 검은 배경을 없애서
+   흰 배경으로 통일해줘"): no band and no window-tall sheet round it, only the white between
+   parts (the features' under it, How I built it's over it); in the middle, as wide as 72% of
+   the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900, as drawn in the
+   mockups), so the window shows white over and under it; the site's 1px line round it, on its
+   own edge, since the app's paper would melt into the page's white. */
+.is-sheets > .project-blocks > .media:not(.is-dark):has(> video[data-autoplay]) {
+  min-height: 0;
+  padding-block: 0;
+}
+
+.is-sheets > .project-blocks > .media:not(.is-dark) > video[data-autoplay] {
+  justify-self: center;
+  width: min(100%, 72svh * 16 / 9);
+  outline: 1px solid var(--color-trace);
+  outline-offset: -1px;
+}
+
+/* A loop on the black (TypeLab's Export and the Mac it installs on, since 2026-12-13: the
+   Figma frame's band, a window on black, 736px of 1440): a little over half the page wide, in
+   the band's middle, its windows larger than in the frame as the recording's are drawn smaller
+   than TypeLab's own screenshots; never taller than the band leaves; on phones and a tablet
+   upright margin to margin. The black of the video's band runs on under it, one stage for the
+   two. */
+@media (min-width: 768px) and (min-aspect-ratio: 1 / 1) {
+  .is-sheets > .project-blocks > .media.is-dark > video[data-loop] {
+    width: min(56%, calc((var(--sheet-h) - 2 * var(--sheet-pad)) * 1.6));
+  }
 }
 
 @media (min-width: 768px) {
@@ -7254,42 +7336,6 @@ section.project-section.is-row {
   }
 }
 
-/* With its name over it (TypeLab's "Demo", since 2026-12-12): the name where every sheet's
-   stands (--sheet-inset), in the paper's color, and the video the name's room shorter. */
-.is-sheets > .project-blocks > .media.is-dark.has-section {
-  padding-top: calc(var(--sheet-pad) + var(--section-h));
-}
-
-.is-sheets > .project-blocks > .media.is-dark.has-section > video {
-  width: min(100%, calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--section-h)) * 16 / 9));
-}
-
-/* (grid-column: auto, as a grid's name: a wide picture's columns, 2 / 6, would set it from the
-   second column's edge, a gutter in from every other sheet's) */
-.is-sheets > .project-blocks > .media.is-dark > .section-title {
-  grid-column: auto;
-  color: var(--dark-text);
-}
-
-/* The one-minute video from margin to margin (since 2026-12-13, the user's Figma frame: its band
-   the page's width, the video 1376px wide at 1440), or as wide as the window's height lets it
-   be, a gutter over and under it. */
-.is-sheets > .project-blocks > .media.is-dark > video[data-autoplay] {
-  width: min(100%, calc((var(--sheet-h) - 2 * var(--gutter)) * 16 / 9));
-}
-
-/* A loop on the black (TypeLab's Export and the Mac it installs on, since 2026-12-13: the
-   Figma frame's band, a window on black, 736px of 1440): a little over half the page wide, in
-   the band's middle, its windows larger than in the frame as the recording's are drawn smaller
-   than TypeLab's own screenshots; never taller than the band leaves; on phones and a tablet
-   upright margin to margin. The black of the video's band runs on under it, one stage for the
-   two. */
-@media (min-width: 768px) and (min-aspect-ratio: 1 / 1) {
-  .is-sheets > .project-blocks > .media.is-dark > video[data-loop] {
-    width: min(56%, calc((var(--sheet-h) - 2 * var(--sheet-pad)) * 1.6));
-  }
-}
-
 @media (min-width: 768px) {
 
   /* The chart no taller than the sheet leaves under the words. */
@@ -7299,6 +7345,57 @@ section.project-section.is-row {
 
   .is-sheets .row.has-section .chart {
     --chart-field: min(30cqw, calc(var(--sheet-h) - 2 * var(--sheet-pad) - 15rem - var(--section-h)));
+  }
+}
+
+/* How I built it (since 2026-12-13, the user's go-ahead to a review of the page, its fifth point: the name, a generic
+   "How I built it", stood large over a claim set small, the order upside down, and the chart and the white under it
+   took a window): the claim, "Built with AI in a month.", at the names' size in the display face, the name over it
+   small in the text face, gray, as a label; the chart lower, 16% of its width (at most 300px), its dots smaller with it
+   (build.py's CHART_DOT_FIELDS["wide"] set out for that shape); the row as tall as its words and chart, not a window.
+   Over the label and under the chart, the page's white between parts (--section-gap; since 2026-12-13, the user's ask
+   for enough white between the parts: until then clamp(80px, 14svh, 160px) over it and a step, 48px, under the chart,
+   then Previous / Next's own --beat-gap). */
+.is-sheets > .project-blocks > .row.has-section {
+  --built-pad: var(--section-gap);
+  --section-h: 1.5rem;
+  min-height: 0;
+  padding-top: calc(var(--built-pad) + 2.25rem);
+  padding-bottom: var(--section-gap);
+}
+
+/* (Previous / Next right after it: the row's white under the chart is the gap, not added to) */
+.is-sheets + .project-nav {
+  margin-top: 0;
+}
+
+.is-sheets > .project-blocks > .row.has-section .section-title {
+  top: var(--built-pad);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.5rem;
+  letter-spacing: normal;
+  color: var(--color-subtle);
+}
+
+.is-sheets > .project-blocks > .row.has-section .row-heading {
+  margin-bottom: 12px;
+}
+
+.is-sheets > .project-blocks > .row.has-section .row-title {
+  font-family: var(--font-display);
+  font-size: var(--size-section);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--color-text);
+}
+
+@media (min-width: 768px) {
+  .is-sheets .row.has-section .chart {
+    --chart-field: min(16cqw, 300px);
+    --chart-dot: 0.55cqw;
   }
 }
 

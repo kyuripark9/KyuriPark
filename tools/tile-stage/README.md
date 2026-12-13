@@ -259,6 +259,11 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   `phone.py typelab --effects` (`capture.mjs typelab-phone-effects`), Wood Type's "Amibes
   Display" at 76px, a finger tapping its fills, Halftone, Pixels, Liquid and Solid again, the
   touch mark fading after each tap: `typelab/stage-phone-circle.*`, `typelab/stage-phone-effects.*`.
+  And a still, `phone.py typelab --library` (`capture.mjs typelab-phone-library`, the cards, two on the
+  screen (the user's pick over the list; `LIBRARY_VIEW=list` for the list, a row a font, four); `DESIGNS`, the LinkedIn kit's list as tall.py makes it): My designs with twelve
+  fonts, signed out, its answers given by the capture, nothing read from or written to
+  typelab.ink: `typelab/stage-phone-library.jpg` (since 2026-12-13, the user's ask of the whole
+  window's library loop: "5번은 이렇게 폰 화면으로 바꿔줘", with no animation).
 - **TypeLab's iMac, opening its page** (`make.py typelab-page`; since 2026-12-11, the user's ask,
   of the page's first screen, the tile's iMac beside the phone: "타입랩의 이 랩탑의 화면의 화질이
   모바일 화면에 비해 너무 떨어져"): the tile's drag, captured at 2x (`dpr`), staged at 3, cut to the
@@ -282,7 +287,8 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   Export loop (`tools/typelab-figures/loops.py`'s `loop-export.mp4`) laid into its screen pixel
   for pixel, filling it. `typelab/stage-tablet-export.jpg` and `.mp4`,
   2400 × 1500, the loop's 18 s; the page's "stage" block shows it at `"height": 1`, `"trim": 0.15`
-  (the black at its sides, so on a phone it fills the band's height).
+  (the black at its sides, so on a phone it fills the band's height). Off the page since later on
+  2026-12-13 (the user: "이 섹션은 없애줘"; the Export cell, tall.py's `export`, took its place).
 - **Palette's cell on Archive, its walkthrough on a phone** (`phone.py`; since 2026-11-29, the
   user's ask, with the cell of its phone among tubes in a sky, 010, and TypeLab's tile: "이 gif
   대신에, ... 위에 비디오를 보여주는 폰 화면을 틀어줘. ... 예를 들어 이렇게"): `stage.html`'s

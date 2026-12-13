@@ -15,6 +15,9 @@
                finger and resized out and in, the o growing and shrinking with it; 180 frames and touch.json.
    typelab-phone-effects  on the phone as above, What fills the letters: a finger tapping Halftone, Pixels, Liquid and
                Solid again under the sample "Amibes Display"; 195 frames and touch.json (taps: the mark's "a").
+   typelab-phone-library  on the phone as above, My designs with twelve saved fonts (the LinkedIn kit's list, as
+               tall.mjs's library: DESIGNS, its JSON; signed out, the list answered here, nothing read from or written
+               to typelab.ink's accounts), one still frame and touch.json (no finger).
    clack      Clack's own page (Cyanotype) on a virtual clock: one stroke of the cursor across
                the print, then the print sinking back. 204 frames (the last 24 are crossfaded
                into the first by make.py), 960 x 600 at 1.25x, its own ring cursor on.
@@ -22,7 +25,7 @@
                twice its speed, transitions off (reduced motion), on a virtual clock. 180 frames,
                the .device element (390 x 844) at 2x.
    Each seamless: the last frame runs on into the first. Frames are JPEGs (quality 95). */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
@@ -256,6 +259,43 @@ if (which === 'typelab') {
     fingers.push(a > 0 ? { x: Math.round(last.x * 10) / 10, y: Math.round(last.y * 10) / 10, a: Math.round(a * 100) / 100 } : null);
   }
   writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at: fingers }));
+  await p.close();
+} else if (which === 'typelab-phone-library') {
+  // My designs on the phone, a still (since 2026-12-13, TypeLab's page, the Features cells' fifth, the user's ask, of
+  // the whole window's library loop: "5번은 이렇게 폰 화면으로 바꿔줘", with the effects phone, and no animation)
+  const W = 390, H = 797;
+  const p = await openTab({ width: W, height: H });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const list = JSON.parse(readFileSync(process.env.DESIGNS, 'utf8'));  // oldest first
+  const now = Date.now();
+  const designs = list.map((d, i) => {
+    const at = new Date(now - (list.length - i) * 4 * 60000).toISOString();
+    return { id: `d${i + 1}`, ...d, sample: null, createdAt: at, updatedAt: at };
+  }).reverse();
+  await p.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/designs*' }, { urlPattern: '*/api/auth/*' }] });
+  p.ws.addEventListener('message', m => {
+    const d = JSON.parse(m.data);
+    if (d.method !== 'Fetch.requestPaused') return;
+    const { requestId, request } = d.params, path = new URL(request.url).pathname;
+    let code = 200, body = '';
+    if (path === '/api/auth/me') body = JSON.stringify({ user: null, google: false, reset: false });
+    else if (path === '/api/designs' && request.method === 'GET') body = JSON.stringify(designs);
+    else code = 204;
+    p.send('Fetch.fulfillRequest', { requestId, responseCode: code, body: Buffer.from(body).toString('base64'),
+      responseHeaders: [{ name: 'Content-Type', value: 'application/json' }] });
+  });
+  await p.go('https://typelab.ink/designs', 9000);
+  if (process.env.LIBRARY_VIEW === 'list') {  // the list, a row a font, four on the screen (the cards, a phone wide, show two;
+    // the cards are the page's since 2026-12-13, the user's ask of the list: "my design 카드형 나열로 바꿔줘")
+    const b = await p.ev(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>/list/i.test(e.getAttribute('aria-label')||e.title||''));if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+    if (b) { await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x, y: b.y }] }); await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(1200); }
+    console.error('  library: list view', !!b);
+  }
+  const n = await p.ev(`document.querySelectorAll('[class*=card], article').length`);
+  console.error('  library: cards', n);
+  await save(p, 0);
+  writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at: [null] }));
   await p.close();
 } else if (which === 'clack') {
   const W = 960, H = 600, N = 204, T0 = 0.85, T1 = 3.15;  // the stroke, in seconds

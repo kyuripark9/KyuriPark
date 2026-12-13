@@ -52,6 +52,12 @@
         "type": "cells",
         "items": [
           {
+            "src": "tall-style.jpg",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters, Didone picked"
+          },
+          {
             "src": "stage-phone.mp4",
             "poster": "stage-phone.jpg",
             "ground": "dark",
@@ -66,46 +72,25 @@
             "alt": "Edit points in one letter or all. TypeLab's whole window: Didone's Q in Points with Only Q on, the point at the top of its bowl dragged up, the bowl rising to a peak, and back down"
           },
           {
-            "src": "stage-phone-circle.mp4",
-            "poster": "stage-phone-circle.jpg",
+            "src": "stage-phone-pixels.jpg",
             "ground": "dark",
             "fit": "phone",
-            "alt": "Resize the circles of a letter's grid. On a phone, DM Serif Display's o on its construction grid, the oval of its outer curve held by a finger and resized, from 100% out to 112% and in to 88%, the o growing and shrinking with it, in the row of letters too"
+            "alt": "Add effects like halftone. On a phone, the sample Amibes Display in Wood Type, its fill set to Pixels"
           },
           {
-            "src": "tall-style.mp4",
-            "poster": "tall-style.jpg",
+            "src": "tall-export.mp4",
+            "poster": "tall-export.jpg",
             "ground": "paper",
             "fit": "whole",
-            "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters; Fat Face picked, then Didone again"
+            "alt": "Export real fonts. TypeLab's whole window: Amibes Display's Export window, Light, Regular, Italic and Bold picked beside SemiBold, then Download 5 fonts pressed"
           },
           {
-            "src": "stage-phone-effects.mp4",
-            "poster": "stage-phone-effects.jpg",
+            "src": "stage-phone-library.jpg",
             "ground": "dark",
             "fit": "phone",
-            "alt": "Add effects like halftone. On a phone, the sample Amibes Display in Wood Type, a finger tapping its fills: Halftone, Pixels, Liquid, then Solid again"
-          },
-          {
-            "src": "tall-library.mp4",
-            "poster": "tall-library.jpg",
-            "ground": "paper",
-            "fit": "whole",
-            "alt": "Keep every font in one library. My designs with twelve saved fonts, among them Ink Trap Display, Hand Hex, Nodes and My Chunky Rounded, sorted by name and back to the most recent"
+            "alt": "Keep every font in one library. On a phone, My designs with twelve saved fonts as cards, Ink Trap Display and Extended at the top"
           }
         ]
-      },
-      {
-        "type": "stage",
-        "loops": [
-          {
-            "src": "stage-tablet-export.mp4",
-            "poster": "stage-tablet-export.jpg",
-            "height": 1,
-            "trim": 0.15
-          }
-        ],
-        "alt": "Export real fonts you can install. On an iPad, the whole screen as recorded: Amibes Display's Export window in TypeLab, five styles picked and Download; then the zip opened in Finder, its five fonts, macOS's font preview with a style picked and Install, and Font Book with Amibes Display in it"
       },
       {
         "type": "video",
@@ -113,7 +98,6 @@
         "autoplay": true,
         "start": "demo-start.jpg",
         "poster": "demo-cover.jpg",
-        "band": "dark",
         "size": "wide",
         "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
       },

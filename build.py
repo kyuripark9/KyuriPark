@@ -2176,9 +2176,10 @@ class Builder:
         return cls
 
     # Where a dot chart's dots may sit in a cell (their centers, a dot's width in from the walls,
-    # under the count), as wide as tall: of twelve cells, about 59 x 278px at 1440 (style.css's
-    # .chart, 2026-12-01), about 20 x 295px on a 390px phone.
-    CHART_DOT_FIELDS = {"wide": 0.21, "tall": 0.067}
+    # under the count), as wide as tall: of twelve cells, about 94 x 220px at 1440 (style.css's
+    # .chart, its field 16cqw since 2026-12-13, TypeLab's How I built it lower; 0.21, about 59 x 278px,
+    # with the 30cqw field from 2026-12-01), about 20 x 295px on a 390px phone.
+    CHART_DOT_FIELDS = {"wide": 0.42, "tall": 0.067}
 
     @staticmethod
     def chart_dots(n, aspect, seed):
@@ -2279,7 +2280,7 @@ class Builder:
         since 2026-12-13, TypeLab's features, after the user's Figma frame of the page: three
         across and two down from edge to edge, black and paper by turns, no words, "이 부분은 각
         feature 를 사용하는 모습을 담은 gif 로 해줘"). Each item: its "src" (an .mp4) and
-        "poster"; its "ground", "dark" (black) or "paper" (the app's own paper, so a piece of the
+        "poster", or a still (a .jpg, .png, .webp or .avif "src", no poster); its "ground", "dark" (black) or "paper" (the app's own paper, so a piece of the
         editor has no edge on it); its "fit", "whole" (the app's whole window, made in the cells'
         own shape, filling the cell: since 2026-12-13, the user's ask, "이 화면들 화면이 잘려보이지
         않게, 가로 세로로. 그리고 위 아래 부분을 여백으로 두지 말것"), "phone" (a phone on the
@@ -2304,19 +2305,25 @@ class Builder:
                 self.missing_media.add(rel)
                 continue
             w, h = media_size(rel) or PLACEHOLDER_SIZES["wide"]
-            attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"', "muted", "loop",
-                     "playsinline", 'preload="metadata"', "data-loop"]
-            poster = media_path(i["poster"], folder) if i.get("poster") else None
-            if poster and exists(poster):
-                attrs.append(f'poster="{url_for(poster)}"')
-            attrs += ['aria-hidden="true"', 'tabindex="-1"']
             if not i.get("alt"):
                 self.warnings.append(f'{where}: a cell has no "alt".')
             label = f' role="img" aria-label="{esc(i["alt"])}"' if i.get("alt") else ""
             scale = float(i.get("scale", 1))
             style = f' style="--scale: {scale:g}"' if fit == "screen" and scale != 1 else ""
-            cells.append(f'<div class="cell is-{ground} is-{fit}"{label}{style}>'
-                         f'<video {" ".join(attrs)}></video></div>')
+            if rel.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".avif")):
+                # a still in place of a loop (since 2026-12-13, TypeLab's, the user's ask of its style, effects
+                # and library cells: "이 세 이미지는 에니메이션 없애줘")
+                media = (f'<img src="{url_for(rel)}" width="{w}" height="{h}" alt="" aria-hidden="true" '
+                         'loading="lazy" decoding="async">')
+            else:
+                attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"', "muted", "loop",
+                         "playsinline", 'preload="metadata"', "data-loop"]
+                poster = media_path(i["poster"], folder) if i.get("poster") else None
+                if poster and exists(poster):
+                    attrs.append(f'poster="{url_for(poster)}"')
+                attrs += ['aria-hidden="true"', 'tabindex="-1"']
+                media = f'<video {" ".join(attrs)}></video>'
+            cells.append(f'<div class="cell is-{ground} is-{fit}"{label}{style}>{media}</div>')
         return f'<div class="media media-cells">{"".join(cells)}</div>'
 
     def chapters_block(self, b, p, folder, where):

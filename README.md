@@ -206,10 +206,20 @@ large as the hero, both dropped; no statement on it, as in the mock), then each 
 as the sheet's height lets it, a three-across grid narrower so its two rows fit). Since
 2026-12-13 (the user's Figma frame of the page, "TypeLab — Desktop 1440", "이렇게 바꿔줘"):
 the hero the iMac alone; then the features in
-use as a checkerboard of loops (a "cells" block, below), Export and the Mac it installs on as a
-loop on black, the one-minute video from margin to margin on the same black, and "How I built
-it"; the features' and the video's names ("Features", "Demo") and the features' lines left
-off, as in the frame. Nothing is held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과
+use as a checkerboard of loops and stills (a "cells" block, below; its last row's Export since
+later that day, the band under it that played Export and the Mac it installs on, on an iPad on
+black, taken off: "이 섹션은 없애줘"), the one-minute video, and "How I built it"; the features' and the video's
+names ("Features", "Demo") and the features' lines left off, as in the frame. The video is on
+the page's white since 2026-12-13 (its `"band": "dark"` taken off, the user's ask: "이 섹션
+검은 배경을 없애서 흰 배경으로 통일해줘"), no window-tall sheet round it, in the middle, as wide
+as 72% of the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900), the site's 1px
+line round it; until then from margin to margin on the same black. Between one part and the
+next the same white, `--section-gap` (a fifth of the window's height, 96 to 200px; 180px at
+1440 x 900): from the facts to the features, the features to the video, the video to How I
+built it's name, its chart to Previous / Next (the user's ask, the same day: "섹션간 충분한
+여백 간격을 줘"). The features' cells run from margin to margin, 24px of white between them
+(16px on phones), a paper cell in the site's 1px line (the user's ask, the same day: "기능
+그리드에도 여백이랑 틈 넣어줘"; until then from the window's edge to its edge with no gap). Nothing is held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과
 없애고 모두 스크롤링으로 통일해줘"): the hero, its paper and the blocks scroll by one after
 another as on any page, each block from 768px a window tall (on phones as tall as its work).
 Until then, from 768px, the hero and its paper were held a short beat (`--sheet-hold-cover`)
@@ -390,13 +400,18 @@ and so do a `row` and `chapters`.
   `ground`, `"dark"` or `"paper"` (the app's own paper, #fcf9f2); `fit`, `"whole"` (the app's
   whole window, made in the cells' shape, filling the cell), `"phone"` (a phone on the black
   stage filling the cell's height) or `"screen"` (a piece of a screen across the cell, `scale`
-  times its width, unused since); `alt`. TypeLab's: on black, three phones by
-  tools/tile-stage/phone.py (`typelab`, the h's x-height line dragged; `typelab --circle`, the
-  o's outer oval resized; `typelab --effects`, its fills tapped); on paper, three whole windows
-  of typelab.ink at 780 x 1258 by tools/typelab-figures/tall.py (Start with a style, Points on
-  Didone's Q, My designs), a real-time screencast with macOS's own cursor laid on. A `"video"`
-  block with `"loop": true` on a dark band (the Export loop, cut from the user's demo recording
-  by tools/typelab-figures/loops.py) is a little over half the page wide on a sheet page.
+  times its width, unused since); `alt`. A `src` that is a picture (.jpg, .png, .webp, .avif)
+  is a still in the cell, no loop. TypeLab's, since 2026-12-13 in the user's order: Start with a
+  style (a still, `tall-style.jpg`), the h's x-height line dragged on a phone, Points on Didone's
+  Q, the effects phone on Pixels (a still, `stage-phone-pixels.jpg`, a frame of the effects
+  loop), Export, four styles picked and Download pressed, held on "Building…" (the user: "다운로드
+  받는 과정은 그리고 설치하는 장면을 다 보여주지 말고 ... 다운로드 버튼 누르는 장면 까지만"; it
+  replaced the iPad's Finder cell, and the Export band on an iPad under the cells is gone), and My
+  designs on a phone, its cards (a still, `phone.py typelab --library`), black and paper by turns. The phones by
+  tools/tile-stage/phone.py, the whole windows of typelab.ink at 780 x 1258 by
+  tools/typelab-figures/tall.py (`style`, `points`, `export`), a real-time screencast with
+  macOS's own cursor laid on. A `"video"` block with `"loop": true` on a dark band is a little
+  over half the page wide on a sheet page.
 - **Chapters** (since 2026-11-29, the user's ask for NBCUniversal: the trend reports' covers
   stand for the work, and each one's pages of the deck are with it): a section of its own,
   edge to edge, one chapter under another, each one strip of slides side by side (since

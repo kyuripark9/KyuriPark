@@ -5,11 +5,12 @@ plan; this lays macOS's own cursor on each frame where the plan has the pointer 
 the pointing hand, as the app sets it there), takes the screencast's frames at 30 fps, runs the last few into the first
 for a seamless loop and writes tall-NAME.mp4 and its poster, tall-NAME.jpg, 960 x 1548, to assets/images/typelab:
 
-    python3 tools/typelab-figures/tall.py [style points library] [--out FOLDER]
+    python3 tools/typelab-figures/tall.py [style points library export] [--out FOLDER]
 
 style: Start with a style, Fat Face and then Didone picked. points: Didone's Q in Points, the tail's end point dragged
 down and back. library: My designs with twelve fonts, sorted by Name and by Recent again (its list made by the LinkedIn
-kit's designs.mts, in the TypeLab folder). Runs its own headless Chrome (CDP_PORT, 9396), at twice the pixels, and
+kit's designs.mts, in the TypeLab folder). export: the Export window, four styles picked and Download pressed, held on
+"Building…" (since 2026-12-13, in the Finder cell's place). Runs its own headless Chrome (CDP_PORT, 9396), at twice the pixels, and
 needs Swift (for the cursors), an ffmpeg with libx264 (imageio-ffmpeg) and Pillow."""
 import json
 import os
@@ -31,7 +32,7 @@ PORT = int(os.environ.get("CDP_PORT", "9396"))
 SIZE = (960, 1548)   # 780 x 1258 CSS px, as the cells show them (a 635px cell at 1920 wide, at twice the pixels)
 FPS = 30
 FADE = 6             # frames: the loop's last run into its first
-NAMES = ("style", "points", "library")
+NAMES = ("style", "points", "library", "export")
 
 
 def ffmpeg():

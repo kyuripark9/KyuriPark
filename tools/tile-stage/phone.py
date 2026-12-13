@@ -3,8 +3,12 @@
     python3 tools/tile-stage/phone.py                       Palette's (or --out /some/folder, to compare)
     python3 tools/tile-stage/phone.py typelab               TypeLab's
     python3 tools/tile-stage/phone.py typelab --circle      TypeLab's second: a circle of the o's grid
-                                                            resized (stage-phone-circle.jpg/.mp4)
+                                                            resized (stage-phone-circle.jpg/.mp4;
+                                                            off the page since 2026-12-13: finder.py's
+                                                            iPad took its cell)
     python3 tools/tile-stage/phone.py typelab --effects     its third: fills tapped (stage-phone-effects)
+    python3 tools/tile-stage/phone.py typelab --library     My designs, a still (stage-phone-library.jpg;
+                                                            DESIGNS: the list's JSON, as tall.py makes it)
 
 TypeLab's (since 2026-12-04, TypeLab's page, row 10, its usability test, the user's ask, with the
 Work tile's iMac: "이 대표 썸네일 영상과 모바일 버전 영상을 넣는게 어때?"): the tile's drag on a phone,
@@ -92,13 +96,17 @@ TYPELAB_OUT = "assets/images/typelab/stage-phone"
 TYPELAB_CIRCLE_OUT = "assets/images/typelab/stage-phone-circle"
 # --effects: the Features cells' fifth, fills tapped (capture.mjs typelab-phone-effects, since 2026-12-13)
 TYPELAB_EFFECTS_OUT = "assets/images/typelab/stage-phone-effects"
+# --library: the Features cells' fifth since 2026-12-13, My designs on the phone, a still (capture.mjs typelab-phone-library)
+TYPELAB_LIBRARY_OUT = "assets/images/typelab/stage-phone-library"
 STATUS = 47        # an iPhone's status bar, CSS px over the page: 390 x 844 less the 797 captured
 TOUCH = (16, 0.2, 0.55)   # the touch mark: its radius in CSS px, its gray's opacity, its rim's (white)
 
 
 def typelab(args):
-    mode = "circle" if "--circle" in args else "effects" if "--effects" in args else ""
-    out = {"circle": TYPELAB_CIRCLE_OUT, "effects": TYPELAB_EFFECTS_OUT}.get(mode, TYPELAB_OUT)
+    mode = ("circle" if "--circle" in args else "effects" if "--effects" in args
+            else "library" if "--library" in args else "")
+    out = {"circle": TYPELAB_CIRCLE_OUT, "effects": TYPELAB_EFFECTS_OUT,
+           "library": TYPELAB_LIBRARY_OUT}.get(mode, TYPELAB_OUT)
     base = os.path.join(make.ROOT, out)
     if "--out" in args:
         folder = os.path.abspath(args[args.index("--out") + 1])
@@ -156,10 +164,11 @@ def typelab(args):
                   "-framerate", "30", "-loop", "1", "-i", os.path.join(work, "mask.png"),
                   "-framerate", "30", "-i", os.path.join(shots, "%04d.png")]
         n = len(touch["at"])
-        print(f"encoding {n} frames, ", end="", flush=True)
-        subprocess.run([ff, "-loglevel", "error", "-y", *inputs, "-filter_complex", graph,
-                        "-map", "[out]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "slow",
-                        "-crf", "18", "-movflags", "+faststart", "-an", base + ".mp4"], check=True)
+        if n > 1:  # (a still, --library, has no loop)
+            print(f"encoding {n} frames, ", end="", flush=True)
+            subprocess.run([ff, "-loglevel", "error", "-y", *inputs, "-filter_complex", graph,
+                            "-map", "[out]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "slow",
+                            "-crf", "18", "-movflags", "+faststart", "-an", base + ".mp4"], check=True)
         print("still", flush=True)
         png = os.path.join(work, "still.png")
         subprocess.run([ff, "-loglevel", "error", "-y", *inputs, "-filter_complex",

@@ -3,7 +3,7 @@
    여백으로 두지 말것": a landscape recording cut to a tall cell either cuts the app's cards and panels at its sides or
    leaves paper over and under it; typelab.ink in a window of the cell's own shape lays itself out whole in it).
 
-     node tall.mjs style|points|library OUT_DIR   (CDP_PORT: a headless Chrome started with --force-device-scale-factor=2)
+     node tall.mjs style|points|library|export OUT_DIR   (CDP_PORT: a headless Chrome started with --force-device-scale-factor=2)
 
    typelab.ink at 780 x 1258 (the cells' shape: My designs' fifth row of cards ends 8px over the window's foot, so the
    window cuts no card), as a screencast in real time while the pointer moves on a plan, so the app's own timing (a
@@ -19,12 +19,17 @@
    library  My designs with twelve saved fonts (the LinkedIn kit's list, ad/linkedin/source/designs.mts: four of the
             user's own and eight of TypeLab's cards' looks), sorted by Name, then by Recent again. 7 s. Its /api answers
             come from here, a browser signed out with those fonts saved in it: nothing is read from or written to
-            typelab.ink's accounts. DESIGNS: the list's JSON (tall.py makes it). */
+            typelab.ink's accounts. DESIGNS: the list's JSON (tall.py makes it).
+   export   Export over the editor (Didone, the sample "Amibes Display", the font named Amibes Display, as in the demo):
+            Light, Regular, Italic and Bold picked beside SemiBold, the design's own, then Download 5 fonts pressed,
+            "Building…", held (the build's request held back, never sent); nothing after it (since 2026-12-13, the user's ask, of the iPad's Finder cell: the whole
+            window as the other cells, "폰트 페밀리 선택하는 장면, 다운로드 버튼 누르는 장면 까지만 보여주고 그 뒤는
+            생략"). 5.8 s. */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const [which, OUT] = process.argv.slice(2);
-if (!['style', 'points', 'library'].includes(which) || !OUT) { console.error('usage: tall.mjs style|points|library OUT_DIR'); process.exit(1); }
+if (!['style', 'points', 'library', 'export'].includes(which) || !OUT) { console.error('usage: tall.mjs style|points|library|export OUT_DIR'); process.exit(1); }
 mkdirSync(OUT, { recursive: true });
 const W = 780, H = 1258, FPS = 30, APP = 'https://typelab.ink';
 const NOBAR = `(()=>{const s=document.createElement('style');s.textContent='*::-webkit-scrollbar{display:none!important}*{scrollbar-width:none!important}';document.head.appendChild(s);return 1})()`;
@@ -119,6 +124,32 @@ if (which === 'style') {
     [3.1, top[0] + DX, top[1] + DY], [4.3, top[0], top[1]], [4.5, top[0], top[1]], [5.2, rest.x, rest.y], [6, rest.x, rest.y]];
   presses = [[1.3, 'down'], [4.45, 'up']];
   T = 6;
+} else if (which === 'export') {
+  await p.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
+  // the fonts are built on typelab.ink's server (POST /api/export/otf, about 0.4 s, then the window closes and a toast
+  // says they're exported): the request is held here, never sent, so the window stays on "Building…" and nothing is made
+  await p.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/export/*' }] });
+  await p.go(`${APP}/?style=didone&cat=effects&text=${encodeURIComponent('Amibes Display')}`, 8000);
+  await p.ev(NOBAR);
+  await p.clickText('Export', 'button'); await sleep(1500);
+  // the font's name, typed over "My Didone"
+  await p.ev(`(()=>{const i=document.querySelector('[role=dialog] input[type=text], [role=dialog] input:not([type])'); i.focus(); i.select(); return 1})()`);
+  await p.key('Backspace', 'Backspace', 8);
+  await p.type('Amibes Display');
+  await p.ev('document.activeElement.blur()'); await sleep(500);
+  const btn = name => center(`[...document.querySelectorAll('[role=dialog] button')].find(e=>e.textContent.trim()===${JSON.stringify(name)})`);
+  const light = await btn('Light'), regular = await btn('Regular'), italic = await btn('Italic'), bold = await btn('Bold');
+  const down = await center(`[...document.querySelectorAll('[role=dialog] button')].find(e=>/^Download/.test(e.textContent.trim()))`);
+  if (!light || !regular || !italic || !bold || !down) { console.error('No Export window with its styles (is typelab.ink up?)'); process.exit(1); }
+  const rest = { x: down.x - 20, y: down.y + 190 };  // in the window's empty right column, under the button
+  await p.click(rest.x, rest.y); await sleep(400);  // (a click: the name typed left the button with a keyboard's focus ring)
+  const on = (b, dx = 0) => ({ x: b.x + 40 + dx, y: b.y + 4 });
+  const L = on(light), R = on(regular), I = on(italic, -10), B = on(bold), D = { x: down.x - 30, y: down.y + 3 };
+  keys = [[0, rest.x, rest.y], [0.35, rest.x, rest.y], [1.0, L.x, L.y], [1.3, L.x, L.y], [1.7, R.x, R.y], [1.95, R.x, R.y], [2.35, I.x, I.y],
+    [2.6, I.x, I.y], [3.05, B.x, B.y], [3.3, B.x, B.y], [4.05, D.x, D.y], [5.8, D.x, D.y]];
+  presses = [[1.12, 'down'], [1.2, 'up'], [1.78, 'down'], [1.86, 'up'], [2.43, 'down'], [2.51, 'up'], [3.13, 'down'], [3.21, 'up'],
+    [4.25, 'down'], [4.33, 'up']];
+  T = 5.8;
 } else {
   await p.go(`${APP}/designs`, 9000);
   await p.ev(NOBAR);

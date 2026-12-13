@@ -7,7 +7,7 @@
 //              flap.py --pied): its black feathers in ink, its white ones in a light gray, so
 //              they show on the paper; its wingbeat playing while it shows
 //   persimmon  a halftone on the paper (assets/about/persimmon-dots.json), in its own colors
-//   pop        POP! in Bodoni Moda as halftone dots, Home's draft 3 (assets/about/pop-dots.json),
+//   pop        POP! in DM Serif Display (the display face since 2026-12-13; Bodoni Moda before) as halftone dots, Home's draft 3 (assets/about/pop-dots.json),
 //              in ink
 // (2026-12-13, the user's notes on the first draft: the magpie black and white (gray), POP!
 // black, the persimmon redrawn: the opening's lit 3D one read muddy on the paper.)

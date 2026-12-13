@@ -8,12 +8,14 @@
                                      left), the calyx's four sepals and the stem in dark green,
                                      a dot of paper between them and the fruit. Each dot
                                      [col, row, size 0-1, "rrggbb"]
-  assets/about/pop-dots.json         POP! in Bodoni Moda 613 as halftone dots, Home's draft 3
-                                     (Figma "POP! · Bodoni halftone dots"), [col, row, size 0-1]
+  assets/about/pop-dots.json         POP! in DM Serif Display 400 as halftone dots, 15 rows
+                                     (since 2026-12-13, the site's display face; Bodoni Moda 613
+                                     before, Home's draft 3, Figma "POP! · Bodoni halftone dots"),
+                                     [col, row, size 0-1]
 
 Run: python3 tools/about/figures.py [path/to/pop-cells.json]
-(POP!'s cells were sampled in Chrome from the site's own Bodoni Moda by the Home headline
-drafts' session; pass that file to rewrite pop-dots.json, else it is kept. The magpie needs
+(POP!'s cells are sampled in Chrome from the site's own display face by
+tools/home/sample-pop.js's samplePop(15); pass that file to rewrite pop-dots.json, else it is kept. The magpie needs
 ffmpeg for flap.py's preview films: FFMPEG=... or imageio-ffmpeg.)
 """
 import json, math, os, subprocess, sys, tempfile

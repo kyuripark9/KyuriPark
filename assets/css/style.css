@@ -4,16 +4,21 @@
 
 /* Two typefaces since 2026-11-29 (the user's ask: the site's type read as made by AI, a thin
    serif with a few words in italic over small mono capitals, the look a model reaches for):
-   Bodoni Moda for the big type (display, title), at 613, upright only, its optical size held
-   at 20, so its hairlines read (see --weight-display, --opsz-display); and Libre Franklin for everything read, named, or numbered, with
-   no mono and no forced capitals.
-   Bodoni Moda since 2026-12-12 evening, the user's pick (screenshots of its Google Fonts page,
-   Optical Size on, the weight at 613, both since tuned for reading): Owen Earl's Bodoni (indestructible type), a variable
-   font, weight 400-900 and optical size 6-96, so a project's huge title takes the hairlines
-   drawn for display and a section heading the sturdier ones drawn for small sizes. Google
-   Fonts' file (google/fonts, ofl/bodonimoda), cut with fontTools' subsetter to latin, both
-   axes kept, about 46KB, OFL (LICENSE-bodoni-moda.txt).
-   (Earlier the same day, a few hours: Libre Caslon Text 400, picked from six set side by side
+   DM Serif Display for the big type (display, title), at 400, its one weight, upright only;
+   and Libre Franklin for everything read, named, or numbered, with no mono and no forced
+   capitals.
+   DM Serif Display since 2026-12-13, the user's pick ("메인 폰트가 여전히 별로야", then, of five
+   candidates set on the pages beside Bodoni Moda, "DM 으로 바꿔줘"; the other four, Warbler,
+   CoFo Raffine, Norman Variable and Mezzotint CF, are Adobe Fonts, not to be had without a
+   Creative Cloud plan): Colophon Foundry's display cut of DM Serif, drawn from Source Serif,
+   short and firm, its thin strokes thick enough to read at every size, so no optical size to
+   hold. Google Fonts' own latin file (fonts.gstatic.com, v17, about 18KB), OFL
+   (LICENSE-dm-serif-display.txt).
+   (2026-12-12 evening to 2026-12-13: Bodoni Moda, the user's pick from its Google Fonts page,
+   at 613 with its optical size held at 20 so its hairlines read (the user's "이 폰트 가로 선이
+   너무 얇아서 가독성이 떨어지는데"); then "메인 폰트가 여전히 별로야". Its file stays in
+   assets/fonts/ for Home's POP! dots, sampled from it, and the opening's draft film.)
+   (Earlier on 2026-12-12, a few hours: Libre Caslon Text 400, picked from six set side by side
    on the pages after the user's "지금의 메인 폰트는 가독성이 많이 떨어지고, 내가 직접 만든
    폰트라 퀄리티도 좀 떨어져"; then the user's "이 폰트는 좀 Ai스러워": a text cut blown up, the
    safest classic serif and the textbook companion of Libre Franklin. Its file stays in
@@ -35,12 +40,14 @@
    back. Before: Inter, Martian Mono and Kalnia Bold; Inter and Martian Mono stay for the Light
    Life prototype.) */
 @font-face {
-  font-family: "Bodoni Moda";
-  src: url("/assets/fonts/bodoni-moda-var.woff2") format("woff2-variations"),
-    url("/assets/fonts/bodoni-moda-var.woff2") format("woff2");
-  font-weight: 400 900;
+  font-family: "DM Serif Display";
+  src: url("/assets/fonts/dm-serif-display-400.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -166,21 +173,10 @@
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M6 0.5v11M0.5 6h11'/%3E%3C/svg%3E");
 
   --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;          /* 400, 500 */
-  --font-display: "Bodoni Moda", "Bodoni 72", Didot, Georgia,
-    serif;                                                                   /* 613 */
-  --weight-display: 613;       /* display and title both: the user's, from Bodoni Moda's Google
-                                  Fonts page. With the optical size at 11 it read too heavy (the
-                                  user's "지금은 너무 두꺼워졌어", 2026-12-12); set side by side,
-                                  613 at 20, 520 at 14, 500 at 11 (live a few minutes), 500 at 18
-                                  and 450 at 14, the user picked 613 at 20 */
-  --opsz-display: 20;          /* Bodoni Moda's optical size, held low: its hairlines (an H's
-                                  bar, an e's, an A's thin side) drawn thick enough to read at
-                                  every size, over About's portrait too (the user's ask of
-                                  2026-12-12: "이 폰트 가로 선이 너무 얇아서 가독성이 떨어지는데";
-                                  following the type's size, 64px took the display cut's
-                                  hairlines, a device pixel or less). 11, its text size, for a
-                                  few minutes, read too heavy at 613; 20, with 613, the user's
-                                  pick of six */
+  --font-display: "DM Serif Display", Georgia, serif;                       /* 400 */
+  --weight-display: 400;       /* display and title both: DM Serif Display's one weight (Bodoni
+                                  Moda at 613 with its optical size held at 20, a "opsz"
+                                  setting on each display rule, 2026-12-12 to 2026-12-13) */
 
   /* Type: two typefaces, six styles (since 2026-11-29; see the font faces above). This table
      is the spec (README's Type and color repeats it; git log has how it got here). Each style is
@@ -189,8 +185,8 @@
      named where they're set (the opening's name, About's fields and questions).
 
        style    typeface                  size, px                   line    tracking  case
-       display  Bodoni Moda 613, opsz 20  41, 51 at 1200, 64 at 1440   1.05    0         as typed
-       title    Bodoni Moda 613, opsz 20  18, 23 at 768, 29, 36        0.93    0         as typed
+       display  DM Serif Display 400      41, 51 at 1200, 64 at 1440   1.05    0         as typed
+       title    DM Serif Display 400      18, 23 at 768, 29, 36        0.93    0         as typed
        lead     Libre Franklin 400        20, growing to 28 (800-1120) 1.35    0         as typed
        body     Libre Franklin 400,       16                           1.5     0         as typed
                 links 500
@@ -208,12 +204,13 @@
                 the lightbox's type and year, the drawing system's words
 
      A serif for what's said big; one text face, a sans, for the rest, the label
-     set apart from the text by its size and gray, not by a second voice. Weights: Bodoni
-     Moda 613 (its optical size 20), Libre Franklin 400 (and its italic) and 500 (the body at 400 since 2026-11-29
+     set apart from the text by its size and gray, not by a second voice. Weights: DM
+     Serif Display 400, Libre Franklin 400 (and its italic) and 500 (the body at 400 since 2026-11-29
      evening; at 500 before, a leftover of Inter's, which made Source Serif dense). Lines: a label's is 16px, so a label line and --space-2 under
      it make Work's 48px (--grid-top). Phones: display and title shrink with the window under
      342px and 328px, so a long word never breaks, even at a larger text setting.
-     (2026-12-12, a few hours: Libre Caslon Text 400, at 1.1 and 0.97, the display at -0.01em.
+     (2026-12-12 to 2026-12-13: Bodoni Moda 613 at optical size 20, at 1.05 and 0.93, no
+     tracking. 2026-12-12, a few hours: Libre Caslon Text 400, at 1.1 and 0.97, the display at -0.01em.
      2026-11-29 to 2026-12-12: Amibes Display 400 for display and title, at 1.05 and 0.93, no
      tracking. 2026-11-23 to 2026-11-29: Source Serif Display 300 for display and title, its italic for
      the words leaned on, IBM Plex Mono 400 at 12px in capitals for name and label.
@@ -233,27 +230,30 @@
                                          the logo's place, while its file is missing) */
   --size-menu: var(--size-label);     /* 12px, the header's links */
 
-  --leading-display: 1.05;     /* Bodoni Moda's ascenders and descenders reach 1.021em (0.76
-                                  over the baseline, 0.261 under), so 1.05 keeps a hair between
-                                  a g and the l under it (1.1 in Libre Caslon Text, its 1.079em,
-                                  a few hours of 2026-12-12; 1.05 in Amibes Display, 1.038em,
-                                  2026-11-29 to 2026-12-12; 1.02 in Source Serif Display
-                                  before) */
+  --leading-display: 1.05;     /* DM Serif Display's ascenders and descenders reach 0.951em
+                                  (0.711 over the baseline, 0.240 under), so 1.05 leaves a
+                                  little air between a g and the l under it (1.05 in Bodoni
+                                  Moda, its 1.021em, 2026-12-12 to 2026-12-13; 1.1 in Libre
+                                  Caslon Text, its 1.079em, a few hours of 2026-12-12; 1.05 in
+                                  Amibes Display, 1.038em, 2026-11-29 to 2026-12-12; 1.02 in
+                                  Source Serif Display before) */
   /* Over the display style's capitals, inside its line: Inter Display's ascent less its cap
      height and half the leading at line height 1 (0.969 - 0.7275 - 0.105 = 0.1365em, measured
      0.126-0.135 after Chrome rounds the baseline): 8px at 64px, 5px at 41px. A title pulled up
      by it puts its capitals' top, not its line's, on the line an image's top is on. Change it
      with --leading-display (each 0.1 more adds 0.05em). */
   --cap-display: 0.13em;
-  --leading-title: 0.93;       /* as in Amibes Display, whose reach was Bodoni Moda's (0.97 in
-                                  the taller Libre Caslon Text, a few hours of 2026-12-12; 0.9
-                                  in Source Serif Display before 2026-11-29) */
+  --leading-title: 0.93;       /* under DM Serif Display's reach (0.951em), so a title's two
+                                  lines nearly touch, set close (as in Bodoni Moda and Amibes
+                                  Display; 0.97 in the taller Libre Caslon Text, a few hours of
+                                  2026-12-12; 0.9 in Source Serif Display before 2026-11-29) */
   --leading-lead: 1.35;
   --leading-body: 1.5;         /* 24px at 16px, so a paragraph reads easily */
   --leading-name: 1.5;         /* 19.5px at 13px (1.3 in Inter until 2026-11-23) */
   --leading-label: calc(16 / 13);  /* 16px at 13px */
 
-  /* Bodoni Moda's own spacing: its optical sizes space each size for itself. (-0.01em and 0 in
+  /* DM Serif Display's own spacing (Bodoni Moda's, whose optical sizes spaced each size for
+     itself, 2026-12-12 to 2026-12-13). (-0.01em and 0 in
      Libre Caslon Text, a text cut, a few hours of 2026-12-12; 0 and 0 in Amibes Display, which
      had no kerning; Source Serif Display at -0.02em and -0.01em before 2026-11-29.) */
   --tracking-display: 0;
@@ -601,7 +601,6 @@ button {
   font-family: var(--font-display);
   font-size: var(--size-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
@@ -619,7 +618,6 @@ button {
   font-family: var(--font-display);
   font-size: var(--size-title);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
@@ -3488,7 +3486,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.75rem);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
@@ -3554,7 +3551,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   font-size: 1.5rem;
   font-style: italic;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.2;
 }
 
@@ -3760,7 +3756,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.75rem);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
@@ -3926,7 +3921,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   font-size: 1.5rem;
   font-style: italic;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1;
 }
 
@@ -4309,7 +4303,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   font-size: var(--size-title);
   font-style: italic;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
 }
@@ -5810,7 +5803,6 @@ section.project-section.is-row {
   max-width: 18em;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   font-size: var(--size-display);
   line-height: var(--leading-display);
   text-wrap: balance;
@@ -6443,7 +6435,6 @@ section.project-section.is-row {
 .is-cover .row.is-feature .row-title {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   font-size: var(--size-display);
   line-height: var(--leading-display);
   text-wrap: balance;
@@ -6499,7 +6490,6 @@ section.project-section.is-row {
   max-width: 20em;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   font-size: var(--size-display);
   line-height: var(--leading-display);
   text-wrap: balance;
@@ -6675,7 +6665,6 @@ section.project-section.is-row {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.75rem);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -6761,7 +6750,6 @@ section.project-section.is-row {
 .names-list {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   font-size: clamp(1.375rem, 3.6vw, 3.25rem);
   line-height: 1.12;
   text-wrap: pretty;
@@ -6878,7 +6866,6 @@ section.project-section.is-row {
   font-family: var(--font-display);
   font-size: var(--size-section);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
@@ -7072,15 +7059,19 @@ section.project-section.is-row {
 .cover-sheet .project-facts > div > dd:has(> a) {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   font-size: 1.5rem;
   line-height: var(--leading-title);
   letter-spacing: var(--tracking-title);
 }
 
+/* The sentence runs to three lines, so its lines get room the title's 0.93 doesn't give
+   (DM Serif Display's descenders met the next line's ascenders, its strokes heavier than
+   Bodoni Moda's; the user's ask of 2026-12-13, "응 1,2 번 둘다 고쳐줘"): 1.2, pulled up by
+   the half-leading it adds, so its first line stays level with the site's address. */
 .cover-sheet .project-lede > .project-intro-text {
   max-width: none;
-  margin: 0;
+  margin: calc((var(--leading-title) - 1.2) / 2 * 1em) 0 0;
+  line-height: 1.2;
   text-wrap: pretty;
 }
 
@@ -7697,7 +7688,6 @@ section.project-section.is-row {
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -7913,7 +7903,6 @@ section.project-section.is-row {
   font-size: 1.125rem;
   font-style: italic;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.2;
   white-space: nowrap;
   transform: translate(10px, 18px);
@@ -8159,7 +8148,6 @@ html:not(.js) .orbits-figure.is-globe {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -8207,7 +8195,6 @@ html:not(.js) .orbits-figure.is-globe {
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.2;
   letter-spacing: 0;
   text-wrap: pretty;
@@ -8457,7 +8444,6 @@ html:not(.js) .orbits-figure.is-globe {
   font-size: 1.125rem;
   font-style: italic;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.2;
 }
 
@@ -8565,7 +8551,6 @@ html:not(.js) .orbits-figure.is-globe {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -8713,7 +8698,6 @@ main:has(> .brand:last-child) + .site-footer {
   font-size: clamp(5rem, 15vw, 15rem);
   font-style: italic;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -8969,7 +8953,6 @@ main:has(> .brand:last-child) + .site-footer {
   font-family: var(--font-display);
   font-size: clamp(3.5rem, 20cqi, 8.5rem);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   line-height: 0.95;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -8991,7 +8974,6 @@ main:has(> .brand:last-child) + .site-footer {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
 }
 
 .brand-face.is-mono dt {
@@ -9252,7 +9234,6 @@ main:has(> .qp:last-child) + .site-footer {
   fill: currentColor;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-variation-settings: "opsz" var(--opsz-display);
   letter-spacing: -0.02em;
 }
 
@@ -9767,15 +9748,17 @@ html:has(.page-about.is-story) {
   opacity: 1;
 }
 
-/* The steps' words: a line or two said big, in the text face at 500 (Home's lead in its
-   draft 3: Libre Franklin 500, 36px at 1440), then a few smaller lines in gray. */
+/* The steps' words: a line or two said big, in the display face since 2026-12-13 (the user,
+   the main font changed to DM Serif Display: "안고쳐진 부분들도 보이는데 모두 다 고쳐진거야?";
+   until then the text face at 500, Home's lead in its draft 3: Libre Franklin 500, 36px at
+   1440, -0.01em), then a few smaller lines in gray. */
 .story-lead {
   max-width: 15em;
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.5vw, 2.25rem);  /* 24px, growing to 36px at 1440 */
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-title);
   text-wrap: balance;
 }
 
@@ -9810,8 +9793,9 @@ html:has(.page-about.is-story) {
   color: var(--color-muted);
 }
 
-/* The Q&A (about_faq): the questions in the text face at 500, numbered as Work's tiles are,
-   ink lines between them, + to open. */
+/* The Q&A (about_faq): its heading and the questions in the display face (since 2026-12-13,
+   as the story's words; the text face at 500 before), numbered in the text face as Work's
+   tiles are, ink lines between them, + to open. */
 .about-faq {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -9823,11 +9807,11 @@ html:has(.page-about.is-story) {
 .faq-heading {
   grid-column: 1;
   padding-top: var(--step-2);
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.5vw, 2.25rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-title);
 }
 
 .about-faq .qa {
@@ -9844,12 +9828,11 @@ html:has(.page-about.is-story) {
 .about-faq .qa-q {
   align-items: baseline;
   padding-block: var(--step-3);
-  font-family: var(--font);
+  font-family: var(--font-display);
   font-size: clamp(1.125rem, 1.6vw, 1.5rem);  /* 18px, growing to 24px at 1500 */
-  font-weight: 500;
-  font-variation-settings: normal;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
+  font-weight: var(--weight-display);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-title);
 }
 
 .about-faq .qa-q::before {

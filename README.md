@@ -1782,10 +1782,23 @@ set by `flight.js`), so the page lays out the box as before; the 404 clips it at
 The waiting screen's lit dots are lamps too, a short sideways glow each, so the lit run reads
 as one line of light. Before: plain dots with a faint glow (the 404, 2026-12-12).
 
-Home intro: none since 2026-12-12 (the user's ask: "지금까지의 오프닝 에니메이션은 모두
-지워줘! 내가 새로 구상을 해서 다시 만들거야"): / opens straight on Work. Taken away with it:
-`assets/js/intro.js`, style.css's "Home intro", build.py's `opening`, `"opening"` in
-`content/site.json`, `assets/images/opening/` and `tools/opening/`. What follows is its history.
+Home intro (`OPENING` in build.py, `assets/js/opening.js`, style.css's "Home's opening"):
+since 2026-12-13 a film, the first time Home opens in a browser tab (the user's scene, made as
+a film in `tools/opening/`; then "위아래 검은 띠 잘리는 건 없애줘. 그리고 웹사이트에 적용해서"). It
+fills the whole window, cut to its shape, on black: the magpie's dots light up out of focus,
+"Hi, I'm Kyuri"; it spins into an orange persimmon, "I'll make your products"; the persimmon
+swells and bursts, "Pop!", and the burst's light burns the window out to the page's white
+(`assets/images/opening/opening.mp4`, `cine.py --web`: 1440×900, 24 fps, 5.5 s, about 5 MB; with
+no bars since the user's ask, shot in scope, 2.39:1, before). The page itself then develops out
+of the white, out of focus and 6% close at first, settling in about a second, its darks coming
+up last. A click, a tap, a key or the wheel jumps to the burst, played 1.4 times as fast. Not
+again in the same tab, and not at all with reduced motion, with storage blocked, or where the
+browser won't play a video by itself (iOS's Low Power Mode); `?opening` in the address plays it
+again. From 2026-12-12 to 2026-12-13 there was none (the user's ask: "지금까지의 오프닝
+에니메이션은 모두 지워줘! 내가 새로 구상을 해서 다시 만들거야"), and / opened straight on Work;
+taken away then: `assets/js/intro.js`, style.css's "Home intro", build.py's `opening` of the
+time, `"opening"` in `content/site.json`, the old `assets/images/opening/` and `tools/opening/`.
+What follows is the history before.
 From 2026-11-09 to 2026-12-11, the first time Home opened in a browser tab, an opening said who
 this is before the work showed (over Work's grid since 2026-11-10, over the home loop before).
 

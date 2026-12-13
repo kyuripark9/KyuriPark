@@ -2,12 +2,19 @@
 
     python3 cine.py OUT.mp4 HOME_PNG [--stills DIR --at 1.0,2.0]
 
-Scope 2.39:1, the bars opening onto Home at the end; 24 fps with a half shutter; the camera
+The whole frame, with no bars (2026-12-13, the user's ask: "위아래 검은 띠 잘리는 건
+없애줘"; it was shot in scope, 2.39:1, the bars opening onto Home at the end, till then);
+24 fps with a half shutter; the camera
 pushing in slowly all the way to the burst, a small kick as it bursts; the focus pulled in at
 the start, the dots lighting up out of focus first; the burst's nearer dots flying past the
-focus into bokeh; fine grain, a faint halation round the lights, a cool lift in the picture's
-blacks (the bars stay pure black, so the frame shows), a soft vignette; subtitles set clean
-over it all, a little tracked.
+focus into bokeh; fine grain, a faint halation round the lights, a cool lift in the
+blacks, a soft vignette; subtitles set clean over it all, a little tracked.
+
+    python3 cine.py OUT.mp4 --web [--paper ffffff]
+
+The site's cut (assets/images/opening/opening.mp4): it stops once the burst has burned the
+frame out to the page's white (DEVELOP's start), with no Home in it; the site's opening.js
+develops the page itself out of that white.
 """
 import argparse, math, os, random, shutil, subprocess, sys
 
@@ -23,21 +30,21 @@ import flap  # noqa: E402
 
 W, H, CX, CY = V.W, V.H, V.CX, V.CY
 FPS = 24
-SCOPE = 2.39
-BAR = int(round((H - W / SCOPE) / 2))          # 149 px each
-PIC = (BAR, H - BAR)
-OY = 22                                        # the figure a little lower, to the picture's middle
-V.TEXT_Y = PIC[1] - 50                         # subtitles inside the picture, near its foot
+OY = 22                                        # the figure a little lower
+V.TEXT_Y = 701                                 # the subtitles where they were in scope, 50 px above
+                                               # the picture's foot: a window wider than 16:10
+                                               # (most, with a browser's bars) cuts the frame's
+                                               # foot off on the site
 TRACK = 0.6                                    # px between letters
 FOCUS = (0.1, 0.95, 12.0)                      # pull: start, length, first blur radius px
 # the end: the burst's light floods the picture and it burns out to white, like film over-
 # exposed; out of the white Home develops, out of focus and a little close at first, coming
-# into focus as it settles; the bars open as it does, and the grain and the vignette go with
-# them, so it ends on the page itself
+# into focus as it settles; the grain and the vignette go as it does, so it ends on the page
+# itself (the site's cut stops at the white, and opening.js develops the page)
 BURN = (V.BURST + 0.28, 0.5)                   # the burn to white
 HOLD = 0.05                                    # all white
 DEVELOP = (BURN[0] + BURN[1] + HOLD, 1.0)      # Home out of the white
-OPEN = (DEVELOP[0] + 0.3, 0.85)                # the bars open
+OPEN = (DEVELOP[0] + 0.3, 0.85)                # the film's look goes
 END = OPEN[0] + OPEN[1] + 0.6
 PAPER = np.ones(3, np.float32)                 # Home's own white, read from the picture in main()
 
@@ -152,9 +159,9 @@ def defocus(img, R):
 # -- the film's look --------------------------------------------------------------------------------
 
 _yy, _xx = np.mgrid[0:H, 0:W]
-_rn = np.hypot((_xx - W / 2) / (W / 2), (_yy - H / 2) / ((PIC[1] - PIC[0]) / 2) * 0.62)
+_rn = np.hypot((_xx - W / 2) / (W / 2), (_yy - H / 2) / (H / 2) * 0.62)
 VIGNETTE = (1 - 0.26 * np.clip(_rn, 0, 1.6) ** 2.2)[..., None]
-LIFT = np.array((2.6, 3.4, 5.2), np.float32) / 255          # a cool lift in the picture's blacks
+LIFT = np.array((2.6, 3.4, 5.2), np.float32) / 255          # a cool lift in the blacks
 
 
 def up2(a):
@@ -216,7 +223,7 @@ def burn(img, b):
     bloom = up2(np.stack([gaussian_filter(small[..., i], sig) for i in range(3)], -1))
     x = img + bloom * (2 + 10 * b) * b
     x = 1 - np.exp(-x * (1 + 3 * b))                          # the film's shoulder: bright goes soft
-    front = -0.35 + 2.1 * b ** 1.25
+    front = -0.35 + 2.35 * b ** 1.25                          # past the frame's corners (1.41) by 1
     m = np.clip((front - _fr) / 0.55, 0, 1)
     m = m * m * (3 - 2 * m)
     band = 4 * m * (1 - m)
@@ -264,47 +271,56 @@ def frame(t, n, home):
             img = look(img, t, n, k_film, vig=0.4 * k_film)
         items = []
     film = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
-    film = subtitles(film, items)
-    bar = int(round(BAR * k_film))
-    if bar > 0:
-        d = ImageDraw.Draw(film)
-        d.rectangle([0, 0, W, bar - 1], fill=(0, 0, 0))
-        d.rectangle([0, H - bar, W, H], fill=(0, 0, 0))
-    return film
+    return subtitles(film, items)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    ap.add_argument("home")
+    ap.add_argument("home", nargs="?")
+    ap.add_argument("--web", action="store_true", help="the site's cut: up to the white, no Home")
+    ap.add_argument("--paper", default="ffffff", help="--web: the page's white, as hex")
     ap.add_argument("--stills")
     ap.add_argument("--at", default="")
     ap.add_argument("--crf", default="14")
+    ap.add_argument("--frames", help="keep the frames in this folder (and reuse them if there)")
     a = ap.parse_args()
     V.FONT = "franklin"
-    home = Image.open(a.home).convert("RGB").resize((W, H))
-    px = np.asarray(home)[40:220].reshape(-1, 3)              # the headline's band: the page itself
-    vals, counts = np.unique(px, axis=0, return_counts=True)
-    PAPER[:] = vals[counts.argmax()].astype(np.float32) / 255     # Home's commonest colour: its page
-    print("paper", vals[counts.argmax()])
+    if a.web:
+        home = None
+        PAPER[:] = np.array([int(a.paper[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
+    elif not a.home:
+        ap.error("HOME_PNG is needed, except with --web")
+    else:
+        home = Image.open(a.home).convert("RGB").resize((W, H))
+        px = np.asarray(home)[40:220].reshape(-1, 3)          # the headline's band: the page itself
+        vals, counts = np.unique(px, axis=0, return_counts=True)
+        PAPER[:] = vals[counts.argmax()].astype(np.float32) / 255     # Home's commonest colour
+    print("paper", (PAPER * 255).round())
     if a.stills:
         os.makedirs(a.stills, exist_ok=True)
         for s in a.at.split(","):
             t = float(s)
             frame(t, int(t * FPS), home).save(os.path.join(a.stills, f"t{t:05.2f}.png"))
         return
-    tmp = a.out + ".frames"
+    tmp = a.frames or a.out + ".frames"
     os.makedirs(tmp, exist_ok=True)
-    n = int(round(END * FPS))
+    n = int(math.ceil(DEVELOP[0] * FPS)) if a.web else int(round(END * FPS))
     for i in range(n):
-        frame(i / FPS, i, home).save(os.path.join(tmp, f"{i:04d}.png"))
+        name = os.path.join(tmp, f"{i:04d}.png")
+        if not (a.frames and os.path.exists(name)):
+            frame(i / FPS, i, home).save(name)
         if i % 24 == 0:
             print(f"{i}/{n}", flush=True)
+    # the site's cut: a keyframe every second, so a click jumps to the burst without decoding
+    # the whole film up to it
+    gop = ["-g", str(FPS), "-keyint_min", str(FPS)] if a.web else []
     ff = flap.find_ffmpeg()
     subprocess.run([ff, "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(tmp, "%04d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", a.crf, "-preset", "slow",
-                    "-tune", "grain", "-movflags", "+faststart", a.out], check=True)
-    shutil.rmtree(tmp)
+                    "-tune", "grain", *gop, "-an", "-movflags", "+faststart", a.out], check=True)
+    if not a.frames:
+        shutil.rmtree(tmp)
     print("wrote", a.out)
 
 

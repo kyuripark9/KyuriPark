@@ -129,12 +129,20 @@ CATEGORIES = ("digital", "brand", "physical")  # Work's filters, in toggle order
 # were ("category" still sorts every item, so nothing else needs to change).
 WORK_FILTERS = False
 # What the site opens on. False (since 2026-11-12, the user's ask: the projects first, plainly,
-# with Home's wheel hard to bring to a finish): Work's grid at /, with no opening over it since
-# 2026-12-12 (intro.js and the opening before), and /work/ sends visitors on to /. True (2026-11-10 to 11-12, laid out from the
+# with Home's wheel hard to bring to a finish): Work's grid at /, with the opening over it
+# (OPENING; none from 2026-12-12 to 12-13, intro.js's before), and /work/ sends visitors on to /. True (2026-11-10 to 11-12, laid out from the
 # user's own sketch): Home, at /: the intro sentence, the featured projects on a wheel
 # (track.js), and the middle one's name; the grid at /work/. Home's code and styles stay, so
 # True brings it back as it was.
 HOME_TRACK = False
+# Home's opening (since 2026-12-13, the user's scene drawn as a film in tools/opening/, then
+# "위아래 검은 띠 잘리는 건 없애줘. 그리고 웹사이트에 적용해서"): the film over the whole window the
+# first time Home opens in a tab, the magpie spinning into a persimmon that bursts, its light
+# burning the window out to white, the page developing out of the white (opening,
+# assets/js/opening.js, style.css's "Home's opening"). OPENING_FILM is cine.py --web's cut.
+# False: / opens straight on the page.
+OPENING = True
+OPENING_FILM = "assets/images/opening/opening.mp4"
 # Whether Work offers a second view of the same items (since 2026-11-10): two icons, grid and
 # slider, at the right of the line over the grid, where the filters were (work_views). The
 # slider is Home's track (track.js) with every item on Work, one at a time. The grid shows
@@ -3240,6 +3248,21 @@ class Builder:
             for n, rel in enumerate(rels, 1))
         return f"<template>{large}</template>"
 
+    def opening(self):
+        """Home's opening (OPENING): a cover with the film in it, its address in data-src
+        (opening.js sets it only when the film plays, so a visit without it loads none of it),
+        and opening.js, loaded at once, not deferred, so it decides before the rest of the page
+        is read (style.css keeps the page hidden until it has)."""
+        if not os.path.exists(os.path.join(ROOT, OPENING_FILM)):
+            raise BuildError(f"{OPENING_FILM} is missing: make it with tools/opening/cine.py "
+                             "--web, or set OPENING to False.")
+        src = f"{url_for(OPENING_FILM)}?v={file_version(OPENING_FILM)}"
+        return ('    <div class="opening" aria-hidden="true">'
+                f'<video class="opening-film" data-src="{esc(src)}" muted playsinline '
+                'preload="auto" disablepictureinpicture disableremoteplayback></video></div>\n'
+                f'    <script src="/assets/js/opening.js?v={file_version("assets/js/opening.js")}">'
+                '</script>\n')
+
     def work_statement(self):
         """The sentence over Work's grid (since 2026-11-13, after gougoucore.com's Work, whose
         sentence says who made the work and how): "statement" in content/site.json's "work",
@@ -3294,6 +3317,8 @@ class Builder:
         content = render("work.html", cards=cards, lightbox=lightbox,
                          head=head, slider=slider, ring=ring, axes=self.axes("      "),
                          grid_class=grid_class)
+        if OPENING and not HOME_TRACK:
+            content = self.opening() + content
         rel, path, title = (("work/index.html", "/work/", f"Work — {s['name']}") if HOME_TRACK
                             else ("index.html", "/", s["title"]))
         self.page(rel, "work", path, title, s["description"], content, "page-work",

@@ -1146,9 +1146,10 @@ mark.placeholder {
    the seventh's end, RESUME --gutter before the window's edge. On a phone the two at each side
    sit --step-2 apart, at the page's edges, and the counts are left out (with them the links
    would run into the logo on a 320px phone).
-   It stays at the window's top while the page scrolls (since 2026-11-05), on tracing paper
-   (--color-header, since 2026-11-23), so the page scrolls under it soft, as under vellum, and
-   out of sight (an opaque white from 2026-11-13, the user's ask). Home doesn't scroll, so there it just sits where it is.
+   It stays at the window's top while the page scrolls (since 2026-11-05), clear since
+   2026-12-13, the page running on under it as it is, its words black or white by what is under
+   them (below); on tracing paper (--color-header) from 2026-11-23 and still without JavaScript,
+   the page going soft under it, as under vellum (an opaque white from 2026-11-13). Home doesn't scroll, so there it just sits where it is.
    (2026-11-10 to 2026-11-12: the name at the left, the links in the middle, LinkedIn, GitHub,
    and email icons at the right, with no lines; before that the name at the left and the links
    at the right, in the page's width.) */
@@ -1156,7 +1157,10 @@ mark.placeholder {
   position: sticky;
   top: 0;
   z-index: 20;
-  border-block: var(--rule);
+  /* No lines since 2026-12-13 (the user's ask: "헤더 상단 바에 검은 선을 없애고"): its two
+     1px lines clear, not gone, so it keeps its height (--header-h) and everything lined up
+     under it stays put. */
+  border-block: 1px solid transparent;
   /* A strip of tracing paper (since 2026-11-23): the page scrolling under it goes soft, as
      under vellum; where nothing is under it, it's the paper's color. */
   background: var(--color-header);
@@ -1171,27 +1175,32 @@ mark.placeholder {
      site-header.) */
 }
 
-/* Over a black band (main.js; since 2026-12-12, the user's ask, of Editorial Collection's book
-   on its black band: "이렇게 이미지가 검은 색인 경우, 상단 메뉴바 부분을 검은 색으로"): black,
-   as the stage under it, its words and logo in the paper's color and its lines in the black, so
-   it and the band are one black field; back to the paper once paper comes under it. On a page
-   with a black band (.can-tone) it goes over with the scroll, not at once (the user: "좀 더
-   자연스럽게"): the black a layer over its paper and its lines, under its words, cut to the part
-   of it the band is under (--dark-from, --dark-to: the band's edge passing through it with the
-   page) or, with nothing of the page under it, all of it, as strong as --dark; its words in
-   --dark-ink; all set by main.js; .is-on-dark once its words are light, for their hovered gray. */
-.site-header.can-tone {
-  color: color-mix(in oklab, var(--color-bg) calc(var(--dark-ink, 0) * 100%), var(--color-text));
+/* Clear (since 2026-12-13, the user's ask: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고
+   글자를 흰/검 으로 배경에 따라 바뀌게"): the page shows through it as it is, and each of its
+   words and the logo is black or white by what is right under it (main.js reads it: .is-light,
+   white, below). Without JavaScript, nothing reads it, so it stays the strip of tracing paper
+   above. */
+.js .site-header {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
+/* Its own place at the page's head, over a black band (main.js; since 2026-12-12, the user's
+   ask, of Editorial Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단
+   메뉴바 부분을 검은 색으로"): black, so it and the band are one black field from the first
+   screen. A layer under its words, over the part of it with nothing of the page under it yet
+   (--dark-to, from its foot up), as strong as --dark, which goes over as a band's edge comes up
+   to it; set by main.js. Where the page is under it, the page shows. (Until 2026-12-13 it was
+   black over the bands' whole length too, their edges wiping through it.) */
 .site-header.can-tone::before {
   content: "";
   position: absolute;
-  inset: -1px 0;  /* over its lines too */
+  inset: -1px 0;  /* over its lines' room too */
   z-index: -1;
   background-color: #000;
   opacity: var(--dark, 0);
-  clip-path: inset(var(--dark-from, 0px) 0 var(--dark-to, 0px) 0);
+  clip-path: inset(0 0 var(--dark-to, 0px) 0);
   pointer-events: none;
 }
 
@@ -1393,28 +1402,29 @@ mark.placeholder {
    the text color, so three of the four sat gray over the black sentence.) */
 .site-header .identity,
 .site-header .site-menu a {
-  color: inherit;
+  color: var(--ink, inherit);
   transition: color var(--fade);
 }
 
 .site-header .site-menu a:hover,
 .site-header .site-menu a:focus-visible {
-  color: var(--color-muted);
+  color: var(--ink-hover, var(--color-muted));
 }
 
 .site-header .identity:hover {
-  color: var(--color-subtle);
+  color: var(--ink-hover, var(--color-subtle));
 }
 
-/* on black, the paper's color thinned, as the black bands' own gray words */
-.site-header.is-on-dark .site-menu a:hover,
-.site-header.is-on-dark .site-menu a:focus-visible,
-.site-header.is-on-dark .identity:hover {
-  color: rgb(var(--paper-rgb) / 0.62);
+/* White, over something dark (main.js, since 2026-12-13; the whole header over the black bands
+   from 2026-12-12): the paper's color, and hovered the paper's color thinned, as the black
+   bands' own gray words. */
+.site-header .is-light {
+  --ink: var(--color-bg);
+  --ink-hover: rgb(var(--paper-rgb) / 0.62);
 }
 
 .site-header .identity:has(.is-kr):hover {
-  color: inherit;  /* Kr's r's answer instead (Header: the logo) */
+  color: var(--ink, inherit);  /* Kr's r's answer instead (Header: the logo) */
 }
 
 /* The magpie beats its wings instead (since 2026-12-12; main.js, tools/logo/dots.py), or, in
@@ -1422,7 +1432,7 @@ mark.placeholder {
    asked for it stays still, and grays as the logo did. */
 @media (prefers-reduced-motion: no-preference) {
   .js .site-header .identity:has(.site-logo:is([data-flap], [data-peck])):hover {
-    color: inherit;
+    color: var(--ink, inherit);
   }
 }
 
@@ -3103,7 +3113,7 @@ body[data-page="archive"] .archive-grid {
   z-index: 1;
 }
 
-body[data-page="archive"] .site-header::after {
+html:not(.js) body[data-page="archive"] .site-header::after {
   content: "";
   position: absolute;
   inset: 0;

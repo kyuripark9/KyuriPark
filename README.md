@@ -1291,11 +1291,19 @@ About in the window's middle, and LinkedIn, GitHub, and email as 14px line icons
 (from the user's sketch, 2026-11-10), with no lines; before 2026-11-10 the name at the left and
 the links at the right.
 
-The header is sticky: it stays at the top of the window while the page scrolls, on a white,
-opaque background (`--color-header`, white since 2026-11-13, the user's ask; the page's own white
-since 2026-11-14, when the page went from `#f5f4f0` to `#ffffff`, so the header is set off by its
-lines alone), so the page scrolls under it and out of sight. Its links, logo, and lines are in
-the text color.
+The header is sticky: it stays at the top of the window while the page scrolls. Since
+2026-12-13 it is clear (the user's ask: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고
+글자를 흰/검 으로 배경에 따라 바뀌게"), its two lines too (so it keeps its height): the page runs
+on under it as it is, and each of its links and the logo is black or white by what is right
+under it, each on its own. `main.js` reads that in thirds along each word, through what is
+painted there from the top down: a picture, a video, or a canvas by its own pixels (each kept
+small, a playing video's read again every 200 ms), anything else by its background color, the
+black bands as black; white (`.is-light`) where that is darker than the middle gray, in
+lightness as the eye sees it. Over a black hero, its own place at the page's head is black too,
+so the hero and the header are one black field from the first screen (`.can-tone`, since
+2026-12-12). Without JavaScript it keeps a strip of tracing paper (`--color-header`, on every
+page from 2026-11-23 to 2026-12-13, black over the black bands from 2026-12-12); a white, opaque
+background from 2026-11-13, set off by its lines alone.
 From 2026-11-10 to 2026-11-13 it had no background and its type took the opposite of whatever
 was under it (`mix-blend-mode: difference`, after theoportfolio.framer.photos): dark on the
 page, light over a dark image. It fades with the page between pages. `/about/#contact`

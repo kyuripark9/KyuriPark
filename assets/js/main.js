@@ -667,38 +667,40 @@
     fill();
   }
 
-  // The header in black while a black band is right under it (since 2026-12-12, the user's ask,
-  // of Editorial Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단
-  // 메뉴바 부분을 검은 색으로"): a project's hero on the black stage, a page of works' opener, a
-  // black sheet or band mid-page; the header and the band one black field, back to the paper
-  // once paper comes under it (style.css's .site-header.can-tone). Read at the window's left
-  // edge (the bands run edge to edge), whatever is on top there.
-  // Going over with the scroll, not at once (since 2026-12-12, the user's ask: "흰 화면에서 검은
-  // 화면으로 바뀔때, 상단바가 검은색으로 바뀌는 걸 좀 더 자연스럽게"; it had turned whole, in
-  // 200 ms, the moment an edge met its foot). Where the page scrolls on under the header, the
-  // header shows what is under it in its own black or paper: the edge between them passes up or
-  // down through it in step with the page, so the band seems to run on under it (--dark-from and
-  // --dark-to, the black's top and bottom in it). Where nothing of the page is under it (its own
-  // place at the page's head, over the hero; until 2026-12-13 TypeLab's held sheets too), it
-  // takes the color just under its foot, and as an edge comes up to its foot within TONE_REACH
-  // header heights it goes from the one to the other in step with that edge, as into the next
-  // sheet's shadow (--dark, 0 paper to 1 black). Its words and logo turn as the black reaches its
-  // middle (--dark-ink), so they are never gray on gray for long.
+  // The header, clear (since 2026-12-13, the user's ask, with a screenshot of TypeLab's
+  // checkerboard under its tracing paper: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고
+  // 글자를 흰/검 으로 배경에 따라 바뀌게"): the page shows through it as it is, and each of its
+  // words and the logo is in black or in white, whichever reads better over what is right under
+  // it, each on its own (the checkerboard puts black under WORK and an app's light window under
+  // ARCHIVE). What is under a word is read in thirds along it, through what is painted there from
+  // the top down (elementsFromPoint): a picture, a video or a canvas by its own pixels under that
+  // third (drawn small into a canvas and averaged), anything else by its background color, each
+  // as opaque as it is, down to the page, in lightness as the eye sees it (CIE L*, 0 black to 1
+  // white, so a word half over black and half over a light gray goes white, not black). Darker
+  // than INK_TURN (where black and white words read alike, luminance 0.18), the word is white
+  // (.is-light, style.css), with INK_ROOM either way so a word on the line doesn't flicker. Read again with the scroll, as pictures load, and every READ_AGAIN ms
+  // while a video plays under a word.
+  //
+  // Its own place at the page's head keeps the black of a black band right under it (since
+  // 2026-12-12, the user's ask, of Editorial Collection's book on its black band: "이렇게
+  // 이미지가 검은 색인 경우, 상단 메뉴바 부분을 검은 색으로"), so the band and the header are one
+  // black field from the first screen: a black layer (style.css's .site-header.can-tone::before)
+  // over the part of it with nothing of the page under it yet (--dark-to: from its foot up), as
+  // strong as --dark, going from paper to black as a band's edge comes up to its foot within
+  // TONE_REACH header heights. Read at the window's left edge (the bands run edge to edge).
+  // (A strip of tracing paper from 2026-11-23 to 2026-12-13, black over the black bands from
+  // 2026-12-12, their edges wiping through it with the scroll.)
   const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, "
     + ".page-not-found";  // (the 404, black since 2026-12-12)
   const TONE_REACH = 2;
+  const INK_TURN = 0.5;   // lightness (0 black to 1 white)
+  const INK_ROOM = 0.04;
+  const READ_AGAIN = 200;
   const siteHeader = document.querySelector(".site-header");
-  if (siteHeader && document.querySelector(DARK_BANDS)) {
-    const darkAt = (y) => {  // under the header's foot
-      const hit = document.elementFromPoint(1, y);
-      return Boolean(hit && hit.closest(DARK_BANDS));
-    };
-    // under the header itself: true, false, or null for nothing there
-    const under = (y) => {
-      const hit = document.elementsFromPoint(1, y).find((el) => !siteHeader.contains(el));
-      if (!hit || hit.matches("html, body, main, .is-sheets")) return null;
-      return Boolean(hit.closest(DARK_BANDS));
-    };
+  if (siteHeader) {
+    const words = [...siteHeader.querySelectorAll(".site-menu a, .identity")];
+    const bands = Boolean(document.querySelector(DARK_BANDS));
+    const ease = (t) => t * t * (3 - 2 * t);
     const edge = (a, b, at) => {  // where at() changes between a and b, to half a pixel
       const from = at(a);
       while (b - a > 0.5) {
@@ -708,55 +710,184 @@
       }
       return (a + b) / 2;
     };
-    const ease = (t) => t * t * (3 - 2 * t);
-    let asked = false;
+
+    // lightness, sRGB's 0 to 255 in
+    const linear = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    const lum = (r, g, b) => {
+      const y = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      return y > 0.008856 ? 1.16 * Math.cbrt(y) - 0.16 : 9.033 * y;
+    };
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const colors = new Map();
+    const color = (css) => {  // a CSS color, any syntax, as [lightness, opacity]
+      if (!colors.has(css)) {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = "#0000";
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        colors.set(css, [lum(r, g, b), a / 255]);
+      }
+      return colors.get(css);
+    };
+    // Each picture kept small (one pixel for every THUMB of the window's, as it is shown), its
+    // pixels' lightness and opacity, so reading a word's background reads no video frame: a
+    // picture's again when it changes, a playing video's and a canvas's every READ_AGAIN ms.
+    const THUMB = 12;
+    const shrink = document.createElement("canvas");
+    const shrinkCtx = shrink.getContext("2d", { willReadFrequently: true });
+    const thumbs = new WeakMap();
+    let playing = false;
+    const thumb = (el, shownWidth, shownHeight) => {
+      const src = el.currentSrc || el.src || "";
+      const video = el.tagName === "VIDEO";
+      const live = el.tagName === "CANVAS" || (video && !el.paused);
+      if (video && !el.paused) playing = true;
+      let t = thumbs.get(el);
+      if (t && t.src === src && !(live && performance.now() - t.at > READ_AGAIN)) return t;
+      const w = Math.max(2, Math.min(240, Math.round(shownWidth / THUMB)));
+      const h = Math.max(2, Math.min(240, Math.round(shownHeight / THUMB)));
+      try {
+        shrink.width = w;
+        shrink.height = h;
+        shrinkCtx.drawImage(el, 0, 0, w, h);
+        const d = shrinkCtx.getImageData(0, 0, w, h).data;
+        const l = new Float32Array(w * h), a = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          l[i] = lum(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+          a[i] = d[i * 4 + 3] / 255;
+        }
+        t = { src, at: performance.now(), w, h, l, a };
+      } catch {
+        t = { src, at: performance.now(), w: 0, h: 0 };
+      }
+      thumbs.set(el, t);
+      return t;
+    };
+    // a picture's pixels under a box of the window, as [lightness, opacity], or null if none
+    const pixels = (el, st, x, y, w, h) => {
+      const nw = el.videoWidth || el.naturalWidth || el.width;
+      const nh = el.videoHeight || el.naturalHeight || el.height;
+      if (!nw || !nh) return null;
+      if (el.tagName === "IMG" && !el.complete) return null;
+      if (el.tagName === "VIDEO" && el.readyState < 2) return null;
+      const r = el.getBoundingClientRect();
+      let kx = r.width / nw, ky = r.height / nh;  // fill
+      const fit = st.objectFit;
+      if (fit === "cover") kx = ky = Math.max(kx, ky);
+      else if (fit === "contain") kx = ky = Math.min(kx, ky);
+      else if (fit === "scale-down") kx = ky = Math.min(kx, ky, 1);
+      else if (fit === "none") kx = ky = 1;
+      const [px, py = px] = st.objectPosition.split(" ");
+      const at = (v, free) => (v.endsWith("%") ? (free * parseFloat(v)) / 100 : parseFloat(v) || 0);
+      const left = r.left + at(px, r.width - nw * kx);
+      const top = r.top + at(py, r.height - nh * ky);
+      // the box on the picture, 0 to 1 across and down
+      const u0 = Math.max(0, (x - left) / (nw * kx)), u1 = Math.min(1, (x + w - left) / (nw * kx));
+      const v0 = Math.max(0, (y - top) / (nh * ky)), v1 = Math.min(1, (y + h - top) / (nh * ky));
+      if (u1 <= u0 || v1 <= v0) return null;  // off the picture (a contained one's bars)
+      const t = thumb(el, nw * kx, nh * ky);
+      if (!t.w) return null;
+      const i0 = Math.min(t.w - 1, Math.floor(u0 * t.w)), i1 = Math.max(i0 + 1, Math.ceil(u1 * t.w));
+      const j0 = Math.min(t.h - 1, Math.floor(v0 * t.h)), j1 = Math.max(j0 + 1, Math.ceil(v1 * t.h));
+      let l = 0, a = 0, n = 0;
+      for (let j = j0; j < j1; j++) {
+        for (let i = i0; i < i1; i++) {
+          const k = t.a[j * t.w + i];
+          l += t.l[j * t.w + i] * k;
+          a += k;
+          n++;
+        }
+      }
+      return a ? [l / a, a / n] : null;
+    };
+    // what the page shows under a box of the window, as lightness, from `left` of it on (the
+    // rest under the header's own black)
+    const page = (x, y, w, h, left) => {
+      let l = 0;
+      for (const el of document.elementsFromPoint(x + w / 2, y + h / 2)) {
+        if (siteHeader.contains(el)) continue;
+        const st = getComputedStyle(el);
+        const opacity = parseFloat(st.opacity);
+        if (!opacity) continue;
+        const layers = [];  // its own pixels over its background
+        if (el.matches("img, video, canvas")) layers.push(pixels(el, st, x, y, w, h));
+        layers.push(color(st.backgroundColor));
+        if (el.matches(DARK_BANDS)) layers.push([0, 1]);  // (some drawn by a ::before, unseen here)
+        for (const layer of layers) {
+          if (!layer) continue;
+          const a = layer[1] * opacity;
+          l += layer[0] * a * left;
+          left *= 1 - a;
+        }
+        if (left < 0.02) break;
+      }
+      return l + left;  // the window's own white under all
+    };
+
+    let asked = false, again = 0;
     const tone = () => {
       asked = false;
       const { top, bottom, height } = siteHeader.getBoundingClientRect();
-      // the color under its foot, going over as an edge comes up to it
-      const foot = bottom + 1;
-      const far = Math.min(foot + TONE_REACH * height, innerHeight - 1);
-      const here = foot < innerHeight && darkAt(foot);
-      let footDark = here ? 1 : 0;
-      if (far > foot && darkAt(far) !== here) {
-        const at = edge(foot, far, darkAt);
-        const reach = far - foot;
-        const come = reach > 0 && at - foot < reach ? ease(1 - (at - foot) / reach) : 0;
-        footDark = here ? 1 - come : come;
+      // its own place at the page's head, from its top down to `end`, in black as strong as dark
+      let dark = 0, end = top;
+      if (bands) {
+        const bare = (y) => {
+          const hit = document.elementsFromPoint(1, y).find((el) => !siteHeader.contains(el));
+          return !hit || hit.matches("html, body, main");
+        };
+        if (bare(top + 0.5)) {
+          // (a pixel over, so no line of paper is left between it and the band)
+          end = bare(bottom - 1) ? bottom : Math.min(bottom, edge(top + 0.5, bottom - 1, bare) + 1);
+          const darkAt = (y) => {
+            const hit = document.elementFromPoint(1, y);
+            return Boolean(hit && hit.closest(DARK_BANDS));
+          };
+          const foot = bottom + 1;
+          const far = Math.min(foot + TONE_REACH * height, innerHeight - 1);
+          const here = foot < innerHeight && darkAt(foot);
+          dark = here ? 1 : 0;
+          if (far > foot && darkAt(far) !== here) {
+            const reach = far - foot;
+            const come = ease(Math.max(0, 1 - (edge(foot, far, darkAt) - foot) / reach));
+            dark = here ? 1 - come : come;
+          }
+        }
+        siteHeader.style.setProperty("--dark", dark.toFixed(3));
+        siteHeader.style.setProperty("--dark-to", `${Math.max(0, bottom - end).toFixed(1)}px`);
       }
-      // what is under the header, nothing there standing for the color under its foot
-      const at = (y) => {
-        const u = under(y);
-        return u === null ? footDark >= 0.5 : u;
-      };
-      // (nothing there as far as its middle: a sheet held under it may reach a pixel or so up
-      // into its foot, and would otherwise turn it whole at once)
-      const head = top + 0.5, sole = bottom - 0.5;
-      let dark = 1, from = 0, to = 0, ink;
-      if (under(top + height / 2) === null) {
-        dark = footDark;
-        ink = ease(Math.min(1, Math.max(0, (dark - 0.35) / 0.3)));
-      } else {
-        const up = at(head), down = at(sole);
-        if (up === down) dark = up ? 1 : 0;
-        else if (up) to = bottom - edge(head, sole, at);
-        else from = edge(head, sole, at) - top;
-        ink = dark && at(top + height / 2) ? 1 : 0;
-      }
-      siteHeader.style.setProperty("--dark", dark.toFixed(3));
-      siteHeader.style.setProperty("--dark-from", `${from.toFixed(1)}px`);
-      siteHeader.style.setProperty("--dark-to", `${to.toFixed(1)}px`);
-      siteHeader.style.setProperty("--dark-ink", ink.toFixed(3));
-      siteHeader.classList.toggle("is-on-dark", ink > 0.5);
+      // each word in black or white
+      playing = false;
+      words.forEach((word) => {
+        const r = word.getBoundingClientRect();
+        if (!r.width || getComputedStyle(word).visibility === "hidden") return;
+        const covered = Math.max(0, Math.min(r.bottom, end) - r.top) / r.height;
+        const left = 1 - dark * Math.min(1, covered);
+        let l = 0;
+        for (let i = 0; i < 3; i++) {
+          l += page(r.left + (r.width * i) / 3, r.top, r.width / 3, r.height, left) / 3;
+        }
+        const light = word.classList.contains("is-light");
+        word.classList.toggle("is-light", l < INK_TURN + (light ? INK_ROOM : -INK_ROOM));
+      });
+      clearTimeout(again);
+      if (playing && !document.hidden) again = setTimeout(ask, READ_AGAIN);
     };
     const ask = () => {
       if (asked) return;
       asked = true;
       requestAnimationFrame(tone);
     };
-    siteHeader.classList.add("can-tone");
+    if (bands) siteHeader.classList.add("can-tone");
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", ask);
+    document.addEventListener("load", ask, true);  // a picture loaded
+    document.addEventListener("loadeddata", ask, true);
+    document.addEventListener("play", ask, true);
+    document.addEventListener("visibilitychange", ask);
     tone();
   }
 

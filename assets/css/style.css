@@ -9213,6 +9213,7 @@ main:has(> .qp:last-child) + .site-footer {
   min-height: calc(100svh - var(--header-h));  /* below it */
   padding-top: 0;                              /* (the box in the window's middle: */
   padding-bottom: var(--header-h);             /* as much under it as the header over it) */
+  overflow-x: clip;                            /* (the bird's light, at a phone's sides) */
   background: #000;
   color: var(--color-text);
 }
@@ -9227,7 +9228,7 @@ main:has(> .qp:last-child) + .site-footer {
 }
 
 .not-found-box .flight {
-  margin-bottom: var(--step-2);  /* (the waiting screen's) */
+  margin-bottom: calc(var(--step-2) - 100% * var(--flight-ry, 0));  /* (the waiting screen's) */
 }
 
 .not-found-code {
@@ -9271,10 +9272,14 @@ main:has(> .qp:last-child) + .site-footer {
   outline-offset: 3px;
 }
 
+/* The canvas reaches past the bird's box for its light (flight.js: --flight-rx at each side
+   and --flight-ry above and below, as shares of the box's width, as percent margins are), the
+   box laid out as without it. */
 .flight {
   display: block;
-  width: 100%;
+  width: calc(100% * (1 + 2 * var(--flight-rx, 0)));
   height: auto;
+  margin: calc(-100% * var(--flight-ry, 0)) calc(-100% * var(--flight-rx, 0));
   color: rgb(var(--paper-rgb));
 }
 
@@ -9297,6 +9302,7 @@ main:has(> .qp:last-child) + .site-footer {
   z-index: 50;  /* over the header (20) and the lightbox (40); the grain (60) over it */
   display: grid;
   place-items: center;
+  overflow: hidden;  /* (the bird's light, at the window's sides on a phone) */
   background: #000;
   color: rgb(var(--paper-rgb));
   opacity: 0;
@@ -9312,8 +9318,7 @@ main:has(> .qp:last-child) + .site-footer {
 }
 
 .flight-screen .flight {
-  width: 100%;
-  margin-bottom: var(--step-2);
+  margin-bottom: calc(var(--step-2) - 100% * var(--flight-ry, 0));
 }
 
 .flight-progress {
@@ -9324,6 +9329,7 @@ main:has(> .qp:last-child) + .site-footer {
 }
 
 .flight-progress > span {
+  position: relative;
   width: 74%;  /* flight.js's dot: 0.74 of its cell */
   aspect-ratio: 1;
   margin-inline: auto;
@@ -9332,14 +9338,32 @@ main:has(> .qp:last-child) + .site-footer {
   transition: background-color 120ms linear, box-shadow 120ms linear;
 }
 
+/* A lit dot a lamp, as the bird's (flight.js, since 2026-12-13): white-hot in its middle, a
+   near glow and a wider one, and its light smeared sideways, a few dots each way, so the lit
+   run reads as one line of light, as the bird's rows do. */
 .flight-progress > .is-lit {
-  background: rgb(var(--paper-rgb));
-  box-shadow: 0 0 6px rgb(var(--paper-rgb) / 0.45);
+  background: radial-gradient(circle closest-side, #fff 50%, rgb(var(--paper-rgb)) 92%);
+  box-shadow: 0 0 2px rgb(var(--paper-rgb) / 0.6), 0 0 9px rgb(var(--paper-rgb) / 0.3);
+}
+
+.flight-progress > span::after {
+  content: "";
+  position: absolute;
+  inset: 15% -300%;
+  background: radial-gradient(closest-side, rgb(var(--paper-rgb) / 0.22), transparent);
+  opacity: 0;
+  transition: opacity 120ms linear;
+  pointer-events: none;
+}
+
+.flight-progress > .is-lit::after {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .flight-screen,
-  .flight-progress > span {
+  .flight-progress > span,
+  .flight-progress > span::after {
     transition: none;
   }
 }

@@ -1726,6 +1726,17 @@ writes it as MP4 and GIF, and `--pied` the black-and-white one). Two places:
   flying across with the words at the foot.
 With reduced motion, one frame, still (the wings up).
 
+The light (since 2026-12-13, the user's ask, of the first of those pins: "이 예시처럼 까치 등의
+픽셀 아트에 빛 효과를 넣어줘"; there the horse's rows smear sideways into lines of light over a
+bloom, the dots sharp in front): each dot drawn as a lamp, white-hot to half its radius, soft at
+its rim; a near glow and a wide one round the dots (canvas shadows, worked out at half size);
+and each row smeared sideways, four reaches from 4 to 28 dots (the dots narrowed across only, by
+halves, and drawn back out), the dots on top. The canvas reaches 40 dots past the bird's box at
+each side and 8 above and below, held there by negative margins (`--flight-rx`/`--flight-ry`,
+set by `flight.js`), so the page lays out the box as before; the 404 clips it at a phone's sides.
+The waiting screen's lit dots are lamps too, a short sideways glow each, so the lit run reads
+as one line of light. Before: plain dots with a faint glow (the 404, 2026-12-12).
+
 Home intro: none since 2026-12-12 (the user's ask: "지금까지의 오프닝 에니메이션은 모두
 지워줘! 내가 새로 구상을 해서 다시 만들거야"): / opens straight on Work. Taken away with it:
 `assets/js/intro.js`, style.css's "Home intro", build.py's `opening`, `"opening"` in

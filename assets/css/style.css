@@ -6812,8 +6812,8 @@ section.project-section.is-row {
   grid-column: auto;
   position: absolute;
   top: var(--sheet-pad);
-  left: var(--gutter);
-  right: var(--gutter);
+  left: var(--sheet-inset, var(--gutter));
+  right: var(--sheet-inset, var(--gutter));
 }
 
 /* The title, the words and the facts on a sheet of paper that comes up over the hero with the
@@ -6975,57 +6975,58 @@ section.project-section.is-row {
     padding-inline: max(var(--gutter), calc((100% - 3 * var(--cell-w) - 2 * var(--gutter)) / 2));
   }
 
-  /* With its name (.section-title): laid out by the window's shape, so the six fill the sheet
-     from margin to margin at any size (since 2026-12-12, the user's ask, with a screenshot of
-     TypeLab's Features at about 1385x785: "이 페이지 레이아웃 다시 디자인. 화면 크기가 바뀌는
-     것도 고려"; narrowed to fit the height under the name, the three stood on the left margin
-     with a fifth of the window empty at their right, and on a tall window two fifths of it empty
-     under them). --cell-w: as wide as a picture may be for its two rows and their lines to fit
-     the sheet under the name; between a square window and a wide one (5:3), the name over them,
-     the three columns at most that wide, the width to spare shared out between them so the
-     third ends on the right margin (by then 40px at most each side). */
+  /* Every part's sheet on one edge, the six in the middle of the window whatever its size (since
+     2026-12-12, the user's asks, with screenshots of TypeLab's Features: at about 1385x785, "이
+     페이지 레이아웃 다시 디자인. 화면 크기가 바뀌는 것도 고려", narrowed to fit the height under
+     the name, the three stood on the left margin with a fifth of the window empty at their right;
+     then, of the name set beside the six on a wide window, "Feature 섹션도 그렇게 통일 ... 화면
+     크기가 커지거나 줄어 들어도 이미지가 배치 되는 위치가 한쪽으로 쏠리지 않게 그 간격들을 잘
+     조절"; then, the name moved in with the six and "How I built it"'s on the margin, "Features
+     와 How I built it 페이지의 제목 위치 등이 달라. 통일감 있게"). --grid-cell-w: as wide as a
+     picture of the six may be for its two rows and their lines to fit the sheet under the name.
+     The width they leave goes first to the two gaps between the columns, until they are as wide
+     as the space between the rows (--grid-gap-max: the row gap and a line of words, the white
+     from one row's pictures to the next's, so the six stand evenly apart both ways), and what is
+     left half to each side: --sheet-inset, the edge every named sheet keeps, its name, its words
+     and its work ("How I built it"'s words and chart too), so the names stand in one place on
+     every sheet and the six are never off to one side. On a 1440x900
+     window the gaps take it all (70px, the six from margin to margin, the inset the margin); on
+     16:9 ones, 1280x720 to 1920x1080, the gaps are 80px and every sheet's edge 45 to 90px in
+     from the margin (spread into the gaps alone, they were 125 to 170px apart, the rows 80).
+     Tried and dropped: the name in a column of its own beside the six on a window 5:3 and wider
+     (the user wanted it over them, as on the other sheets); the six's edge in from the margin and
+     the other sheets' on it (their names stood 45 to 90px apart). */
+  .is-sheets {
+    --grid-cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem - var(--section-h)) / 2 * 1.6);
+    --grid-gap-max: calc(var(--step-5) + 2.5rem);
+    --sheet-inset: max(var(--gutter), (100% - 3 * var(--grid-cell-w) - 2 * var(--grid-gap-max)) / 2);
+  }
+
+  /* (the row's quarter grid has a track of no width at each edge and the gutter after it) */
+  .is-sheets > .project-blocks > .row.has-section {
+    padding-inline: calc(var(--sheet-inset) - var(--gutter));
+  }
+
   .is-sheets > .project-blocks > .media-grid.is-3.has-section {
-    --cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem - var(--section-h)) / 2 * 1.6);
-    grid-template-columns: repeat(3, minmax(0, var(--cell-w)));
-    justify-content: space-between;
-    padding-inline: var(--gutter);
-  }
-}
-
-/* A wide window (5:3 and wider, a laptop's browser): the name beside the six, not over them,
-   in a column of its own on the margin, as wide as it is, its letters' tops on the pictures'
-   top; the pictures given the height the name took, three across to the right margin, as wide
-   as the rest of the width or the height lets them, and a window wider still gives its spare to
-   the name's column. (On a 16:9 laptop over them, the pictures were 338px wide, a fifth of the
-   width empty; beside, 368px, the width filled.) The name stays where every sheet's stands. */
-@media (min-width: 768px) and (min-aspect-ratio: 5 / 3) {
-  .is-sheets > .project-blocks > .media-grid.is-3.has-section {
-    --cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem) / 2 * 1.6);
-    grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, var(--cell-w)));
-    justify-content: normal;
-    padding-top: var(--sheet-pad);
-  }
-
-  .is-sheets > .project-blocks > .media.media-grid.is-3 > .section-title {
-    position: static;
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  @supports (text-box: trim-both cap alphabetic) {
-    .is-sheets > .project-blocks > .media.media-grid.is-3 > .section-title {
-      text-box: trim-both cap alphabetic;
-    }
+    grid-template-columns: repeat(3, minmax(0, var(--grid-cell-w)));
+    column-gap: clamp(var(--gutter), (100% - 3 * var(--grid-cell-w)) / 2, var(--grid-gap-max));
+    justify-content: center;
+    padding-inline: var(--sheet-inset);
   }
 }
 
 /* A window as tall as it is wide or taller (a tablet upright): two across, three rows, the
    name over them, the pictures as wide as half the width (three across, they were 224px wide
    on a 768x1024 tablet; two across, 348px), the sheet a little taller than the window if it
-   must, sticking where its foot meets the window's. */
+   must, sticking where its foot meets the window's; every sheet on the margin. */
 @media (min-width: 768px) and (max-aspect-ratio: 1 / 1) {
+  .is-sheets {
+    --sheet-inset: var(--gutter);
+  }
+
   .is-sheets > .project-blocks > .media-grid.is-3.has-section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
   }
 }
 

@@ -390,7 +390,7 @@
    it, are narrower, about 32px and 34px wide at 30px, 14px clear of ABOUT on a 320px phone, so
    they keep their 30px there. */
 @media (max-width: 359px) {
-  :root:not(:has(.site-logo:is(.is-magpie, .is-kr))) {
+  :root:not(:has(.site-logo:is(.is-magpie-dots-small, .is-magpie, .is-kr))) {
     --logo-h: 20px;
     --header-y: 12px;
   }
@@ -1252,6 +1252,29 @@ mark.placeholder {
   vector-effect: non-scaling-stroke;
 }
 
+/* The magpie in dots (since 2026-12-12, build.py's LOGO_MARK_SMALL; the user's ask, of a
+   preview: "로고 이렇게"): smaller than the header's box (--logo-h), 24px tall, 30px from 768px,
+   20px under 360px (53px wide at 24, only 8px clear of ABOUT on a 320px phone), in its middle,
+   so the header keeps its height. Its raised wing sticks a row out over it, its lowered one a
+   row out under it, inside the header's lines. */
+.site-logo.is-magpie-dots-small {
+  --dots-h: 24px;
+  height: var(--dots-h);
+  margin-block: calc((var(--logo-h) - var(--dots-h)) / 2);
+}
+
+@media (min-width: 768px) {
+  .site-logo.is-magpie-dots-small {
+    --dots-h: 30px;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-logo.is-magpie-dots-small {
+    --dots-h: 20px;
+  }
+}
+
 /* The logo Kr (for an afternoon on 2026-12-11, build.py's LOGO_MARK; the user's ask, of the opening's Krrrrrr
    as a logo: "기본을 A로 하고, 마우스를 올렸을 때만 r이 감기는 정도"). Hovered, or reached by
    the keyboard, its r winds out: three more r's, each narrower than the last, spring out from
@@ -1394,10 +1417,11 @@ mark.placeholder {
   color: inherit;  /* Kr's r's answer instead (Header: the logo) */
 }
 
-/* The magpie pecks instead (since 2026-12-11; main.js, tools/logo/peck.py), so it stays in the
-   ink; with less motion asked for it doesn't peck, and grays as the logo did. */
+/* The magpie beats its wings instead (since 2026-12-12; main.js, tools/logo/dots.py), or, in
+   crescents, pecks (2026-12-11, tools/logo/peck.py), so it stays in the ink; with less motion
+   asked for it stays still, and grays as the logo did. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .site-header .identity:has(.site-logo[data-peck]):hover {
+  .js .site-header .identity:has(.site-logo:is([data-flap], [data-peck])):hover {
     color: inherit;
   }
 }
@@ -9241,6 +9265,13 @@ main:has(> .qp:last-child) + .site-footer {
 
 .footer-logo path {
   vector-effect: non-scaling-stroke;
+}
+
+/* The magpie in dots (since 2026-12-12): its raised wing a row of its 12 out over its box, its
+   lowered one a row out under it when it beats them, so a row's room over and under it, clear
+   of the footer's line. */
+.footer-logo.is-magpie-dots {
+  margin-block: calc(var(--footer-logo-h) / 12);
 }
 
 @media (min-width: 768px) {

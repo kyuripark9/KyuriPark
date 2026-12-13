@@ -846,4 +846,67 @@
       });
     }
   }
+
+  // The magpie in dots beats its wings while the pointer is on it, the header's and the
+  // footer's (since 2026-12-12, the user's ask, of a preview: "로고 이렇게"; build.py's
+  // read_mark gives its frames, tools/logo/dots.py's, as data-flap): six frames at 12 fps,
+  // round and round; let go, it beats on to the end of the wingbeat and is still again, its
+  // wings up, as it rests. Fetched once the page is idle, only with a mouse and with motion
+  // welcome; the header's keyboard focus beats it too, until the focus leaves.
+  const flapping = [...document.querySelectorAll("svg[data-flap]")];
+  if (flapping.length && fineHover.matches && !reduceMotion.matches) {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+    flapping.forEach((mark) => {
+      const shape = mark.querySelector("path");
+      if (!shape) return;
+      const rest = shape.getAttribute("d");
+      let frames = null;
+      let fps = 12;
+      let over = false;
+      let raf = 0;
+      let start = 0;
+      let shown = 0;
+      idle(() => fetch(mark.dataset.flap)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.frames) && data.frames.length) {
+            frames = data.frames;
+            fps = data.fps || 12;
+          }
+        })
+        .catch(() => {}));
+      const step = (now) => {
+        const i = Math.floor((now - start) * fps / 1000) % frames.length;
+        if (!over && i === 0 && now - start >= 1000 / fps) {  // round to its rest: still
+          shape.setAttribute("d", rest);
+          shown = 0;
+          raf = 0;
+          return;
+        }
+        if (i !== shown) shape.setAttribute("d", frames[i]);
+        shown = i;
+        raf = requestAnimationFrame(step);
+      };
+      const go = () => {
+        over = true;
+        if (!frames || raf || reduceMotion.matches) return;
+        start = performance.now();
+        raf = requestAnimationFrame(step);
+      };
+      const stop = () => {
+        over = false;
+      };
+      const target = mark.closest("a") || mark;
+      target.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" || e.pointerType === "pen") go();
+      });
+      target.addEventListener("pointerleave", stop);
+      if (target !== mark) {
+        target.addEventListener("focus", () => {
+          if (target.matches(":focus-visible")) go();
+        });
+        target.addEventListener("blur", stop);
+      }
+    });
+  }
 })();

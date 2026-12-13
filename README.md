@@ -96,9 +96,14 @@ assets/icons/           the browser tab and home-screen icons: favicon.svg, favi
 assets/fonts/           Inter (with Inter Display), Martian Mono, and Kalnia (the
                         accent face: Work's sentence's key words, About's first words), with
                         their licenses
-assets/logo/            the logo, magpie.svg, drawn by tools/logo/magpie.py (since the
-                        evening of 2026-12-11; see Header), and magpie-peck.json, its
-                        peck when hovered, from tools/logo/peck.py. Before it, that afternoon,
+assets/logo/            the logo, the magpie in dots (since the night of 2026-12-12; see
+                        Header): magpie-dots.svg (28 by 12 dots, the footer's, About's) and
+                        magpie-dots-small.svg (20 by 9, the header's), each with its
+                        wingbeat when hovered, NAME-flap.json, all from tools/logo/dots.py
+                        and the dots drawn in tools/logo/magpie-dots.json. Before it, from
+                        the evening of 2026-12-11, magpie.svg, the magpie in crescents, drawn
+                        by tools/logo/magpie.py, and magpie-peck.json, its peck when hovered,
+                        from tools/logo/peck.py. Before it, that afternoon,
                         kr.svg: Kr in Amibes Display, its outlines drawn from the font by
                         tools/logo/kr.py, with three more r's under the first for the
                         header's hover. Before them,
@@ -1177,8 +1182,22 @@ Laid out after gougoucore.com's header since 2026-11-13 (the user's ask), from
 - At the left, WORK and ARCHIVE, each with its count after it, small and low: "(8)", the
   number of items on Work and of images on Archive, worked out by the build (Martian Mono at
   10px; from 768px only, or on a 320px phone the links would run into the logo).
-- In the window's middle, the logo, linking home: a magpie, since the evening of 2026-12-11
-  (`LOGO_MARK` in `build.py`; the user asked for a symbol in place of letters and picked the
+- In the window's middle, the logo, linking home: the magpie in dots, since the night of
+  2026-12-12 (`LOGO_MARK` in `build.py`, the user's ask, of a preview: "로고 이렇게"): the bird
+  of the waiting screen (`tools/magpie-flight/flap.py`) side on, facing right, its wings up, its
+  tail a long row of single dots, set on a grid of round dots. Two cuts, drawn by hand in
+  `tools/logo/magpie-dots.json` and set down by `tools/logo/dots.py`: the header's
+  (`LOGO_MARK_SMALL`, `assets/logo/magpie-dots-small.svg`) 20 by 9 dots, fewer and larger so they
+  stay dots when small, 24px tall, 30px from 768px (the header as tall as it was: the marks
+  before it were 40px); the footer's and About's (`assets/logo/magpie-dots.svg`) 28 by 12. Each
+  beats its wings while the pointer is on it, the header's and the footer's: six frames at 12
+  fps (`NAME-flap.json`, `read_mark` gives it as `data-flap`, `main.js` fetches it once the page
+  is idle, only with a mouse and motion welcome), on to the end of the wingbeat when let go, and
+  still with its wings up; the body lifts with the downstroke, the raised and the lowered wing
+  each a row out of the svg's box, inside the header's lines. With less motion asked for it
+  stays still and grays as the suns did; on phones nothing happens. Rerun `dots.py` after
+  changing the dots. Before it, from the evening of 2026-12-11, a magpie in crescents
+  (`assets/logo/magpie.svg`; the user asked for a symbol in place of letters and picked the
   magpie of Kkachiul, their hometown, a village of magpies, the third of three drawn, the
   fewest parts). Two crescents and a drop: the head and beak one drop with a point, the back
   running on into the long tail as one stroke, the breast a crescent under it, the paper
@@ -1193,7 +1212,8 @@ Laid out after gougoucore.com's header since 2026-11-13 (the user's ask), from
   `read_mark` gives the header's copy the file as `data-peck`, and `main.js` fetches it once
   the page is idle, only with a mouse and motion welcome, and plays it on the path; not while
   the opening is on. With less motion asked for it doesn't peck and grays as the suns did; on
-  phones nothing happens. Rerun `peck.py` after redrawing the magpie. Before it, for an afternoon the same
+  phones nothing happens. Rerun `peck.py` after redrawing the magpie (`LOGO_MARK` set to its
+  file and `LOGO_MARK_SMALL` to None bring it back, its peck with it). Before it, for an afternoon the same
   day, Kr in Amibes Display, the font the user made with TypeLab (`assets/logo/kr.svg`, from
   `tools/logo/kr.py`): hovered, its r wound out into Krrrr (three more r's, `logo-more` in its
   file, kept in `style.css`); the user found it weak as design. `LOGO_MARK` set to Kr's file

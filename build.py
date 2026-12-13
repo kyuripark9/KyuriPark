@@ -56,16 +56,23 @@ PLACEHOLDER_SIZES = {
 ARCHIVE_BOXES = ((1200, 1500), (1500, 1500), (1500, 1000), (1200, 1600),
                  (1600, 900), (1000, 1500), (1500, 1200), (900, 1500))
 PIECE_FOLDER = "assets/images/pieces"
-# The logo, one mark, in the header, the footer, behind About's Q&A (read_mark) and in the
-# middle of Home's opening. Since 2026-12-11 evening a magpie (the user's pick, of three drawn
-# that day, the fewest parts: the magpie of Kkachiul, their hometown, a village of magpies;
-# asked for a symbol in place of letters): assets/logo/magpie.svg, drawn by
-# tools/logo/magpie.py. Before, the same afternoon, "Kr" in Amibes Display, the font they made
+# The logo, one mark, in the header, the footer and behind About's Q&A (read_mark). Since
+# 2026-12-12 night the magpie in dots (the user's ask, of a preview that night: "로고 이렇게"):
+# the bird of the waiting screen (tools/magpie-flight/flap.py) side on, its wings up, its tail a
+# long row of single dots, on a grid of round dots: assets/logo/magpie-dots.svg, set down by
+# tools/logo/dots.py, beating its wings while hovered (data-flap, main.js); the header its own
+# cut, fewer dots and larger (LOGO_MARK_SMALL). From 2026-12-11 evening to then the magpie in
+# crescents (the user's pick, of three drawn that day, the fewest parts: the magpie of
+# Kkachiul, their hometown, a village of magpies; asked for a symbol in place of letters):
+# assets/logo/magpie.svg, drawn by tools/logo/magpie.py, the header's pecking when hovered
+# (data-peck). Before, the same afternoon, "Kr" in Amibes Display, the font they made
 # with TypeLab (assets/logo/kr.svg, tools/logo/kr.py; hovered, in the header, its r wound out
 # into "Krrrr"; the user found it weak as design); style.css keeps its hover for it. None: the
 # two suns, the logo from 2026-11-13 (HEADER_LOGO in the header, FOOTER_LOGO in the footer with
 # its key, FOOTER_KEY, and behind the Q&A).
-LOGO_MARK = "assets/logo/magpie.svg"
+LOGO_MARK = "assets/logo/magpie-dots.svg"
+# The header's cut of the mark, when it has one (None, or the file missing: LOGO_MARK there too).
+LOGO_MARK_SMALL = "assets/logo/magpie-dots-small.svg"
 # The two suns, the logo from 2026-11-13 to 2026-12-11 (LOGO_MARK), each sun a sunburst, side by
 # side, their rays crossing between them: the small cut for the header, the big one, with more
 # rays, for the footer. The identity sheet and the Q&A poster (both off) still draw them.
@@ -1538,7 +1545,9 @@ class Builder:
         so it takes the header's color (read_logo). Until the file exists, the name stands in its
         place. Read once per build."""
         if self.logo is None:
-            svg = (self.read_mark(LOGO_MARK, "site-logo", more=True) if LOGO_MARK
+            mark = (LOGO_MARK_SMALL if LOGO_MARK_SMALL and exists(LOGO_MARK_SMALL)
+                    else LOGO_MARK)
+            svg = (self.read_mark(mark, "site-logo", more=True, moving=True) if LOGO_MARK
                    else self.read_logo(HEADER_LOGO, "site-logo"))
             if svg is None:
                 self.warnings.append(f"{LOGO_MARK or HEADER_LOGO} is missing, so "
@@ -1556,7 +1565,7 @@ class Builder:
         From 768px its suns are called out (logo_key, FOOTER_KEY) since 2026-11-22.
         Read once per build."""
         if self.big_logo is None and LOGO_MARK:
-            self.big_logo = self.read_mark(LOGO_MARK, "footer-logo") or ""
+            self.big_logo = self.read_mark(LOGO_MARK, "footer-logo", moving=True) or ""
             if not self.big_logo:
                 self.warnings.append(f"{LOGO_MARK} is missing, so the footer has no logo.")
         if self.big_logo is None:
@@ -1572,12 +1581,14 @@ class Builder:
                                  f'focusable="false">{shapes}{key}</svg>')
         return self.big_logo
 
-    def read_mark(self, rel, cls, more=False):
+    def read_mark(self, rel, cls, more=False, moving=False):
         """The logo's mark (LOGO_MARK) as an inline <svg class="cls is-NAME">, NAME the file's
-        (is-magpie, is-kr), in the text color, its box's shape as its aspect-ratio, or None if
-        the file is missing: its shapes as tools/logo/ draws them. Kr's file has three more r's
-        under its first (class logo-more) that wind out when the header's is hovered; with more
-        (the header's) they're kept, elsewhere left out (style.css's Header)."""
+        (is-magpie-dots, is-magpie, is-kr), in the text color, its box's shape as its
+        aspect-ratio, or None if the file is missing: its shapes as tools/logo/ draws them. Kr's
+        file has three more r's under its first (class logo-more) that wind out when the
+        header's is hovered; with more (the header's) they're kept, elsewhere left out
+        (style.css's Header). moving (the header's, the footer's): its frames for when it's
+        hovered, if it has them."""
         if not exists(rel):
             return None
         with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
@@ -1589,11 +1600,18 @@ class Builder:
         shapes = "".join(t for t in tags if more or "logo-more" not in t)
         name = os.path.splitext(os.path.basename(rel))[0]
         _, _, w, h = box.group(1).split()
-        # The header's mark moving when hovered (since 2026-12-11, the magpie pecking): its
-        # frames beside the file as NAME-peck.json (tools/logo/peck.py), for main.js to fetch.
+        # The mark moving when hovered, its frames beside the file, for main.js to fetch: the
+        # dot magpie beating its wings, the header's and the footer's (since 2026-12-12), as
+        # NAME-flap.json (tools/logo/dots.py); the magpie in crescents pecking, the header's
+        # (2026-12-11), as NAME-peck.json (tools/logo/peck.py).
+        flap = f"{os.path.dirname(rel)}/{name}-flap.json"
         peck = f"{os.path.dirname(rel)}/{name}-peck.json"
-        motion = (f' data-peck="/{peck}?v={file_version(peck)}"'
-                  if more and len(tags) == 1 and exists(peck) else "")
+        motion = ""
+        if moving and len(tags) == 1:
+            if exists(flap):
+                motion = f' data-flap="/{flap}?v={file_version(flap)}"'
+            elif more and exists(peck):
+                motion = f' data-peck="/{peck}?v={file_version(peck)}"'
         return (f'<svg class="{cls} is-{name}" viewBox="{box.group(1)}" fill="currentColor" '
                 f'style="aspect-ratio: {w} / {h}" aria-hidden="true" focusable="false"{motion}>'
                 f'{shapes}</svg>')

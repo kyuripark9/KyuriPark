@@ -230,7 +230,10 @@ The `hero`:
   TypeLab's iMac and phone: huddled in the middle of a wide window, cut off on a narrow one;
   TypeLab's iMac its own sharper loop, `make.py typelab-page`, and its phone's black sides
   trimmed, no longer drawn over the iMac). `"split": true` puts each loop in a frame of its own,
-  the paper's hairline (0.5px: one pixel on a 2x screen) between them from the header to the bar, as Work's grid lines, each frame
+  the paper's hairline (0.5px: one pixel on a 2x screen) between them, only as tall as the works (0.76 of the unit, a
+  phone's height; style.css's --split-line) in the stage's middle, meeting neither the header nor the bar (since
+  2026-12-12: from the header to the bar it looked cut off at the header, then carried up through the header
+  it ran on to the window's top, both awkward to the user), each frame
   as wide as its loop and the margins round it, the spare width shared evenly: things of
   different sizes, each filling its frame, read as shots of their own, not as one scene where
   their sizes clash (TypeLab's, the same day, the user's ask: on one black, "같은 거리에 있는

@@ -5530,10 +5530,10 @@ section.project-section.is-row {
 }
 
 /* A split stage (build.py's "split"): each loop in a frame of its own, the paper's hairline
-   between them from the header to the bar, as Work's grid lines, so things of different sizes,
-   each filling its frame, read as shots of their own, not as one scene where their sizes clash
-   (since 2026-12-11, the user's ask, of TypeLab's iMac and phone on one black). Each frame as
-   wide as its loop and the margins round it, the width to spare shared evenly between them. */
+   between them, so things of different sizes, each filling its frame, read as shots of their
+   own, not as one scene where their sizes clash (since 2026-12-11, the user's ask, of TypeLab's
+   iMac and phone on one black). Each frame as wide as its loop and the margins round it, the
+   width to spare shared evenly between them. */
 .stage.is-split {
   --unit: min(100cqh, (100cqw - var(--cells, 1) * 2 * var(--gutter)) / var(--span, 1));
   padding-inline: 0;
@@ -5548,10 +5548,30 @@ section.project-section.is-row {
   padding-inline: var(--gutter);
 }
 
-/* half a CSS px: one pixel on a 2x screen, the thinnest a screen draws (1px, two of its pixels,
-   before; the user's ask, 2026-12-11: "선을 조금 더 얇게"); a 1x screen draws it at 1px */
+/* The hairline: half a CSS px, one pixel on a 2x screen, the thinnest a screen draws (1px, two
+   of its pixels, before; the user's ask, 2026-12-11: "선을 조금 더 얇게"); a 1x screen draws it
+   at 1px. Only as tall as the works beside it, --split-line of the unit (the loops' height; a
+   phone's own height in TypeLab's), in the stage's middle, with black above and below it, so it
+   stands between the two shots and meets neither the header nor the paper coming up (since
+   2026-12-12, the user's asks: from the header to the bar it looked cut off at the header's
+   foot, "이 선이 상단바 부분에서 끊기면서 어색해보이는데"; carried on up through the black
+   header to the window's top, "세로선 이렇게 끝까지 위로 이어진거 어색해"). Already the
+   thinnest a screen draws, it reads thinner by being fainter: the paper at 75% (the user's ask,
+   2026-12-12: "흰 선을 아주 조금만 더 얇게"). */
 .stage.is-split > .stage-cell + .stage-cell {
-  border-left: 0.5px solid var(--color-bg);
+  --split-line: 0.76;
+  position: relative;
+}
+
+.stage.is-split > .stage-cell + .stage-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: calc(var(--split-line) * var(--unit));
+  translate: 0 -50%;
+  border-left: 0.5px solid rgb(var(--paper-rgb) / 0.75);
+  pointer-events: none;
 }
 
 @media (max-width: 767px) {
@@ -5568,8 +5588,8 @@ section.project-section.is-row {
     display: none;
   }
 
-  .stage .stage-cell.is-desktop + .stage-cell {
-    border-left: 0;
+  .stage .stage-cell.is-desktop + .stage-cell::before {
+    content: none;
   }
 
   .stage .stage-loop {

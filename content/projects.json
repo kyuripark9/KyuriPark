@@ -64,6 +64,7 @@
       },
       {
         "type": "grid",
+        "section": "Features",
         "columns": 3,
         "frame": true,
         "items": [
@@ -101,7 +102,7 @@
       },
       {
         "type": "row",
-        "label": "How I built it",
+        "section": "How I built it",
         "heading": "Built with AI in a month.",
         "body": [
           "Each test round tried 5,000 random mixes of settings, and broken designs went from 149 in the first round to 1 in the twelfth."

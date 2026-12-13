@@ -1906,6 +1906,15 @@ class Builder:
         head = f'<span class="beat-heading">{inline(b["heading"])}</span>' if b.get("heading") else ""
         return head + "".join(f'<span class="beat-body">{inline(t)}</span>' for t in body)
 
+    def section_title(self, b):
+        """A block's "section", its name as a title over it, on a page opening on its work (since
+        2026-12-12, the user's ask, of TypeLab's six parts and its chart: "이런 설명 섹션들에 제목이
+        있어야 유저 입장에서 더 알아보기 쉬울거같아"): in the display style at the title's size,
+        at the head of its sheet, the block's own words under it. "" elsewhere or without one."""
+        if not (self.cover_page and b.get("section")):
+            return ""
+        return f'<h2 class="section-title">{inline(b["section"])}</h2>'
+
     def row_block(self, b, p, folder, where):
         """A section told as one row (a "row" block, since 2026-11-26, the user's ask: a recruiter
         won't read a page through, and nothing explained the work part by part): its number and
@@ -1951,11 +1960,13 @@ class Builder:
                      + self.img(media_path(need(aside, "src", where), folder), aside.get("alt"),
                                 "wide", p["title"], "lazy", sizes=ROW_PAIR_SIZES)
                      + "</figure>")
-        out = [f'<h2 class="row-heading">{"".join(parts)}</h2>']
+        section = self.section_title(b)
+        tag = "h3" if section else "h2"  # under its section's title, a step down
+        out = [f'<{tag} class="row-heading">{"".join(parts)}</{tag}>']
         if text:
             out.append(f'<div class="row-body text-body">{text}</div>')
         if self.cover_page:  # the words together, beside the picture's foot (style.css)
-            out = [f'<div class="row-text">{"".join(out)}</div>']
+            out = [f'<div class="row-text">{section}{"".join(out)}</div>']
         images = b.get("images") or ([b["image"]] if b.get("image") else [])
         if images:
             sizes = ROW_SIZES if len(images) == 1 else ROW_PAIR_SIZES
@@ -2051,6 +2062,8 @@ class Builder:
             cls += " is-words-top"
         if b.get("feature"):
             cls += " is-feature"
+        if b.get("section"):  # its name over it (section_title)
+            cls += " has-section"
         return cls
 
     # Where a dot chart's dots may sit in a cell (their centers, a dot's width in from the walls,
@@ -2144,9 +2157,10 @@ class Builder:
             words = title + inline(i.get("caption") or "")
             cap = f'<figcaption class="caption">{words}</figcaption>' if words else ""
             cells.append(f'<figure class="grid-cell">{img}{cap}</figure>')
+        section = self.section_title(b)
         cls = ("media media-grid" + (" is-3" if columns == 3 else "")
-               + (" is-framed" if b.get("frame") else ""))
-        return f'<div class="{cls}">{"".join(cells)}</div>'
+               + (" is-framed" if b.get("frame") else "") + (" has-section" if section else ""))
+        return f'<div class="{cls}">{section}{"".join(cells)}</div>'
 
     def chapters_block(self, b, p, folder, where):
         """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for

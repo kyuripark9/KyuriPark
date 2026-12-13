@@ -265,6 +265,7 @@ What a block takes on such a page:
 | `"band": "dark"` | any picture | On black from edge to edge, as on the stage |
 | `"feature": true` | `row` | The heading in the display style over the picture: the one point a page leans on |
 | `"words": "top"` | a `row` with `"size"` `full` or `wide` | Its words over the picture, not under (TypeLab's chart) |
+| `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it (a narrowed grid on the margin with it). TypeLab's "Features" and "How I built it" |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
 | `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt` |
 | `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |

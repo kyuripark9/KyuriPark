@@ -6615,6 +6615,36 @@ section.project-section.is-row {
   margin-top: var(--step-4);
 }
 
+/* A part's name over it ("section", build.py's section_title; since 2026-12-12, the user's ask, of
+   TypeLab's six parts and its chart: "이런 설명 섹션들에 제목이 있어야 유저 입장에서 더
+   알아보기 쉬울거같아"): in the display style at the title's size, at the head of its sheet on the
+   line its words and pictures start on, the part's own words a step under it; in the paper's
+   color on black. Never under 24px, as a section's heading (at the title style's 18px on phones
+   it read barely over the 16px text). --section-h: the room it takes, title and the gap under it. */
+.is-cover {
+  --size-section: max(var(--size-title), 1.5rem);
+  --section-h: calc(var(--size-section) * var(--leading-title) + var(--step-6));
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--size-section);
+  font-weight: 400;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+
+.is-cover .row-text > .section-title {
+  margin-bottom: var(--step-6);
+}
+
+/* over a grid's cells, across all of them, the grid's own gap under it */
+.is-cover .project-blocks > .media.media-grid > .section-title {
+  grid-column: 1 / -1;
+}
+
 /* A project page as a stack of sheets ("sheets": true in projects.json, build.py's
    project-sheets.html; since 2026-12-11, TypeLab's, the user's ask after laying the page out in
    Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록"): each part a
@@ -6653,6 +6683,31 @@ section.project-section.is-row {
 /* (a grid's own "background: none", above, would let the sheet under it show through) */
 .is-sheets > .project-blocks > .media.media-grid {
   background: var(--color-bg);
+}
+
+/* On a page of sheets, every part's name in one place, at the head of its sheet: on the page's
+   margin (where the header's first link, the words and the pictures start), --sheet-pad under
+   the header, whatever is under it; the part's work right under it, the room to spare under
+   the work (in the middle of what was left, on a tall window the name stood 180px over its
+   work, apart from it). Each next sheet comes over with its name where the last one's was
+   (since 2026-12-12, the user's ask to look over the titles' place and size: in the middle of
+   their sheets with their work, the grid's name stood 29 to 127px in from the chart's and 8 to
+   16px higher, and on a tall window a fifth of the way down its sheet). (:where: the sheets'
+   own position, sticky, comes first; grid-column: auto, a grid's own name is placed from its
+   padding's edge, not from its first column's.) */
+.is-sheets > .project-blocks > :where(.has-section) {
+  position: relative;
+  align-content: start;
+  padding-top: calc(var(--sheet-pad) + var(--section-h));
+}
+
+.is-sheets > .project-blocks > .has-section .section-title,
+.is-sheets > .project-blocks > .media.media-grid > .section-title {
+  grid-column: auto;
+  position: absolute;
+  top: var(--sheet-pad);
+  left: var(--gutter);
+  right: var(--gutter);
 }
 
 /* The title, the words and the facts on a sheet of tracing paper laid over the hero (since
@@ -6751,9 +6806,22 @@ section.project-section.is-row {
     padding-inline: max(var(--gutter), calc((100% - 3 * var(--cell-w) - 2 * var(--gutter)) / 2));
   }
 
+  /* With its name over it (.section-title): smaller by the room the name takes, and on the
+     page's margin with the name, the width to spare at its right (in the middle, its first
+     picture stood in from the name, and from the other sheets' words). */
+  .is-sheets > .project-blocks > .media-grid.is-3.has-section {
+    --cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem - var(--section-h)) / 2 * 1.6);
+    padding-left: var(--gutter);
+    padding-right: max(var(--gutter), calc(100% - 3 * var(--cell-w) - 3 * var(--gutter)));
+  }
+
   /* The chart no taller than the sheet leaves under the words. */
   .is-sheets .chart {
     --chart-field: min(30cqw, calc(var(--sheet-h) - 2 * var(--sheet-pad) - 15rem));
+  }
+
+  .is-sheets .row.has-section .chart {
+    --chart-field: min(30cqw, calc(var(--sheet-h) - 2 * var(--sheet-pad) - 15rem - var(--section-h)));
   }
 }
 

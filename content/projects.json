@@ -30,7 +30,7 @@
         "url": "https://typelab.ink"
       }
     },
-    "intro": "Prototype new fonts fast: start from 22 original typefaces and reshape every letter.",
+    "intro": "I couldn't find the font in my head, so I built a tool to make it.",
     "hero": {
       "type": "stage",
       "split": true,

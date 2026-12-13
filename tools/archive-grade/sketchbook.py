@@ -86,6 +86,14 @@ Then (the user's ask of 2026-12-11: "다른 이미지들에 비해 살짝 너무
 warmth .025 -> .012 (the bare paper, blue minus red in the JPEG, -24 -> -16; still ivory); then
 (the user's ask, a little later: "아주 아주 살짝만 노란끼를 다시 더해줘") a touch of it back: paper_g
 .913, paper_b .868, warmth .017 (-16 -> -18.6, a quarter of the way back).
+Then (the user's ask of 2026-12-13, of the sheet bent and wavy, its corners unlike, its edges rough,
+its tone blotchy, a glow round it: "이 이미지 좀 지저분해 보여. 종이 모양도 깔끔하게 하고 색상 등도
+조정해줘") a clean sheet: square to us (no turn, tilt, curl, twist or wave), its edges true (rough 0),
+its four corners alike (r 12), its tone even (no swell, curl shade or handling, mottle .005, the
+light's fall .08); no bloom or glow round it; the gray cloud by its top left corner (the shade of
+the page's curled top edge in the photo, taken for pencil) cleared from the drawing; the paper a
+cleaner warm white (paper .94 .93 .905, warmth .006: blue minus red -18.7 -> -10.4), the sea a
+little lighter and grayer (sea_exp .42, sea_sat .35).
 
     python3 tools/archive-grade/sketchbook.py OUT [--name=value ...] [--seed=N]
     python3 tools/archive-grade/sketchbook.py --bake PHOTO X0 Y0 HEIGHT   # the sea's piece of PHOTO
@@ -128,22 +136,26 @@ PAGE = dict(left=(408.0, 0.152, 240.0), gutter=(1326.0, 0.270, 100.0), top=185.0
 # radius, the outer ones as the sketchbook's page, the ones that were at the gutter nearly square;
 # where the drawing's top is below the sheet's. Shown at `fit` frame px to a unit, its middle at
 # `at` in the frame, turned by `turn` degrees, the sea round it.
-SHEET = dict(x0=300, x1=1500, y0=470, y1=1910, r=44, r_in=10, draw_top=12, fit=1.18,
-             at=(900.0, 1250.0), turn=1.5)
+SHEET = dict(x0=300, x1=1500, y0=470, y1=1910, draw_top=12, fit=1.18, at=(900.0, 1250.0))
 
 DEFAULTS = dict(
     # paper and light
-    paper_r=0.935, paper_g=0.913, paper_b=0.868,  # ivory, as shown (sRGB)
+    paper_r=0.94, paper_g=0.93, paper_b=0.905,    # a warm white, as shown (sRGB)
     tooth=0.012,
-    light=1.0, amb=0.55, warm=0.017,
-    fall=0.24,                                     # the light falling off away from the bright sky
+    light=1.0, amb=0.55, warm=0.006,
+    fall=0.08,                                     # the light falling off away from the bright sky
     # the sea behind
-    bokeh=7.0, sea_sat=0.5, haze=0.0, sea_exp=0.38,
+    bokeh=7.0, sea_sat=0.35, haze=0.0, sea_exp=0.42,
     # the sheet held up: tilted (its left side and foot nearer), curving back a little toward its
-    # sides (curl) and more at its top right corner (twist), its edges waving a little
-    tilt_x=0.025, tilt_y=0.03, curl=0.02, twist=0.025, curl_shade=0.10, wave=4.0,
+    # sides (curl) and more at its top right corner (twist), its edges waving a little; all off
+    # since 2026-12-13 (a clean sheet, square to us), kept to turn back on
+    tilt_x=0.0, tilt_y=0.0, curl=0.0, twist=0.0, curl_shade=0.0, wave=0.0,
+    turn=0.0,                                      # degrees (1.5 before)
+    corner=12.0, corner_in=12.0,                   # its corners' radii (outer, ex-gutter), units (44, 10 before)
+    rough=0.0, edge_dark=0.04,                     # its cut edges: not quite true (.5), a hair darker (.12)
+    swell=0.0,                                     # gentle rises over it catching the light (4 before)
     # the drawing paper: its tone a little uneven, its edges handled, its tooth
-    mottle=0.018, handled=0.05, tooth_relief=0.05,
+    mottle=0.005, handled=0.0, tooth_relief=0.05,
     # the photo, as the Archive's are (pavilion.py's shade and digicam, 035's): a gentle curve;
     # the light of the bright paper and sky spreading into the darker sea round them (bloom, from
     # bloom_from; only where it is darker, so the drawing keeps its blue); the light falling off
@@ -152,9 +164,9 @@ DEFAULTS = dict(
     # its color, its blacks; then an old digital camera's: its small sensor (res), a little haze
     # (diffuse, veil), a faint glow from the brightest (glow, from glow_from), the noise of a
     # small sensor, its JPEG
-    curve=0.18, soft=0.12, bloom=0.25, bloom_from=0.6,
+    curve=0.18, soft=0.12, bloom=0.0, bloom_from=0.6,
     fall_start=0.6, fall_end=1.3, fall_depth=0.65, exposure=0.95, sat=0.95, black=0.06,
-    res=0.92, diffuse=0.015, veil=0.001, lights=0.0, lights_from=0.6, glow=0.08, glow_from=0.8,
+    res=0.92, diffuse=0.015, veil=0.001, lights=0.0, lights_from=0.6, glow=0.0, glow_from=0.8,
     noise=0.012, chroma=0.5, jpeg=88,
 )
 
@@ -270,6 +282,9 @@ def pencil(page):
     k = k * smooth(0.035, 0.10, k.max(-1, keepdims=True))   # the paper's speckle, the photo's noise
     k *= (smooth(3, 10, xx) * smooth(3, 8, wr - 1 - xx) * smooth(2, 6, yy))[..., None]  # its edges' lines
     k *= smooth(60, 110, np.hypot(xx, yy * 2.2))[..., None]   # the sky by its rounded corner
+    # the shade where the page's top edge curls in the photo, a gray cloud by its top left corner
+    # (no stroke there; the first strokes at the top are further right)
+    k *= (1 - (1 - smooth(22, 42, yy)) * (1 - smooth(260, 360, xx)))[..., None]
     return (1 - k).astype(np.float32)
 
 
@@ -320,12 +335,13 @@ def sea(P):
 
 # ----------------------------------------------------------------------------------- the sheet
 
-def sheet(sx, sy):
+def sheet(P, sx, sy):
     """Signed distance (frame px) to the sheet, at a point in its units."""
     b = SHEET
     hw, hh = (b["x1"] - b["x0"]) / 2, (b["y1"] - b["y0"]) / 2
     cx, cy = b["x0"] + hw, b["y0"] + hh
-    d = np.where(sx < cx, rrect(sx - cx, sy - cy, hw, hh, b["r"]), rrect(sx - cx, sy - cy, hw, hh, b["r_in"]))
+    d = np.where(sx < cx, rrect(sx - cx, sy - cy, hw, hh, P["corner"]),
+                 rrect(sx - cx, sy - cy, hw, hh, P["corner_in"]))
     return d * b["fit"]
 
 
@@ -369,7 +385,7 @@ def make(P, seed=7):
     l = light_way()
     b = SHEET
     ax, ay = b["at"]
-    du, dv = local(xx, yy, ax, ay, b["turn"])           # the sheet's frame, turned
+    du, dv = local(xx, yy, ax, ay, P["turn"])           # the sheet's frame, turned
     # and tilted, as a hand holds it a little below the eye: its left side and foot a little nearer
     w = 1 - P["tilt_x"] * du / 1000 - P["tilt_y"] * dv / 1000
     sx = du / w / b["fit"] + (b["x0"] + b["x1"]) / 2
@@ -385,7 +401,7 @@ def make(P, seed=7):
 
     # --- the sheet held up against it, nothing for it to cast a shadow on: drawing paper, its tone
     # a little uneven, handled toward its edges, its tooth; its cut edges not quite true
-    d_sheet = sheet(px, py) + 0.5 * noise((H, W), 6, rng)
+    d_sheet = sheet(P, px, py) + P["rough"] * noise((H, W), 6, rng)
     m_sheet = cover(d_sheet)
     paper = lin(np.float32([P["paper_r"], P["paper_g"], P["paper_b"]]))
     tooth = 1 + P["tooth"] * noise((H, W), 0.7, rng) + 0.006 * noise((H, W), 3, rng)
@@ -402,8 +418,8 @@ def make(P, seed=7):
     # rises over it catching more or less of the light; its cut edges a hair darker
     hgt = noise((H, W), 120, rng) + 0.3 * noise((H, W), 40, rng)
     gy_, gx_ = np.gradient(hgt)
-    swell = 1 + 4.0 * (-(gx_ * l[0] + gy_ * l[1]))
-    edge = 1 - 0.12 * np.exp(-np.abs(d_sheet + 0.8) / 1.3)
+    swell = 1 + P["swell"] * (-(gx_ * l[0] + gy_ * l[1]))
+    edge = 1 - P["edge_dark"] * np.exp(-np.abs(d_sheet + 0.8) / 1.3)
     pg = pg * (faces * swell * edge)[..., None]
 
     # --- the drawing, on it, as pencil lies on paper

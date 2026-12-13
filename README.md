@@ -191,11 +191,13 @@ page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit �
 `templates/project-sheets.html`, style.css's `.is-sheets`) is a stack of sheets instead, each
 a window tall under the header: first, as on every project page, the hero and under it, at
 the window's foot, the title's bar (the hero a bar's height shorter than the window, main.js's
-`--cover-bar-h`); with the scroll the bar and, under it, the intro (one sentence in the lead's
-size) and the facts (small, beside it) come up over the hero together on one sheet of the
-page's own white paper, the hero held under the header, and stop with the paper's head on the
-iMac's screen's foot (main.js's `--cover-room`; where the words need more room, the space under
-the title is given up first, `--cover-squeeze`) (`.cover-layer` / `.cover-paper`, since
+`--cover-bar-h`); with the scroll the bar and, under it, a line from margin to margin, then
+the intro (one sentence in the display's face at 24px, the first quarter) and the facts (the
+site first, its address in the same face; the last quarter) come up over the hero together on
+one sheet of the page's own white paper, the hero held under the header, and stop with the
+paper's head on the iMac's screen's foot, or over it as far as the words need (main.js's
+`--cover-room`; laid out after the user's Figma frame of it at 1440x900, 2026-12-12: "이렇게
+수정해줘", where it covers the strip of letters at the screen's foot) (`.cover-layer` / `.cover-paper`, since
 2026-12-12, the user's asks, with Clack's first screen: "다시 이렇게 하단에 제목이 보이는
 버전으로 해줘", "이미지도 같이 올라가는 거 말고, 이미지 위에 겹쳐지게", then of tracing paper
 there, gray over the black, "안 이뻐.. 겹쳐올라가는 건 좋아"; before, from the user's Figma
@@ -280,7 +282,7 @@ What a block takes on such a page:
 | `"band": "dark"` | any picture | On black from edge to edge, as on the stage |
 | `"feature": true` | `row` | The heading in the display style over the picture: the one point a page leans on |
 | `"words": "top"` | a `row` with `"size"` `full` or `wide` | Its words over the picture, not under (TypeLab's chart) |
-| `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it (a narrowed grid on the margin with it). TypeLab's "Features" and "How I built it" |
+| `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it; a three-across grid's name beside it on a window 5:3 and wider, its own column, the six filling the rest to the right margin, and two across under it on an upright window (since 2026-12-12). TypeLab's "Features" and "How I built it" |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
 | `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt` |
 | `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |

@@ -570,8 +570,8 @@
   // screen's foot (SCREEN_FOOT of its loop down; the user, of the paper stopped where its words
   // ran out, over the screen's foot on some windows, under it on others: "안 이뻐"): as tall as
   // the room under that line (--cover-room), its words at its head, or, where they need more,
-  // the space under the title given up first (--cover-squeeze), the paper never past the line
-  // by more than what is left.
+  // as tall as they are, over the line (since 2026-12-12, from the user's Figma frame of it at
+  // 1440x900, the space under the title kept; until then given up first, --cover-squeeze).
   const SCREEN_FOOT = 0.665;
   const screenFoot = (cover, top) => {  // px from the window's top, the hero held at top
     const media = cover.querySelector(".cover-media");
@@ -596,12 +596,9 @@
         const paper = root.querySelector(".cover-paper");
         if (bar) root.style.setProperty("--cover-bar-h", `${bar.offsetHeight}px`);
         root.style.removeProperty("--cover-room");
-        root.style.removeProperty("--cover-squeeze");
         const foot = paper && screenFoot(cover, Math.min(under, innerHeight - cover.offsetHeight));
         if (!foot) return;
-        const room = Math.round(innerHeight - foot);
-        root.style.setProperty("--cover-room", `${room}px`);
-        root.style.setProperty("--cover-squeeze", `${Math.max(0, paper.offsetHeight - room)}px`);
+        root.style.setProperty("--cover-room", `${Math.round(innerHeight - foot)}px`);
       });
       sheets.forEach((sheet) => {
         const top = sheet.matches(".cover-layer") ? innerHeight - sheet.offsetHeight

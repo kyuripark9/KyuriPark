@@ -6829,9 +6829,10 @@ section.project-section.is-row {
    under it on the first screen. The sheet only as tall as the bar and the words (the user:
    "올라올때 화면 끝까지 다 올라오는거 말고 ... 좀 보일 정도만 올라가게"), its head on the iMac's
    screen's foot (below, and main.js). The paper the page's own, solid, its edge clean on the
-   black, as Clack's page under its hero. Under the bar the sentence in the lead's size in the
-   first two quarters, the facts small in the last two, no lines between them. With reduced
-   motion or without the script it is a page of its own after the hero.
+   black, as Clack's page under its hero. Under the bar a line from margin to margin, and under
+   it the sentence in the display's face in the first quarter, the facts in the last, the site
+   first (below: the user's Figma frame of it, 2026-12-12). With reduced motion or without the
+   script it is a page of its own after the hero.
    Tried and dropped: frosted tracing paper over the hero's lower half (2026-12-11 night; a 16px
    blur spread the screens' light under it into clouds, the black a muddy gray); tracing paper
    as large as the hero over all of it, the iMac and the phone a pale gray ghost under a title
@@ -6868,23 +6869,51 @@ section.project-section.is-row {
   padding-top: 0;
 }
 
+/* Laid out as the user laid it out in Figma (2026-12-12, their frame "TypeLab cover — 2 ·
+   scrolled: paper up over the hero, held", 1440x900: "이렇게 수정해줘"): under the bar, 63px
+   down, a line from margin to margin, the ink at half, half a pixel; 48px under it the sentence
+   in the display's face at 24px (as the parts' names on a phone) in the first quarter, and the
+   facts in the last, their first lines level: the site first, its address in the sentence's
+   face, then the role and the team; the labels in a column 168px wide ending a gutter before
+   the values; 50px of paper under them. The type and the year over the bar's foot, a little
+   higher than the title's (their lines' foot 10px over the title's). On a phone the same, the
+   space round the line less. (Until then: the sentence in the lead's size over the first two
+   quarters, beside the facts in the last two, the labels in the third, no line.) */
 .cover-sheet .project-intro > .project-about {
+  position: relative;
   align-items: start;
   margin-top: var(--step-6);
-  padding-top: 0;
+  padding-top: var(--step-4);
   border-top: 0;
 }
 
-.cover-sheet .project-lede {
-  max-width: 30em;
+.cover-sheet .project-intro > .project-about::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  border-top: 0.5px solid rgb(22 22 22 / 0.5);
+}
+
+.cover-sheet .project-lede > .project-intro-text,
+.cover-sheet .project-facts > div > dd:has(> a) {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-variation-settings: "opsz" var(--opsz-display);
+  font-size: 1.5rem;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
 }
 
 .cover-sheet .project-lede > .project-intro-text {
   max-width: none;
   margin: 0;
-  font-size: var(--size-lead);
-  line-height: var(--leading-lead);
   text-wrap: pretty;
+}
+
+.cover-sheet .project-facts {
+  row-gap: var(--step-1);
 }
 
 .cover-sheet .project-facts > div {
@@ -6892,8 +6921,16 @@ section.project-section.is-row {
   border-top: 0;
 }
 
-.cover-sheet .project-facts > div + div {
-  margin-top: var(--step-1);
+/* the site first, its address's head level with its label's */
+.cover-sheet .project-facts > div:has(> dd > a) {
+  order: -1;
+  align-items: start;
+}
+
+.cover-sheet .project-facts dd > a .link-end::after {
+  width: 11px;
+  height: 11px;
+  margin-left: 5px;
 }
 
 .cover-sheet .project-facts dt {
@@ -6901,14 +6938,26 @@ section.project-section.is-row {
 }
 
 @media (min-width: 768px) {
-  .cover-sheet .project-lede {
-    grid-column: 2 / 4;
+  .cover-paper > .cover-bar > .cover-kind {
+    padding-bottom: 11px;
   }
 
-  /* the facts' first line a line and a step under the sentence's head (where, under the type
-     and the year, the sentence's first line stood when they were over it, earlier that day) */
-  .cover-sheet .project-facts {
-    margin-top: calc(var(--size-body) * var(--leading-body) + var(--step-1));
+  .cover-sheet {
+    padding-bottom: 50px;
+  }
+
+  .cover-sheet .project-intro > .project-about {
+    margin-top: 63px;
+    padding-top: var(--step-6);
+  }
+
+  .cover-sheet .project-lede {
+    grid-column: 2 / 3;
+  }
+
+  .cover-sheet .project-facts dt {
+    justify-self: end;
+    width: 10.5rem;
   }
 }
 
@@ -6926,14 +6975,61 @@ section.project-section.is-row {
     padding-inline: max(var(--gutter), calc((100% - 3 * var(--cell-w) - 2 * var(--gutter)) / 2));
   }
 
-  /* With its name over it (.section-title): smaller by the room the name takes, and on the
-     page's margin with the name, the width to spare at its right (in the middle, its first
-     picture stood in from the name, and from the other sheets' words). */
+  /* With its name (.section-title): laid out by the window's shape, so the six fill the sheet
+     from margin to margin at any size (since 2026-12-12, the user's ask, with a screenshot of
+     TypeLab's Features at about 1385x785: "이 페이지 레이아웃 다시 디자인. 화면 크기가 바뀌는
+     것도 고려"; narrowed to fit the height under the name, the three stood on the left margin
+     with a fifth of the window empty at their right, and on a tall window two fifths of it empty
+     under them). --cell-w: as wide as a picture may be for its two rows and their lines to fit
+     the sheet under the name; between a square window and a wide one (5:3), the name over them,
+     the three columns at most that wide, the width to spare shared out between them so the
+     third ends on the right margin (by then 40px at most each side). */
   .is-sheets > .project-blocks > .media-grid.is-3.has-section {
     --cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem - var(--section-h)) / 2 * 1.6);
-    padding-left: var(--gutter);
-    padding-right: max(var(--gutter), calc(100% - 3 * var(--cell-w) - 3 * var(--gutter)));
+    grid-template-columns: repeat(3, minmax(0, var(--cell-w)));
+    justify-content: space-between;
+    padding-inline: var(--gutter);
   }
+}
+
+/* A wide window (5:3 and wider, a laptop's browser): the name beside the six, not over them,
+   in a column of its own on the margin, as wide as it is, its letters' tops on the pictures'
+   top; the pictures given the height the name took, three across to the right margin, as wide
+   as the rest of the width or the height lets them, and a window wider still gives its spare to
+   the name's column. (On a 16:9 laptop over them, the pictures were 338px wide, a fifth of the
+   width empty; beside, 368px, the width filled.) The name stays where every sheet's stands. */
+@media (min-width: 768px) and (min-aspect-ratio: 5 / 3) {
+  .is-sheets > .project-blocks > .media-grid.is-3.has-section {
+    --cell-w: calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--step-5) - 5rem) / 2 * 1.6);
+    grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, var(--cell-w)));
+    justify-content: normal;
+    padding-top: var(--sheet-pad);
+  }
+
+  .is-sheets > .project-blocks > .media.media-grid.is-3 > .section-title {
+    position: static;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .is-sheets > .project-blocks > .media.media-grid.is-3 > .section-title {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+}
+
+/* A window as tall as it is wide or taller (a tablet upright): two across, three rows, the
+   name over them, the pictures as wide as half the width (three across, they were 224px wide
+   on a 768x1024 tablet; two across, 348px), the sheet a little taller than the window if it
+   must, sticking where its foot meets the window's. */
+@media (min-width: 768px) and (max-aspect-ratio: 1 / 1) {
+  .is-sheets > .project-blocks > .media-grid.is-3.has-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
 
   /* The chart no taller than the sheet leaves under the words. */
   .is-sheets .chart {
@@ -6953,15 +7049,12 @@ section.project-section.is-row {
   }
 
   /* the paper comes up with the first of the scroll and stays once its foot is on the window's
-     (main.js's --sheet-top), its head on the iMac's screen's foot: as tall as the room under
-     it, or, its words needing more, the space under the title less (main.js's --cover-room,
-     --cover-squeeze) */
+     (main.js's --sheet-top), its head on the iMac's screen's foot, or, its words needing more
+     room, as tall as they are, over the screen's foot (main.js's --cover-room): as the user laid
+     it out, over the strip of letters at the screen's foot at 1440x900 (until then the space
+     under the title gave way first, down to 16px, --cover-squeeze) */
   .js .is-sheets .cover-paper {
     min-height: var(--cover-room, 0px);
-  }
-
-  .js .is-sheets .cover-paper .project-about {
-    margin-top: max(var(--step-2), var(--step-6) - var(--cover-squeeze, 0px));
   }
 
   .js .is-sheets > .project-blocks > * {

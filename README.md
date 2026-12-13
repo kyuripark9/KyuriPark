@@ -1245,11 +1245,26 @@ repeats it, and `git log -- assets/css/style.css` has how it got here.
 
 **Since 2026-11-29** (the user's ask: the site's type read as made by AI, a thin serif with a
 few words in italic over small mono capitals on paper, the look a model reaches for when told
-to be tasteful) the site sets two typefaces and no mono: **Amibes Display**, the user's own
-font, made in TypeLab (the one TypeLab's case-study video makes and installs; the export is in
-`~/Downloads/TypeLab/Amibes-Display`, its Regular turned to woff2, about 20KB, SIL Open Font
-License in `assets/fonts/LICENSE-amibes-display.txt`), for display and title, at 400, upright
-only, so the site's biggest words are a font no one else has; and **Libre Franklin** for
+to be tasteful) the site sets two typefaces and no mono: **Bodoni Moda** for display and
+title, at 613, upright only, its optical size held at 20 (since 2026-12-12
+evening, the user's pick, with screenshots of its Google Fonts page, Optical Size on, the
+weight at 613; Owen Earl's Bodoni, a variable font, weight 400-900 and optical size 6-96.
+Following the type's size, 64px took the display cut's hairlines, a device pixel or less, and
+the user found the horizontal strokes too thin to read, "이 폰트 가로 선이 너무 얇아서
+가독성이 떨어지는데"; 11, the size its hairlines are drawn thickest, was picked over 20 and
+32; then at 11 the 613 read too heavy, "지금은 너무 두꺼워졌어", and of six set side by side
+(613 at 11 and at 20, 520 at 14, 500 at 11 and at 18, 450 at 14) the user picked 613 at 20,
+`--weight-display` and `--opsz-display`; Google Fonts' file, `google/fonts` `ofl/bodonimoda`, cut with fontTools'
+subsetter to latin, both axes kept, about 46KB, OFL in `assets/fonts/LICENSE-bodoni-moda.txt`.
+A few hours before it, **Libre Caslon Text** 400, picked from six set side by side on the
+pages after the user's "지금의 메인 폰트는 가독성이 많이 떨어지고, 내가 직접 만든 폰트라
+퀄리티도 좀 떨어져", then dropped, "이 폰트는 좀 Ai스러워": a text cut blown up, the safest
+classic serif and Libre Franklin's textbook companion; its file stays in `assets/fonts/`.
+2026-11-29 to 2026-12-12 it was **Amibes Display**, the user's own font, made in TypeLab,
+its export in `~/Downloads/TypeLab/Amibes-Display` turned to woff2, OFL in
+`assets/fonts/LICENSE-amibes-display.txt`, its file kept for TypeLab's figures and the logo
+tools; TypeLab's own title went to the site's display face with the rest the same day, the
+user's ask "Typelab 제목도 통일해줘"); and **Libre Franklin** for
 everything read, named, or numbered (since that evening, the user's ask: the body text read
 poorly; Source Serif 4 Text, a second serif, narrow, at 500, blurred at 16px beside the
 display's heavy serif and under the grain. Libre Franklin, a sans with open letters, reads
@@ -1261,14 +1276,16 @@ fontTools' instancer to 400, its italic, and 500, latin only, about 16KB each, O
 numbers get a fixed width; the body is at 400, links, names and a project's facts at 500). The words a sentence leans on (`*...*` in
 `content/site.json`) stay marked but are set upright, as the rest: no italic accent. Names and
 labels are as typed, not in capitals, at 13px; a label is set apart from the text by its size and gray, not by a second face.
-Amibes Display has basic Latin only (↗ and → come from the text face) and no kerning, so its
-tracking is 0; its ascenders and descenders reach 1.038em, so display's line height is 1.05
-and title's 0.93 (1.02 and 0.9 before), the lines as far apart as before.
+Bodoni Moda keeps its own spacing, its optical sizes spacing each size for itself; its
+ascenders and descenders reach 1.021em, so display's line height is 1.05 and title's 0.93 (1.1
+and 0.97, the display at -0.01em, in Libre Caslon Text, 1.079em; 1.05 and 0.93 in Amibes
+Display, 1.038em; 1.02 and 0.9 in Source Serif Display before). Every rule in the display face
+takes `--weight-display`. ↗ comes from the text face.
 
 | Style | Type | Size | Line height, tracking | Used for |
 | --- | --- | --- | --- | --- |
-| display | Amibes Display 400, as typed | 41px, 51px from 1200px, 64px from 1440px (Work's sentence fills the window) | 1.05, 0 | project titles, the 404, Work's and Archive's sentences, About's paragraph |
-| title | Amibes Display 400, as typed | 18px, 23px from 768px, 29px from 1200px, 36px from 1440px | 0.93, 0 | impact numbers, Previous / Next titles, a project's section headings |
+| display | Bodoni Moda 613, optical size 20, as typed | 41px, 51px from 1200px, 64px from 1440px | 1.05, 0 | project titles, the 404, Work's and Archive's sentences, About's paragraph |
+| title | Bodoni Moda 613, optical size 20, as typed | 18px, 23px from 768px, 29px from 1200px, 36px from 1440px | 0.93, 0 | impact numbers, Previous / Next titles, a project's section headings |
 | lead | Libre Franklin 400, as typed | 20px, growing with the window to 28px | 1.35, 0 | a project's statement |
 | body | Libre Franklin 400, as typed; links 500 | 16px | 1.5, 0 | text, captions, About's Q&A answers |
 | name | Libre Franklin 500, as typed | 13px | 1.5, 0 | the header's links, the footer, project names, the lightbox's Close |
@@ -1359,8 +1376,10 @@ The rules behind that table (2026-11-11 to 2026-11-23):
   weight, take the full file from git history (before 2026-11-11) or Google Fonts and cut it
   again.
 
-Color is the text color (`--color-text`) on tracing paper (`--color-bg`, `#eeede8`, a light
-warm gray, since 2026-11-23, the user's moodboard; white, `#ffffff`, from 2026-11-14, the
+Color is the text color (`--color-text`) on white (`--color-bg`, `#ffffff`, since 2026-12-12
+evening, the user's ask "배경색 크림색을 흰색으로 바꿔줘", the fills under loading media a
+neutral `#ebebeb`; tracing paper before, a light warm gray, `#f4f2ec` from 2026-12-11,
+`#eeede8` from 2026-11-23, the user's moodboard; white, `#ffffff`, from 2026-11-14, the
 header's white; `#f5f4f0` before), with a still grain over the whole window (`--grain`, fine
 noise a few percent dark, images too, as on a print of a drawing, at `--grain-strength`, 0.45
 since the user found it a little much the same day; not in Windows' contrast themes or print), one gray for all gray text (`--color-subtle`, `#666561`, 5:1 on

@@ -345,6 +345,26 @@ CYCLE_MAX = 4
 # of its own, in the file's order, and "cycle" there is still checked but not used. True: the
 # images of a "cycle" take turns in their cell again.
 ARCHIVE_CYCLE = False
+# Archive's images whole on the paper (since 2026-12-13, the user's asks, after an analysis of
+# why the page read cramped, "답답해보이는 이유": its frame was gougoucore.com/13/'s, but 9 of
+# its 15 images ran into their cells' edges, its landscapes showed half their width, 15
+# backdrops side by side with nothing between them). Of the drafts, every image whole in its
+# cell on the paper, the rows by tone ("나도 c+b 가 좋다"); of the ways to draw that grid, no
+# lines, each row's images standing on one bottom line ("2번 선없는게 깔끔하다"); then each
+# row only as tall as its tallest image needs, so a row of landscapes isn't a band of empty
+# paper ("이 부분 다 가로형 이미지라 빈공간이 많이 생겨") and the second row shows in the first
+# screen ("첫화면 하단에 이미지가 좀 더 보이게"; archive.json's order puts three tall ones there).
+# Every image whole (an image's "cell" detail isn't used, the lightbox's file shows), with
+# ARCHIVE_MAT_X of its column's width bare at each side and ARCHIVE_MAT_Y above and below, its
+# bottom on its row's (mat_rows, style.css .is-mat). False: each image fills its cell, cropped
+# (ARCHIVE_ROW_RATIOS), solid lines between.
+ARCHIVE_MAT = True
+# Of a column's width: the paper at each side of an image (48px at 1440 wide), and above and
+# below it (68px: 48 + 20), so 96px between images across a row and 136px between rows, the
+# rows 40px further apart than in the first drafts (the user's pick, of +16, +32 and +48 drawn:
+# "+ 40으로 해줘").
+ARCHIVE_MAT_X = 0.10
+ARCHIVE_MAT_Y = 0.10 + 20 / 480
 # About's scales (since 2026-11-22, the user's ask: About carrying the drawing system and their
 # story): under the paragraph, site.json's "scales" as a title block, a cell each, A to D, its
 # bubble and name, the field it comes from and a line of the user's own account, and a link to
@@ -3999,7 +4019,9 @@ class Builder:
         lines between them and + marks where they cross, nothing under them (captions are in
         the lightbox). Each fills its cell; a row is as tall as suits its images, and where the
         last row wouldn't be full, one spans two columns (flow_rows). With ARCHIVE_FILE_ORDER,
-        in archive.json's order, the ones it marks "wide" spanning two (placed_rows)."""
+        in archive.json's order, the ones it marks "wide" spanning two (placed_rows). With
+        ARCHIVE_MAT, each whole on the paper with no lines, each row as tall as its tallest
+        image needs (mat_rows), and an image's "cell" detail not used."""
         items = (list(self.archive) if ARCHIVE_FILE_ORDER
                  else [item for item, _ in self.archive_in_groups(leads_first=True)])
         by_id = {str(item["id"]): item for item in items}
@@ -4020,6 +4042,9 @@ class Builder:
         else:
             layouts = (self.flow_rows(sizes, leads, cols) for cols in ARCHIVE_GRID_COLS)
         (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = layouts
+        if ARCHIVE_MAT:
+            p_cell = self.mat_rows(sizes, p_wide, p_ends)
+            d_cell = self.mat_rows(sizes, d_wide, d_ends)
         cells = [self.grid_cell(item, n + 1, (p_wide[n], d_wide[n]), (p_ends[n], d_ends[n]),
                                 (p_cell[n], d_cell[n]),
                                 "eager" if n < ARCHIVE_GRID_COLS[-1] else "lazy",
@@ -4027,8 +4052,28 @@ class Builder:
                  for n, item in enumerate(items)]
         rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
                                                            ("desktop", d_rest)) if k)
-        return (f'    <ol class="archive-grid is-flow{rest}" style="{grid_cols(ARCHIVE_GRID_COLS)}">\n'
+        style = grid_cols(ARCHIVE_GRID_COLS)
+        if ARCHIVE_MAT:
+            rest += " is-mat"
+            style += f"; --mat-x: {ARCHIVE_MAT_X:.4g}; --mat-y: {ARCHIVE_MAT_Y:.4g}"
+        return (f'    <ol class="archive-grid is-flow{rest}" style="{style}">\n'
                 + "\n".join(cells) + '\n    </ol>\n')
+
+    @staticmethod
+    def mat_rows(sizes, wide, ends):
+        """With ARCHIVE_MAT, each row's shape (--row: a column's width over the row's height):
+        as tall as the tallest of its images needs, whole, ARCHIVE_MAT_X of a column bare at
+        its sides (a wide one two columns less those), ARCHIVE_MAT_Y above and below. sizes:
+        each image's (width, height); wide and ends: as placed_rows gives them."""
+        out, row = [], []
+        for i in range(len(sizes)):
+            row.append(i)
+            if ends[i] or i == len(sizes) - 1:
+                tall = max(((2 if wide[k] else 1) - 2 * ARCHIVE_MAT_X) * sizes[k][1] / sizes[k][0]
+                           for k in row)
+                out += [1 / (tall + 2 * ARCHIVE_MAT_Y)] * len(row)
+                row = []
+        return out
 
     def grid_cell(self, item, number, wide, ends, cell, loading, others=()):
         """One image on Archive's grid (archive_grid): a link opening the lightbox, as on the
@@ -4051,9 +4096,9 @@ class Builder:
         "motion" in the lightbox."""
         rel = media_path(item["src"], ARCHIVE_FOLDER)
         alt, title = item.get("alt") or "", f"Archive {item['id']}"
-        def sizes_of(it, it_rel):
+        def sizes_of(it, it_rel):  # (with ARCHIVE_MAT every image whole, as "contain")
             return cell_sizes(wide, ARCHIVE_GRID_COLS, exists(it_rel) and media_size(it_rel),
-                              cell, it.get("fit"))
+                              cell, "contain" if ARCHIVE_MAT else it.get("fit"))
         def detail(key):
             """The file an image's "cell" or "cellMotion" names, if it's there."""
             if not item.get(key):
@@ -4063,7 +4108,7 @@ class Builder:
                 return d_rel
             self.missing_media.add(d_rel)
             return None
-        c_rel = detail("cell") if exists(rel) else None
+        c_rel = detail("cell") if exists(rel) and not ARCHIVE_MAT else None
         shown = c_rel or rel
         sizes = sizes_of(item, shown)
         thumb = self.tile_image(shown, "archive", title, loading, alt=alt, sizes=sizes)

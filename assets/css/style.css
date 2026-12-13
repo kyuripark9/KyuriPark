@@ -3059,6 +3059,34 @@ mark.placeholder {
   object-position: var(--focus, 50% 50%);
 }
 
+/* Archive's images whole on the paper (ARCHIVE_MAT in build.py, since 2026-12-13, the user's
+   asks, after the page read cramped: images run into their cells' edges, landscapes cut to half,
+   15 backdrops side by side): each image whole in its cell, --mat-x of its column's width bare at
+   each side and --mat-y above and below (build.py sets both on the grid: 48px and 68px at 1440
+   wide), its bottom on its row's, so a row's images stand on one line; no lines; the row as
+   tall as its tallest image needs (build.py's mat_rows sets --row-phone and --row-desktop). The
+   paper and its grain show round the images, as round the header and footer. */
+.archive-grid.is-flow.is-mat {
+  --trace-rule: none;
+  --color-trace: transparent;
+  --mat-w: calc(100cqw / var(--cols) * var(--mat-x));
+  --mat-h: calc(100cqw / var(--cols) * var(--mat-y));
+}
+
+.archive-grid.is-flow.is-mat .archive-media {
+  background: none;
+}
+
+.archive-grid.is-flow.is-mat .archive-media > :is(img, video) {
+  position: absolute;
+  top: var(--mat-h);
+  left: var(--mat-w);
+  width: calc(100% - 2 * var(--mat-w));
+  height: calc(100% - 2 * var(--mat-h));
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
 /* Archive's grain on its paper, not over its images (since 2026-12-01, the user's ask, after an
    analysis against gougoucore.com/13/, whose images lie on its page clean): the paper's grain
    over every image doubled the grain the images have of their own and grayed their whites (on

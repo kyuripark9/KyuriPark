@@ -1022,8 +1022,14 @@
   // sun's times where you live, and whether the light follows at once (a drag, a played day).
   // The lamp's page asks again if it loads after the app.
   let told = "";
+  const PLAYS = inFrame && new URLSearchParams(location.search).has("demo")
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function tell(t, l) {
     if (!inFrame) return;
+    // Playing a day (?demo), nothing until the day begins: the time now first, its light frame
+    // round the unlit lamp, showed for a moment as a pale square before the dark of first light
+    // (the user's ask of 2026-12-13: "맨처음 화면에 접속했을때 제품이 흰색 사각형이 그대로 보이는데").
+    if (PLAYS && state.preview === null) return;
     // frame: the head's frame as painted (the sky outside, in light and dark, and the sun's
     // glow), which the lamp beside takes for its own background (the user's ask of 2026-12-11).
     const k = frameSky, r = (c) => c.map(Math.round);
@@ -1056,7 +1062,7 @@
   // (inert), keeps nothing and takes no focus (demo.on). Out of sight it stops, and comes back
   // from first light. With reduced motion it shows the light now, still.
   const DEMO = inFrame && new URLSearchParams(location.search).has("demo");
-  const DAY_MS = 20000, DAWN_MS = 900, NIGHT_MS = 1600;
+  const DAY_MS = 20000, DAWN_MS = 900, NIGHT_MS = 700;   // night 1600 until 2026-12-12 (see paced)
 
   // A wait, and a run of frames; either stops (STOP) once another run has begun.
   const STOP = Symbol("stop");
@@ -1072,6 +1078,32 @@
     requestAnimationFrame(step);
   });
 
+  // The played day's pace: where the head's frame is dark outside (before dawn, after dusk) the
+  // time goes by DARK_PACE times as fast as where it's light, so the frame isn't black for long
+  // (the user's ask of 2026-12-12, of the frame round the head: "검은 테두리 부분 완전 검은 게
+  // 나오는 기간을 줄여줘"; until then the hours after dusk took about two fifths of a turn). The
+  // day itself, its lights and its sky, is as it was. x (the share of DAY_MS gone) to the share
+  // of the day's span.
+  const DARK_PACE = 3;
+  function paced(from, span) {
+    const N = 240, cum = [0];
+    const light = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    for (let i = 0; i < N; i++) {
+      const k = skyAt(mod(from + span * (i + 0.5) / N));
+      const l = (light(k.top) + light(k.low)) / 2;
+      const lit = clamp((l - 14) / 22, 0, 1), s = lit * lit * (3 - 2 * lit);
+      cum.push(cum[i] + 1 / DARK_PACE + (1 - 1 / DARK_PACE) * s);
+    }
+    const total = cum[N];
+    return (x) => {
+      const want = clamp(x, 0, 1) * total;
+      let i = 0;
+      while (i < N - 1 && cum[i + 1] < want) i++;
+      const a = cum[i], b = cum[i + 1];
+      return (i + (b > a ? (want - a) / (b - a) : 0)) / N;
+    };
+  }
+
   async function oneDay(run) {
     const p = plan(), from = p.origin, span = spanOf(p);
     // First light, eased into from wherever the lights were.
@@ -1079,9 +1111,10 @@
     state.preview = mod(from);
     render();
     await later(DAWN_MS, run);
-    // The day, the lights following the playhead at once.
+    // The day, the lights following the playhead at once, the dark hours going by faster.
+    const at = paced(from, span);
     screen.classList.add("is-instant");
-    await over(DAY_MS, run, (x) => { state.preview = mod(from + span * x); render(); });
+    await over(DAY_MS, run, (x) => { state.preview = mod(from + span * at(x)); render(); });
     screen.classList.remove("is-instant");
     render();
     await later(NIGHT_MS, run);

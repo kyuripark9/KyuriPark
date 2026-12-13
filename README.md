@@ -551,7 +551,14 @@ and so do a `row` and `chapters`.
   screen); on phones the lamp over the app, shorter, so both are seen at once; the words and
   the Open link under them. `"lampTitle"` names the product's frame for screen readers.
   Light Life's is `lamp.html` (`lamp.css`, `lamp.js`), the lamp's own 2024 render cut into
-  layers (`assets/prototypes/light-life/lamp/`, made by `tools/tile-stage/lamp_layers.py`),
+  layers: the front view (`assets/prototypes/light-life/lamp/`, made by
+  `tools/tile-stage/lamp_layers.py`), again since 2026-12-13 (the user's ask: "그냥 정면
+  제품이미지로 해줘"), after two of their angled renders were tried in its place: the
+  three-quarter still `A-1.247.png` on 2026-12-12 (`lamp/angle/`, `lamp_angle.py`; the user's
+  ask, of the front view: "이 제품이 실제 제품처럼 안느껴져") and the eye-level `A-1.250.png` on a
+  floor with its reflection on 2026-12-13 (`lamp/eye/`, `lamp_eye.py`); their files are kept,
+  not used. The front view
+  (`assets/prototypes/light-life/lamp/`, made by `tools/tile-stage/lamp_layers.py`),
   alone on a dark ground (the user's ask of 2026-12-11: "그냥 어두운 검은 배경에 제품이 있는 걸로
   바꿔줘. 제품이 화면에 꽉차 보이는 사이즈로"), that ground the app's head's frame's own colors,
   as the app paints them at that moment (then: "왼쪽 이미지 배경색을 이 블랙 테두리의 색상과
@@ -581,14 +588,26 @@ and so do a `row` and `chapters`.
   beside it; the lamp's page asks
   when it loads after the app. The app's frame opens it with `?demo` ("A day going by"): it
   plays a day by itself, over and over, from the first light before wake-up to an hour after
-  lights out in 20 s, a breath of night, then first light again (about 22 s a turn), the lamp
-  changing with it. It is to watch, not to use (the user's ask of 2026-12-11: "유저가 조작하게
+  lights out in 20 s, a breath of night, then first light again (about 21 s a turn), the lamp
+  changing with it; the hours dark outside go by three times as fast as the light ones, so the
+  head's frame (and the lamp's ground) is black for about a seventh of a turn, not two fifths
+  (the user's ask of 2026-12-12: "검은 테두리 부분 완전 검은 게 나오는 기간을 줄여줘"; `paced`
+  in `app.js`). It is to watch, not to use (the user's ask of 2026-12-11: "유저가 조작하게
   해보는 것보다는 그냥 하루의 변화를 보여주는 에니메이션으로"; until then a touch mark used the
   app, playing, picking a light, turning the dimmers, and a visitor's touch took over): the app
   is `inert`, both frames take no pointer (`pointer-events: none`, so a touch or the wheel
   scrolls the page) and no Tab (`tabindex="-1"`). Out of sight it stops, and comes back from
   first light; with reduced motion it shows the light now, still. Nothing is kept. The app
-  opened on its own (the Open link) is the one to use, as before.
+  opened on its own (the Open link) is the one to use, as before. Both frames are under the
+  Work tiles' default grade, as Light Life's and Clack's tiles are (the user's ask of
+  2026-12-12: "이 썸네일 이미지들처럼 이 두 이미지들에도 그레인 등의 효과를 적용해줘"): the
+  tiles' calmer, warmer filter on each page and the paper's grain multiplied over each frame
+  (`style.css`, `.is-pair .prototype-cell`); the grain shows on the lamp's ground and the app's
+  screen, and is lost in the black stage, as on Clack's tile. The app's a little less (then:
+  "그레이 효과를 살짝 줄여줘": the grain at .6, the lighter grade's filter). And the lamp's light
+  blooms over its own edges as a lit model's does in a photograph (then, with such a photo:
+  "이런 빛번짐 효과를 좀 더"): its lit parts again, only their brights, blurred twice and added
+  (`lamp.css`, `.bloom`), not the round glows in the air taken off as milky.
 
 ## Locked projects (shown on request)
 

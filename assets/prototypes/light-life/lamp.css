@@ -78,9 +78,24 @@ body {
   transition: none;
 }
 
-/* Before the app has said anything, nothing yet. */
-.scene.is-waiting > * {
+/* Before the app has said anything, nothing yet: black over it, which fades off once it has.
+   (The lamp itself faded in, it showed, while it faded, as a white square: a layer fading
+   draws its layers as a group of their own, and the floor's shadow, white where there is no
+   shadow, multiplied nothing but itself; the user's ask of 2026-12-13: "맨처음 화면에
+   접속했을때 제품이 흰색 사각형이 그대로 보이는데".) */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
   opacity: 0;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+
+.scene.is-waiting::after {
+  opacity: 1;
+  transition: none;
 }
 
 /* The lamp. Its layers share one box of the render, 1000 x 824, the lamp 633 tall in it from
@@ -91,7 +106,6 @@ body {
   top: calc(50% - var(--lh) * (88 + 316.5) / 633);
   width: calc(var(--lh) * 1000 / 633);
   height: calc(var(--lh) * 824 / 633);
-  transition: opacity 1s ease;
 }
 
 .layer {
@@ -191,4 +205,32 @@ body {
   -webkit-mask: url("lamp/core.webp") center / 100% 100%;
   mask: url("lamp/core.webp") center / 100% 100%;
   opacity: calc(var(--core) * .7);
+}
+
+/* Its light blooming over its own edges, as a lit model's light does in a photograph (the
+   user's ask of 2026-12-12, with a photo of a lit architecture model, its light spilling warm
+   over the slats in front of it: "이런 빛번짐 효과를 좀 더 적용 해 줘"): the lit parts again,
+   only their brights (the head's glass where it is near white, above .8 of it; its grays,
+   the corners' shade, taken to nothing, or the head blooms into a white square), blurred and added over
+   the lamp, once close and once wider, each as strong as its light. Not the round halos in
+   the air of 2026-12-11, taken off as milky ("뿌연"): this comes only off what is lit, and
+   falls off fast. */
+.bloom {
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+}
+
+.bloom .head {
+  filter: brightness(.556) contrast(9);   /* .8 to black, white to white */
+}
+
+.bloom.is-near {
+  filter: blur(calc(var(--lh) * .014));
+  opacity: .4;
+}
+
+.bloom.is-far {
+  filter: blur(calc(var(--lh) * .06));
+  opacity: .65;
 }

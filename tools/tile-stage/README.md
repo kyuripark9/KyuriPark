@@ -97,7 +97,88 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   shadow and the base's light on it (`shadow.webp`, `floor-light.webp`), all in one box of the
   render (x 250 to 1250, y 20 to 844); and `clouds.webp`, the sky photo's clouds as a mask, for
   the sky the page painted in the time's colors (no longer used since that evening, nor kept in
-  the site: the lamp stands alone on the app's head's frame's colors).
+  the site: the lamp stands alone on the app's head's frame's colors). Used by the page again
+  since 2026-12-13 (the user's ask: "그냥 정면 제품이미지로 해줘"), after the two below were tried
+  in its place (2026-12-12 to 13). The same day the base's light made to read as light through
+  ribbed glass, not a flat shape (the user's ask: "빛부분을 좀 더 자연스러운 사실적으로 보이게";
+  the render's light is clipped white, flat across its waves): `base.webp` softened along the
+  ribs, the unlit frame's rib shading in it by row, strongest in its middle and half as strong
+  at the waves' tips; `core.webp` only in the middle; both only as far as the lamp is there,
+  its edge pixels at their share (at full, its foot drew a thin line of light under the lamp:
+  "이부분 누끼 이상해"). Then its glass as ribbed glass (the user's ask: "하단 조명 부분, 재질과
+  형태 등을 좀 더 자연스럽고 현실적으로"; the render's ribs soft flat stripes): in `off.webp`,
+  each flute (the render's own, 18 px apart, a groove at y 583) a round lens, a fine bright
+  line of the room's light high on it and a sheen round that, darker to its foot, a fine dark
+  groove between two, in the render's own smoke; the glass set back in its frame, which shades
+  its edge, most along its top; the room a little brighter in its top. In `base.webp` and
+  `core.webp` the light gathered to a band in each flute's middle, dimmer to its grooves. All
+  of it about half as round since ("굴곡진 걸 덜하게 해줘"): the flutes read as rods. Then
+  drawn at twice the render's size, its outline as shapes (the user's ask: "누끼가 잘 안따져
+  보이거나 픽셀로 깨져 보이는 것들을 수정해줘. 백터 느낌이 나게"; the render's lamp is 633 px
+  tall and was cut out pixel by pixel, then shown about 1.4 times as big): the head and the base
+  each a rounded rectangle fitted to where the render's outline crosses half (head middle
+  749.5, 338.7, half sizes 231.0 x 231.2, corners 76.2; base 749.5, 653.3, 230.8 x 85.1, 82.1),
+  a 2 px dark rim drawn along each (the render's own rim color), the base's glass set 5 px in by
+  the same shape, and inside them the render's tones sampled smoothly (bicubic) from at least
+  3.2 px in, so no edge pixel is in them. `off.webp`, `head.webp`, `base.webp` and `core.webp`
+  are 2000 x 1648 (the page sizes every layer to the box, so the size doesn't matter to it);
+  the floor's shadow and light, soft anyway, stay at the render's size, kept a pixel and a half
+  off the fitted outline.
+- **Light Life, the lamp at eye level** (`lamp_eye.py`; not used by the page: on it for an hour
+  on 2026-12-13, then the front view again, above; the user's ask, with
+  their render `A-1.250.png`: "이 이미지로 바꿔줘. 바닥에 반사되는 부분이 끊기지 않게"). The lamp
+  from the front left, the camera at its table's height, both lights on, on a white table in a
+  studio whose wall is a flat 235 (every pixel), the table top a strip 15 px tall whose front
+  edge cut the lamp's reflection off under its foot. So the floor goes on past that edge to the
+  box's foot (y 1300, the render ending at 1125), and the lamp's reflection with it: the whole
+  box above the foot mirrored about the foot line (fitted through the bottom of the base's dark
+  edge), the image extended symmetrically so a blur at the foot mixes lamp and reflection alike,
+  blurred 1.2 px plus .07 px for each px from the foot and faded over 150 px, .42 of the lamp's
+  darkening, .34 of its face's light, .62 of its base's; its shadow at the foot, dark where it
+  touches and a little round it; and the base's light a thin pool at the foot. Into
+  `assets/prototypes/light-life/lamp/eye/`: `body.webp` (multiply: the wall white, the lamp
+  unlit, the floor's shadow and reflection; the floor's own tone is the page's `.floor`, .886
+  at its back edge, undone on the lamp's foot below it), `key.webp`, `face.webp` (the face: what
+  the dark rim round the opening encloses, from its glass, its convex hull, as the tube's
+  shadowed inside is as dark as the rim), `face-refl.webp`, `glow.webp` and `core.webp` (the
+  window: the base's whole front, from its left end to the dark rim down its right side, from
+  its top rim to its foot, its ribs as dark as the rim; drawn unlit as smoked glass with the
+  render's ribs, by row), `spill.webp` (the pool and the lights' reflection), `bloom.webp` (the
+  round glass alone, fitted to its left edge, centre 990,594, radii 80 x 131: the head's bloom
+  from the whole white face washed out the opening's rim, "후광이 비출때는 제품의 테두리도 더
+  자연스럽게") and `occl.webp` (how much of the page's sun glow the lamp hides, drawn over the
+  body: its coverage, the render's own at its edge, as a share of the way from the wall's 235
+  to its nearest inside color, less just inside the edge, the glow wrapping round it; the glow
+  multiplied through the lamp read as seen through it). Box x 720 to 1380, y 300 to 1300.
+- **Light Life, the lamp at three-quarters** (`lamp_angle.py`; not used by the page: on it
+  2026-12-12 to 13; the user's
+  ask of the front view: "이 제품이 실제 제품처럼 안느껴져"; shown it beside their own renders,
+  they picked `A-1.247.png`, 2000 x 1125, the lamp from the left and a little below, its chrome
+  tube, open face and ribbed window in sight). The still has both lights on in a light gray
+  studio, so: the lamp cut out (darker than the studio, or its lights, then filled row by row
+  and column by column, its outline being convex both ways; its foot where the dark steps to
+  the floor sharply, a smooth curve through it; its thin edges off the flat 235 wall), the
+  studio modeled without it (the wall a flat 235, the floor a smooth surface fitted away from
+  the lamp, its shadow and its light, met softly at the horizon), and cut into
+  `assets/prototypes/light-life/lamp/angle/`: the whole box, lamp and studio, as a share of
+  the studio's light (`body.webp`, to multiply the ground by, so the studio becomes the ground,
+  wall and floor alike, no horizon; NOTHING CUT OUT, the lamp's edge the render's own, so it
+  meets the ground as it met the studio: the first try, the lamp cut out on its own layer, had
+  a hard, light-fringed edge and read as pasted on, "누끼가 잘 안따여져서 오히려 더 합성해둔 거
+  같아"; the face's glass and the base's window drawn unlit inside, from the render's own tones:
+  the tube's inside dimmed, the glass a frosted gray, the window smoked glass with the ribs of
+  its unlit right end carried across it, so no ghost of the light's waves stays; the render's
+  yellow taken to gray off the window, on the floor and the chrome), the lamp unlit as the
+  studio lit it, inside its outline, on black (`key.webp`, a very little of it added), the face
+  lit (`face.webp`), the base's light and its white-hot middle (`glow.webp`, `core.webp`, white
+  masks) and its light on the floor (`spill.webp`), all in one box of the render (x 300 to
+  1500, y 40 to 1125). The face is what the dark rim round the opening encloses, filled from
+  its glass (a straight edge cut its round corners); the window's left end a smooth curve
+  through each row's first warm pixel. (Tried and dropped on 2026-12-12, at the user's
+  pointing out five awkward spots: a second, soft floor shadow, which leaked a gray ring round
+  the lamp; the ground's sun glow kept off the lamp by a soft mask, which drew a light line
+  round its edge.)
+  `--debug=DIR` writes the regions over the render to `DIR/debug.png`.
 - **Light Life, the dark hall round the lamp** (`lamp_hall.py`; since later on 2026-12-11, the
   user's asks: the lamp's two functions didn't show in the sky alone, a room round it read
   "촌스러운", then, with a picture of a dark exhibition hall, a great white screen at its
@@ -219,7 +300,9 @@ python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-b
 python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
 python3 tools/tile-stage/phone.py typelab          # TypeLab's phone, on its page (below)
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
-python3 tools/tile-stage/lamp_layers.py            # Light Life's lamp in layers, for its page (below)
+python3 tools/tile-stage/lamp_layers.py            # Light Life's lamp in layers, front view, for its page (below)
+python3 tools/tile-stage/lamp_eye.py               # at eye level (no longer used)
+python3 tools/tile-stage/lamp_angle.py             # at three-quarters (no longer used)
 python3 tools/tile-stage/lamp_hall.py              # the dark hall round it, its lights apart (below)
 python3 tools/tile-stage/posters.py                # Editorial Collection's (below)
 python3 tools/tile-stage/make.py nbcu --out ~/Desktop/try   # somewhere else, to compare

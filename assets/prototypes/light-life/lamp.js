@@ -45,13 +45,15 @@
     show(e.data);
   });
 
-  // Ask the app beside to say what it shows (it may have loaded first), and if no app answers
-  // (this page opened on its own), a plain noon.
+  // Ask the app beside to say what it shows (it may have loaded first), and wait for it, dark,
+  // however long (it says nothing till its day begins). Opened on its own, a plain noon.
   scene.classList.add("is-waiting");
+  const noon = () => show({ t: 720, sun: 0.9, c: 0.45, rgb: [63, 124, 255], sky: { rise: 420, set: 1020 } });
+  let alone = 0;
+  if (parent === window) alone = setTimeout(noon, 0);
   try {
     for (let i = 0; i < parent.frames.length; i++) {
       if (parent.frames[i] !== window) parent.frames[i].postMessage({ type: "light-life-hello" }, location.origin);
     }
   } catch { /* no page round it */ }
-  const alone = setTimeout(() => show({ t: 720, sun: 0.9, c: 0.45, rgb: [63, 124, 255], sky: { rise: 420, set: 1020 } }), 1500);
 })();

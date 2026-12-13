@@ -6185,6 +6185,47 @@ section.project-section.is-row {
   pointer-events: none;
 }
 
+/* Under the Work tiles' grade, as Light Life's and Clack's tiles are (since 2026-12-12, the
+   user's ask, with those two tiles beside this pair: "이 썸네일 이미지들처럼 이 두 이미지들에도
+   그레인 등의 효과를 적용해줘"): the tiles' calmer, warmer filter on each page, and the paper and
+   its grain multiplied over each frame (.work-media's --tile-filter, --tile-sheet, --tile-paper,
+   the default grade). The grain shows on the lamp's gray and the app's light screen; on the
+   black stage, as on Clack's tile, it is lost in the black. */
+.is-pair .prototype-cell {
+  --tile-filter: saturate(0.9) contrast(0.95) sepia(0.06);
+  --tile-paper: 1;
+  --tile-sheet: var(--color-bg);
+}
+
+/* The app's a little less (then: "오른쪽 모바일 이미지는 그레이 효과를 살짝 줄여줘"): less grain,
+   and the lighter grade's filter ([data-grade="light"]'s), so its screen reads less gray. */
+.is-pair .prototype-cell:not(.is-product) {
+  --tile-filter: saturate(0.97) contrast(0.98) sepia(0.03);
+  --tile-paper: 0.6;
+}
+
+/* The lamp's less again (2026-12-13: "왼쪽 제품 이미지 그레인을 좀 줄여줘. 뿌예보여"): under half
+   the grain, and no lowered contrast, which lifted its darks to a haze. */
+.is-pair .prototype-cell.is-product {
+  --tile-filter: saturate(0.95) sepia(0.04);
+  --tile-paper: 0.4;
+}
+
+.is-pair .prototype-cell iframe {
+  filter: var(--tile-filter);
+}
+
+.is-pair .prototype-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--grain), var(--tile-sheet);
+  mix-blend-mode: multiply;
+  opacity: var(--tile-paper);
+  pointer-events: none;
+}
+
 @media (min-width: 768px) {
   .is-cover .project-blocks .prototype.is-pair {
     grid-template-rows: none;

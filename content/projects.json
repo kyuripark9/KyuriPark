@@ -9,7 +9,7 @@
     "oneLiner": "Font design tool",
     "type": "Font design tool",
     "roles": [
-      "Design and build, with Claude Code"
+      "Design and build"
     ],
     "team": "Personal project",
     "timeline": "2026",
@@ -96,12 +96,16 @@
         ]
       },
       {
-        "type": "video",
-        "src": "loop-export.mp4",
-        "poster": "loop-export.jpg",
-        "loop": true,
-        "band": "dark",
-        "alt": "Export real fonts you can install. Amibes Display's Export window, five styles picked and Download; then on a Mac the zip opened in Finder, its five fonts, macOS's font preview with a style picked and Install, and Font Book with Amibes Display in it"
+        "type": "stage",
+        "loops": [
+          {
+            "src": "stage-tablet-export.mp4",
+            "poster": "stage-tablet-export.jpg",
+            "height": 1,
+            "trim": 0.15
+          }
+        ],
+        "alt": "Export real fonts you can install. On an iPad, Amibes Display's Export window, five styles picked and Download; then on a Mac the zip opened in Finder, its five fonts, macOS's font preview with a style picked and Install, and Font Book with Amibes Display in it"
       },
       {
         "type": "video",

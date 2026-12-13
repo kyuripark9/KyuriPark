@@ -6916,6 +6916,39 @@ section.project-section.is-row {
   background: #000;
 }
 
+/* The checkerboard of features (a "cells" block) between the paper's words and a black band
+   (TypeLab's, since 2026-12-13, the user's asks, of drafts drawn): more white over it than a
+   sheet's pad, 96px more ("여기 흰 여백을 좀 더 늘려줘"), and none under it, where a strip of
+   white read as a seam between the cells and the black ("바로 맞닿게"); where a black cell
+   meets the black band, black on black, a hairline of the paper between them ("검은 부분끼리
+   만나는 부분은 선 하나를 추가해서 구분"), as thin as the hero's split line, 0.5px at 75%. Three
+   across from 768px, so the last three are the last row; on phones the last is a paper cell. */
+.is-sheets > .project-blocks > .media.media-cells {
+  padding-block: calc(var(--sheet-pad) + 96px) 0;
+}
+
+@media (min-width: 768px) {
+  .is-sheets > .project-blocks > .media.media-cells:has(+ .is-dark) > .cell.is-dark:nth-last-child(-n + 3)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-bottom: 0.5px solid rgb(var(--paper-rgb) / 0.75);
+    pointer-events: none;
+  }
+}
+
+/* A stage band on a page of sheets (TypeLab's Export on an iPad, tools/tile-stage/tablet.py,
+   since 2026-12-13): a window tall, its loop's own black round the device, no pad. */
+.is-sheets > .project-blocks > .stage-band.is-dark {
+  padding-block: 0;
+}
+
+/* (its loop in its own shape, as the stage sizes it: the blocks' pictures, a window wide, would
+   stretch it, and on a very wide window cut the device off over and under) */
+.is-cover .project-blocks .stage-band .stage .stage-loop {
+  width: auto;
+}
+
 /* (a grid's own "background: none", above, would let the sheet under it show through) */
 .is-sheets > .project-blocks > .media.media-grid {
   background: var(--color-bg);

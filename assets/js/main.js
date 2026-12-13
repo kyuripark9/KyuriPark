@@ -562,8 +562,27 @@
   // one stops once its foot reaches the window's foot, so all of it has been seen before the
   // next covers it. Set again when the window or a sheet changes size.
   // A project page's parts too, when its "sheets" is on (since 2026-12-11, TypeLab's); its
-  // tracing paper over the hero (.cover-layer) stops with its foot on the window's foot always,
-  // over the hero's lower part.
+  // tracing paper (.cover-layer) stops with its foot on the window's foot always; since
+  // 2026-12-12 (style.css's .cover-paper) it is only as tall as its title's bar and its words,
+  // so it stops over the hero's lower part, the hero held under the header. The hero is a bar's
+  // height shorter than the window (--cover-bar-h), the bar in view under it on the first screen.
+  // Where the hero shows the iMac and the phone side by side, the paper stops on the iMac's
+  // screen's foot (SCREEN_FOOT of its loop down; the user, of the paper stopped where its words
+  // ran out, over the screen's foot on some windows, under it on others: "안 이뻐"): as tall as
+  // the room under that line (--cover-room), its words at its head, or, where they need more,
+  // the space under the title given up first (--cover-squeeze), the paper never past the line
+  // by more than what is left.
+  const SCREEN_FOOT = 0.665;
+  const screenFoot = (cover, top) => {  // px from the window's top, the hero held at top
+    const media = cover.querySelector(".cover-media");
+    const loops = [...cover.querySelectorAll(".stage-loop")].filter((v) => v.offsetParent !== null);
+    if (!media || loops.length < 2 || !media.offsetHeight) return null;  // (a phone alone: none)
+    const box = media.getBoundingClientRect();
+    const scale = box.height / media.offsetHeight || 1;  // (settling in, it is drawn larger)
+    const tall = loops.map((v) => v.getBoundingClientRect()).reduce((a, b) => (b.height > a.height ? b : a));
+    const up = (box.bottom - (tall.top + SCREEN_FOOT * tall.height)) / scale;
+    return top + media.offsetTop + media.offsetHeight - up;
+  };
   const sheets = [...document.querySelectorAll(
     ".sheet, .about-sheets > :is(.wrap, .scales, .about-list), "
     + ".is-sheets > :is(.cover, .cover-layer), .is-sheets > .project-blocks > *")];
@@ -571,12 +590,29 @@
     const header = document.querySelector(".site-header");
     const place = () => {
       const under = header ? header.getBoundingClientRect().height : 0;
-      sheets.forEach((sheet) => sheet.style.setProperty("--sheet-top",
-        `${sheet.matches(".cover-layer") ? innerHeight - sheet.offsetHeight
-          : Math.min(under, innerHeight - sheet.offsetHeight)}px`));
+      document.querySelectorAll(".is-sheets > .cover").forEach((cover) => {
+        const root = cover.parentElement;
+        const bar = root.querySelector(".cover-layer .cover-bar");
+        const paper = root.querySelector(".cover-paper");
+        if (bar) root.style.setProperty("--cover-bar-h", `${bar.offsetHeight}px`);
+        root.style.removeProperty("--cover-room");
+        root.style.removeProperty("--cover-squeeze");
+        const foot = paper && screenFoot(cover, Math.min(under, innerHeight - cover.offsetHeight));
+        if (!foot) return;
+        const room = Math.round(innerHeight - foot);
+        root.style.setProperty("--cover-room", `${room}px`);
+        root.style.setProperty("--cover-squeeze", `${Math.max(0, paper.offsetHeight - room)}px`);
+      });
+      sheets.forEach((sheet) => {
+        const top = sheet.matches(".cover-layer") ? innerHeight - sheet.offsetHeight
+          : Math.min(under, innerHeight - sheet.offsetHeight);
+        sheet.style.setProperty("--sheet-top", `${top}px`);
+      });
     };
     place();
     addEventListener("resize", place);
+    document.querySelectorAll(".is-sheets > .cover .cover-media")
+      .forEach((media) => media.addEventListener("animationend", place));
     if ("ResizeObserver" in window) {
       const watch = new ResizeObserver(place);
       sheets.forEach((sheet) => watch.observe(sheet));
@@ -619,30 +655,104 @@
   // of Editorial Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단
   // 메뉴바 부분을 검은 색으로"): a project's hero on the black stage, a page of works' opener, a
   // black sheet or band mid-page; the header and the band one black field, back to the paper
-  // once paper comes under it (style.css's .site-header.is-on-dark). Read just under the
-  // header's foot at the window's left edge (the bands run edge to edge), whatever is on top
-  // there, so a sheet laid over a band takes the header back to paper with it. Set at once on
-  // arriving, fading only after (.is-toned).
+  // once paper comes under it (style.css's .site-header.can-tone). Read at the window's left
+  // edge (the bands run edge to edge), whatever is on top there.
+  // Going over with the scroll, not at once (since 2026-12-12, the user's ask: "흰 화면에서 검은
+  // 화면으로 바뀔때, 상단바가 검은색으로 바뀌는 걸 좀 더 자연스럽게"; it had turned whole, in
+  // 200 ms, the moment an edge met its foot). Where the page scrolls on under the header, the
+  // header shows what is under it in its own black or paper: the edge between them passes up or
+  // down through it in step with the page, so the band seems to run on under it (--dark-from and
+  // --dark-to, the black's top and bottom in it). Where nothing of the page is under it (its own
+  // place at the page's head, over the hero; a stack of sheets, held under it, TypeLab's), it
+  // takes the color just under its foot, and as an edge comes up to its foot within TONE_REACH
+  // header heights it goes from the one to the other in step with that edge, as into the next
+  // sheet's shadow (--dark, 0 paper to 1 black). Its words and logo turn as the black reaches its
+  // middle (--dark-ink), so they are never gray on gray for long.
   const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, "
     + ".page-not-found";  // (the 404, black since 2026-12-12)
+  const TONE_REACH = 2;
   const siteHeader = document.querySelector(".site-header");
   if (siteHeader && document.querySelector(DARK_BANDS)) {
+    const darkAt = (y) => {  // under the header's foot
+      const hit = document.elementFromPoint(1, y);
+      return Boolean(hit && hit.closest(DARK_BANDS));
+    };
+    // under the header itself: true, false, or null for nothing there, or for a sheet held in a
+    // stack (TypeLab's hero, held under the header with only its foot below it, would keep the
+    // header black under the sheets laid over it below)
+    const HELD = ".is-sheets > :is(.cover, .cover-layer), .is-sheets > .project-blocks > *";
+    const under = (y) => {
+      const hit = document.elementsFromPoint(1, y).find((el) => !siteHeader.contains(el));
+      if (!hit || hit.matches("html, body, main, .is-sheets")) return null;
+      const held = hit.closest(HELD);
+      if (held && getComputedStyle(held).position === "sticky") return null;
+      return Boolean(hit.closest(DARK_BANDS));
+    };
+    const edge = (a, b, at) => {  // where at() changes between a and b, to half a pixel
+      const from = at(a);
+      while (b - a > 0.5) {
+        const mid = (a + b) / 2;
+        if (at(mid) === from) a = mid;
+        else b = mid;
+      }
+      return (a + b) / 2;
+    };
+    const ease = (t) => t * t * (3 - 2 * t);
     let asked = false;
     const tone = () => {
       asked = false;
-      const y = siteHeader.getBoundingClientRect().bottom + 1;
-      const hit = y < innerHeight && document.elementFromPoint(1, y);
-      siteHeader.classList.toggle("is-on-dark", Boolean(hit && hit.closest(DARK_BANDS)));
+      const { top, bottom, height } = siteHeader.getBoundingClientRect();
+      // the color under its foot, going over as an edge comes up to it
+      const foot = bottom + 1;
+      const far = Math.min(foot + TONE_REACH * height, innerHeight - 1);
+      const here = foot < innerHeight && darkAt(foot);
+      let footDark = here ? 1 : 0;
+      if (far > foot && darkAt(far) !== here) {
+        // (the hero's bar and its tracing paper rest a little under the header, the hero's foot
+        // between: going over only within where the edge will rest, it never stops half way, gray)
+        const at = edge(foot, far, darkAt);
+        const past = document.elementFromPoint(1, Math.min(at + 1, innerHeight - 1));
+        const held = past && past.closest(".is-sheets > :is(.cover, .cover-layer)");
+        const rest = held ? at - held.getBoundingClientRect().top
+          + parseFloat(held.style.getPropertyValue("--sheet-top")) - foot : NaN;
+        const reach = Number.isFinite(rest) ? Math.min(far - foot, Math.max(0, rest)) : far - foot;
+        const come = reach > 0 && at - foot < reach ? ease(1 - (at - foot) / reach) : 0;
+        footDark = here ? 1 - come : come;
+      }
+      // what is under the header, nothing there standing for the color under its foot
+      const at = (y) => {
+        const u = under(y);
+        return u === null ? footDark >= 0.5 : u;
+      };
+      // (nothing there as far as its middle: a sheet held under it may reach a pixel or so up
+      // into its foot, and would otherwise turn it whole at once)
+      const head = top + 0.5, sole = bottom - 0.5;
+      let dark = 1, from = 0, to = 0, ink;
+      if (under(top + height / 2) === null) {
+        dark = footDark;
+        ink = ease(Math.min(1, Math.max(0, (dark - 0.35) / 0.3)));
+      } else {
+        const up = at(head), down = at(sole);
+        if (up === down) dark = up ? 1 : 0;
+        else if (up) to = bottom - edge(head, sole, at);
+        else from = edge(head, sole, at) - top;
+        ink = dark && at(top + height / 2) ? 1 : 0;
+      }
+      siteHeader.style.setProperty("--dark", dark.toFixed(3));
+      siteHeader.style.setProperty("--dark-from", `${from.toFixed(1)}px`);
+      siteHeader.style.setProperty("--dark-to", `${to.toFixed(1)}px`);
+      siteHeader.style.setProperty("--dark-ink", ink.toFixed(3));
+      siteHeader.classList.toggle("is-on-dark", ink > 0.5);
     };
     const ask = () => {
       if (asked) return;
       asked = true;
       requestAnimationFrame(tone);
     };
+    siteHeader.classList.add("can-tone");
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", ask);
     tone();
-    requestAnimationFrame(() => requestAnimationFrame(() => siteHeader.classList.add("is-toned")));
   }
 
   // The work to play on the page (build.py's play_block, since 2026-12-11, Clack's): it opens on

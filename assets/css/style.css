@@ -1171,20 +1171,28 @@ mark.placeholder {
      site-header.) */
 }
 
-/* Over a black band (main.js sets .is-on-dark; since 2026-12-12, the user's ask, of Editorial
-   Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단 메뉴바 부분을
-   검은 색으로"): black, as the stage under it, its words and logo in the paper's color and its
-   lines in the black, so it and the band are one black field; back to the paper once paper comes
-   under it, the colors fading across (.is-toned, from just after arriving, so a page opening on
-   black opens with its header black). */
-.site-header.is-on-dark {
-  background: #000;
-  border-color: #000;
-  color: var(--color-bg);
+/* Over a black band (main.js; since 2026-12-12, the user's ask, of Editorial Collection's book
+   on its black band: "이렇게 이미지가 검은 색인 경우, 상단 메뉴바 부분을 검은 색으로"): black,
+   as the stage under it, its words and logo in the paper's color and its lines in the black, so
+   it and the band are one black field; back to the paper once paper comes under it. On a page
+   with a black band (.can-tone) it goes over with the scroll, not at once (the user: "좀 더
+   자연스럽게"): the black a layer over its paper and its lines, under its words, cut to the part
+   of it the band is under (--dark-from, --dark-to: the band's edge passing through it with the
+   page) or, with nothing of the page under it, all of it, as strong as --dark; its words in
+   --dark-ink; all set by main.js; .is-on-dark once its words are light, for their hovered gray. */
+.site-header.can-tone {
+  color: color-mix(in oklab, var(--color-bg) calc(var(--dark-ink, 0) * 100%), var(--color-text));
 }
 
-.site-header.is-toned {
-  transition: background-color var(--fade), border-color var(--fade), color var(--fade);
+.site-header.can-tone::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0;  /* over its lines too */
+  z-index: -1;
+  background-color: #000;
+  opacity: var(--dark, 0);
+  clip-path: inset(var(--dark-from, 0px) 0 var(--dark-to, 0px) 0);
+  pointer-events: none;
 }
 
 /* Three parts across: the links at the left, the logo, the links at the right. The logo's part
@@ -6723,7 +6731,7 @@ section.project-section.is-row {
    project-sheets.html; since 2026-12-11, TypeLab's, the user's ask after laying the page out in
    Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록"): each part a
    window tall under the header, its work fitted into it, in its middle: first the hero with the
-   title, the words and the facts on a sheet of tracing paper over it (.cover-sheet, below), then
+   title, the words and the facts on a sheet of paper coming up over it (.cover-paper, below), then
    each block. Each stays as the page scrolls on, under the header or, if taller than the window,
    where its foot meets the window's foot (main.js sets --sheet-top, as for About's), and the
    next is laid over it, a soft shadow at its top edge; Previous / Next comes up after the last.
@@ -6784,66 +6792,52 @@ section.project-section.is-row {
   right: var(--gutter);
 }
 
-/* The title, the words and the facts on a sheet of tracing paper laid over the hero (since
-   2026-12-11 night, from the user's Figma mock: "이 설명 부분은 첫 화면 위에 오버랩핑되는
-   연출로 해줘. 이런 트레이싱지 컨셉을 활용"; then "스크롤을 내리면 이 트레이싱지가 위로
-   올라오는 걸로, 처음부터 나오는게 아니라"; then "오버랩 되는 부분을 좀 더 감각적으로 디자인해줘.
-   크기, 비율, 질감, 투명도, 색상, 배치, 레이아웃, 형태, 디테일 등등 모두 고려").
-   The hero alone on the first screen; with the scroll a sheet as wide as the window comes up
-   from under its foot, the hero held, and stays over its lower half (at least), its cut edge
-   straight across the iMac and the phone: above the edge they are sharp, under it seen through
-   the paper, soft, their light coming through, the black milky gray (the paper part clear,
-   --vellum-cover, the blur strong, --vellum-cover-blur). The edge catches the light, a hairline
-   brighter than the sheet, and the sheet lifts off what it lies on by a shadow just over it.
-   On it the page's quarters, as every project page's bar: the title in the first three, its
-   type in the last, on the bar's foot; the line from edge to edge, then the words in the first
-   two and the facts in the last two. Its grays are the ink thinned (--on-vellum-...), not a
-   gray of their own, so they read wherever the paper is dark or light. With reduced motion or
-   without the script it lies there from the start (the layer, the hero's height, drawn back
-   over the hero, the sheet at its foot). */
-.is-sheets {
-  --vellum-cover: rgb(var(--paper-rgb) / 0.78);
-  --vellum-cover-blur: 16px;
-  --on-vellum-subtle: rgb(22 22 22 / 0.58);
-  --on-vellum-trace: rgb(22 22 22 / 0.16);
-  --cover-h: max(28rem, var(--sheet-h));  /* the hero's height (.cover's) */
-}
-
+/* The title, the words and the facts on a sheet of paper that comes up over the hero with the
+   scroll (since 2026-12-11 night, from the user's Figma mock: "이 설명 부분은 첫 화면 위에
+   오버랩핑되는 연출로 해줘. 이런 트레이싱지 컨셉을 활용"; then "스크롤을 내리면 이 트레이싱지가
+   위로 올라오는 걸로, 처음부터 나오는게 아니라"; then "오버랩 되는 부분을 좀 더 감각적으로
+   디자인해줘"). Since 2026-12-12 (the user's asks, with Clack's first screen: "다시 이렇게
+   하단에 제목이 보이는 버전으로 해줘", then "이미지도 같이 올라가는 거 말고, 이미지 위에
+   겹쳐지게"): the first screen as every project page's, the hero and under it, at the window's
+   foot, the title's bar, the title and its type; with the scroll the bar and the words under it
+   come up over the hero together, one sheet (.cover-paper), the hero held under the header. The
+   hero a bar's height shorter than the window (main.js's --cover-bar-h), so the bar is in view
+   under it on the first screen. The sheet only as tall as the bar and the words (the user:
+   "올라올때 화면 끝까지 다 올라오는거 말고 ... 좀 보일 정도만 올라가게"), its head on the iMac's
+   screen's foot (below, and main.js). The paper the page's own, solid, its edge clean on the
+   black, as Clack's page under its hero. Under the bar the sentence in the lead's size in the
+   first two quarters, the facts small in the last two, no lines between them. With reduced
+   motion or without the script it is a page of its own after the hero.
+   Tried and dropped: frosted tracing paper over the hero's lower half (2026-12-11 night; a 16px
+   blur spread the screens' light under it into clouds, the black a muddy gray); tracing paper
+   as large as the hero over all of it, the iMac and the phone a pale gray ghost under a title
+   sheet, the title on its own construction lines (2026-12-12; "어디부터 봐야할지 모르겠어"); and
+   tracing paper over the hero's lower part only, gray over the black and white past the hero's
+   foot, two tones, the phone's screen a white blob through it beside the type ("안 이뻐..
+   겹쳐올라가는 건 좋아"). */
 .cover-layer {
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  min-height: var(--cover-h);
-  margin-top: calc(-1 * var(--cover-h));
+}
+
+.cover-paper {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+.js .is-sheets > .cover {
+  height: calc(100svh - var(--header-h) - var(--cover-bar-h, 0px));
+  min-height: 16rem;
 }
 
 .cover-sheet {
-  align-self: end;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--step-6);
   box-sizing: border-box;
-  padding-bottom: var(--step-5);
-  background: var(--vellum-cover);
-  -webkit-backdrop-filter: blur(var(--vellum-cover-blur)) brightness(1.06);
-  backdrop-filter: blur(var(--vellum-cover-blur)) brightness(1.06);
-  box-shadow:
-    inset 0 0.5px 0 rgb(255 255 255 / 0.85),
-    0 -12px 28px -18px rgb(0 0 0 / 0.6);
-}
-
-.cover-sheet .cover-bar {
-  padding: var(--step-3) 0 0;
-}
-
-.cover-sheet .cover-kind > :not(:first-child),
-.cover-sheet .project-facts dt {
-  color: var(--on-vellum-subtle);
-}
-
-.cover-sheet .project-facts > div {
-  border-top-color: var(--on-vellum-trace);
+  padding-bottom: var(--gutter);
 }
 
 .cover-sheet .project-intro {
@@ -6851,18 +6845,46 @@ section.project-section.is-row {
 }
 
 .cover-sheet .project-intro > .project-about {
-  margin-top: 0;
+  align-items: start;
+  margin-top: var(--step-6);
+  padding-top: 0;
+  border-top: 0;
 }
 
-/* (not on the first screen: no rising into the bar there) */
-.cover-sheet .cover-bar > * {
-  animation: none;
+.cover-sheet .project-lede {
+  max-width: 30em;
+}
+
+.cover-sheet .project-lede > .project-intro-text {
+  max-width: none;
+  margin: 0;
+  font-size: var(--size-lead);
+  line-height: var(--leading-lead);
+  text-wrap: pretty;
+}
+
+.cover-sheet .project-facts > div {
+  padding-block: 0;
+  border-top: 0;
+}
+
+.cover-sheet .project-facts > div + div {
+  margin-top: var(--step-1);
+}
+
+.cover-sheet .project-facts dt {
+  color: rgb(22 22 22 / 0.58);  /* the ink thinned */
 }
 
 @media (min-width: 768px) {
-  .cover-sheet {
-    min-height: calc(var(--cover-h) / 2);
-    padding-bottom: var(--step-6);
+  .cover-sheet .project-lede {
+    grid-column: 2 / 4;
+  }
+
+  /* the facts' first line a line and a step under the sentence's head (where, under the type
+     and the year, the sentence's first line stood when they were over it, earlier that day) */
+  .cover-sheet .project-facts {
+    margin-top: calc(var(--size-body) * var(--leading-body) + var(--step-1));
   }
 }
 
@@ -6906,11 +6928,16 @@ section.project-section.is-row {
     top: var(--sheet-top, var(--header-h));
   }
 
-  /* the tracing paper after the hero, not over it, as tall as the sheet alone: it comes up with
-     the first of the scroll and stays once its foot is on the window's (main.js's --sheet-top) */
-  .js .is-sheets > .cover-layer {
-    min-height: 0;
-    margin-top: 0;
+  /* the paper comes up with the first of the scroll and stays once its foot is on the window's
+     (main.js's --sheet-top), its head on the iMac's screen's foot: as tall as the room under
+     it, or, its words needing more, the space under the title less (main.js's --cover-room,
+     --cover-squeeze) */
+  .js .is-sheets .cover-paper {
+    min-height: var(--cover-room, 0px);
+  }
+
+  .js .is-sheets .cover-paper .project-about {
+    margin-top: max(var(--step-2), var(--step-6) - var(--cover-squeeze, 0px));
   }
 
   .js .is-sheets > .project-blocks > * {

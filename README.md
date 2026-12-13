@@ -184,13 +184,20 @@ Collection's (`templates/collection-cover.html`), opens on its work:
 A project with `"sheets": true` (TypeLab's, since 2026-12-11, the user's ask after laying the
 page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록";
 `templates/project-sheets.html`, style.css's `.is-sheets`) is a stack of sheets instead, each
-a window tall under the header: the hero alone, then the title, the intro and the facts on a
-sheet of tracing paper as wide as the window that comes up over the hero's lower half as the
-page is scrolled and stays there, its edge across the iMac and the phone, sharp above it and
-soft under it (`.cover-layer` / `.cover-sheet`, from the user's Figma mock that night: "이 설명
-부분은 첫 화면 위에 오버랩핑되는 연출로 해줘", then "스크롤을 내리면 이 트레이싱지가 위로
-올라오는 걸로", then "좀 더 감각적으로"; no statement on it, as in the mock; with reduced
-motion it lies there from the start), then each block, its work fitted in the middle (a video as large
+a window tall under the header: first, as on every project page, the hero and under it, at
+the window's foot, the title's bar (the hero a bar's height shorter than the window, main.js's
+`--cover-bar-h`); with the scroll the bar and, under it, the intro (one sentence in the lead's
+size) and the facts (small, beside it) come up over the hero together on one sheet of the
+page's own white paper, the hero held under the header, and stop with the paper's head on the
+iMac's screen's foot (main.js's `--cover-room`; where the words need more room, the space under
+the title is given up first, `--cover-squeeze`) (`.cover-layer` / `.cover-paper`, since
+2026-12-12, the user's asks, with Clack's first screen: "다시 이렇게 하단에 제목이 보이는
+버전으로 해줘", "이미지도 같이 올라가는 거 말고, 이미지 위에 겹쳐지게", then of tracing paper
+there, gray over the black, "안 이뻐.. 겹쳐올라가는 건 좋아"; before, from the user's Figma
+mock of 2026-12-11: "이 설명 부분은 첫 화면 위에 오버랩핑되는 연출로 해줘", tracing paper
+frosted over the hero's lower half, then as large as the hero, a title sheet over a gray ghost
+of the iMac and the phone, both dropped); no statement on it, as in the mock; with reduced
+motion a page of its own after the hero), then each block, its work fitted in the middle (a video as large
 as the sheet's height lets it, a three-across grid narrower so its two rows fit). Each stays
 put for a beat (`--sheet-hold`, half a window of scrolling; a whole window after the tracing
 paper, `--sheet-hold-cover`, so the next does not come up on its heels) and then the next is laid over it, a

@@ -12,7 +12,7 @@
       "Design and build, with Claude Code"
     ],
     "team": "Personal project",
-    "timeline": "Since September 2026",
+    "timeline": "2026",
     "statement": "Don't edit numbers. Design letters.",
     "cover": {
       "src": "cover.jpg",
@@ -30,7 +30,7 @@
         "url": "https://typelab.ink"
       }
     },
-    "intro": "At Clayco, a brand project needed new letterforms. Drawing each idea by hand took days, and existing fonts couldn't show anything new.",
+    "intro": "Prototype new fonts fast: start from 22 original typefaces and reshape every letter.",
     "hero": {
       "type": "stage",
       "split": true,

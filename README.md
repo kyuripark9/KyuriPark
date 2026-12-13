@@ -1471,7 +1471,7 @@ In `assets/css/style.css` the tokens are under Tokens (`--axis-d`, `--callout-d`
 | Axis and stations (`.sequence`) | one axis down a page in ink, a construction line ahead of it, the ink drawn as the page scrolls, dashed for what wasn't reached; along it stations, each an image across it, its Roman number in a filled bubble at the end of a dashed leader (a small square where the leader leaves the axis); its stretches named in brackets at the side; marks on it for moments without images (an open one where a story began, short solid stretches after); a scale bar and a legend at its foot | Archive (`ARCHIVE_SEQUENCE`, since 2026-11-24) |
 | Map (`.atlas`, `.map`) | one sheet of images in their own shapes, big and small, left and right as on a pinboard, in order down it, overlapping a little; one dashed thread through them in order, a small square where it meets each at a top corner and its number (01) beside it in the label style; worked out by the build in percent of the sheet, one drawing from 768px and one on phones | Archive (`ARCHIVE_MAP`, since 2026-11-24) |
 | Axis bubbles (`.axes`) | a 28px circle over the middle of each column of a grid, with its letter (A, B, and C from 768px), and a center line (long dash, short dash) from it down to the grid; named (`.is-named`), its name beside it (over it on phones), every column at every width; alone beside a name (`.bubble`) | over Work's grid (`GRID_AXES`, off since 2026-11-25: they named nothing there); Archive's plan, a column per scale (`ARCHIVE_PLAN`); About's scales (`ABOUT_SCALES`) |
-| Detail callout (`.callout`) | a 48px circle split by a line, a number over it and one under | About's Q&A label (Q over A); the 404 (? over 404); a project's section headings until 2026-11-26 (the section's number over the sheet's, 1 over 005, the line running on under the heading; `SECTION_CALLOUTS`) |
+| Detail callout (`.callout`) | a 48px circle split by a line, a number over it and one under | About's Q&A label (Q over A); the 404 until 2026-12-12 (? over 404); a project's section headings until 2026-11-26 (the section's number over the sheet's, 1 over 005, the line running on under the heading; `SECTION_CALLOUTS`) |
 | Title block | a set of facts as cells in the lines: a project's Role, Team, Timeline, in Work's columns (Scale and Sheet too until 2026-11-26); the user's scales, A to D | every project page (`SHEET_PROJECTS`); About (`ABOUT_SCALES`) |
 | Timeline (`.timeline`) | events on a line, a dot at each, a column each, the year over the line and the note under it, all starting at their dots; upright in a narrow cell. (A dimension line, `.dimension`, until 2026-11-26: a slash at each mark, spaced by the years between, read as lengths of time) | a project's Timeline, from its `milestones` |
 | Logo key (`.logo-key`) | the logo's suns called out by leaders: DIGITAL (the left sun), EVERYDAY LIFE (the right), WHERE THEY MEET (where their rays cross), after Work's sentence | the footer's logo from 768px (`FOOTER_KEY`); a project's stamp too, beside its sheet number, until 2026-11-26 |
@@ -1495,7 +1495,7 @@ Three values at the top of `assets/css/style.css` set the spacing around the wor
 `--space-3` (the header's text to the page's first thing: 96px on phones, 128px from 768px).
 `--page-top` turns that into
 where every page starts: `main` has it as `padding-top`, so Home's middle card and the 404
-start on the same line (Work and Archive start right under the header since 2026-11-13, as
+(until 2026-12-12; since, its magpie in the window's middle) start on the same line (Work and Archive start right under the header since 2026-11-13, as
 gougoucore.com's do) (104px under the header's box from 768px, 80px on
 phones). `--grid-top` (Work's filter line and `--space-2` under it, 48px) sets where Work's
 images start under that line, and Archive's images, a project's title, and About's first
@@ -1655,6 +1655,36 @@ it ran into the next tile's title 12px away, then for part of that day right aft
 - The filters themselves: `CATEGORIES` at the top of `build.py` (their order on the toggle, and
   the values `category` can use). When one is merged into another or renamed, add the old name to
   `MERGED` in `assets/js/main.js`, so links to it still open the right filter.
+
+Waiting screens, the magpie in dots (since 2026-12-12, the user's ask: after two pins of a horse
+galloping in white dots on black, "까치가 나는 픽셀 에니메이션"; of the two versions made, the
+all-white one "로딩화면이나 대기화면", the black-and-white one kept for the next opening): one
+wingbeat of the magpie, in place, in white dots with a soft glow, 12 frames at 15 fps, drawn on
+a canvas by `assets/js/flight.js` from `assets/logo/magpie-flight.json` (written by
+`python3 tools/magpie-flight/flap.py OUT --data assets/logo/magpie-flight.json`; the tool also
+writes it as MP4 and GIF, and `--pied` the black-and-white one). Two places:
+- **While a locked page opens** (`lock.js`): if opening takes more than a quarter second (a
+  phone working out the password, a slow connection), the window goes black and the magpie
+  flies in its middle, small (240px, in the fine dots it was first made in: for an hour that
+  evening in fewer, bigger ones, `flap.py --unit 1.6`, until the user's ask, "처음 보여준 픽셀
+  아트는 좀 더 디테일한데"), and under it what says it's loading (since later on 2026-12-12, the
+  user's ask: smaller, and plainly a loading screen, not a strange one): a row of dots on the
+  bird's own grid lit from the left as far as the opening has come (the password 15%, the
+  page's file 25% by its bytes, its first images 60% by theirs), two thirds of the bird's width,
+  and nothing else ("Opening…", then the percent under the row, taken away the same evening,
+  the user's asks). Once the page and its first images are open, every dot lit, it lifts at the
+  end of a wingbeat, the work under it (it waits on the images 4 s at most). A wrong password
+  takes it away at once, to say so. A quick opening shows no screen.
+- **The 404**: as the waiting screen (since that evening, the user's ask: "대기 화면과 같이
+  바꾸고, 프로세스 바 대신에 뒤로 갈 수 있게 안내해주는 버튼"): black from the header down (the
+  header black over it), the small magpie flying in place in the window's middle, and under it,
+  where the row of dots lies, "404" in the display face at the title size and "← Back to
+  work" under it, no line round it, gray on hover (the user's asks: the button's outline taken
+  away, 404 written; a round-ended outline button, filled on hover, for an hour before); "This
+  page doesn't exist." only for screen readers. Before, that evening: the ? over 404 callout,
+  the words at the left with a large magpie beside them, bird and words stacked, the bird
+  flying across with the words at the foot.
+With reduced motion, one frame, still (the wings up).
 
 Home intro: none since 2026-12-12 (the user's ask: "지금까지의 오프닝 에니메이션은 모두
 지워줘! 내가 새로 구상을 해서 다시 만들거야"): / opens straight on Work. Taken away with it:

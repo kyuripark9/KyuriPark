@@ -591,6 +591,39 @@ def embed_url(url):
 ASSET_SOURCES = {"assets/Opening"}
 
 
+# The magpie flying in dots (since 2026-12-12, the user's ask, the all-white version for waiting
+# screens): tools/magpie-flight/flap.py --data writes its frames here, assets/js/flight.js draws
+# them on a canvas. Where it shows: the screen while a locked page opens (lock_section, lock.js)
+# and the 404 (build_404).
+FLIGHT_DATA = "assets/logo/magpie-flight.json"
+# (both small, 240px, in its fine dots, as first made: the user's ask, "처음 보여준 픽셀 아트는
+# 좀 더 디테일한데"; for an hour that evening a coarser one, about 31 dots long, flap.py --unit
+# 1.6, magpie-flight-small.json, so its dots would read as dots at that size)
+FLIGHT_MARGIN = 2   # dots of room round the bird for its glow (flight.js's MARGIN)
+
+
+def flight_src(rel=FLIGHT_DATA):
+    return f"{url_for(rel)}?v={file_version(rel)}"
+
+
+def flight_script():
+    return (f'<script src="/assets/js/flight.js?v={file_version("assets/js/flight.js")}" '
+            'defer></script>')
+
+
+def flight_canvas(rel=FLIGHT_DATA):
+    """The canvas flight.js draws the magpie on, its width and height the bird's dots with
+    their margin, so it takes its shape before the dots come."""
+    try:
+        with open(os.path.join(ROOT, rel)) as f:
+            d = json.load(f)
+        w, h = d["cols"] + 2 * FLIGHT_MARGIN, d["rows"] + 2 * FLIGHT_MARGIN
+    except (OSError, ValueError, KeyError):
+        w, h = 62, 57
+    return (f'<canvas class="flight" data-flight="{flight_src(rel)}" width="{w}" height="{h}" '
+            'aria-hidden="true"></canvas>')
+
+
 def file_version(rel):
     """Short content hash, appended to CSS/JS URLs so browsers pick up changes."""
     try:
@@ -4542,8 +4575,9 @@ class Builder:
         email = self.site.get("email")
         ask = (f' <a href="mailto:{esc(email)}?subject={quote("Password for " + p["title"])}">'
                "Ask me for the password</a>." if email else "")
+        # data-flight: the magpie's dots for the waiting screen while it opens (lock.js)
         return (f'        <section class="project-section lock" data-lock="{url_for(sealed)}/" '
-                'aria-labelledby="lock-heading">\n'
+                f'data-flight="{flight_src()}" aria-labelledby="lock-heading">\n'
                 '          <div class="text-block">\n'
                 '            <h2 class="section-heading is-title" id="lock-heading">'
                 '<span>On request</span></h2>\n'
@@ -4561,6 +4595,7 @@ class Builder:
                 '            </div>\n'
                 '          </div>\n'
                 '        </section>\n'
+                f'        {flight_script()}\n'
                 f'        <script src="/assets/js/lock.js?v={file_version("assets/js/lock.js")}" '
                 'defer></script>')
 
@@ -5604,11 +5639,18 @@ class Builder:
 
     def build_404(self):
         s = self.site
-        # Over its sentence a detail callout (since 2026-11-22, the drawing system): an
-        # unknown detail on sheet 404, the sheet that isn't there.
+        # As the waiting screen since 2026-12-12 (the user's ask that evening: "대기 화면과 같이
+        # 바꾸고, 프로세스 바 대신에 뒤로 갈 수 있게 안내해주는 버튼"): black, the header black
+        # over it (main.js's DARK_BANDS), in the window's middle the small magpie flying in
+        # place, and under it, where the waiting screen's row of dots lies, "404" and the way
+        # back to Work (no outline: the user's ask); the sentence only for screen readers.
+        # Before, that evening: the ? over 404 callout, the words at the left with a large
+        # magpie beside them, bird and words stacked, the bird flying across with the words at
+        # the foot.
         self.page("404.html", "404", "/404.html", f"Page not found — {s['name']}",
-                  s["description"], render("404.html", mark=self.callout("?", "404")),
-                  "wrap page-not-found", noindex=True)
+                  s["description"], render("404.html", flight=flight_canvas(),
+                                           flight_script=flight_script()),
+                  "page-not-found", noindex=True)
 
     def build_redirects(self):
         """Old addresses (REDIRECTS): a page that sends the visitor on at once, by meta refresh

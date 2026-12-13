@@ -623,7 +623,8 @@
   // header's foot at the window's left edge (the bands run edge to edge), whatever is on top
   // there, so a sheet laid over a band takes the header back to paper with it. Set at once on
   // arriving, fading only after (.is-toned).
-  const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark";
+  const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, "
+    + ".page-not-found";  // (the 404, black since 2026-12-12)
   const siteHeader = document.querySelector(".site-header");
   if (siteHeader && document.querySelector(DARK_BANDS)) {
     let asked = false;

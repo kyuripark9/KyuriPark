@@ -477,6 +477,13 @@
     const still = () => { if (video.dataset.still) video.poster = video.dataset.still; };
     if (reduceMotion.matches || !("IntersectionObserver" in window)) { still(); return; }
     video.muted = true;
+    // fetched whole only once it is a window away (build.py gives it preload="metadata")
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      video.preload = "auto";
+      near.disconnect();
+    }, { rootMargin: "100% 0px" });
+    near.observe(video);
     let resume = true;
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -506,7 +513,8 @@
   }, { rootMargin: "0px 0px -10% 0px" });
   document.querySelectorAll(`.project-blocks .media, .row-media, .seq-figure, .map-fig, ${STAGGER}`).forEach((figure) => {
     if (figure.getBoundingClientRect().top < window.innerHeight) return;  // already on screen
-    // a project page's sheet itself stays opaque as it comes over the one under it
+    // a project page's sheets, bands from edge to edge, come as they are (until 2026-12-13 each
+    // came over the one under it, opaque)
     if (figure.matches(".is-sheets > .project-blocks > *")) return;
     figure.classList.add("reveal");
     revealer.observe(figure);
@@ -561,91 +569,39 @@
   // over it. A sheet shorter than the window under the header stops under the header; a taller
   // one stops once its foot reaches the window's foot, so all of it has been seen before the
   // next covers it. Set again when the window or a sheet changes size.
-  // A project page's parts too, when its "sheets" is on (since 2026-12-11, TypeLab's); its
-  // tracing paper (.cover-layer) stops with its foot on the window's foot always; since
-  // 2026-12-12 (style.css's .cover-paper) it is only as tall as its title's bar and its words,
-  // so it stops over the hero's lower part, the hero held under the header. The hero is a bar's
-  // height shorter than the window (--cover-bar-h), the bar in view under it on the first screen.
-  // Where the hero shows the iMac and the phone side by side, the paper stops on the iMac's
-  // screen's foot (SCREEN_FOOT of its loop down; the user, of the paper stopped where its words
-  // ran out, over the screen's foot on some windows, under it on others: "안 이뻐"): as tall as
-  // the room under that line (--cover-room), its words at its head, or, where they need more,
-  // as tall as they are, over the line (since 2026-12-12, from the user's Figma frame of it at
-  // 1440x900, the space under the title kept; until then given up first, --cover-squeeze).
-  const SCREEN_FOOT = 0.665;
-  const screenFoot = (cover, top) => {  // px from the window's top, the hero held at top
-    const media = cover.querySelector(".cover-media");
-    const loops = [...cover.querySelectorAll(".stage-loop")].filter((v) => v.offsetParent !== null);
-    if (!media || loops.length < 2 || !media.offsetHeight) return null;  // (a phone alone: none)
-    const box = media.getBoundingClientRect();
-    const scale = box.height / media.offsetHeight || 1;  // (settling in, it is drawn larger)
-    const tall = loops.map((v) => v.getBoundingClientRect()).reduce((a, b) => (b.height > a.height ? b : a));
-    const up = (box.bottom - (tall.top + SCREEN_FOOT * tall.height)) / scale;
-    return top + media.offsetTop + media.offsetHeight - up;
-  };
-  const sheets = [...document.querySelectorAll(
-    ".sheet, .about-sheets > :is(.wrap, .scales, .about-list), "
-    + ".is-sheets > :is(.cover, .cover-layer), .is-sheets > .project-blocks > *")];
+  const sheets = [...document.querySelectorAll(".sheet, .about-sheets > :is(.wrap, .scales, .about-list)")];
   if (sheets.length) {
     const header = document.querySelector(".site-header");
     const place = () => {
       const under = header ? header.getBoundingClientRect().height : 0;
-      document.querySelectorAll(".is-sheets > .cover").forEach((cover) => {
-        const root = cover.parentElement;
-        const bar = root.querySelector(".cover-layer .cover-bar");
-        const paper = root.querySelector(".cover-paper");
-        if (bar) root.style.setProperty("--cover-bar-h", `${bar.offsetHeight}px`);
-        root.style.removeProperty("--cover-room");
-        const foot = paper && screenFoot(cover, Math.min(under, innerHeight - cover.offsetHeight));
-        if (!foot) return;
-        root.style.setProperty("--cover-room", `${Math.round(innerHeight - foot)}px`);
-      });
       sheets.forEach((sheet) => {
-        const top = sheet.matches(".cover-layer") ? innerHeight - sheet.offsetHeight
-          : Math.min(under, innerHeight - sheet.offsetHeight);
-        sheet.style.setProperty("--sheet-top", `${top}px`);
+        sheet.style.setProperty("--sheet-top", `${Math.min(under, innerHeight - sheet.offsetHeight)}px`);
       });
     };
     place();
     addEventListener("resize", place);
-    document.querySelectorAll(".is-sheets > .cover .cover-media")
-      .forEach((media) => media.addEventListener("animationend", place));
     if ("ResizeObserver" in window) {
       const watch = new ResizeObserver(place);
       sheets.forEach((sheet) => watch.observe(sheet));
     }
   }
 
-  // A project page's sheet goes darker as the next comes over it (since 2026-12-11; style.css's
-  // .is-receding): --recede runs 0 to 1 from the next one's top at the window's foot to its top
-  // under the header, where it hides this one whole. The hero's tracing paper stands for the hero.
-  // Eased in (RECEDE_EASE, a power): barely at first, most of it as the next nears the top (a
-  // straight run took it too soon, the user: "흐려지는게 너무 빨리 흐려져").
-  const RECEDE_EASE = 2.5;
-  const stack = [...document.querySelectorAll(
-    ".is-sheets > .cover-layer, .is-sheets > .project-blocks > *")];
-  if (stack.length > 1) {
-    const header = document.querySelector(".site-header");
-    let asked = false;
-    const recede = () => {
-      asked = false;
-      const under = header ? header.getBoundingClientRect().height : 0;
-      stack.slice(0, -1).forEach((sheet, i) => {
-        const top = stack[i + 1].getBoundingClientRect().top;
-        const p = reduceMotion.matches ? 0
-          : Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight - under)));
-        sheet.classList.toggle("is-receding", p > 0 && p < 0.995);
-        sheet.style.setProperty("--recede", (p ** RECEDE_EASE).toFixed(3));
-      });
-    };
-    const ask = () => {
-      if (asked) return;
-      asked = true;
-      requestAnimationFrame(recede);
-    };
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    recede();
+  // A project page of sheets (since 2026-12-11, TypeLab's): its hero a bar's height shorter than
+  // the window (--cover-bar-h), so the title's bar is in view under it on the first screen, and
+  // the paper with the bar and the words scrolls up after it (since 2026-12-13, the user's ask,
+  // "겹쳐 올라오는 효과 없애고 모두 스크롤링으로 통일해줘": nothing held; until then the hero and
+  // the paper were held under the header, the paper over the hero's lower part, stopping on the
+  // iMac's screen's foot, and the first block came up over the two as they darkened, --recede).
+  const coverBars = [...document.querySelectorAll(".is-sheets > .cover-layer .cover-bar")];
+  if (coverBars.length) {
+    const measure = () => coverBars.forEach((bar) => bar.closest(".is-sheets")
+      .style.setProperty("--cover-bar-h", `${bar.offsetHeight}px`));
+    measure();
+    addEventListener("resize", measure);
+    if ("ResizeObserver" in window) {
+      const watch = new ResizeObserver(measure);
+      coverBars.forEach((bar) => watch.observe(bar));
+    }
   }
 
   // A dot for each part of a project page of sheets, in a column at the window's right edge
@@ -653,11 +609,12 @@
   // "화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이 채워지는 건 어때?"; every part held
   // still and filling the window, nothing of the next one showed, and for half a window to a
   // whole one of the scroll nothing moved). The hero and its paper are the first dot, filled
-  // from the start; each next one darkens from faint to solid as its sheet comes: from when the
-  // one before has settled (its beat, --sheet-hold, before it starts up) to when it stops under
-  // the header, so the scroll shows somewhere even while the sheets stand still. The empty ones
-  // under the last filled are what is still to come. A click goes to that part. Gone once the
-  // last sheet goes up off the window, Previous / Next coming. style.css's .sheet-dots.
+  // from the start; each next one darkens from faint to solid as its part comes: from when its
+  // head shows at the window's foot to when it reaches the header (since 2026-12-13 nothing is
+  // held, the page scrolling as any page; until then from when the one before had settled to
+  // when it stopped under the header). The empty ones under the last filled are what is still
+  // to come. A click goes to that part. Gone once the last part goes up off the window,
+  // Previous / Next coming. style.css's .sheet-dots.
   const parts = [...document.querySelectorAll(".is-sheets > .cover-layer, .is-sheets > .project-blocks > *")];
   if (parts.length > 1) {
     const article = parts[0].closest(".is-sheets");
@@ -672,14 +629,8 @@
       const name = part.querySelector(".project-title, .section-title");
       dot.setAttribute("aria-label",
         `${name ? `${name.textContent.trim()}, part` : "Part"} ${i + 1} of ${parts.length}`);
-      dot.addEventListener("click", () => {
-        let top = 0;
-        if (i) {  // where its sheet has just stopped: its place in the page as if never held
-          const held = part.style.position;
-          part.style.position = "static";
-          top = part.getBoundingClientRect().top + scrollY - stopAt(part);
-          part.style.position = held;
-        }
+      dot.addEventListener("click", () => {  // its part's head just under the header
+        const top = i ? part.getBoundingClientRect().top + scrollY - under() : 0;
         scrollTo({ top: Math.max(0, top) });
       });
       nav.append(dot);
@@ -687,8 +638,6 @@
     });
     document.body.append(nav);
     const under = () => (header ? header.getBoundingClientRect().height : 0);
-    const stopAt = (part) => (getComputedStyle(part).position === "sticky"
-      ? parseFloat(part.style.getPropertyValue("--sheet-top")) || under() : under());
     let asked = false;
     const fill = () => {
       asked = false;
@@ -696,7 +645,7 @@
       parts.forEach((part, i) => {
         let p = 1;
         if (i) {
-          const end = stopAt(part);
+          const end = under();
           const start = innerHeight + parseFloat(getComputedStyle(part).marginTop);
           const top = part.getBoundingClientRect().top;
           p = Math.min(1, Math.max(0, (start - top) / Math.max(1, start - end)));
@@ -730,7 +679,7 @@
   // header shows what is under it in its own black or paper: the edge between them passes up or
   // down through it in step with the page, so the band seems to run on under it (--dark-from and
   // --dark-to, the black's top and bottom in it). Where nothing of the page is under it (its own
-  // place at the page's head, over the hero; a stack of sheets, held under it, TypeLab's), it
+  // place at the page's head, over the hero; until 2026-12-13 TypeLab's held sheets too), it
   // takes the color just under its foot, and as an edge comes up to its foot within TONE_REACH
   // header heights it goes from the one to the other in step with that edge, as into the next
   // sheet's shadow (--dark, 0 paper to 1 black). Its words and logo turn as the black reaches its
@@ -744,15 +693,10 @@
       const hit = document.elementFromPoint(1, y);
       return Boolean(hit && hit.closest(DARK_BANDS));
     };
-    // under the header itself: true, false, or null for nothing there, or for a sheet held in a
-    // stack (TypeLab's hero, held under the header with only its foot below it, would keep the
-    // header black under the sheets laid over it below)
-    const HELD = ".is-sheets > :is(.cover, .cover-layer), .is-sheets > .project-blocks > *";
+    // under the header itself: true, false, or null for nothing there
     const under = (y) => {
       const hit = document.elementsFromPoint(1, y).find((el) => !siteHeader.contains(el));
       if (!hit || hit.matches("html, body, main, .is-sheets")) return null;
-      const held = hit.closest(HELD);
-      if (held && getComputedStyle(held).position === "sticky") return null;
       return Boolean(hit.closest(DARK_BANDS));
     };
     const edge = (a, b, at) => {  // where at() changes between a and b, to half a pixel
@@ -775,14 +719,8 @@
       const here = foot < innerHeight && darkAt(foot);
       let footDark = here ? 1 : 0;
       if (far > foot && darkAt(far) !== here) {
-        // (the hero's bar and its tracing paper rest a little under the header, the hero's foot
-        // between: going over only within where the edge will rest, it never stops half way, gray)
         const at = edge(foot, far, darkAt);
-        const past = document.elementFromPoint(1, Math.min(at + 1, innerHeight - 1));
-        const held = past && past.closest(".is-sheets > :is(.cover, .cover-layer)");
-        const rest = held ? at - held.getBoundingClientRect().top
-          + parseFloat(held.style.getPropertyValue("--sheet-top")) - foot : NaN;
-        const reach = Number.isFinite(rest) ? Math.min(far - foot, Math.max(0, rest)) : far - foot;
+        const reach = far - foot;
         const come = reach > 0 && at - foot < reach ? ease(1 - (at - foot) / reach) : 0;
         footDark = here ? 1 - come : come;
       }

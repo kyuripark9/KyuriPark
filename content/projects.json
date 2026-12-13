@@ -6,7 +6,7 @@
     "grade": "clean",
     "slug": "typelab",
     "title": "TypeLab",
-    "oneLiner": "Font design playground",
+    "oneLiner": "Font design tool",
     "type": "Font design tool",
     "roles": [
       "Design and build, with Claude Code"
@@ -17,6 +17,10 @@
     "cover": {
       "src": "cover.jpg",
       "alt": "TypeLab's letter editor in Points mode: a serif R drawn as an outline with its points"
+    },
+    "og": {
+      "src": "og.jpg",
+      "alt": "TypeLab on a desktop screen and on a phone, on black: DM Serif Display's h on its construction grid"
     },
     "detail": {
       "src": "stage.jpg"
@@ -30,28 +34,75 @@
         "url": "https://typelab.ink"
       }
     },
-    "intro": "I couldn't find the font in my head, so I built a tool to make it.",
+    "intro": "I couldn’t find the font in my head, so I built a tool to make it.",
     "hero": {
       "type": "stage",
-      "split": true,
-      "alt": "TypeLab on a desktop screen and on a phone, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up on both, every lowercase letter growing and shrinking with it",
+      "alt": "TypeLab on a desktop screen, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up, every lowercase letter growing and shrinking with it",
       "loops": [
         {
           "src": "stage-desktop.mp4",
           "poster": "stage-desktop.jpg",
-          "height": 1,
-          "phones": false
-        },
-        {
-          "src": "stage-phone.mp4",
-          "poster": "stage-phone.jpg",
-          "height": 0.95,
-          "trim": 0.22
+          "height": 1
         }
       ]
     },
     "sheets": true,
     "blocks": [
+      {
+        "type": "cells",
+        "items": [
+          {
+            "src": "stage-phone.mp4",
+            "poster": "stage-phone.jpg",
+            "ground": "dark",
+            "fit": "phone",
+            "alt": "Redraw any letter on its construction grid. On a phone, DM Serif Display's h on its construction grid, its x-height line held by a finger and dragged down and back up, every lowercase letter with it"
+          },
+          {
+            "src": "tall-points.mp4",
+            "poster": "tall-points.jpg",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Edit points in one letter or all. TypeLab's whole window: Didone's Q in Points with Only Q on, the point at the top of its bowl dragged up, the bowl rising to a peak, and back down"
+          },
+          {
+            "src": "stage-phone-circle.mp4",
+            "poster": "stage-phone-circle.jpg",
+            "ground": "dark",
+            "fit": "phone",
+            "alt": "Resize the circles of a letter's grid. On a phone, DM Serif Display's o on its construction grid, the oval of its outer curve held by a finger and resized, from 100% out to 112% and in to 88%, the o growing and shrinking with it, in the row of letters too"
+          },
+          {
+            "src": "tall-style.mp4",
+            "poster": "tall-style.jpg",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters; Fat Face picked, then Didone again"
+          },
+          {
+            "src": "stage-phone-effects.mp4",
+            "poster": "stage-phone-effects.jpg",
+            "ground": "dark",
+            "fit": "phone",
+            "alt": "Add effects like halftone. On a phone, the sample Amibes Display in Wood Type, a finger tapping its fills: Halftone, Pixels, Liquid, then Solid again"
+          },
+          {
+            "src": "tall-library.mp4",
+            "poster": "tall-library.jpg",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Keep every font in one library. My designs with twelve saved fonts, among them Ink Trap Display, Hand Hex, Nodes and My Chunky Rounded, sorted by name and back to the most recent"
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "src": "loop-export.mp4",
+        "poster": "loop-export.jpg",
+        "loop": true,
+        "band": "dark",
+        "alt": "Export real fonts you can install. Amibes Display's Export window, five styles picked and Download; then on a Mac the zip opened in Finder, its five fonts, macOS's font preview with a style picked and Install, and Font Book with Amibes Display in it"
+      },
       {
         "type": "video",
         "src": "demo.mp4",
@@ -60,45 +111,7 @@
         "poster": "demo-cover.jpg",
         "band": "dark",
         "size": "wide",
-        "alt": "A one-minute screen recording: TypeLab's opening title card as the site plays it on a first visit, then one font made in TypeLab, from picking a starting style to installing it on a laptop"
-      },
-      {
-        "type": "grid",
-        "section": "Features",
-        "columns": 3,
-        "frame": true,
-        "items": [
-          {
-            "src": "crop-style.jpg",
-            "title": "Start from 22 original typefaces.",
-            "alt": "Six of TypeLab's starting typefaces, each card setting Design everything in its own letters, Geometric picked"
-          },
-          {
-            "src": "crop-grid.jpg",
-            "title": "Redraw any letter on its construction grid.",
-            "alt": "The Q of Ink Trap Display on its construction grid, its lines and circles in blue and pink, a resize cursor on the line of the circle that rounds its lower left corner, and TypeLab's tip: Drag to resize this circle and the curve on it, in S too, which share it"
-          },
-          {
-            "src": "crop-points.jpg",
-            "title": "Edit points in one letter or all.",
-            "alt": "The same Q in Points with Only Q on: its points over the letter, the 14 on its tail picked and filled red, the pointer on one of them"
-          },
-          {
-            "src": "crop-effects.jpg",
-            "title": "Add effects like halftone.",
-            "alt": "A wood type design with the Halftone fill, setting If you can design one thing, you can design everything"
-          },
-          {
-            "src": "crop-library.jpg",
-            "title": "Keep every font in one library.",
-            "alt": "Twelve saved fonts, each card shown in its own letters: Ink Trap Display, Extended, Hand Hex, Octagon, Couture Inline, Nodes, Pixels, Vogue, My Chunky Rounded, Orbital Outline, Groovy and Poster"
-          },
-          {
-            "src": "crop-export.jpg",
-            "title": "Export real fonts you can install.",
-            "alt": "Vogue's Export window: nine weights upright and italic, five picked, and Download 5 fonts with a pointing hand on it; under it, All letters (.svg), Design file (.json) and Open design file"
-          }
-        ]
+        "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
       },
       {
         "type": "row",

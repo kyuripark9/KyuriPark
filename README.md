@@ -193,39 +193,37 @@ page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit �
 `templates/project-sheets.html`, style.css's `.is-sheets`) is a stack of sheets instead, each
 a window tall under the header: first, as on every project page, the hero and under it, at
 the window's foot, the title's bar (the hero a bar's height shorter than the window, main.js's
-`--cover-bar-h`); with the scroll the bar and, under it, a line from margin to margin, then
-the intro (one sentence in the display's face at 24px, the first quarter) and the facts (the
-site first, its address in the same face; the last quarter) come up over the hero together on
-one sheet of the page's own white paper, the hero held under the header, and stop with the
-paper's head on the iMac's screen's foot, or over it as far as the words need (main.js's
-`--cover-room`; laid out after the user's Figma frame of it at 1440x900, 2026-12-12: "이렇게
-수정해줘", where it covers the strip of letters at the screen's foot) (`.cover-layer` / `.cover-paper`, since
-2026-12-12, the user's asks, with Clack's first screen: "다시 이렇게 하단에 제목이 보이는
-버전으로 해줘", "이미지도 같이 올라가는 거 말고, 이미지 위에 겹쳐지게", then of tracing paper
-there, gray over the black, "안 이뻐.. 겹쳐올라가는 건 좋아"; before, from the user's Figma
-mock of 2026-12-11: "이 설명 부분은 첫 화면 위에 오버랩핑되는 연출로 해줘", tracing paper
-frosted over the hero's lower half, then as large as the hero, a title sheet over a gray ghost
-of the iMac and the phone, both dropped); no statement on it, as in the mock; with reduced
-motion a page of its own after the hero), then each block, its work fitted in the middle (a video as large
-as the sheet's height lets it, a three-across grid narrower so its two rows fit). Each stays
-put for a beat (`--sheet-hold`, half a window of scrolling; a whole window after the tracing
-paper, `--sheet-hold-cover`, so the next does not come up on its heels) and then the next is laid over it, a
-soft shadow at its edge (a sheet taller than the window, as the grid on a phone, stays once its
-foot reaches the window's foot; main.js sets `--sheet-top`, as for About's sheets). As the next
-comes over, the one it covers goes darker under it, barely at first and most of it as the next
-nears the top (since 2026-12-11, the user's asks: "이렇게 다음 섹션이 나올때, 이전 섹션은
-흐려지게"; "너무 빨리 흐려져": eased in, `RECEDE_EASE`; "너무 과하게 흐려져"; then "블러 되는
-게 아니라 어두워 지는 걸로": blurred and paled before, now darkened; main.js sets `--recede`,
-style.css's `.is-receding` veil lays the ink over it up to `--recede-dark`, 0.6; the hero and
-its tracing paper go together). With reduced motion they scroll by one after another, no hold,
-nothing darkening. In the right gutter, centered under the header, a column of dots, one for
+`--cover-bar-h`); under the bar a line from margin to margin, then the intro (one sentence in
+the display's face at 24px, the first quarter) and the facts (the site first, its address in
+the same face; the last quarter), on one sheet of the page's own white paper that scrolls up
+after the hero (`.cover-layer` / `.cover-paper`, since 2026-12-12, the user's asks, with
+Clack's first screen: "다시 이렇게 하단에 제목이 보이는 버전으로 해줘"; laid out after the
+user's Figma frame of it at 1440x900, 2026-12-12: "이렇게 수정해줘"; until 2026-12-13 it came
+up over the hero, held under the header, and stopped on the iMac's screen's foot, main.js's
+`--cover-room`: "이미지도 같이 올라가는 거 말고, 이미지 위에 겹쳐지게"; before that, from the
+user's Figma mock of 2026-12-11, tracing paper frosted over the hero's lower half, then as
+large as the hero, both dropped; no statement on it, as in the mock), then each block, its work fitted in the middle (a video as large
+as the sheet's height lets it, a three-across grid narrower so its two rows fit). Since
+2026-12-13 (the user's Figma frame of the page, "TypeLab — Desktop 1440", "이렇게 바꿔줘"):
+the hero the iMac alone; then the features in
+use as a checkerboard of loops (a "cells" block, below), Export and the Mac it installs on as a
+loop on black, the one-minute video from margin to margin on the same black, and "How I built
+it"; the features' and the video's names ("Features", "Demo") and the features' lines left
+off, as in the frame. Nothing is held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과
+없애고 모두 스크롤링으로 통일해줘"): the hero, its paper and the blocks scroll by one after
+another as on any page, each block from 768px a window tall (on phones as tall as its work).
+Until then, from 768px, the hero and its paper were held a short beat (`--sheet-hold-cover`)
+and the first block came up over them with a soft shadow as they darkened (main.js's
+`--recede`, the ink at up to 0.3; the user's asks of 2026-12-11 and 12: "이렇게 다음 섹션이
+나올때, 이전 섹션은 흐려지게", then "블러 되는 게 아니라 어두워 지는 걸로"); from 2026-12-11 to
+12-13 every block was held in turn ("각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게
+배치되도록"; a review of the stack found 2,210 of 5,730px of scroll at 1440x900 moved nothing). In the right gutter, centered under the header, a column of dots, one for
 each part (the hero and its paper, then each block), so a visitor can tell there is more below
 (since 2026-12-12, the user's ask: "화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이
 채워지는 건 어때?"; each part filled the window, nothing of the next showed, and for half a
 window to a whole one of the scroll nothing moved): a faint solid dot each, the first dark,
-each next darkening as its sheet comes (rings filling from the middle out until "좀 더
-깔끔하게"), from when the one before has settled to when it
-stops under the header, so the scroll shows even while the sheets stand still; a click goes to
+each next darkening as its part comes (rings filling from the middle out until "좀 더
+깔끔하게"), from when its head shows at the window's foot to when it reaches the header; a click goes to
 that part; white with difference, so black on paper and white on black; gone once the last
 sheet goes up (main.js builds them, style.css's `.sheet-dots`).
 
@@ -381,7 +379,24 @@ and so do a `row` and `chapters`.
   shorter, a recruiter seeing at once what it does): on a page opening on its work, inside the
   margins, three across from 768px, each picture cut to 16:10 (`object-fit: cover`), `"frame":
   true` the 1px line round each; one under another on phones. TypeLab's are made to that shape by
-  tools/typelab-figures/crops.py.
+  tools/typelab-figures/crops.py (on its page until 2026-12-13; the crops are kept).
+- **Cells** (`"type": "cells"`, since 2026-12-13, TypeLab's features, after the user's Figma
+  frame of the page, "TypeLab — Desktop 1440": "각 feature 를 사용하는 모습을 담은 gif 로
+  해줘"): short silent loops of the work in use in a checkerboard, three across and two down from
+  the window's edge to its edge, no gap and no words; one under another on phones. Every cell in
+  the shape of TypeLab's whole window as the paper ones show it, 780 x 1258 (the user, of pieces
+  of the landscape demo recording cut to tall cells: "이 화면들 화면이 잘려보이지 않게, 가로
+  세로로. 그리고 위 아래 부분을 여백으로 두지 말것"). Each item: `src` (an .mp4) and `poster`;
+  `ground`, `"dark"` or `"paper"` (the app's own paper, #fcf9f2); `fit`, `"whole"` (the app's
+  whole window, made in the cells' shape, filling the cell), `"phone"` (a phone on the black
+  stage filling the cell's height) or `"screen"` (a piece of a screen across the cell, `scale`
+  times its width, unused since); `alt`. TypeLab's: on black, three phones by
+  tools/tile-stage/phone.py (`typelab`, the h's x-height line dragged; `typelab --circle`, the
+  o's outer oval resized; `typelab --effects`, its fills tapped); on paper, three whole windows
+  of typelab.ink at 780 x 1258 by tools/typelab-figures/tall.py (Start with a style, Points on
+  Didone's Q, My designs), a real-time screencast with macOS's own cursor laid on. A `"video"`
+  block with `"loop": true` on a dark band (the Export loop, cut from the user's demo recording
+  by tools/typelab-figures/loops.py) is a little over half the page wide on a sheet page.
 - **Chapters** (since 2026-11-29, the user's ask for NBCUniversal: the trend reports' covers
   stand for the work, and each one's pages of the deck are with it): a section of its own,
   edge to edge, one chapter under another, each one strip of slides side by side (since

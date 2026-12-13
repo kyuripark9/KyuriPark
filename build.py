@@ -1544,9 +1544,12 @@ class Builder:
         return "\n  ".join(tags)
 
     def og_image(self, project=None):
-        """A project's cover if it's a JPG/PNG (what link previews accept), else the site image."""
+        """A project's "og" image if it has one, else its cover, if a JPG/PNG (what link previews
+        accept), else the site image. "og" (since 2026-12-12, TypeLab's): a 1200x630 picture of
+        the page's hero, as link previews crop to about 1.91:1 (TypeLab's portrait cover showed
+        only a band across its middle)."""
         if project:
-            cover = project["cover"]
+            cover = project.get("og") or project["cover"]
             rel = media_path(cover["src"], f"assets/images/{project['slug']}")
             if exists(rel) and rel.lower().endswith(OG_IMAGE_EXTS):
                 return rel, cover.get("alt")
@@ -1771,7 +1774,10 @@ class Builder:
         autoplay = b.get("autoplay") and not b.get("loop")
         attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"',
                  f'aria-label="{esc(alt)}"', "playsinline", "controls",
-                 'preload="auto"' if autoplay else 'preload="metadata"']
+                 # an autoplaying one too (since 2026-12-12; "auto" fetched TypeLab's whole
+                 # 32 MB video as the page opened): main.js asks for all of it a window before
+                 # it comes on screen
+                 'preload="metadata"']
         poster = media_path(b["poster"], folder) if b.get("poster") else None
         start = media_path(b["start"], folder) if autoplay and b.get("start") else None
         if start and exists(start):
@@ -1828,6 +1834,8 @@ class Builder:
             return self.row_block(b, p, folder, where)
         if kind == "grid":
             return self.grid_block(b, p, folder, where)
+        if kind == "cells":
+            return self.cells_block(b, folder, where)
         if kind == "chapters":
             return self.chapters_block(b, p, folder, where)
         if kind == "play":
@@ -1839,8 +1847,8 @@ class Builder:
         if kind == "chapter":
             return self.chapter_block(b, where)
         raise BuildError(f'{where}: unknown block type "{kind}". Use text, row, image, '
-                         'imagePair, set, names, chapter, grid, chapters, video, stage, impact, '
-                         'play or prototype.')
+                         'imagePair, set, names, chapter, grid, cells, chapters, video, stage, '
+                         'impact, play or prototype.')
 
     BEAT_SIZES = ("full", "wide", "inset")
     BEAT_SIDES = ("left", "right")
@@ -1864,7 +1872,13 @@ class Builder:
 
     def beat_figure(self, kind, inner, b):
         """A picture block's figure: its "caption" under it; on a page opening on its work, its
-        "heading" and "body" instead if it has them, as a row's words (beat_words)."""
+        "heading" and "body" instead if it has them, as a row's words (beat_words). Its "section"
+        over it (section_title; since 2026-12-12, TypeLab's video, "Demo": the user's go-ahead to
+        a review that found it the one sheet without a name)."""
+        section = self.section_title(b)
+        if section:
+            kind += " has-section"
+            inner = section + inner
         if self.cover_page and (b.get("heading") or b.get("body")):
             cap = f'<figcaption class="caption beat-words">{self.beat_words(b)}</figcaption>'
             return f'<figure class="media {kind}">{inner}{cap}</figure>'
@@ -2232,6 +2246,54 @@ class Builder:
         cls = ("media media-grid" + (" is-3" if columns == 3 else "")
                + (" is-framed" if b.get("frame") else "") + (" has-section" if section else ""))
         return f'<div class="{cls}">{section}{"".join(cells)}</div>'
+
+    CELL_GROUNDS = ("dark", "paper")
+    CELL_FITS = ("whole", "phone", "screen")
+
+    def cells_block(self, b, folder, where):
+        """Short silent loops of the work in use, in a checkerboard of cells (a "cells" block,
+        since 2026-12-13, TypeLab's features, after the user's Figma frame of the page: three
+        across and two down from edge to edge, black and paper by turns, no words, "이 부분은 각
+        feature 를 사용하는 모습을 담은 gif 로 해줘"). Each item: its "src" (an .mp4) and
+        "poster"; its "ground", "dark" (black) or "paper" (the app's own paper, so a piece of the
+        editor has no edge on it); its "fit", "whole" (the app's whole window, made in the cells'
+        own shape, filling the cell: since 2026-12-13, the user's ask, "이 화면들 화면이 잘려보이지
+        않게, 가로 세로로. 그리고 위 아래 부분을 여백으로 두지 말것"), "phone" (a phone on the
+        black stage, filling the cell's height, the stage's black running on into the cell's) or
+        "screen" (a piece of a screen across the cell, "scale" times its width, more than 1
+        running off both sides, as first laid out from the Figma frame; unused since then); and
+        its "alt", what it shows (the cell says it, as an
+        image; the loop itself is hidden from screen readers). Played while on screen (main.js's
+        data-loop), the poster with reduced motion. style.css's .media-cells."""
+        items = b.get("items") or []
+        if not items:
+            raise BuildError(f'{where}: a "cells" block needs a list of "items".')
+        cells = []
+        for i in items:
+            ground, fit = i.get("ground", "paper"), i.get("fit", "screen")
+            if ground not in self.CELL_GROUNDS:
+                raise BuildError(f'{where}: a cell\'s "ground" should be "dark" or "paper".')
+            if fit not in self.CELL_FITS:
+                raise BuildError(f'{where}: a cell\'s "fit" should be "whole", "phone" or "screen".')
+            rel = media_path(need(i, "src", where), folder)
+            if not exists(rel):
+                self.missing_media.add(rel)
+                continue
+            w, h = media_size(rel) or PLACEHOLDER_SIZES["wide"]
+            attrs = [f'src="{url_for(rel)}"', f'width="{w}"', f'height="{h}"', "muted", "loop",
+                     "playsinline", 'preload="metadata"', "data-loop"]
+            poster = media_path(i["poster"], folder) if i.get("poster") else None
+            if poster and exists(poster):
+                attrs.append(f'poster="{url_for(poster)}"')
+            attrs += ['aria-hidden="true"', 'tabindex="-1"']
+            if not i.get("alt"):
+                self.warnings.append(f'{where}: a cell has no "alt".')
+            label = f' role="img" aria-label="{esc(i["alt"])}"' if i.get("alt") else ""
+            scale = float(i.get("scale", 1))
+            style = f' style="--scale: {scale:g}"' if fit == "screen" and scale != 1 else ""
+            cells.append(f'<div class="cell is-{ground} is-{fit}"{label}{style}>'
+                         f'<video {" ".join(attrs)}></video></div>')
+        return f'<div class="media media-cells">{"".join(cells)}</div>'
 
     def chapters_block(self, b, p, folder, where):
         """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for

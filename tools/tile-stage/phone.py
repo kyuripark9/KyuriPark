@@ -2,6 +2,9 @@
 
     python3 tools/tile-stage/phone.py                       Palette's (or --out /some/folder, to compare)
     python3 tools/tile-stage/phone.py typelab               TypeLab's
+    python3 tools/tile-stage/phone.py typelab --circle      TypeLab's second: a circle of the o's grid
+                                                            resized (stage-phone-circle.jpg/.mp4)
+    python3 tools/tile-stage/phone.py typelab --effects     its third: fills tapped (stage-phone-effects)
 
 TypeLab's (since 2026-12-04, TypeLab's page, row 10, its usability test, the user's ask, with the
 Work tile's iMac: "이 대표 썸네일 영상과 모바일 버전 영상을 넣는게 어때?"): the tile's drag on a phone,
@@ -85,16 +88,22 @@ SCALE = 1.5   # stage.html's 720 x 1000 at 1.5: 1080 x 1500
 OUT = "assets/images/archive/026"
 
 TYPELAB_OUT = "assets/images/typelab/stage-phone"
+# --circle: the Features grid's phone on the grid (capture.mjs typelab-phone-circle, since 2026-12-13)
+TYPELAB_CIRCLE_OUT = "assets/images/typelab/stage-phone-circle"
+# --effects: the Features cells' fifth, fills tapped (capture.mjs typelab-phone-effects, since 2026-12-13)
+TYPELAB_EFFECTS_OUT = "assets/images/typelab/stage-phone-effects"
 STATUS = 47        # an iPhone's status bar, CSS px over the page: 390 x 844 less the 797 captured
 TOUCH = (16, 0.2, 0.55)   # the touch mark: its radius in CSS px, its gray's opacity, its rim's (white)
 
 
 def typelab(args):
-    base = os.path.join(make.ROOT, TYPELAB_OUT)
+    mode = "circle" if "--circle" in args else "effects" if "--effects" in args else ""
+    out = {"circle": TYPELAB_CIRCLE_OUT, "effects": TYPELAB_EFFECTS_OUT}.get(mode, TYPELAB_OUT)
+    base = os.path.join(make.ROOT, out)
     if "--out" in args:
         folder = os.path.abspath(args[args.index("--out") + 1])
         os.makedirs(folder, exist_ok=True)
-        base = os.path.join(folder, os.path.basename(TYPELAB_OUT))
+        base = os.path.join(folder, os.path.basename(out))
     from PIL import Image, ImageDraw
     ff = make.find_ffmpeg()
     work = tempfile.mkdtemp(prefix="tile-phone-")
@@ -104,7 +113,8 @@ def typelab(args):
         print("phone, ", end="", flush=True)
         make.node(os.path.join(make.HERE, "render.mjs"), "phone", "-", work, str(SCALE))
         print("frames, ", end="", flush=True)
-        make.node(os.path.join(make.HERE, "capture.mjs"), "typelab-phone", frames)
+        make.node(os.path.join(make.HERE, "capture.mjs"),
+                  f"typelab-phone-{mode}" if mode else "typelab-phone", frames)
     finally:
         chrome.kill()
         chrome.wait()
@@ -132,8 +142,11 @@ def typelab(args):
             d.ellipse((m, m, mark.width - m, mark.height - m), fill=(40, 40, 40, round(255 * gray)),
                       outline=(255, 255, 255, round(255 * rim)), width=round(1.2 * k * q))
             mark = mark.resize((mark.width // q, mark.height // q), Image.LANCZOS)
-            cx, cy = at["x"] * k, (at["y"] + STATUS) * k
-            screen.paste(mark, (round(cx - mark.width / 2), round(cy - mark.height / 2)), mark)
+            if at and at.get("a", 1) > 0:   # (a tap's mark fades after it: "a"; none between taps)
+                if at.get("a", 1) < 1:
+                    mark.putalpha(mark.getchannel("A").point(lambda v, a=at["a"]: round(v * a)))
+                cx, cy = at["x"] * k, (at["y"] + STATUS) * k
+                screen.paste(mark, (round(cx - mark.width / 2), round(cy - mark.height / 2)), mark)
             screen.resize((s["w"], s["h"]), Image.LANCZOS).save(os.path.join(shots, f"{n:04d}.png"))
         graph = (f"[2:v]format=rgb24,pad=iw+{s['x']}:ih+{s['y']}:{s['x']}:{s['y']}:black,"
                  f"pad=1080:1500:0:0:black[v];"

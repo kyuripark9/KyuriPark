@@ -3,8 +3,11 @@
    this copies), opening on TypeLab's own opening title card as the site plays it on a first visit (the recording's
    first seconds: the name scrambling through the fonts, drawn from its points, "Experiment with type."), in place
    of the LinkedIn hook (a still of the install window under "I designed this font in my browser."): the user's ask,
-   2026-11-29. The LinkedIn video itself is left as it is. Also writes its first frame, demo-start.jpg, the poster the
-   page shows until it autoplays.
+   2026-11-29. Since 2026-12-12 it opens on step 1 instead (OPENING, below: the user's go-ahead to a review of the
+   page that found the sheet arriving on two seconds of bare paper, then the title card saying the page's own title
+   again), and is encoded lighter (BITRATE: 32 MB at 10 Mbps, all of it fetched as the page opened). The LinkedIn
+   video itself is left as it is. Also writes its first frame, demo-start.jpg, the poster the page shows until it
+   autoplays.
 
    Needs TypeLab's headless Chrome on CDP_PORT (it draws the captions) and the Swift compiler (its reel.swift encodes).
      cd ~/Documents/Portfolio/Ai\ projects/TypeLab && CDP_PORT=9371 tools/browser/chrome.sh
@@ -28,6 +31,9 @@ const STILLS = process.argv.includes('--stills');
 
 const FPS = 30, W = 1920, H = 1080;
 const FADE = 8;                      // frames: a caption in and out, and a cut between two stretches of the demo
+const OPENING = false;               // the title card first (2026-11-29 to 12-12): true brings it back
+const BITRATE = 2_500_000;           // its average, bits a second (10 Mbps until 2026-12-12)
+const KEYFRAME = 6;                  // seconds between whole frames (2 until 2026-12-12)
 
 /* ---------- the steps ----------
    takes: stretches of the demo, from/to in seconds, played `speed` times as fast, held still `hold` seconds at the
@@ -58,7 +64,7 @@ const scenes = [
   { id: 'install', step: 8, caption: 'Install it, use it anywhere',
     takes: [{ from: 172.0, to: 186.5, speed: 4.5 }, { from: 186.5, to: 199.4, speed: 3 }, { from: 199.4, to: 207.0, speed: 2, hold: 0.6 }] },
   { id: 'end', end: true, takes: [{ hold: 3.2 }] },
-];
+].filter(s => OPENING || s.id !== 'opening');
 
 /* ---------- the captions, drawn by Chrome on a clear background (the LinkedIn cut's, as they are) ---------- */
 const lineup = readFileSync(resolve(TYPELAB, 'client/fonts/Lineup.otf')).toString('base64');
@@ -141,7 +147,7 @@ if (STILLS) scenes.forEach((s, k) => {
   const next = scenes[k + 1]?.start ?? total;
   stills.push([Math.round((s.start + next) / 2), resolve(WORK, `still-${s.id}.png`)]);
 });
-writeFileSync(resolve(WORK, 'edl.json'), JSON.stringify({ w: W, h: H, fps: FPS, out: OUT, bitrate: 10_000_000, video: DEMO, frames, stills }));
+writeFileSync(resolve(WORK, 'edl.json'), JSON.stringify({ w: W, h: H, fps: FPS, out: OUT, bitrate: BITRATE, video: DEMO, frames, stills }));
 console.log(`${total} frames, ${(total / FPS).toFixed(1)} s`);
 
 /* ---------- encode ----------
@@ -149,7 +155,11 @@ console.log(`${total} frames, ${(total / FPS).toFixed(1)} s`);
    browser can start playing it from the first bytes it gets instead of fetching the file's end first */
 const reel = readFileSync(REEL, 'utf8');
 if (!reel.includes('writer.add(input)')) throw new Error("reel.swift changed: no 'writer.add(input)' to put the index first before");
-writeFileSync(resolve(WORK, 'reel.swift'), reel.replace('writer.add(input)', 'writer.shouldOptimizeForNetworkUse = true\nwriter.add(input)'));
+// and (since 2026-12-12) a whole frame every KEYFRAME seconds, not every 2: the editor holds still most of the time,
+// so a whole frame every 2 seconds was much of the file
+if (!reel.includes('AVVideoMaxKeyFrameIntervalKey: edl.fps * 2')) throw new Error("reel.swift changed: no 'AVVideoMaxKeyFrameIntervalKey: edl.fps * 2' to lengthen");
+writeFileSync(resolve(WORK, 'reel.swift'), reel.replace('writer.add(input)', 'writer.shouldOptimizeForNetworkUse = true\nwriter.add(input)')
+  .replace('AVVideoMaxKeyFrameIntervalKey: edl.fps * 2', `AVVideoMaxKeyFrameIntervalKey: edl.fps * ${KEYFRAME}`));
 const bin = resolve(WORK, 'reel');
 execFileSync('swiftc', ['-O', resolve(WORK, 'reel.swift'), '-o', bin], { stdio: 'inherit' });
 execFileSync(bin, [resolve(WORK, 'edl.json')], { stdio: 'inherit' });

@@ -250,7 +250,15 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   screen), under a band of the header's own color where an iPhone's status bar is (TypeLab leaves
   no safe-area room; nothing drawn in it), a soft gray touch mark where the finger is. No grain or
   grade, as the iMac's screen. `typelab/stage-phone.jpg` and `.mp4`, 1080 × 1500, 6 s. Not a tile,
-  so not in `make.py`.
+  so not in `make.py`. Since 2026-12-13 two more for the page's checkerboard of features (its
+  "cells" block, after the user's Figma frame of the page): `phone.py typelab --circle`
+  (`capture.mjs typelab-phone-circle`), DM Serif Display's o in Only o, the outer oval of its
+  construction grid held and resized, 100% out to 112%, in to 88% and back, the letter and its
+  place in the row of letters with it (the Q first, whose many circles overlapped: the user, "원형
+  construction 그리드를 조절할 수 있다는 걸 좀 더 잘 보이게. 원들이 너무 겹쳐보여"), and
+  `phone.py typelab --effects` (`capture.mjs typelab-phone-effects`), Wood Type's "Amibes
+  Display" at 76px, a finger tapping its fills, Halftone, Pixels, Liquid and Solid again, the
+  touch mark fading after each tap: `typelab/stage-phone-circle.*`, `typelab/stage-phone-effects.*`.
 - **TypeLab's iMac, opening its page** (`make.py typelab-page`; since 2026-12-11, the user's ask,
   of the page's first screen, the tile's iMac beside the phone: "타입랩의 이 랩탑의 화면의 화질이
   모바일 화면에 비해 너무 떨어져"): the tile's drag, captured at 2x (`dpr`), staged at 3, cut to the

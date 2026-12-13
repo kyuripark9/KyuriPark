@@ -11,7 +11,11 @@
                under its status bar, which phone.py lays over it), the x-height line held by a finger at
                its left and dragged as above, in step with it, 180 frames, and touch.json, where the
                finger was (phone.py draws it).
-   clack       Clack's own page (Cyanotype) on a virtual clock: one stroke of the cursor across
+   typelab-phone-circle  on the phone as above, DM Serif Display's o: the oval of its outer curve held by a
+               finger and resized out and in, the o growing and shrinking with it; 180 frames and touch.json.
+   typelab-phone-effects  on the phone as above, What fills the letters: a finger tapping Halftone, Pixels, Liquid and
+               Solid again under the sample "Amibes Display"; 195 frames and touch.json (taps: the mark's "a").
+   clack      Clack's own page (Cyanotype) on a virtual clock: one stroke of the cursor across
                the print, then the print sinking back. 204 frames (the last 24 are crossfaded
                into the first by make.py), 960 x 600 at 1.25x, its own ring cursor on.
    light-life  the prototype in its phone frame (assets/prototypes/light-life): Play a day at
@@ -155,6 +159,103 @@ if (which === 'typelab') {
   }
   await touch('touchEnd');
   writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at }));
+  await p.close();
+} else if (which === 'typelab-phone-circle') {
+  // A circle of the grid resized on a phone (since 2026-12-13, TypeLab's page, the Features grid's third
+  // cell, after the user's Figma frame, a phone on the construction grid there: "각 feature 를 사용하는 모습을
+  // 담은 gif 로 해줘"): DM Serif Display's o, its outer curve's oval (the grid's largest shared one: "3
+  // letters") held by a finger at its lower left, out of the letter's way and with the app's Size readout,
+  // which opens inside the oval, on the screen; out (~112%), in (~88%) and back, the o growing and
+  // shrinking with it. The o, not the Q it was first (the user: "원형 construction 그리드를 조절할 수
+  // 있다는 걸 좀 더 잘 보이게. 원들이 너무 겹쳐보여"): the Q's oval crossed eight others and the tail's
+  // lines; the o's has only two small circles inside it, apart. The finger is down from before the first
+  // frame, moved off and back, so every frame says "o was edited in Points", as the loop runs round.
+  const W = 390, H = 797, N = 180, OUT_ = 12, IN_ = -12, ANGLE = 210 * Math.PI / 180;
+  const p = await openTab({ width: W, height: H });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.construction','1')}catch{}" });
+  await p.go('https://typelab.ink/?style=headline&inspect=o&cat=curves', 8000);
+  await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.cg line,.cg ellipse{stroke-width:2.2!important}.cg-hot path{stroke-width:4!important}.i-trace{vector-effect:non-scaling-stroke;stroke-width:6px!important}'; document.head.appendChild(s); return 1})()`);
+  for (let i = 0; i < 40 && !(await p.ev(`!!document.querySelector('.insp-canvas text.i-label')`)); i++) await sleep(500);
+  // the rims come in the ellipses' order: the largest shared one's, and a point on it at ANGLE
+  const o = await p.ev(`(()=>{const es=[...document.querySelectorAll('.cg ellipse')], rims=[...document.querySelectorAll('.i-hit.rim')];
+    let k=-1, area=0; es.forEach((e,i)=>{const b=e.getBoundingClientRect(); if(e.classList.contains('shared')&&b.width*b.height>area){area=b.width*b.height;k=i}});
+    if(k<0||!rims[k]) return null; const b=es[k].getBoundingClientRect();
+    const o={cx:b.x+b.width/2, cy:b.y+b.height/2, rx:b.width/2, ry:b.height/2};
+    const x=o.cx+o.rx*Math.cos(${ANGLE}), y=o.cy+o.ry*Math.sin(${ANGLE}); o.on=document.elementFromPoint(x,y)===rims[k]; return o})()`);
+  if (!o || !o.on) { console.error("No oval round the o's outer curve to hold at its lower left (is typelab.ink up, and the grid on?)"); process.exit(1); }
+  const at = d => [o.cx + (o.rx + d) * Math.cos(ANGLE), o.cy + (o.ry + d) * Math.sin(ANGLE)];
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const KEYS = [[0, 0], [0.4, 0], [1.9, OUT_], [2.5, OUT_], [4.2, IN_], [4.8, IN_], [6, 0]];
+  const plan = n => {
+    const t = n / FPS, k = KEYS.findIndex(([s]) => s > t);
+    if (k < 0) return KEYS[KEYS.length - 1][1];
+    const [s0, a] = KEYS[k - 1], [s1, b] = KEYS[k];
+    return a + (b - a) * ease((t - s0) / (s1 - s0));
+  };
+  const touch = (type, x, y) => p.send('Input.dispatchTouchEvent',
+    { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, radiusX: 9, radiusY: 9, force: 1 }] });
+  await touch('touchStart', ...at(0));
+  for (let s = 1; s <= 6; s++) { await touch('touchMove', ...at(s)); await sleep(50); }
+  for (let s = 5; s >= 0; s--) { await touch('touchMove', ...at(s)); await sleep(50); }
+  await sleep(600);
+  const fingers = [];
+  for (let n = 0; n < N; n++) {
+    const [x, y] = at(plan(n));
+    await touch('touchMove', x, y);
+    await sleep(90);
+    await save(p, n);
+    fingers.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
+  }
+  await touch('touchEnd');
+  writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at: fingers }));
+  await p.close();
+} else if (which === 'typelab-phone-effects') {
+  // What fills the letters, on the phone (since 2026-12-13, TypeLab's page, the Features cells' fifth, the user's ask
+  // that its screens not be cut: a third phone on the black, as the other two, in place of a cut of the demo
+  // recording): Wood Type's "Amibes Display" at 76px, a word a line (the demo's font's name; at 100px the words broke), a finger tapping Halftone, Pixels, Liquid
+  // and Solid again, the word's fill changing with each. Taps, not a hold: touch.json's "a" is the finger's mark,
+  // there from the touch and fading after it.
+  const W = 390, H = 797, N = 195;
+  const TAPS = [[0.7, 'Halftone'], [2.15, 'Pixels'], [3.6, 'Liquid'], [5.05, 'Solid']];  // [s, fill]
+  const p = await openTab({ width: W, height: H });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await p.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await p.go(`https://typelab.ink/?style=woodtype&cat=effects&text=${encodeURIComponent('Amibes Display')}`, 8000);
+  // the sample's size, typed over the one there
+  await p.ev(`(()=>{const i=document.querySelector('input[aria-label="Size in px"]'); i.focus(); i.setSelectionRange?.(0, i.value.length); return 1})()`);
+  for (let i = 0; i < 4; i++) await p.key('Backspace', 'Backspace', 8);
+  await p.type('76'); await p.key('Enter', 'Enter', 13); await sleep(900);
+  await p.ev('document.activeElement.blur()');
+  // scrolled so the fills' second row (Halftone's) ends just over the strip of letters at the foot
+  const FILLS = `Object.fromEntries([...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const r=e.getBoundingClientRect(); return [e.textContent.trim(), {x:r.x+r.width/2, y:r.y+r.height/2, b:r.bottom}]}))`;
+  const strip = await p.ev(`document.querySelector('footer[aria-label=Glyphs]').getBoundingClientRect().top`);
+  const before = await p.ev(`JSON.stringify(${FILLS})`);
+  await p.ev(`(()=>{document.scrollingElement.scrollTop += ${JSON.parse(before).Halftone.b + 10 - strip}; return 1})()`);
+  await sleep(800);
+  const fills = JSON.parse(await p.ev(`JSON.stringify(${FILLS})`));
+  if (!TAPS.every(([, f]) => fills[f] && fills[f].b < strip)) { console.error('No fills to tap in view on the phone (is typelab.ink up?)'); process.exit(1); }
+  console.error('  effects: size', await p.ev(`document.querySelector('input[aria-label="Size in px"]').value`), 'scrolled', await p.ev('scrollY'));
+  const touch = (type, x, y) => p.send('Input.dispatchTouchEvent',
+    { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, radiusX: 9, radiusY: 9, force: 1 }] });
+  const fingers = [];
+  let k = 0, last = null;
+  for (let n = 0; n < N; n++) {
+    const t = n / FPS;
+    if (k < TAPS.length && t >= TAPS[k][0]) {
+      last = { ...fills[TAPS[k][1]], t };
+      await touch('touchStart', last.x, last.y); await sleep(60);
+      await touch('touchEnd'); k++;
+      await sleep(500);  // (a fill, Halftone's dots most, takes a moment to draw)
+    }
+    await sleep(70);
+    await save(p, n);
+    // the mark: from the touch, 0.15 s on, then fading over 0.25 s
+    const since = last ? t - last.t : 9, a = since < 0.15 ? 1 : Math.max(0, 1 - (since - 0.15) / 0.25);
+    fingers.push(a > 0 ? { x: Math.round(last.x * 10) / 10, y: Math.round(last.y * 10) / 10, a: Math.round(a * 100) / 100 } : null);
+  }
+  writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at: fingers }));
   await p.close();
 } else if (which === 'clack') {
   const W = 960, H = 600, N = 204, T0 = 0.85, T1 = 3.15;  // the stroke, in seconds

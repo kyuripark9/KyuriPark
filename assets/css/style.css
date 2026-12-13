@@ -6010,6 +6010,69 @@ section.project-section.is-row {
   }
 }
 
+/* Features in use, a checkerboard of loops (a "cells" block, build.py's cells_block; since
+   2026-12-13, the user's Figma frame of TypeLab's page, "TypeLab — Desktop 1440", with "이 부분은
+   각 feature 를 사용하는 모습을 담은 gif 로 해줘"): three across and two down from the window's
+   edge to its edge, no gap and no words, black and the app's own paper by turns; on phones one
+   under another, black and paper still by turns. Every cell in the shape of the app's whole
+   window as the paper ones show it, 780 x 1258 (the user, of pieces of a landscape recording cut
+   to the frame's tall cells: "이 화면들 화면이 잘려보이지 않게, 가로 세로로. 그리고 위 아래 부분을
+   여백으로 두지 말것"): the window fills its cell, nothing cut, no paper over or under it, 766px
+   tall at 1440 wide (the frame's 818: a cell as tall as the window under the header, or 1.7
+   times its width, until then); a phone fills its cell's height, the black of its stage running
+   on into the cell's. ("screen": a piece of a screen across its cell, --scale times its width,
+   more than 1 running off both sides, as first laid out from the frame.) */
+.is-cover .project-blocks > .media.media-cells {
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+}
+
+.is-cover .project-blocks > .media.media-cells > .cell {
+  grid-column: auto;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 780 / 1258;
+}
+
+.media-cells > .cell.is-dark {
+  background: #000;
+}
+
+/* the app's own paper, so a screen has no edge on it */
+.media-cells > .cell.is-paper {
+  background: #fcf9f2;
+}
+
+.is-cover .project-blocks .media-cells .cell > video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+
+.is-cover .project-blocks .media-cells .cell.is-whole > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.is-cover .project-blocks .media-cells .cell.is-phone > video {
+  width: auto;
+  height: 100%;
+}
+
+.is-cover .project-blocks .media-cells .cell.is-screen > video {
+  width: calc(var(--scale, 1) * 100%);
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-blocks > .media.media-cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* A screen whose paper-like color would melt into the page ("frame"): the site's 1px line
    round it, drawn on its own edge so it adds nothing to its size. */
 .is-cover .is-framed :is(.row-images img, .pair img),
@@ -6824,11 +6887,9 @@ section.project-section.is-row {
    project-sheets.html; since 2026-12-11, TypeLab's, the user's ask after laying the page out in
    Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록"): each part a
    window tall under the header, its work fitted into it, in its middle: first the hero with the
-   title, the words and the facts on a sheet of paper coming up over it (.cover-paper, below), then
-   each block. Each stays as the page scrolls on, under the header or, if taller than the window,
-   where its foot meets the window's foot (main.js sets --sheet-top, as for About's), and the
-   next is laid over it, a soft shadow at its top edge; Previous / Next comes up after the last.
-   With reduced motion they scroll by one after another, each still a window tall. */
+   title, the words and the facts on a sheet of paper under it (.cover-paper, below), then
+   each block. Since 2026-12-13 they scroll by one after another, nothing held (below); until
+   then each stayed as the page scrolled on and the next was laid over it. */
 .is-sheets {
   --sheet-h: calc(100svh - var(--header-h));
   --sheet-pad: clamp(var(--step-6), 7svh, var(--step-12));  /* over and under its work */
@@ -6892,16 +6953,15 @@ section.project-section.is-row {
    디자인해줘"). Since 2026-12-12 (the user's asks, with Clack's first screen: "다시 이렇게
    하단에 제목이 보이는 버전으로 해줘", then "이미지도 같이 올라가는 거 말고, 이미지 위에
    겹쳐지게"): the first screen as every project page's, the hero and under it, at the window's
-   foot, the title's bar, the title and its type; with the scroll the bar and the words under it
-   come up over the hero together, one sheet (.cover-paper), the hero held under the header. The
-   hero a bar's height shorter than the window (main.js's --cover-bar-h), so the bar is in view
-   under it on the first screen. The sheet only as tall as the bar and the words (the user:
-   "올라올때 화면 끝까지 다 올라오는거 말고 ... 좀 보일 정도만 올라가게"), its head on the iMac's
-   screen's foot (below, and main.js). The paper the page's own, solid, its edge clean on the
-   black, as Clack's page under its hero. Under the bar a line from margin to margin, and under
-   it the sentence in the display's face in the first quarter, the facts in the last, the site
-   first (below: the user's Figma frame of it, 2026-12-12). With reduced motion or without the
-   script it is a page of its own after the hero.
+   foot, the title's bar, the title and its type; the bar and the words under it one sheet
+   (.cover-paper), which scrolls up with the page after the hero (since 2026-12-13, the user's
+   ask, "겹쳐 올라오는 효과 없애고 모두 스크롤링으로"; until then it came up over the hero, held
+   under the header, its head stopping on the iMac's screen's foot). The hero a bar's height
+   shorter than the window (main.js's --cover-bar-h), so the bar is in view under it on the
+   first screen. The paper the page's own, solid, its edge clean on the black, as Clack's page
+   under its hero. Under the bar a line from margin to margin, and under it the sentence in the
+   display's face in the first quarter, the facts in the last, the site first (below: the
+   user's Figma frame of it, 2026-12-12).
    Tried and dropped: frosted tracing paper over the hero's lower half (2026-12-11 night; a 16px
    blur spread the screens' light under it into clouds, the black a muddy gray); tracing paper
    as large as the hero over all of it, the iMac and the phone a pale gray ghost under a title
@@ -7099,6 +7159,42 @@ section.project-section.is-row {
   }
 }
 
+/* With its name over it (TypeLab's "Demo", since 2026-12-12): the name where every sheet's
+   stands (--sheet-inset), in the paper's color, and the video the name's room shorter. */
+.is-sheets > .project-blocks > .media.is-dark.has-section {
+  padding-top: calc(var(--sheet-pad) + var(--section-h));
+}
+
+.is-sheets > .project-blocks > .media.is-dark.has-section > video {
+  width: min(100%, calc((var(--sheet-h) - 2 * var(--sheet-pad) - var(--section-h)) * 16 / 9));
+}
+
+/* (grid-column: auto, as a grid's name: a wide picture's columns, 2 / 6, would set it from the
+   second column's edge, a gutter in from every other sheet's) */
+.is-sheets > .project-blocks > .media.is-dark > .section-title {
+  grid-column: auto;
+  color: var(--dark-text);
+}
+
+/* The one-minute video from margin to margin (since 2026-12-13, the user's Figma frame: its band
+   the page's width, the video 1376px wide at 1440), or as wide as the window's height lets it
+   be, a gutter over and under it. */
+.is-sheets > .project-blocks > .media.is-dark > video[data-autoplay] {
+  width: min(100%, calc((var(--sheet-h) - 2 * var(--gutter)) * 16 / 9));
+}
+
+/* A loop on the black (TypeLab's Export and the Mac it installs on, since 2026-12-13: the
+   Figma frame's band, a window on black, 736px of 1440): a little over half the page wide, in
+   the band's middle, its windows larger than in the frame as the recording's are drawn smaller
+   than TypeLab's own screenshots; never taller than the band leaves; on phones and a tablet
+   upright margin to margin. The black of the video's band runs on under it, one stage for the
+   two. */
+@media (min-width: 768px) and (min-aspect-ratio: 1 / 1) {
+  .is-sheets > .project-blocks > .media.is-dark > video[data-loop] {
+    width: min(56%, calc((var(--sheet-h) - 2 * var(--sheet-pad)) * 1.6));
+  }
+}
+
 @media (min-width: 768px) {
 
   /* The chart no taller than the sheet leaves under the words. */
@@ -7111,78 +7207,19 @@ section.project-section.is-row {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .js .is-sheets > :is(.cover, .cover-layer),
-  .js .is-sheets > .project-blocks > * {
-    position: sticky;
-    top: var(--sheet-top, var(--header-h));
-  }
+/* Nothing held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과 없애고 모두 스크롤링으로
+   통일해줘"): the hero, the paper under it, then each block, one after another as on any page,
+   nothing laid over anything. Until then, from 768px, the hero and its paper were held under the
+   header (sticky), the paper coming up over the hero's lower part to stop on the iMac's screen's
+   foot (main.js's --cover-room), a third of a window's beat (--sheet-hold-cover), then the first
+   block came up over the two with a soft shadow at its edge as they darkened under it (main.js's
+   --recede, the ink at up to 0.3); from 2026-12-11 to 12-13 every block was held in turn. */
 
-  /* the paper comes up with the first of the scroll and stays once its foot is on the window's
-     (main.js's --sheet-top), its head on the iMac's screen's foot, or, its words needing more
-     room, as tall as they are, over the screen's foot (main.js's --cover-room): as the user laid
-     it out, over the strip of letters at the screen's foot at 1440x900 (until then the space
-     under the title gave way first, down to 16px, --cover-squeeze) */
-  .js .is-sheets .cover-paper {
-    min-height: var(--cover-room, 0px);
-  }
-
-  .js .is-sheets > .project-blocks > * {
-    box-shadow: 0 -14px 28px -22px rgb(22 22 22 / 0.45);
-  }
-
-  /* A beat with each whole and still in the window before the next comes over it (since
-     2026-12-11, the user's ask: "스티키함을 좀 더 추가해줘", as About's globe is held before its
-     Q&A): each sheet starts --sheet-hold further on, nothing painted in the gap, the one held
-     filling the window meanwhile; the last held as long before Previous / Next comes up. */
-  .js .is-sheets {
-    --sheet-hold: 50svh;
-    --sheet-hold-cover: 100svh;
-  }
-
-  .js .is-sheets > .project-blocks > *,
-  .js .is-sheets > .project-blocks > .media:first-child {
-    margin-top: var(--sheet-hold);
-  }
-
-  /* After the hero's tracing paper, a whole window's beat (since 2026-12-11 night, the user's
-     ask: "아래로 내리면서 그 다음 섹션까지 딸려 올라와"): the paper comes up in half a window
-     or less, and with half a window after it one turn of the wheel brought the next sheet up on
-     its heels; now the paper settles, and it and the hero stay still a while before it. */
-  .js .is-sheets > .cover-layer + .project-blocks > :first-child {
-    margin-top: var(--sheet-hold-cover);
-  }
-
-  .js .is-sheets::after {
-    content: "";
-    display: block;
-    height: var(--sheet-hold);
-  }
-
-  /* As the next sheet comes over, the one it covers goes darker under it, as into the next
-     one's shadow, more the further the next has come (since 2026-12-11, the user's asks: "이렇게
-     다음 섹션이 나올때, 이전 섹션은 흐려지게"; then, blurred and paled, "너무 과하게 흐려져";
-     then "블러 되는 게 아니라 어두워 지는 걸로": the ink over it, no blur). main.js sets
-     --recede, 0 to 1, eased in, and .is-receding only while it is partly seen. The hero and its
-     tracing paper go together, the veil on the paper's layer reaching up over the hero. */
-  .js .is-sheets > .is-receding::after,
-  .js .is-sheets > .project-blocks > .is-receding::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    pointer-events: none;
-    background: rgb(22 22 22 / calc(var(--recede, 0) * var(--recede-dark)));
-  }
-
-  /* at most: the ink at 0.6 (blur, 12px then 5px, and the paper at 0.3 then 0.12, before) */
-  .js .is-sheets {
-    --recede-dark: 0.6;
-  }
-
-  .js .is-sheets > .cover-layer.is-receding::after {
-    top: auto;
-    height: 100lvh;
+/* Phones: each block as tall as its work, not a window (the video's sheet was three quarters
+   black around a 16:9 picture 200px tall). */
+@media (max-width: 767px) {
+  .is-sheets > .project-blocks > * {
+    min-height: 0;
   }
 }
 

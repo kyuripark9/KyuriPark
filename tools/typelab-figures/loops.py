@@ -5,7 +5,7 @@ same recording the page's one-minute video is cut from, tools/typelab-figures/vi
 Since 2026-12-13, after the user's Figma frame of the page (Portfolio — TypeLab page, "TypeLab — Desktop 1440"):
 its six features as a checkerboard of cells and Export on a black band of its own, with "이 부분은 각 feature 를
 사용하는 모습을 담은 gif 로 해줘" and, of Export, "family 선택해서 mac에 설치된 모습도 gif 로 보여줘".
-On the page now only export: the same day the cells' four cut from it (style, points, effects, library) were
+On the page now only export (the whole screen, since the same day): the same day the cells' four cut from it (style, points, effects, library) were
 made whole windows instead (tall.py, and a phone for effects), as the user asked that the screens not be cut
 nor have paper over and under them; their shots are kept here.
 
@@ -45,16 +45,19 @@ LOOPS = {
     "effects": dict(size=(1280, 800), shots=[(139.6, 151.0, 1.5, (295, 128, 960, 600))]),
     # My designs: the font just saved ("just now") among the others, the pointer going over them
     "library": dict(size=(1280, 800), shots=[(156.6, 159.45, 0.85, (166, 81, 1190, 744))]),
-    # Export, then the Mac: five styles picked, Download; the zip opened in Finder, its fonts; macOS's font
-    # preview, a style picked, Install; Font Book with Amibes Display in it. Each window on black.
-    # (From 164.6, not 163.4, since 2026-12-13: the window's previews draw themselves about a second
-    # after it opens, so the loop opened, and came round, on rows of empty boxes.) Shown in an iPad
-    # on the page: tools/tile-stage/tablet.py.
-    "export": dict(size=(1440, 900), ground=(0, 0, 0), shots=[
-        (164.6, 170.6, 1.6, (348, 166, 1224, 749), 0),
-        (175.6, 181.4, 2.0, (109, 369, 1014, 626), 14),
-        (184.6, 197.4, 2.4, (598, 80, 1210, 646), 14),
-        (199.4, 207.0, 1.5, (189, 116, 1014, 657), 14),
+    # Export, then the Mac, the WHOLE SCREEN as recorded, never cut (since 2026-12-13, the user's ask, of the
+    # windows cut out and fitted each its own size into an iPad: "아이패드 화면과 아이패드 제품 모양이
+    # 안맞고 화면 크기가 계속 바뀌어. 전체화면을 녹화한걸로 다시 녹화해줘"): five styles picked, Download,
+    # "5 fonts exported"; Finder opens and the recording's own camera moves in on it; the zip opened, its
+    # fonts; macOS's font preview, a style picked, Install; Font Book with Amibes Display in it. One run of
+    # the recording, faster where little happens: shots that start where the one before ends join with no
+    # fade, so only the loop's seam crossfades. From 164.6, not 163.4: the window's previews draw
+    # themselves about a second after it opens. Shown in an iPad on the page: tools/tile-stage/tablet.py.
+    "export": dict(size=(1440, 810), shots=[
+        (164.6, 172.6, 1.6, (0, 0, 1920, 1080)),
+        (172.6, 175.6, 2.0, (0, 0, 1920, 1080)),
+        (175.6, 197.6, 2.8, (0, 0, 1920, 1080)),
+        (197.6, 207.4, 2.4, (0, 0, 1920, 1080)),
     ]),
 }
 
@@ -97,15 +100,18 @@ def shot(ff, t0, t1, speed, box, size, ground, radius):
 
 def make(name, spec, ff, folder):
     size, ground = spec["size"], spec.get("ground", (254, 245, 236))
-    seq = []
+    seq, last = [], None
     for s in spec["shots"]:
         t0, t1, speed, box = s[:4]
         frames = shot(ff, t0, t1, speed, box, size, ground, s[4] if len(s) > 4 else 0)
-        if seq:  # crossfade into the shot: its first FADE frames over the last FADE of the one before
+        if seq and t0 == last:  # a shot that runs on from the one before: joined, no fade
+            pass
+        elif seq:  # crossfade into the shot: its first FADE frames over the last FADE of the one before
             for i in range(FADE):
                 seq[-FADE + i] = Image.blend(seq[-FADE + i], frames[i], (i + 1) / (FADE + 1))
             frames = frames[FADE:]
         seq += frames
+        last = t1
     # the loop's seam: its last FADE frames run into its first FADE, and it starts after them
     for i in range(FADE):
         seq[-FADE + i] = Image.blend(seq[-FADE + i], seq[i], (i + 1) / (FADE + 1))

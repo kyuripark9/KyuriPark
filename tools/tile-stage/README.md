@@ -273,13 +273,15 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
 - **TypeLab's Export, on an iPad on its page** (`tablet.py`; since 2026-12-13, the user's asks, of
   the Export band, a bare window on black: "같은 형태의 모니터 안에 있도록"; of the hero's iMac
   drawn round it, "모니터가 정면으로 보이는 아이패드로"): `stage.html`'s tablet, an iPad on its side,
-  its screen square to us and in the loop's own 16:10, its bezel a 6 px hairline and no camera so the
+  its screen square to us and in the loop's own 16:9 (the whole screen as recorded, never cut: "아이패드
+  화면과 아이패드 제품 모양이 안맞고 화면 크기가 계속 바뀌어. 전체화면을 녹화한걸로 다시 녹화해줘"),
+  its bezel a 6 px hairline and no camera so the
   device hardly shows ("검은 테두리 부분을 아주 얇게, 기기가 거의 티가 안나게"; an 11"'s true 34 px
   was too thick), the phone's body and, at half strength, the phone's light from the right,
   rendered once on a wider stage, 1600 × 1000 (`render.mjs phone - OUT 1.5 tablet`), and the
   Export loop (`tools/typelab-figures/loops.py`'s `loop-export.mp4`) laid into its screen pixel
   for pixel, filling it. `typelab/stage-tablet-export.jpg` and `.mp4`,
-  2400 × 1500, the loop's 15 s; the page's "stage" block shows it at `"height": 1`, `"trim": 0.15`
+  2400 × 1500, the loop's 18 s; the page's "stage" block shows it at `"height": 1`, `"trim": 0.15`
   (the black at its sides, so on a phone it fills the band's height).
 - **Palette's cell on Archive, its walkthrough on a phone** (`phone.py`; since 2026-11-29, the
   user's ask, with the cell of its phone among tubes in a sky, 010, and TypeLab's tile: "이 gif

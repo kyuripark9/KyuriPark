@@ -181,9 +181,10 @@
       rgba(255,255,255,.18) 338deg, rgba(255,255,255,.1) 352deg, rgba(255,255,255,.14) 360deg); }
   /* the iPad (?device=tablet; since 2026-12-13, TypeLab's page, its Export band, tablet.py): an
      iPad Pro 11" lying on its side, seen straight on, its screen facing us square (the user's ask:
-     "모니터가 정면으로 보이는 아이패드로"), on a wider stage, 1600 x 1000. Its display 960 x 600, the
-     loop's own 16:10 (not the 11"'s 1.45, which left black over and under the work, so the edge
-     hugged it unevenly), the screen's corners 16 px. Its bezel a hairline of black glass, 6 px
+     "모니터가 정면으로 보이는 아이패드로"), on a wider stage, 1600 x 1000. Its display 960 x 540, the
+     shape of the recording it plays, the whole screen, 16:9 (an 11"'s 1.45, then the cut windows'
+     16:10, left black over and under the work, so the device and the picture did not match: "아이패드
+     화면과 아이패드 제품 모양이 안맞고"), the screen's corners 16 px. Its bezel a hairline of black glass, 6 px
      all round, the body's corners round the screen's, and no camera, so the device hardly shows
      and the work does (the user's ask, the same day, of a true iPad's 34 px bezel: "아이패드가
      너무 두꺼워. 검은 테두리 부분을 아주 얇게, 기기가 거의 티가 안나게"). The phone's body and the
@@ -192,7 +193,7 @@
      bottom-right corner catching a little, the left a trace. Its place is in whole pixels at 1.5x
      (tablet.py renders it 2400 x 1500). */
   .stage.tablet { width: 1600px; height: 1000px; }
-  .tablet { --TW: 960px; --TH: 600px; --bz: 6px; --R: 16px; --OR: calc(var(--R) + var(--bz)); }
+  .tablet { --TW: 960px; --TH: 540px; --bz: 6px; --R: 16px; --OR: calc(var(--R) + var(--bz)); }
   .tablet :is(.pix, .grain, .cam) { display: none; }
   .tablet .rig { perspective: none; }
   .tablet .obj { left: 0; top: 0; inset: 0; transform: none; width: auto; height: auto; }

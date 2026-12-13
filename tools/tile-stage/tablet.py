@@ -6,9 +6,10 @@ Since 2026-12-13, TypeLab's page (the user's asks, of the Export band, a window 
 형태의 모니터 안에 있도록", then, of the hero's iMac drawn round it, "모니터가 정면으로 보이는
 아이패드로"). The iPad is stage.html's (?device=tablet: an iPad Pro 11" on its side, its screen
 square to us, the phone's body and light), rendered once (render.mjs phone - OUT 1.5 tablet); the
-loop, tools/typelab-figures/loops.py's loop-export.mp4 (1440 x 900, each window fitted whole on
-black), is laid into its screen's shape (mask.png) at its own size: the screen is 1440 x 900 at
-1.5x, the loop's own shape, so the loop is drawn pixel for pixel and fills it. Its bezel a hairline,
+loop, tools/typelab-figures/loops.py's loop-export.mp4 (1440 x 810: the whole screen as recorded,
+never cut, the user's ask: "전체화면을 녹화한걸로 다시 녹화해줘"), is laid into its screen's shape
+(mask.png) at its own size: the screen is 1440 x 810 at 1.5x, the loop's own 16:9, so the loop is
+drawn pixel for pixel and fills it, the same size all through. Its bezel a hairline,
 6 px (the user's ask: "검은 테두리 부분을 아주 얇게, 기기가 거의 티가 안나게"). Writes
 assets/images/typelab/stage-tablet-export.mp4 (2400 x 1500, 30 fps, H.264, silent, moov first) and
 .jpg (its first frame, the still). Needs Google Chrome, the node make.py uses, and an ffmpeg with

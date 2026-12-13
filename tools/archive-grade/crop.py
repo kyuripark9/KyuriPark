@@ -126,6 +126,31 @@ It needs the cell before trail.py, to tell the flying drone. The logo is laid af
         --lay /tmp/rota-mark.npz 43 1367 0.69767 --glow 0.4 --opacity 0.65
     sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-cell.jpg --out $A/015-cell-small.jpg
 
+Then, 2026-12-12, the user's own Midjourney image of ROTA Copter (its form kept; dark blue metal,
+orange rings, a coral-pink floor; 015-mj.jpg, the lightbox's now, "Made with Midjourney") in
+015's place: first as a print in an album, then on tracing paper pasted on gray (album.py). Asked
+why that didn't sit with the other cells ("다른 아카이브 이미지들과 안어울리는 이유"): its spread
+of brightness was the Archive's lowest (.13 against .17-.43), no deep dark at all; a flat gray
+with no light or place, read as a mockup; the image's own haze under the tracing paper's; the
+drones a third of the cell. The user picked "A": the image itself filling the cell as the other
+Midjourney cells (027-029) do, both drones whole and big, its darks a little deeper. Midjourney's
+faint redrawn RO·I·A cleared off its floor (--lift caught only part of it, so mark.py --clear),
+the black point set (levels.py), the box 90 px round the two drones, the backdrop carried on
+above and below, and the render's own logo laid quietly in the corner as on the cell before:
+
+    python3 tools/archive-grade/mark.py $A/015-mj.jpg /tmp/mj-nologo.png 140 1615 560 1815 --clear
+    python3 tools/archive-grade/levels.py /tmp/mj-nologo.png /tmp/mj-lev.png 0.055
+    python3 tools/archive-grade/crop.py /tmp/mj-lev.png /tmp/mj-cell.jpg 280 -494 2000 2778 --extend
+    python3 tools/archive-grade/mark.py $A/015.jpg /tmp/rota-nologo.jpg 105 1300 455 1470 \\
+        --lift /tmp/rota-mark.npz
+    python3 tools/archive-grade/mark.py /tmp/mj-cell.jpg $A/015-mj-cell.jpg \\
+        --lay /tmp/rota-mark.npz 43 1372 0.66 --glow 0.4 --opacity 0.65
+    sips -s format jpeg -s formatOptions 82 -Z 800 $A/015-mj-cell.jpg --out $A/015-mj-cell-small.jpg
+
+Not kept: the same night the user had it on tracing paper on black (vellum.py), then went back to
+the render, on tracing paper on white (album.py's docstring); 015-mj*.jpg are not in the repo
+(the Midjourney file stays in the user's Downloads).
+
 005's cell was first cut here from its graded loop and still (CRF 25: its grain, enlarged, made
 CRF 20 heavier than the whole loop, 5.9 MB to 3.6). Cut so, its grain was enlarged 1.35 times
 with the picture, coarse and heavy (the user: "그레인이 너무 크고 심해"); since later that day

@@ -5,6 +5,7 @@ it was with the floor round it, and lay it down again elsewhere, on the floor th
     python3 tools/archive-grade/mark.py SRC OUT X0 Y0 X1 Y1 --lift MARK    # lift it off only
     python3 tools/archive-grade/mark.py SRC OUT --lay MARK X Y [SCALE] [--glow S] [--opacity O]
                                                                            # lay a lifted one
+    python3 tools/archive-grade/mark.py SRC OUT X0 Y0 X1 Y1 --clear        # the whole box cleared
 
 X0 Y0 X1 Y1: a box round the mark in SRC's pixels, with only the floor round it (no other
 thing). The mark is told from the floor by being lighter than it; its letters' edges keep
@@ -33,6 +34,11 @@ lit past their own white, the logo laid at 65%; at 80% it was as bright as befor
 50% its ·copter all but gone.
 The cell only: the lightbox's 015.jpg keeps the logo where it was. The commands are in
 crop.py's docstring.
+
+--clear fills the whole box with the floor round it, as a lifted mark's place is filled, for a
+mark too faint or too near the floor's own shading to be told from it: Archive 015's Midjourney
+image (2026-12-12), whose RO·I·A, redrawn by Midjourney faint on a pink floor that falls off from
+left to right, --lift caught only in part.
 
 Needs numpy, scipy and Pillow.
 """
@@ -128,6 +134,27 @@ def lift(a, box, seed=15):
     return out, dict(alpha=cut, wrgb=wrgb, keep=keep, x=xs.min() + rx0, y=ys.min() + ry0)
 
 
+def clear(a, box, seed=15):
+    """a with the whole box filled with the floor round it, a fresh grain as strong as the
+    floor's there."""
+    x0, y0, x1, y1 = box
+    H, W, _ = a.shape
+    rx0, ry0 = max(0, x0 - PAD), max(0, y0 - PAD)
+    rx1, ry1 = min(W, x1 + PAD), min(H, y1 + PAD)
+    reg = a[ry0:ry1, rx0:rx1]
+    hole = np.zeros(reg.shape[:2], bool)
+    hole[y0 - ry0:y1 - ry0, x0 - rx0:x1 - rx0] = True
+    floor = floor_under(reg, hole)
+    hp = fine(reg.mean(-1))
+    ring = binary_dilation(hole, iterations=16) & ~hole
+    g = grain(floor, {'grain': 0.05, 'grain_size': 1.1}, seed) - floor
+    g *= hp[ring].std() / max(float(fine(g.mean(-1))[hole].std()), 1e-6)
+    feather = gaussian_filter(hole.astype(np.float32), 6)[..., None]
+    out = a.copy()
+    out[ry0:ry1, rx0:rx1] = reg * (1 - feather) + (floor + g) * feather
+    return out
+
+
 GLOW = ((10, .35), (32, .45), (70, .35))  # the bleed: blurs of the mark (radius px, weight)
 
 
@@ -197,6 +224,8 @@ if __name__ == '__main__':
         scale = float(args[6]) if len(args) > 6 else 1.0
         mark = dict(np.load(path))
         save(lay(load(src), mark, x, y, scale, lit, opacity), dst)
+    elif len(args) == 7 and args[6] == '--clear':
+        save(clear(load(src), tuple(int(v) for v in args[2:6])), dst)
     elif len(args) == 8 and args[6] == '--lift':
         out, mark = lift(load(src), tuple(int(v) for v in args[2:6]))
         np.savez(args[7], **mark)

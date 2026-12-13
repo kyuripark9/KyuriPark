@@ -35,6 +35,28 @@ frame's width to 78%) to fill the cell as before.
 
 --gray=1 makes it black and white, as the pin is.
 
+Archive 015 (ROTA Copter), 2026-12-12: the user's own Midjourney image of it (015-mj.jpg, "Made
+with Midjourney"), after an album and a print on gray (album.py) didn't sit with the other cells,
+flat and without a dark; of two ways offered, the image filling its cell (crop.py) or the paper
+print kept on black under one light, as 002, the user picked the second ("B"). The image given a
+white border (3% of its width) as a printed sheet has, the sheets 88% of the frame's width as it
+lies wide, and the prints under the top one faint (--echo, .25: at full strength their drones,
+upside down and mirrored, stood large through the top print's pale floor):
+
+    python3 -c "from PIL import Image; im = Image.open('assets/images/archive/015-mj.jpg').convert('RGB'); \\
+        m = round(0.03 * im.width); c = Image.new('RGB', (im.width + 2 * m, im.height + 2 * m), 'white'); \\
+        c.paste(im, (m, m)); c.save('/tmp/015-sheet.png')"
+    python3 tools/archive-grade/vellum.py /tmp/015-sheet.png assets/images/archive/015-vellum.jpg --size=0.88 --echo=0.25
+    sips -Z 800 assets/images/archive/015-vellum.jpg --out assets/images/archive/015-vellum-small.jpg
+
+Then ("트레이싱지 여러겹 말고 한장만") the top sheet alone (--sheets=1), its paper giving back a
+little more (--R=.42: at .30 one sheet on black is a dim gray):
+
+    python3 tools/archive-grade/vellum.py /tmp/015-sheet.png assets/images/archive/015-vellum.jpg --size=0.88 --sheets=1 --R=0.42
+    sips -Z 800 assets/images/archive/015-vellum.jpg --out assets/images/archive/015-vellum-small.jpg
+
+Not kept: the user went back to the render, on tracing paper on white (album.py's docstring).
+
 Needs numpy, scipy and Pillow, and grade.py next to it (grain, parse).
 """
 import os
@@ -62,6 +84,8 @@ DEFAULTS = dict(
     back_blur=2.0,       # px: and this soft
     tooth=0.010,         # the paper's surface
     gray=0.0,            # 1: black and white
+    echo=1.0,            # the prints under the top one, this much of their ink (002: all of it)
+    sheets=5,            # how many of SHEETS, from the top (1: the top sheet alone)
     grain=0.035, grain_ends=0.85, grain_lights=0.3,
 )
 
@@ -125,8 +149,12 @@ def make(src, P, seed=7):
     cx0, cy0 = W / 2, H / 2 - P["rise"] * H
     n = len(SHEETS)
     for i, (dx, dy, turn, lie) in enumerate(SHEETS):
+        if i < n - int(P["sheets"]):   # only the top ones of the pile
+            continue
         s = place(lies[lie], W, H, cx0 + dx * W, cy0 + dy * H, turn)
         f, m = s[..., :3], s[..., 3:]
+        if i < len(SHEETS) - 1:   # the prints under the top one: their ink this faint
+            f = 1 - P["echo"] * (1 - f)
         under = np.stack([gaussian_filter(stack[..., c], P["diffuse"]) for c in range(3)], -1)
         r = R * (1 + P["shade"] * ((i % 2) * 2 - 1) * (1 - i / n))
         mine = f * (r + T * T * under / (1 - r * under))

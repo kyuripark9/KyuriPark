@@ -88,11 +88,13 @@ assets/Opening/         the user's own Midjourney clips, made for an opening tak
                         2026-12-11; kept, not copied to the site (ASSET_SOURCES in build.py)
 assets/images/og.png    link-preview image (1200×630)
 assets/icons/           the browser tab and home-screen icons: favicon.svg, favicon-32.png,
-                        apple-touch-icon.png (180×180). A halftone K: Inter Display's K as
-                        page-colored hexagon dots on an ink square, the dots growing with the
-                        letter's tone and getting smaller toward the top right, the way the
-                        pass goes (12 dots across for the tab, 24 for the home screen); to
-                        change it, replace the three files, keeping their names
+                        apple-touch-icon.png (180×180). The magpie in dots (since 2026-12-13;
+                        a halftone K before): in the tab a coarser cut of its own (14 by 8
+                        dots, "tab" in tools/logo/magpie-dots.json), ink dots on a white
+                        square, paper dots on an ink square when the browser is dark (the
+                        svg's prefers-color-scheme; the PNG is the dark one); the home screen
+                        the footer's cut on ink. Made by tools/logo/favicon.py; base.html
+                        links them with ?v=, raised when they change (browsers keep icons)
 assets/fonts/           Inter (with Inter Display), Martian Mono, and Kalnia (the
                         accent face: Work's sentence's key words, About's first words), with
                         their licenses

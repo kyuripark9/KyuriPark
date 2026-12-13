@@ -7116,6 +7116,81 @@ section.project-section.is-row {
   }
 }
 
+/* A dot for each part of a page of sheets (since 2026-12-12, the user's ask, of TypeLab: so a
+   visitor can tell there is more below), in a column in the right gutter, centered under the
+   header, clear of the work. main.js builds them: a faint dot each, darkening (--fill, 0 to 1)
+   as that part's sheet comes, solid once it is there. Only solid dots, in shades (the user: "좀
+   더 깔끔하게"; first a ring each with its disc growing inside, three kinds of dot, a target at
+   mid-fill; a solid disc growing over the faint one kept the target). Drawn in white with
+   difference, so black on the paper, white on the black stage and the video's black sheet, the
+   faint ones light gray on the paper, dark gray on black. */
+.sheet-dots {
+  position: fixed;
+  z-index: 19;  /* under the header (20) and the lightbox (40) */
+  top: calc(50% + var(--header-h) / 2);
+  right: 0;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  width: var(--gutter);
+  color: #fff;
+  mix-blend-mode: difference;
+  transition: opacity 300ms ease;
+}
+
+.sheet-dots.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sheet-dot {
+  --dot: 6px;
+  position: relative;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sheet-dot::before,
+.sheet-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sheet-dot::before {
+  opacity: 0.22;
+  transition: opacity 200ms ease;
+}
+
+.sheet-dot::after {
+  opacity: var(--fill, 0);
+}
+
+.sheet-dot:is(:hover, :focus-visible)::before {
+  opacity: 0.55;
+}
+
+.sheet-dot:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 47.99em) {
+  .sheet-dot {
+    --dot: 5px;
+    height: 14px;
+  }
+}
+
 /* Impact numbers: only built when the project lists real numbers. */
 .impact {
   display: grid;

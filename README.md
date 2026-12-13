@@ -216,7 +216,16 @@ nears the top (since 2026-12-11, the user's asks: "이렇게 다음 섹션이 �
 게 아니라 어두워 지는 걸로": blurred and paled before, now darkened; main.js sets `--recede`,
 style.css's `.is-receding` veil lays the ink over it up to `--recede-dark`, 0.6; the hero and
 its tracing paper go together). With reduced motion they scroll by one after another, no hold,
-nothing darkening.
+nothing darkening. In the right gutter, centered under the header, a column of dots, one for
+each part (the hero and its paper, then each block), so a visitor can tell there is more below
+(since 2026-12-12, the user's ask: "화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이
+채워지는 건 어때?"; each part filled the window, nothing of the next showed, and for half a
+window to a whole one of the scroll nothing moved): a faint solid dot each, the first dark,
+each next darkening as its sheet comes (rings filling from the middle out until "좀 더
+깔끔하게"), from when the one before has settled to when it
+stops under the header, so the scroll shows even while the sheets stand still; a click goes to
+that part; white with difference, so black on paper and white on black; gone once the last
+sheet goes up (main.js builds them, style.css's `.sheet-dots`).
 
 The `hero`:
 

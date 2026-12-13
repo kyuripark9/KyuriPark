@@ -214,14 +214,17 @@ taken off at the user's ask: "이 섹션 없애줘"); the features' and the vide
 names ("Features", "Demo") and the features' lines left off, as in the frame. The video is on
 the page's white since 2026-12-13 (its `"band": "dark"` taken off, the user's ask: "이 섹션
 검은 배경을 없애서 흰 배경으로 통일해줘"), no window-tall sheet round it, in the middle, as wide
-as 72% of the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900), the site's 1px
-line round it; until then from margin to margin on the same black. Between one part and the
+as 72% of the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900), no line round
+it (the site's 1px line, there for an hour, came off at the user's ask: "이 영상 검은 테두리
+없애줘"); until then from margin to margin on the same black. Between one part and the
 next the same white, `--section-gap` (a fifth of the window's height, 96 to 200px; 180px at
 1440 x 900): from the facts to the features, the features to the video, the video to Previous / Next
 (the user's ask, the same day: "섹션간 충분한
-여백 간격을 줘"). The features' cells run from margin to margin, 24px of white between them
-(16px on phones), a paper cell in the site's 1px line (the user's ask, the same day: "기능
-그리드에도 여백이랑 틈 넣어줘"; until then from the window's edge to its edge with no gap). Nothing is held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과
+여백 간격을 줘"). The features' cells run from the window's edge to its edge, side by side
+with no gap, and 24px of white between the top three and the bottom three (16px between the
+cells on phones) (the user's ask, the same day: "기능 그리드에 여백을 다시 없애줘. 대신, 위에
+3개 이미지와 아래 3개 이미지 사이에 틈을 줘"; for an hour before, from margin to margin with 24px
+between all of them and a 1px line round the paper ones: "기능 그리드에도 여백이랑 틈 넣어줘"). Nothing is held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과
 없애고 모두 스크롤링으로 통일해줘"): the hero, its paper and the blocks scroll by one after
 another as on any page, each block from 768px a window tall (on phones as tall as its work).
 Until then, from 768px, the hero and its paper were held a short beat (`--sheet-hold-cover`)

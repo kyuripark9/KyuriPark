@@ -100,35 +100,6 @@
         "poster": "demo-cover.jpg",
         "size": "wide",
         "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
-      },
-      {
-        "type": "row",
-        "section": "How I built it",
-        "heading": "Built with AI in a month.",
-        "body": [
-          "Each test round tried 5,000 random mixes of settings, and broken designs went from 149 in the first round to 1 in the twelfth."
-        ],
-        "chart": {
-          "values": [
-            149,
-            19,
-            9,
-            2,
-            8,
-            1,
-            7,
-            4,
-            0,
-            1,
-            4,
-            1
-          ],
-          "key": "One broken design",
-          "axis": "Test round",
-          "alt": "A dot chart of the broken designs found in each of 12 test rounds, one dot for each, in a ruled cell for each round: 149 dots fill round 1's cell, then 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, and 1 dot in round 12's"
-        },
-        "size": "wide",
-        "words": "top"
       }
     ]
   },

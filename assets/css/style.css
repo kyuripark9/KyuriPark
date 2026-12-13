@@ -7254,6 +7254,13 @@ section.project-section.is-row {
   padding-block: 0;
 }
 
+/* The page's last part since 2026-12-13 (How I built it taken off under it, the user's ask:
+   "이 섹션 없애줘"): the page's white between parts under it, then Previous / Next, which
+   adds none of its own after a page of sheets (below). */
+.is-sheets > .project-blocks > .media:not(.is-dark):has(> video[data-autoplay]):last-child {
+  padding-bottom: var(--section-gap);
+}
+
 .is-sheets > .project-blocks > .media:not(.is-dark) > video[data-autoplay] {
   justify-self: center;
   width: min(100%, 72svh * 16 / 9);
@@ -7364,7 +7371,8 @@ section.project-section.is-row {
   padding-bottom: var(--section-gap);
 }
 
-/* (Previous / Next right after it: the row's white under the chart is the gap, not added to) */
+/* (Previous / Next right after a page of sheets: its last part's white under it is the gap, not
+   added to; the demo's since 2026-12-13, How I built it's chart's before) */
 .is-sheets + .project-nav {
   margin-top: 0;
 }

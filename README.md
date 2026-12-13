@@ -208,15 +208,17 @@ as the sheet's height lets it, a three-across grid narrower so its two rows fit)
 the hero the iMac alone; then the features in
 use as a checkerboard of loops and stills (a "cells" block, below; its last row's Export since
 later that day, the band under it that played Export and the Mac it installs on, on an iPad on
-black, taken off: "이 섹션은 없애줘"), the one-minute video, and "How I built it"; the features' and the video's
+black, taken off: "이 섹션은 없애줘"), and the one-minute video, the page's last part (since
+later that day "How I built it", its claim and dot chart of the test rounds, came after it,
+taken off at the user's ask: "이 섹션 없애줘"); the features' and the video's
 names ("Features", "Demo") and the features' lines left off, as in the frame. The video is on
 the page's white since 2026-12-13 (its `"band": "dark"` taken off, the user's ask: "이 섹션
 검은 배경을 없애서 흰 배경으로 통일해줘"), no window-tall sheet round it, in the middle, as wide
 as 72% of the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900), the site's 1px
 line round it; until then from margin to margin on the same black. Between one part and the
 next the same white, `--section-gap` (a fifth of the window's height, 96 to 200px; 180px at
-1440 x 900): from the facts to the features, the features to the video, the video to How I
-built it's name, its chart to Previous / Next (the user's ask, the same day: "섹션간 충분한
+1440 x 900): from the facts to the features, the features to the video, the video to Previous / Next
+(the user's ask, the same day: "섹션간 충분한
 여백 간격을 줘"). The features' cells run from margin to margin, 24px of white between them
 (16px on phones), a paper cell in the site's 1px line (the user's ask, the same day: "기능
 그리드에도 여백이랑 틈 넣어줘"; until then from the window's edge to its edge with no gap). Nothing is held (since 2026-12-13, the user's ask: "겹쳐 올라오는 효과
@@ -301,7 +303,7 @@ What a block takes on such a page:
 | `"band": "dark"` | any picture | On black from edge to edge, as on the stage |
 | `"feature": true` | `row` | The heading in the display style over the picture: the one point a page leans on |
 | `"words": "top"` | a `row` with `"size"` `full` or `wide` | Its words over the picture, not under (TypeLab's chart) |
-| `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it; over a three-across grid too, the six in the middle of the window at any size: the width they leave goes to the gaps until they match the space between the rows, the rest half to each side, and every named sheet (its name, words and work) keeps that same edge, `--sheet-inset`, so the names stand in one place on every sheet; two across and on the margin on an upright window (since 2026-12-12). TypeLab's "Features" and "How I built it" |
+| `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it; over a three-across grid too, the six in the middle of the window at any size: the width they leave goes to the gaps until they match the space between the rows, the rest half to each side, and every named sheet (its name, words and work) keeps that same edge, `--sheet-inset`, so the names stand in one place on every sheet; two across and on the margin on an upright window (since 2026-12-12). No block has one since 2026-12-13: TypeLab's "Features" and "How I built it" had them, the one left off, the other taken off the page with its chart (the rules stay in style.css). |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
 | `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt` |
 | `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |

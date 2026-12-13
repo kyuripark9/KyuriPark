@@ -35,6 +35,24 @@
     ],
     "portrait": "assets/images/about/portrait.webp",
     "portraitAlt": "Kyuri Park in a black-and-white photo, blurred by movement",
+    "story": [
+      {
+        "figure": "magpie",
+        "lead": "Hi, I'm Kyuri. I grew up in a village full of magpies.",
+        "text": "Kkachiul, Korea"
+      },
+      {
+        "figure": "persimmon",
+        "lead": "Every fall, we left the last persimmons on the tree for the magpies.",
+        "text": "Something sweet, saved for someone else. That's how I design."
+      },
+      {
+        "figure": "pop",
+        "lead": "I'll make your products",
+        "said": "POP!",
+        "text": "[See my work →](/)"
+      }
+    ],
     "qa": [
       {
         "q": "What did you want to be as a kid?",

@@ -437,6 +437,22 @@ QA_LOGO = True
 # the words may overlap it), with a fine grain over it drawn at the screen's own size. (Made in
 # Chrome's canvas from opening.jpg.) False: none.
 ABOUT_PORTRAIT = True
+# About as a story in dots (since 2026-12-13, the user's ask: "About page 새로 바뀐 나의 디자인
+# 시스템을 고려해서 다시 디자인해줘. 까치와 감의 스토리텔링을 나에 대한 소개에 자연스럽게 녹여내줘",
+# the portrait's page dropped, the old design not to be kept): the page is the opening's story
+# told slowly, three steps, each a line or two at the left while, at the right, one figure in the
+# site's dots stays in the window and changes as the steps go by: the magpie (where the user
+# grew up), the persimmon (what they make), POP! (what they'll do with your products); then the
+# Q&A in the same two columns. site.json's about "story" ({"figure", "lead", "text"}),
+# about_story, assets/js/about.js, templates/about-story.html, style.css "About as a story".
+# The figures' dots: ABOUT_FIGURES. While on, the paragraph, portrait, globe, sheets and the
+# logo under the Q&A (the flags above) are not drawn. False: About as it was.
+ABOUT_STORY = True
+ABOUT_FIGURES = {
+    "magpie": "assets/about/magpie-pied.json",         # the waiting screen's, pied (figures.py)
+    "persimmon": "assets/about/persimmon-dots.json",   # tools/about/figures.py
+    "pop": "assets/about/pop-dots.json",               # tools/about/figures.py
+}
 LOADING_ATTRS = {"lazy": 'loading="lazy"', "eager": "", "high": 'fetchpriority="high"'}
 # Old addresses that now live elsewhere: /contact/ was a menu item and is now About's Contact
 # label, with the footer's links under it.
@@ -5723,9 +5739,77 @@ class Builder:
         p.mono(x + w * 0.8 + 14, y + 22, "Sheet", 13, cls="is-quiet")
         p.serif(x + w * 0.8 + 12, y + h - 16, "000", 50)
 
+    def about_story(self, about):
+        """About's story (ABOUT_STORY): about's "story", a list of steps like
+        {"figure": "magpie", "lead": "A line or two.", "text": "More, smaller."}, "text" a
+        string or a list of paragraphs, [label](/work/slug/) a link, *words* in the lead set in
+        the persimmon's color. "figure" is one of ABOUT_FIGURES; "said" (optional) is what the
+        figure says, for screen readers (POP!'s "POP!"), put after the lead. The figures are
+        drawn by about.js on one canvas that stays in the window beside the steps."""
+        steps = about.get("story") or []
+        if not isinstance(steps, list) or not all(
+                isinstance(s, dict) and s.get("figure") in ABOUT_FIGURES
+                and isinstance(s.get("lead"), str) for s in steps):
+            raise BuildError('content/site.json (about): "story" should be a list like '
+                             '[{"figure": "magpie", "lead": "A line.", "text": "More."}], each '
+                             f'figure one of {", ".join(ABOUT_FIGURES)}.')
+        if not steps:
+            return ""
+        for rel in ABOUT_FIGURES.values():
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                raise BuildError(f"{rel} is missing: run python3 tools/about/figures.py.")
+        figures = json.dumps({k: f"{url_for(rel)}?v={file_version(rel)}"
+                              for k, rel in ABOUT_FIGURES.items()})
+        rows = []
+        for n, step in enumerate(steps):
+            text = step.get("text") or []
+            if isinstance(text, str):
+                text = [text]
+            lead = EMPHASIS_RE.sub(r"<em>\1</em>", inline(step["lead"].strip()))
+            said = (f'<span class="visually-hidden"> {inline(step["said"])}</span>'
+                    if step.get("said") else "")
+            # the first step's lead is the page's heading
+            tag = "h1" if n == 0 else "h2"
+            body = "".join(f'\n            <p class="story-text">{inline(t.strip())}</p>'
+                           for t in text if t.strip())
+            # the words in a box as tall as the stage, held (sticky) beside the figure while
+            # the step goes by, so they rest in the middle as the figure does
+            rows.append(
+                f'        <div class="story-step" data-figure="{step["figure"]}">\n'
+                '          <div class="story-words">\n'
+                f'            <{tag} class="story-lead">{lead}{said}</{tag}>{body}\n'
+                '          </div>\n'
+                '        </div>')
+        return ('    <section class="about-story">\n'
+                '      <div class="story-stage" aria-hidden="true">\n'
+                f'        <canvas class="story-canvas" data-figures="{esc(figures)}"></canvas>\n'
+                '      </div>\n'
+                '      <div class="story-steps">\n' + "\n".join(rows) + '\n      </div>\n'
+                '    </section>\n'
+                f'    <script src="/assets/js/about.js?v={file_version("assets/js/about.js")}" '
+                'defer></script>\n')
+
+    def about_faq(self, about):
+        """About's Q&A beside the story's columns (ABOUT_STORY): about_qa's items, each a
+        question that opens its answer, numbered as Work's tiles are, under a heading."""
+        qa = self.about_qa(about)
+        start, end = qa.find('      <div class="qa">'), qa.rfind('    </section>')
+        if start < 0:
+            return ""
+        return ('\n    <section class="about-faq" aria-labelledby="qa-heading">\n'
+                '      <h2 id="qa-heading" class="faq-heading">Q&amp;A</h2>\n'
+                + qa[start:end] + '    </section>\n')
+
     def build_about(self):
         s = self.site
         about = s["about"]
+        if ABOUT_STORY:
+            content = render("about-story.html", story=self.about_story(about),
+                             qa=self.about_faq(about))
+            self.page("about/index.html", "about", "/about/", f"About — {s['name']}",
+                      s["description"], content, "page-about is-story", current="about",
+                      image=self.og_image())
+            return
         # Experience, under the paragraph, only while "experience" in content/site.json lists
         # jobs: taken out late on 2026-11-13 (the user's ask: the header's RESUME has them, and
         # About tells more of the story instead); put the list back to show it again. A job:

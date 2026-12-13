@@ -9660,6 +9660,256 @@ main:has(> .qp:last-child) + .site-footer {
    which sends visitors there, land on it). From 2026-11-06 to 2026-11-12 a Contact label stood
    over it on About, --step-2 above it, and was #contact. */
 
+/* About as a story (since 2026-12-13, the user's ask: About redesigned in the site's new look,
+   the magpie and the persimmon told in the introduction, the portrait's page gone; build.py
+   ABOUT_STORY, assets/js/about.js). Two columns, as a Work row's halves: the story's steps at the
+   left, each a window tall, its words in the middle of it; at the right one stage, a window tall,
+   staying under the header while the steps go by, its canvas drawing the step's figure in the
+   site's dots (the magpie, the persimmon, POP!). The step being read in ink, the others faint.
+   Then the Q&A in the same two columns: the heading at the left, the questions at the right,
+   between the site's ink lines. On phones (under 768px) one column: the stage under the header,
+   a little under half the window, the steps passing under it. No binder holes, no portrait, no
+   globe (the page's earlier parts, still in build.py behind their flags). */
+.page-about.is-story {
+  --color-persimmon: #ff7c32;   /* the opening's persimmon (255, 124, 50) */
+  --story-stage-h: calc(100svh - var(--header-h));
+  /* where a step's words are held, and how tall that box is: beside the stage, the stage
+     itself (from under the header, a window tall); on a phone, what the stage leaves */
+  --story-words-top: var(--header-h);
+  --story-words-h: var(--story-stage-h);
+  padding-top: 0;
+}
+
+/* Sticky steps (since 2026-12-13, the user's ask: "다음 섹션으로 넘어갈때 글자가 좀 더 중앙에
+   쉽게 배치되게 스티키함을 넣어줘"): each step half again as tall as the box its words are held
+   in, so the words rest in the middle, level with the figure, for half a window's scrolling
+   before the next step's push them on; and the page, let go near a step's start, settles
+   there (scroll snap, proximity: only when close, never a lock). */
+html:has(.page-about.is-story) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--story-words-top-root, var(--header-h));
+}
+
+.page-about.is-story::before {
+  content: none;
+}
+
+.about-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--col-gap);
+  padding-inline: var(--gutter);
+}
+
+.story-stage {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: var(--header-h);
+  height: var(--story-stage-h);
+}
+
+.story-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text);
+  --dot-light: #bdbcb7;   /* the magpie's white feathers, a light gray on the paper */
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.story-canvas.is-drawn {
+  opacity: 1;
+}
+
+.story-steps {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.story-step {
+  min-height: calc(var(--story-words-h) * 1.5);
+  scroll-snap-align: start;
+  /* its snap area cut to the words' box, so the page settles only where the words are in the
+     middle (an area taller than the window also lets it settle on its foot, the words pushed
+     up) */
+  scroll-margin-bottom: calc(var(--story-words-h) * -0.5);
+}
+
+.story-words {
+  position: sticky;
+  top: var(--story-words-top);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--step-3);
+  min-height: var(--story-words-h);
+  padding-block: var(--step-4);
+}
+
+.js .story-step {
+  opacity: 0.18;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.js .story-step.is-reading {
+  opacity: 1;
+}
+
+/* The steps' words: a line or two said big, in the text face at 500 (Home's lead in its
+   draft 3: Libre Franklin 500, 36px at 1440), then a few smaller lines in gray. */
+.story-lead {
+  max-width: 15em;
+  font-family: var(--font);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);  /* 24px, growing to 36px at 1440 */
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.story-lead em {
+  font-style: normal;
+  color: var(--color-persimmon);
+}
+
+.story-text {
+  max-width: 30em;
+  color: var(--color-muted);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);  /* 16px, 18px from 1440 */
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+.story-lead + .story-text {
+  margin-top: var(--step-1);
+}
+
+.story-text + .story-text {
+  margin-top: calc(var(--step-3) * -1 + var(--step-1));  /* paragraphs 8px apart, not the gap */
+}
+
+.story-text a {
+  color: var(--color-text);
+  font-weight: 500;
+  transition: color var(--fade);
+}
+
+.story-text a:hover {
+  color: var(--color-muted);
+}
+
+/* The Q&A (about_faq): the questions in the text face at 500, numbered as Work's tiles are,
+   ink lines between them, + to open. */
+.about-faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--col-gap);
+  align-items: start;
+  padding: var(--space-3) var(--gutter) var(--space-3);
+}
+
+.faq-heading {
+  grid-column: 1;
+  padding-top: var(--step-2);
+  font-family: var(--font);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.about-faq .qa {
+  grid-column: 2;
+  margin-top: 0;
+  padding-inline: 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.about-faq .qa-item {
+  border-top: 1px solid var(--color-rule);
+}
+
+.about-faq .qa-q {
+  align-items: baseline;
+  padding-block: var(--step-3);
+  font-family: var(--font);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);  /* 18px, growing to 24px at 1500 */
+  font-weight: 500;
+  font-variation-settings: normal;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.about-faq .qa-q::before {
+  min-width: 2.4em;
+  color: var(--color-subtle);
+}
+
+.about-faq .qa-q::after {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.about-faq .qa-a {
+  max-width: 34em;
+  padding-bottom: var(--step-4);
+  padding-left: calc(var(--size-label) * 2.4 + var(--step-3));
+  color: var(--color-text);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+}
+
+@media (max-width: 767px) {
+  .about-story,
+  .about-faq {
+    grid-template-columns: 1fr;
+  }
+
+  .story-stage {
+    grid-column: 1;
+    z-index: 1;
+    height: 44svh;
+    background: var(--color-bg);
+  }
+
+  .story-steps {
+    grid-row: 2;
+  }
+
+  /* the words held in what the stage leaves of the window, in its middle */
+  .page-about.is-story {
+    --story-words-top: calc(var(--header-h) + 44svh);
+    --story-words-h: calc(56svh - var(--header-h));
+  }
+
+  html:has(.page-about.is-story) {
+    --story-words-top-root: calc(var(--header-h) + 44svh);
+  }
+
+  .story-words {
+    padding-block: var(--step-3);
+  }
+
+  .faq-heading,
+  .about-faq .qa {
+    grid-column: 1;
+  }
+
+  .faq-heading {
+    padding: 0 0 var(--step-4);
+  }
+
+  .about-faq .qa-q::before {
+    min-width: 2em;
+  }
+
+  .about-faq .qa-a {
+    padding-left: 0;
+  }
+}
+
 /* Motion ---------------------------------------------------------------- */
 
 /* Pages fade into each other (browsers that support it; others just switch). A link to a spot

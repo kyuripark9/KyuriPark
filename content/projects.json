@@ -38,7 +38,7 @@
     "hero": {
       "type": "stage",
       "scale": 0.95,
-      "phoneZoom": 1.1,
+      "phoneZoom": 1.6,
       "alt": "TypeLab on a desktop screen, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up, every lowercase letter growing and shrinking with it",
       "loops": [
         {

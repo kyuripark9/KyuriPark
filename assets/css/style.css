@@ -453,6 +453,18 @@
   }
 }
 
+/* From 1920px wide, a large monitor's window, the text and the labels a step larger: the
+   user's pick, "5-시안대로", of a draft on 2026-12-14 after a review of TypeLab's page by window
+   size, where at 2560 wide the 16px text and 13px labels read small under a 115px title and
+   among pictures 832px across. Everywhere on the site, the header's links included. */
+@media (min-width: 1920px) {
+  :root {
+    --size-body: 1.125rem;      /* 18px */
+    --size-name: 0.875rem;      /* 14px */
+    --size-label: 0.875rem;     /* 14px */
+  }
+}
+
 /* Base ------------------------------------------------------------------ */
 
 *,
@@ -6230,6 +6242,10 @@ section.project-section.is-row {
   min-width: 0;
   margin: 0;
   container-type: inline-size;  /* the timeline upright in it (Timeline, above) */
+  /* a value on two lines split evenly, never one word alone on the second (since 2026-12-13,
+     a review of TypeLab's page by window size: "Design and build, with Claude / Code" from 1024
+     to 1199 wide) */
+  text-wrap: balance;
 }
 
 .project-facts a {
@@ -7401,8 +7417,11 @@ main.is-cover + .site-footer {
      as under it: "이 이미지 상단에도 라인을 그어줘", then "다시 없애줘".) --cover-foot: the paper's
      own white under the facts (50px from 768px, as in the user's Figma frame, else a gutter),
      which the features take off theirs so the white from the facts to them is the same
-     --section-gap. */
-  --section-gap: clamp(176px, 26.667vw, 424px);
+     --section-gap. Since 2026-12-14 no more than 42.7% of the window's height either (the
+     user's pick, "4-시안대로", of a draft after a review of the page by window size: in a short
+     window a part's white was half the screen and more, 384px of 780 at 1440 x 780): 333px
+     there, 268 at 1108 x 628 (296 before); 384 at 1440 x 900 as before. */
+  --section-gap: clamp(176px, min(26.667vw, 42.667svh), 424px);
   --cover-foot: var(--gutter);
 }
 
@@ -7645,8 +7664,13 @@ main.is-cover + .site-footer {
   --size-cover: var(--size-cover-sheets, clamp(2.75rem, 6.4vw, 7.2rem));
 }
 
+/* (and no more than 11% of the window's width, 96px at the least, since 2026-12-14, the user's
+   pick, "4-시안대로", of a draft after a review of TypeLab's page by window size: on a phone and
+   a tablet upright the white under the title's line was 148 and 158px, as tall as the white
+   between parts there, 176 and 205, so the facts read as their own part; 96px now, and 113 at
+   1024 x 768 (134 before); from 1440 wide as before) */
 .is-sheets .cover-sheet .project-intro {
-  padding-top: clamp(var(--step-4), 17.5svh, 158px);
+  padding-top: clamp(6rem, min(17.5svh, 11vw), 158px);
 }
 
 .cover-sheet {
@@ -7749,6 +7773,30 @@ main.is-cover + .site-footer {
 .is-sheets > .project-blocks > .media.is-wide:not(.is-dark) > video[data-autoplay] {
   justify-self: center;
   width: min(100%, 72svh * 16 / 9);
+}
+
+/* The demo and the features whole in the window, each with its bar (since 2026-12-13, a review of
+   TypeLab's page by window size, the user's go-ahead, "응 진행해줘"): edge to edge, as asked, where
+   the window is tall enough for it (1440 x 900, tablets, phones); in a shorter window, most
+   laptops' with the browser's bars (1440 x 780: the video and its bar 842px tall in 722 under the
+   header, the bar and the alphabet under the fold; a row of the features 806), as large as the
+   window under the header leaves room for, in the middle, the page's white at its sides, never
+   less than a gutter (no sliver: a margin that would be thinner than the gutter is the gutter;
+   under a pixel short, it stays edge to edge). --fit-h: the window under the header less a bar
+   (7px, a 13px line of 16px and 7px, and its two lines). The video's 16:9; three cells across
+   from 768px, each 780 x 1258. */
+.is-sheets {
+  --fit-h: calc(100svh - var(--header-h) - 2 * 7px - 2px - var(--size-label) * var(--leading-label));
+}
+.is-sheets > .project-blocks > .media:not(.is-dark):has(> video[data-autoplay]) {
+  --fit-d: calc(100% - var(--fit-h) * 16 / 9);
+  padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
+}
+@media (min-width: 768px) {
+  .is-sheets > .project-blocks > .media.media-cells {
+    --fit-d: calc(100% - 3 * var(--fit-h) * 780 / 1258);
+    padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
+  }
 }
 
 /* A few notes at the page's end (a "notes" block, build.py's notes_block; TypeLab's Challenge and

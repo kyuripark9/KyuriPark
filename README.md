@@ -269,11 +269,18 @@ the page's white since 2026-12-13 (its `"band": "dark"` taken off, the user's as
 from the window's edge to its edge with a bar under it, as the features' ("이 영상을 좌우로
 화면이 꽉차게 하고, 영상 하단에는 이 이미지처럼 선 두줄과 간결한 설명을 넣어줘"; 1440 x 810
 and the bar, 842px, the window under the header at 1440 x 900; until then in the middle, as wide
-as 72% of the window's height let a 16:9 picture be, 1152 x 648), no line round
+as 72% of the window's height let a 16:9 picture be, 1152 x 648; since that night, in a window
+too short for it and its bar, it and each row of the features only as large as the window under
+the header lets them be, in the middle, the page's white at their sides, never less than a
+gutter: a review of the page by window size, "응 진행해줘", where at 1440 x 780, most laptops'
+browser windows, the bar and the alphabet under the video were under the fold), no line round
 it (the site's 1px line, there for an hour, came off at the user's ask: "이 영상 검은 테두리
 없애줘"); until then from margin to margin on the same black. Between one part and the
 next the same white, `--section-gap` (26.7% of the window's width, 176 to 424px; 384px at
-1440 wide, 176px on a phone): from the features to the video, the video to the notes and the notes to Previous / Next
+1440 wide, 176px on a phone; since 2026-12-14 no more than 42.7% of the window's height either,
+333px at 1440 x 780, and the white over the line under the title no more than 11% of the
+window's width, 96px at the least, 96 on a phone and a tablet upright, 148 and 158 before: the
+user's pick, "4-시안대로", of drafts after the review by window size): from the features to the video, the video to the notes and the notes to Previous / Next
 (the user's asks, the same day: "섹션간 충분한 여백 간격을 줘", a fifth of the window's height,
 180px at 1440 x 900; then "각 섹션간의 여백을 더 늘려줘. 규칙적이게", 240px; then as in their
 Figma frame, "이 예시처럼 섹션간의 여백 간격을 늘려줘", 540px at 1440; then "아주 살짝
@@ -370,7 +377,7 @@ What a block takes on such a page:
 | `"words": "top"` | a `row` with `"size"` `full` or `wide` | Its words over the picture, not under (TypeLab's chart) |
 | `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it; over a three-across grid too, the six in the middle of the window at any size: the width they leave goes to the gaps until they match the space between the rows, the rest half to each side, and every named sheet (its name, words and work) keeps that same edge, `--sheet-inset`, so the names stand in one place on every sheet; two across and on the margin on an upright window (since 2026-12-12). No block has one since 2026-12-13: TypeLab's "Features" and "How I built it" had them, the one left off, the other taken off the page with its chart (the rules stay in style.css). |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
-| `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt`; a loop's `cropTop` and `cropBottom`, shares of its frame's height cut off over and under it on a landscape window from 768px, the loop on the stage's foot (TypeLab's hero, 0.06 and 0.18: the black over the iMac and most of its stand cut, its screen 882px across at 1440 x 900, 671 before, the stand running on behind the title's bar; the user's ask, 2026-12-13: "이 아이맥 화면 크기를 더 키워줘"; phones and upright windows the whole frame); `scale` (a hero's too), from 768px its loops that many times as large as fits (TypeLab's hero, 0.95, its screen 838px across at 1440 x 900: "아이맥 화면 크기를 아주 조금만 줄여줘"); `phoneZoom` (a hero's too), its loops that many times as large on phones, into the margins if need be (TypeLab's hero, 1.1: its iMac 371px across at 390 wide, 337 before; the user's ask: "아이멕 화면을 약간 좀더 키워줘") |
+| `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt`; a loop's `cropTop` and `cropBottom`, shares of its frame's height cut off over and under it on a landscape window from 768px, the loop on the stage's foot (TypeLab's hero, 0.06 and 0.18: the black over the iMac and most of its stand cut, its screen 882px across at 1440 x 900, 671 before, the stand running on behind the title's bar; the user's ask, 2026-12-13: "이 아이맥 화면 크기를 더 키워줘"; phones and upright windows the whole frame); `scale` (a hero's too), from 768px its loops that many times as large as fits (TypeLab's hero, 0.95, its screen 838px across at 1440 x 900: "아이맥 화면 크기를 아주 조금만 줄여줘"); `phoneZoom` (a hero's too), its loops that many times as large on phones, into the margins if need be (TypeLab's hero, 1.6 since 2026-12-14: its screen as wide as a phone's window, the iMac's sides past it, the user's pick, "3-B", of 1.1, 1.6 and 2.2 after a review of the page by window size; 1.1 before, its iMac 371px across at 390 wide, 337 before that; the user's ask: "아이멕 화면을 약간 좀더 키워줘") |
 | `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |
 | `"type": "set"` | (a block) | A few pictures in one row at one size (`ratio`, as `"2 / 3"`, cut to it), each its `label` under it; `items` (`src`, `label`, `alt`, and `body` to make it a step: `label` a title in the ink, `body` under it in 16px; an `.mp4` src plays on repeat over its `poster`); `size` `inset` (three of them fall on the last three quarters, the words beside) or `wide` (the words under); `phone`, how many across on phones (2) |
 | `"type": "chapter"` | (a block) | A part of the story, to read: `label` small in the gray in the first quarter (what it answers: Why, The idea ...), `heading` beside it in the display face, `body` (a string or a list of paragraphs) under it in 16px, `points` (`title`, `body`) two to a row (three if there are three), a hairline over each. Every part laid out the same; the picture after it sits close under it. Its HTML class is `part` (`chapter` is the deck's, below) |
@@ -1502,9 +1509,9 @@ takes `--weight-display`. ↗ comes from the text face.
 | display | DM Serif Display 400, as typed | 41px, 51px from 1200px, 64px from 1440px | 1.05, 0 | project titles, the 404, Work's and Archive's sentences, About's paragraph |
 | title | DM Serif Display 400, as typed | 18px, 23px from 768px, 29px from 1200px, 36px from 1440px | 0.93, 0 | impact numbers, Previous / Next titles, a project's section headings |
 | lead | Libre Franklin 400, as typed | 20px, growing with the window to 28px | 1.35, 0 | a project's statement |
-| body | Libre Franklin 400, as typed; links 500 | 16px | 1.5, 0 | text, captions, About's Q&A answers |
-| name | Libre Franklin 500, as typed | 13px | 1.5, 0 | the header's links, the footer, project names, the lightbox's Close |
-| label | Libre Franklin 400, as typed | 13px; Work's counts 10px | 16px, 0 | Work's tiles' numbers and titles, a project's facts and section numbers, the drawing system's words |
+| body | Libre Franklin 400, as typed; links 500 | 16px, 18px from 1920px | 1.5, 0 | text, captions, About's Q&A answers |
+| name | Libre Franklin 500, as typed | 13px, 14px from 1920px | 1.5, 0 | the header's links, the footer, project names, the lightbox's Close |
+| label | Libre Franklin 400, as typed | 13px, 14px from 1920px (since 2026-12-14, with body and name: the user's pick, "5-시안대로", of a draft after a review of TypeLab's page by window size, where on a large monitor 16px text read small under a 115px title); Work's counts 10px | 16/13 of its size, 0 | Work's tiles' numbers and titles, a project's facts and section numbers, the drawing system's words |
 
 Set where they are, in the display face: About's questions (numbered 01 to 06 in the text
 face) and the globe's line. Source Serif 4 (Display and Text) and IBM Plex Mono stay in

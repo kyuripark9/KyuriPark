@@ -395,7 +395,8 @@ ARCHIVE_MAT_X = 0.10
 ARCHIVE_MAT_Y = 0.10 + 20 / 480
 # Archive's stories (archive.json's "story", a line under an image's caption in the lightbox,
 # since 2026-12-10) off since 2026-12-14, the user's ask ("아카이브에 이 설명 문장들 없애줘"):
-# the caption and date only, and a "credit" ("Made with Midjourney") still on its own line.
+# the caption and date only; a "credit" (how it was made, "Midjourney") after the date on the
+# caption's one line, as a link is (since 2026-12-14, the user's ask: shorter, and on one line).
 # The lines stay in archive.json; True shows them again.
 ARCHIVE_STORIES = False
 # About's scales (since 2026-11-22, the user's ask: About carrying the drawing system and their
@@ -4593,17 +4594,18 @@ class Builder:
         caption = inline(item.get("caption") or "")
         name_cls = "archive-name" if caption else "archive-name visually-hidden"
         caption = caption or f"Image {esc(item['id'])}"  # names the lightbox for screen readers
-        meta = " · ".join(x for x in (inline(item.get("date") or ""), archive_link(item)) if x)
+        # Its "credit" (how it was made: "Midjourney") after its date, before a link, on the
+        # caption's one line: "2026 · Midjourney" (since 2026-12-14, the user's ask; "Made with
+        # Midjourney" on a line of its own under the caption before).
+        meta = " · ".join(x for x in (inline(item.get("date") or ""),
+                                      inline(item.get("credit") or ""), archive_link(item)) if x)
         at = "" if frame is None else f' data-frame="{frame}"'
         # Its "story" (since 2026-12-10, the user's ask: a few lines on each image when it's
-        # clicked, so a recruiter gets to know them), under the caption line in the lightbox,
-        # and its "credit" (how it was made: "Made with Midjourney") on a line of its own.
-        # Stories off with ARCHIVE_STORIES False (2026-12-14); the credit stays.
+        # clicked, so a recruiter gets to know them), under the caption line in the lightbox.
+        # Off with ARCHIVE_STORIES False (2026-12-14).
         story = inline(item.get("story") or "") if ARCHIVE_STORIES else ""
-        credit = inline(item.get("credit") or "")
-        words = story + (f'<span class="story-credit">{credit}</span>' if credit else "")
-        story = (f' <span class="archive-story" data-lightbox-story>{words}</span>'
-                 if words else "")
+        story = (f' <span class="archive-story" data-lightbox-story>{story}</span>'
+                 if story else "")
         return (f'        <p class="archive-text"{at}><span class="{name_cls}" data-lightbox-name>'
                 f'{caption}</span> <span class="archive-date" data-lightbox-meta>{meta}</span>'
                 f'{story}</p>\n')

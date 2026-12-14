@@ -4935,8 +4935,8 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 /* An Archive image's line about it ("story" in archive.json; since 2026-12-10, the user's ask),
    under its title, small and thin, in black since 2026-12-14, in gray before (2026-12-11, the
    user's ask: the eye should go to the title,
-   the line read only by who wants more), no wider than reads easily; how the image was made
-   ("credit") on a line of its own, smaller still. The title keeps the name style (tried larger,
+   the line read only by who wants more), no wider than reads easily. (How the image was made,
+   "credit", is on the caption's line after the date since 2026-12-14.) The title keeps the name style (tried larger,
    at 22px, the same day; the user liked the name style better) but wraps rather than being cut
    short. main.js marks the lightbox .has-story when the image has one. On the page (no
    JavaScript) they follow the caption under the image. */
@@ -4966,12 +4966,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 
 .lightbox-story:empty {
   display: none;
-}
-
-.story-credit {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.75rem;  /* smaller still; at 0.75 opacity, a lighter gray, until 2026-12-14 */
 }
 
 .archive-story {

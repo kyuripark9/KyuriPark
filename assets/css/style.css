@@ -6011,8 +6011,10 @@ section.project-section.is-row {
   height: min(100cqw / (var(--opener-ratio)), 100cqh);
 }
 
+/* (right under the works' grid, its line on the grid's last line, as the footer lies on
+   Work's and Archive's) */
 .page-collection.is-cover .project-nav {
-  margin-top: 0;
+  margin-top: -1px;
 }
 
 /* The page's grid (since the second pass of 2026-12-10, the user's ask: "좀더 깔끔하게 정돈되고
@@ -7129,27 +7131,91 @@ section.project-section.is-row {
   }
 }
 
-/* Previous / Next after the paper's last stretch, their titles in the display style, a 1px
-   line between the two halves, so the page ends on a door to the next work. */
+/* Previous / Next after the paper's last stretch (since 2026-12-13): a bar as each of Work's
+   tiles has under its picture (.work-caption), between a line, edge to edge, over it and the
+   footer's under it: the previous work's title at the left and the next one's at the right, in
+   the label style, 13px, 7px over and under them, no words beside them ("Previous: " and
+   "Next: " for screen readers only); at each one's outer end the site's arrow (--icon-arrow-right,
+   as 404's "Back to work"), in the text's color, 0.85em square, on the middle of the
+   lowercase, 0.35em off the word; hovered, title and arrow go gray together. The user's pick,
+   "A 가 낫다", of three drafts that evening (a bar; labels over the titles; the next work's title
+   large, as a cover's), after "특히 프로젝트 페이지에서 디자인 퀄리티가 떨어져보여" of the titles
+   in the title style, 36px, under the line, the footer's email in the same face under them.
+   Before that, the same day, after the user's mock ("이렇게 바꿔줘. 그리고 화살표를 어울리게
+   수정해줘"): those titles with an arrow drawn from DM Serif Display's own measures; with the
+   mock's line over them and the footer's under them ("이렇게 긴 가로선 두줄이 어색해"); with
+   the footer's line only, under them; on black with the footer ("차라리 footer를 검은 배경으로
+   하고, 프로젝트 내용 부분과 nav 부분이 확실히 구분되게"), on every page and then on the
+   projects' only, until "흰색으로 통일하되"; the line over them, the footer's taken off; for half
+   an hour a serif arrow raised to the capitals as in the mock; for an hour two doors, each the
+   picture its page opens on. Until then the titles in the display style under "← Previous" /
+   "Next →", a line between the two halves. */
 .is-cover .project-nav {
-  gap: 0;
+  grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
+  column-gap: var(--gutter);
+  align-items: baseline;
   margin-top: var(--beat-gap);
-  padding-top: 0;
+  padding: 7px 0;  /* (the line, edge to edge, from .project-nav's) */
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+}
+
+main.is-cover + .site-footer {
+  margin-top: 0;
+}
+
+/* (TypeLab's notes, the page's last part: under them the same white as on the other pages) */
+.is-sheets > .project-blocks > .project-notes:last-child {
+  padding-bottom: var(--beat-gap);
 }
 
 .is-cover .project-nav a {
-  padding: var(--step-3) 0 var(--step-8);
+  display: block;
+  grid-column: 2 / 4;
+  text-align: left;
 }
 
-.is-cover .project-nav-next {
-  padding-left: var(--gutter);
-  border-left: var(--rule);
+.is-cover .project-nav a.project-nav-next {
+  grid-column: 4 / 6;
+  text-align: right;
 }
 
-@media (min-width: 768px) {
-  .is-cover .project-nav-title {
-    font-size: var(--size-display);
-    line-height: var(--leading-display);
+.is-cover .project-nav .project-nav-title {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* the arrow's word and the arrow on one line */
+.project-nav-end {
+  white-space: nowrap;
+}
+
+.project-nav-prev .project-nav-end::before,
+.project-nav-next .project-nav-end::after {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
+}
+
+.project-nav-prev .project-nav-end::before {
+  margin-right: 0.35em;
+  transform: scaleX(-1);
+}
+
+.project-nav-next .project-nav-end::after {
+  margin-left: 0.35em;
+}
+
+@media (forced-colors: active) {
+  .project-nav-prev .project-nav-end::before,
+  .project-nav-next .project-nav-end::after {
+    forced-color-adjust: none;
+    background-color: LinkText;
   }
 }
 

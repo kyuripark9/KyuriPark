@@ -4691,12 +4691,29 @@ class Builder:
             blocks=blocks,
             prev_url=self.page_url(prev_p),
             prev_title=inline(prev_p["title"]),
+            prev_name=self.nav_name(prev_p, "prev"),
             next_url=self.page_url(next_p),
             next_title=inline(next_p["title"]),
+            next_name=self.nav_name(next_p, "next"),
             lightbox=render("lightbox.html")
             if locked or any(b.get("type") == "chapters" for b in p.get("blocks") or [])
             else "",
         )
+
+    @staticmethod
+    def nav_name(p, side):
+        """A title for Previous / Next on a page opening on its work (PROJECT_COVER): its first
+        word ("prev") or its last ("next") in a box of its own, kept on one line with the arrow
+        style.css draws at that end (.project-nav-end), so a title on two lines never leaves its
+        arrow alone on a third."""
+        words = str(p["title"]).split(" ")
+        if side == "prev":
+            first, rest = words[0], " ".join(words[1:])
+            return (f'<span class="project-nav-end">{inline(first)}</span>'
+                    + (f" {inline(rest)}" if rest else ""))
+        head, last = " ".join(words[:-1]), words[-1]
+        return ((f"{inline(head)} " if head else "")
+                + f'<span class="project-nav-end">{inline(last)}</span>')
 
     def build_project(self, p, prev_p, next_p):
         folder = f"assets/images/{p['slug']}"
@@ -4885,8 +4902,10 @@ class Builder:
             grid=grid,
             prev_url=self.page_url(prev_p),
             prev_title=inline(prev_p["title"]),
+            prev_name=self.nav_name(prev_p, "prev"),
             next_url=self.page_url(next_p),
             next_title=inline(next_p["title"]),
+            next_name=self.nav_name(next_p, "next"),
             lightbox=render("lightbox.html"),
         )
         s = self.site

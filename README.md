@@ -203,7 +203,23 @@ Collection's (`templates/collection-cover.html`), opens on its work:
    (`meta.link`). All in the text's 16px, the labels gray. On phones the facts under the words.
 3. **The work**, the blocks one after another with much paper between: no numbered sections,
    no labels, no rules between them. Pictures large, a line or two beside or under each.
-4. Previous / Next, their titles in the display style, a line between the two.
+4. **Previous / Next** (since 2026-12-13): a bar as each of Work's tiles has under its picture,
+   between a line, edge to edge, over it and the footer's line under it: the previous work's
+   title at the left and the next one's at the right, in the label style (13px, 7px over and
+   under), no words beside them ("Previous: " / "Next: " for screen readers only), at each one's
+   outer end the site's arrow (`--icon-arrow-right`, as the 404's "Back to work"), kept on one
+   line with its word (`nav_name` in `build.py`); hovered, title and arrow go gray. The user's
+   pick, "A 가 낫다", of three drafts (a bar; labels over the titles; the next work's title large,
+   as a cover's), after "특히 프로젝트 페이지에서 디자인 퀄리티가 떨어져보여" of the titles in the
+   title style (36px) over the footer's email in the same face. The page's work ends a beat
+   (`--beat-gap`) over the bar, TypeLab's notes too. Before, the same day, after the user's mock
+   ("이렇게 바꿔줘. 그리고 화살표를 어울리게 수정해줘"): those 36px titles with an arrow drawn from
+   DM Serif Display's measures, under a line and over the footer's ("이렇게 긴 가로선 두줄이
+   어색해"), over the footer's line only, on black with the footer ("차라리 footer를 검은 배경으로
+   하고, 프로젝트 내용 부분과 nav 부분이 확실히 구분되게"; "흰색으로 통일하되" took it back),
+   under a line only; a serif arrow raised to the capitals; two doors, each the picture its page
+   opens on. Until then the titles in the display style under "← Previous" / "Next →", a line
+   between the halves.
 
 A project with `"sheets": true` (TypeLab's, since 2026-12-11, the user's ask after laying the
 page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록";

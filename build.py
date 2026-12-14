@@ -118,13 +118,15 @@ INSET_SIZES = "(min-width: 768px) 67vw, 100vw"      # an image set in from the e
 GRID_SIZES = PAIR_SIZES
 GRID3_SIZES = "(min-width: 768px) 33vw, 100vw"   # a grid three across ("columns": 3)
 # A deck's slides in a "chapters" block: two and a half across from 768px, a little over one
-# on phones (since 2026-11-30); and its arrows, drawn as the lightbox's were until 2026-12-14
-# (templates/lightbox.html's are chevrons since).
+# on phones (since 2026-11-30); and its arrows (the site's one arrow, as the lightbox's).
 CHAPTER_SIZES = "(min-width: 768px) 40vw, 85vw"
-ARROW_BACK = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
-              'focusable="false"><path d="M13 8H3M7 4 3 8l4 4"/></svg>')
-ARROW_ON = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
-            'focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg>')
+# Since 2026-12-14 the site's arrow (style.css's --icon-arrow-right, Previous / Next's) at 12px,
+# its line 1.2px (the user's ask: "화살표가 여기저기 많이 쓰이는데 화살표의 형태가 통일이 되지 않은
+# 부분들이 있어. 고쳐줘"; a shorter head on a 16px square before).
+ARROW_BACK = ('<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" '
+              'focusable="false"><path d="M11.5 6H1M5.25 1.75 1 6l4.25 4.25"/></svg>')
+ARROW_ON = ('<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" '
+            'focusable="false"><path d="M.5 6H11M6.75 1.75 11 6l-4.25 4.25"/></svg>')
 SMALL_SUFFIX = "-small"
 # `python3 build.py images` makes the smaller copies: 1200px wide (enough for a phone at 3x and
 # half a laptop's screen at 2x), or for Archive 800px on the long side, as its README part says;
@@ -522,8 +524,10 @@ PRIVATE_DIR = (os.environ.get("PORTFOLIO_PRIVATE")
 # 에니메이션을 원하면 언제든 다시 볼 수 있는 시스템으로. 지금은 Q&A 로 완전히 넘어가버려서. 그리고
 # 에니메이션이 진행되고 있을때, 멈추거나 뒤로 갈 수 있도록 기능을 추가해줘") the screen stays: at the
 # white it develops back into a still of the magpie (ABOUT_FILM_STILL) with Replay, the Q&A
-# under it, and while it plays it has controls: a line to drag along, Back, Pause and Next
-# (a click on the picture pauses it). Until then the Q&A developed in its place. Where the film
+# under it; a click on the picture pauses it while it plays, Play then in Replay's place (until
+# 2026-12-14 it had a player's bar too: a line to drag along, Back, Pause, Next and the time).
+# Until then the Q&A developed in its place. The film has been drawn as pixels since 2026-12-14
+# (3600 x 2250, its dots on whole pixels, no grain in its black: tools/about/film.py). Where the film
 # can't play (reduced motion, no video playing by itself, too slow to start) the story is the
 # page of steps above (ABOUT_STORY's), which is also what screen readers read. Needs ABOUT_STORY.
 # False: the story as steps, as before.
@@ -531,22 +535,26 @@ ABOUT_FILM = True
 ABOUT_FILM_STILL = 3.3     # s into the film: the frame it rests on once played, the magpie's wings up
 ABOUT_FILM_VIDEO = "assets/images/about/film.mp4"
 ABOUT_FILM_CUES = "assets/about/film.json"
-# The film's controls as the player icons everyone knows (since later the same evening, the
-# user's ask, with the words Back / Play / Next: "이 요소들을 좀 더 직관적으로 바꿔줘"): previous
-# and next (a bar and a triangle: a line back, a line on), play, pause and replay, solid, on a
-# 16-unit square, drawn in the text's color.
+# The film's one button (since 2026-12-14, the user's ask: "이 재생 바 없애줘. 영상이 다 재생되고 나면
+# 다시 재생 아이콘만 띄워줘"; from the evening before, a line to drag along, previous, pause / play /
+# replay and next, and the time, at first the words Back / Play / Next): Replay once it has
+# played, Play while the visitor holds it, nothing while it plays; solid on a 16-unit square,
+# drawn in the text's color; Replay a ring and the site's arrowhead, its line 1.4px as the
+# arrow's (since 2026-12-14, the arrows made one: a heavier ring and a solid head before). And
+# in its place while it plays, the site's arrow (ARROW_ON's) pointing down to the Q&A, a sign
+# there's more below (since 2026-12-14, the user's ask: "에니메이션이 진행되는 중에도 화면을 내릴 수
+# 있다는 걸 알 수 있는 방법", then, of the screen made 90% of the window and "Q&A" and an arrow at
+# its corner, tried side by side: "화면은 줄이지 말고 꽉 채워줘. 대신 하단에 아래방향 화살표를 넣어주고,
+# Q&A 글자는 빼줘"), quiet (style.css: "화살표가 너무 잘보이지 않게. 에니메이션보다 시선을 끌지 않게").
 FILM_ICONS = {
-    "back": '<svg class="icon-back" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-            '<path d="M3 2.5h2v11H3zM13 2.5v11L5.5 8z"/></svg>',
-    "next": '<svg class="icon-next" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-            '<path d="M11 2.5h2v11h-2zM3 2.5v11L10.5 8z"/></svg>',
     "play": '<svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
             '<path d="M4 2v12l10-6z"/></svg>',
-    "pause": '<svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-             '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>',
     "replay": '<svg class="icon-replay" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-              '<path d="M8 3.4a5.3 5.3 0 1 1-5.3 5.3" fill="none" stroke="currentColor" '
-              'stroke-width="2.1"/><path d="M8.9 0v6.8L4.3 3.4z"/></svg>',
+              '<path d="M2.5 9.4a5.5 5.5 0 1 0 5.5-5.5M11.2.7 8 3.9l3.2 3.2" fill="none" '
+              'stroke="currentColor" stroke-width="1.12"/></svg>',
+    "down": '<svg class="icon-down" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
+            '<path d="M6 .5V11M1.75 6.75 6 11l4.25-4.25" fill="none" stroke="currentColor" '
+            'stroke-width="1.2"/></svg>',
 }
 LOCK_ITERATIONS = 600_000
 LOCK_MIN_PASSWORD = 10
@@ -650,7 +658,9 @@ def link(href, label_html, cls="", rel="noopener"):
     """An <a> tag. href and label_html must already be escaped.
     External links and PDFs open in a new tab and say so to screen readers. CSS ends them in a
     ↗ hung on their last word (.link-end), which keeps on one line with it, so the arrow never
-    wraps alone. A label with markup in it is kept whole, so no tag is split."""
+    wraps alone. A label with markup in it is kept whole, so no tag is split. An internal link
+    whose words end in " →" (since 2026-12-14) has the site's arrow drawn after its last word
+    in the font's → place (.link-on), as every other arrow on the site is drawn."""
     attrs = f' class="{cls}"' if cls else ""
     is_pdf = href.lower().endswith(".pdf")
     if is_pdf or href.startswith(("http://", "https://")):
@@ -660,6 +670,9 @@ def link(href, label_html, cls="", rel="noopener"):
         return (f'<a{attrs} href="{href}" target="_blank" rel="{rel}">{head}{space}'
                 f'<span class="link-end">{tail}</span>'
                 f'<span class="visually-hidden"> ({note})</span></a>')
+    if label_html.endswith(" →") and "<" not in label_html:
+        head, space, tail = label_html[:-2].rpartition(" ")
+        label_html = f'{head}{space}<span class="link-on">{tail}</span>'
     return f'<a{attrs} href="{href}">{label_html}</a>'
 
 
@@ -6170,16 +6183,16 @@ class Builder:
                  if p.strip())
         return " / ".join(plain)
 
-    def about_film(self, about):
+    def about_film(self, about, down=True):
         """About's film (ABOUT_FILM): a screen a window tall at the page's top, the film in it
         (its address in data-src: about-film.js sets it only when it plays) and over it the
         story's words as subtitles, each with its times (data-at, data-to, in seconds into the
         film), and the place's name for the frame's corner, all from ABOUT_FILM_CUES; under them
-        the film's controls (since later on 2026-12-13): a line across the frame for where in
-        the film it is, a mark on it where each scene after the first begins, to drag along, and
-        Back, Pause (Play, Replay) and Next. The film's scenes' times, its burst, its burn, its
-        length and the frame it rests on (ABOUT_FILM_STILL) on the screen for about-film.js;
-        about.js's address for the story's steps, if the film can't play. about-film.js is loaded
+        its one button (since 2026-12-14; a player's bar on 2026-12-13): Replay once played,
+        Play while held; and, down (the page has its Q&A), in the button's place while it plays,
+        an arrow down to the Q&A. The film's burn, its length and the frame it rests on
+        (ABOUT_FILM_STILL) on the screen for about-film.js; about.js's address for the story's
+        steps, if the film can't play. about-film.js is loaded
         at once, not deferred, so it decides before the page shows. The picture and the words
         are hidden from screen readers: they read the story's steps (about_story), which the
         page keeps out of sight while the film is on."""
@@ -6204,13 +6217,8 @@ class Builder:
                  f'data-to="{num(place["to"])}">{esc(place["text"])}</p>\n' if place else "")
         src = f"{url_for(ABOUT_FILM_VIDEO)}?v={file_version(ABOUT_FILM_VIDEO)}"
         story_js = f"/assets/js/about.js?v={file_version('assets/js/about.js')}"
-        scenes = ",".join(num(s["at"]) for s in cues["scenes"])
         length = float(cues["duration"])
-        clock = lambda v: f"{round(v) // 60}:{round(v) % 60:02d}"   # m:ss, as about-film.js
-        marks = "".join(f'<span class="film-mark" style="--at: {100 * s["at"] / length:.2f}%"></span>'
-                        for s in cues["scenes"] if s["at"] > 0)
         return ('    <section class="about-film" aria-label="The story, as a film" '
-                f'data-scenes="{scenes}" data-burst="{num(cues["burst"])}" '
                 f'data-burn="{num(cues["burn"][0])},{num(cues["burn"][1])}" '
                 f'data-length="{num(length)}" data-still="{num(ABOUT_FILM_STILL)}" '
                 f'data-story-js="{esc(story_js)}">\n'
@@ -6220,20 +6228,11 @@ class Builder:
                 '      <div class="film-subtitles" aria-hidden="true">\n' + "\n".join(lines)
                 + '\n      </div>\n'
                 + place.replace('<p class="film-place"', '<p class="film-place" aria-hidden="true"') +
-                '      <div class="film-controls">\n'
-                f'        <div class="film-bar">{marks}<input class="film-seek" type="range" '
-                f'min="0" max="{num(length)}" step="any" value="0" aria-label="Where in the film">'
-                '</div>\n'
-                '        <div class="film-buttons">\n'
-                '          <div class="film-transport">'
-                f'<button class="film-back" type="button" aria-label="Previous line">{FILM_ICONS["back"]}</button>'
-                '<button class="film-play" type="button" aria-label="Pause" data-state="pause">'
-                f'{FILM_ICONS["play"]}{FILM_ICONS["pause"]}{FILM_ICONS["replay"]}</button>'
-                f'<button class="film-next" type="button" aria-label="Next line">{FILM_ICONS["next"]}</button>'
-                '</div>\n'
-                f'          <span class="film-time" aria-hidden="true">0:00 / {clock(length)}</span>\n'
-                '        </div>\n'
-                '      </div>\n'
+                '      <div class="film-controls">'
+                '<button class="film-play" type="button" aria-label="Replay" data-state="replay">'
+                f'{FILM_ICONS["play"]}{FILM_ICONS["replay"]}</button></div>\n'
+                + ('      <a class="film-down" href="#qa-heading" aria-label="Q&amp;A">'
+                   f'{FILM_ICONS["down"]}</a>\n' if down else '') +
                 '    </section>\n'
                 f'    <script src="/assets/js/about-film.js?v={file_version("assets/js/about-film.js")}">'
                 '</script>\n')
@@ -6253,10 +6252,11 @@ class Builder:
         s = self.site
         about = s["about"]
         if ABOUT_STORY:
-            film = self.about_film(about) if ABOUT_FILM else ""
+            qa = self.about_faq(about)
+            film = self.about_film(about, down=bool(qa)) if ABOUT_FILM else ""
             content = render("about-story.html",
                              story=film + self.about_story(about, script=not film),
-                             qa=self.about_faq(about))
+                             qa=qa)
             self.page("about/index.html", "about", "/about/", f"About — {s['name']}",
                       s["description"], content,
                       "page-about is-story" + (" is-film" if film else ""), current="about",

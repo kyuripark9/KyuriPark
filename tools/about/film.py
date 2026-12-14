@@ -13,7 +13,8 @@ The words are not in the picture: the page sets them over the film as subtitles,
 text (build.py's about_film), so they stay sharp at any size, read by screen readers, and the
 film is cut to fill any window. This writes their times beside the film:
 
-    assets/images/about/film.mp4   the film, 1440x900, 24 fps, a keyframe a second
+    assets/images/about/film.mp4   the film, 3600x2250 (a 1440x900 frame drawn as pixels at
+                                   2.5x: frame() below), 24 fps, a keyframe a second
     assets/about/film.json         {"duration", "burst", "burn", "scenes": [{"figure", "at"}],
                                     "lines": [{"text", "at", "to"}], "place": {...}, "story"}
 
@@ -23,11 +24,12 @@ it ("Kkachiul, Korea") a place's name, set small in the frame's corner while its
 link ("See my work") left to the page. Each step's figure is on for as long as its words take,
 so the film is cut to the story: change the story and run this again (build.py says so).
 
-    python3 tools/about/film.py [--crf 25] [--frames DIR]
+    python3 tools/about/film.py [--crf 20] [--frames DIR] [--jobs N]
     python3 tools/about/film.py --stills DIR --at 1.0,6.5,16.6     # single frames
     python3 tools/about/film.py --plan                             # the times only
 
-It needs what tools/opening/cine.py needs (Pillow, numpy, scipy, ffmpeg). About 8 minutes.
+It needs what tools/opening/cine.py needs (Pillow, numpy, scipy, ffmpeg). About 3 minutes with
+its frames drawn in 10 jobs side by side (--jobs, the cores but two; each job about 1 GB).
 """
 import argparse, json, math, os, re, shutil, subprocess, sys
 
@@ -36,6 +38,10 @@ sys.path.insert(0, os.path.join(ROOT, "tools/opening"))
 import video as V  # noqa: E402
 import cine as C   # noqa: E402
 import flap        # noqa: E402
+import spin        # noqa: E402
+import numpy as np                                 # noqa: E402
+from PIL import Image, ImageDraw                   # noqa: E402
+from scipy.ndimage import gaussian_filter          # noqa: E402
 
 FILM = os.path.join(ROOT, "assets/images/about/film.mp4")
 CUES = os.path.join(ROOT, "assets/about/film.json")
@@ -158,6 +164,158 @@ def plan(story):
     }, frames
 
 
+# -- the film as pixels -----------------------------------------------------------------------------
+# Since 2026-12-14 (the user's asks: "검은 배경에 지글지글한 효과를 없애줘", and of the magpie: "애니메이션의
+# 화질을 높아보이게. 픽셀에니메이션으로. 다만 빛번짐과 빈티지한 느낌은 유지"), the film is drawn here and
+# not by cine.py's frame(), which Home's opening keeps: the same figures, light and burn, but
+#   - at 2.5 times the frame's size, 3600 x 2250, so a Retina window shows the dots in its own
+#     pixels, not a 1440-wide film blown up (and the page's cover crop of a wide window less so);
+#   - each dot on a whole pixel, 11 px apart (spin.P 4.4 x 2.5), its middle a pixel's middle, all
+#     drawn alike: no beat across the rows (the 4.4 px grid's moire);
+#   - the grid held still: no camera push-in (the burst's kick stays, once the dots fly free),
+#     and one moment a frame, not a half shutter's three blended, so the dots change from frame
+#     to frame as pixels do (the spin's fast part keeps video.py's blend of the dots' sizes);
+#   - the black clean: no grain in it (it boiled in the encode), the cool lift even over the
+#     whole frame, under the vignette's fall-off; the grain only in the light, finer, and a
+#     still dither of a fraction of a level against banding in the glow's falloff;
+#   - the light as it was: each dot a lamp, the near and wide glow, the rows' streaks, the warm
+#     halation, the focus pull at the start, the burn to white; the glow a little stronger.
+S = 2.5                 # device px a frame px
+SS = 2                  # the lamps drawn at twice that, then averaged down: round, clean-edged
+WD, HD = int(C.W * S), int(C.H * S)
+GLOW = 1.3              # the glow round the dots, of the opening's: crisp dots show their black
+                        # between them, which the old film's softness filled with light
+GRAIN = 0.6             # of the opening's grain, in the light only
+GRAIN_GATE = (0.03, 0.12)   # the light's level where the grain starts and is whole
+
+
+def _shrink(a, k):
+    """A (h, w, 3) float image's k x k blocks averaged."""
+    h, w = a.shape[0] // k, a.shape[1] // k
+    return a[:h * k, :w * k].reshape(h, k, w, k, -1).mean(axis=(1, 3))
+
+
+def _grow(a, size=(WD, HD)):
+    """A float image brought up to size, bilinear, channel by channel (PIL's "F": float32)."""
+    return np.stack([np.asarray(Image.fromarray(np.ascontiguousarray(a[..., i], np.float32), "F")
+                                .resize(size, Image.BILINEAR)) for i in range(a.shape[-1])], -1)
+
+
+def _blur(a, sig):
+    return np.stack([gaussian_filter(a[..., i], sig) for i in range(a.shape[-1])], -1)
+
+
+def lit(dots, z):
+    """The dots as lamps at S, with the glow and the rows' streaks: cine.lit's light, drawn
+    on whole pixels."""
+    lamp = Image.new("RGB", (WD * SS, HD * SS))
+    flat = Image.new("RGB", (C.W * 2, C.H * 2))     # for the glow only, soft anyway
+    dl, df = ImageDraw.Draw(lamp), ImageDraw.Draw(flat)
+    bok = np.zeros((HD, WD, 3), np.float32)
+    for dot in dots:
+        x, y, r, rgb, a = dot[:5]
+        blur = dot[5] if len(dot) > 5 else 0.0
+        if r <= 0.05 or a <= 0.01:
+            continue
+        x, y = C.CX + (x - C.CX) * z, C.CY + (y - C.CY) * z + C.OY
+        r, blur = r * z, blur * z
+        c = np.asarray(rgb, np.float32)
+        if blur > 0.8:                              # past the focus: a soft disc (the burst)
+            x, y, R = x * S, y * S, (r * V.EDGE + blur) * S
+            k = min(1.0, 2.4 * (r * V.EDGE * S / R) ** 2)
+            x0, x1 = max(0, int(x - R - 1)), min(WD, int(x + R + 2))
+            y0, y1 = max(0, int(y - R - 1)), min(HD, int(y + R + 2))
+            if x0 >= x1 or y0 >= y1:
+                continue
+            yy, xx = np.mgrid[y0:y1, x0:x1]
+            dist = np.hypot(xx + 0.5 - x, yy + 0.5 - y)
+            m = np.clip(R + 0.5 - dist, 0, 1) * (1 + 0.35 * np.clip((dist - 0.7 * R) / (0.3 * R), 0, 1))
+            bok[y0:y1, x0:x1] += m[..., None] * (c * a * k)
+            continue
+        df.ellipse([(x - r) * 2, (y - r) * 2, (x + r) * 2, (y + r) * 2], fill=tuple(int(v) for v in c * a))
+        mx = max(c.max(), 1.0)
+        sat = (mx - c.min()) / mx
+        core = c + (255 - c) * 0.8 * (mx / 255) * (1 - 0.72 * sat)
+        X, Y = (x * S + 0.5) * SS, (y * S + 0.5) * SS   # a pixel's middle
+        R = r * V.EDGE * S * SS
+        for rho, share, al in V.RINGS:
+            col = c if share is None else c * (1 - share) + core * share
+            q = R * rho
+            dl.ellipse([X - q, Y - q, X + q, Y + q], fill=tuple(int(v) for v in np.clip(col * al * a, 0, 255)))
+    lamp = lamp.resize((WD, HD), Image.BOX)
+    P = spin.P * z
+    half = np.asarray(flat.resize((C.W // 2, C.H // 2), Image.BOX), np.float32) / 255
+    glow = sum(_blur(half, P * b / 4) * k for b, k in V.GLOW) * GLOW
+    light = _grow(glow)
+    for reach, k in V.STREAK:
+        w = max(1, int(round(C.W / (reach * P))))
+        light += np.asarray(lamp.resize((w, HD), Image.BOX).resize((WD, HD), Image.BILINEAR), np.float32) / 255 * k
+    a = np.clip(light, 0, 1)
+    l = np.asarray(lamp, np.float32) / 255
+    return np.clip(1 - (1 - a) * (1 - l) + bok / 255, 0, 1)
+
+
+_yy, _xx = np.mgrid[0:HD, 0:WD].astype(np.float32)
+_rn = np.hypot((_xx - WD / 2) / (WD / 2), (_yy - HD / 2) / (HD / 2) * 0.62)
+VIGNETTE = (1 - 0.26 * np.clip(_rn, 0, 1.6) ** 2.2)[..., None].astype(np.float32)
+_fr = np.hypot((_xx - C.FLOOD_C[0] * S) / (WD / 2), (_yy - C.FLOOD_C[1] * S) / (HD / 2))[..., None]
+DITHER = (np.random.default_rng(7).random((HD, WD, 1), np.float32) - 0.5) / 255
+del _yy, _xx, _rn
+
+
+def burn(img, b):
+    """cine.burn at S."""
+    if b <= 0:
+        return img
+    bloom = _grow(_blur(_shrink(img, int(2 * S)), 2 + 22 * b))
+    x = img + bloom * (2 + 10 * b) * b
+    x = 1 - np.exp(-x * (1 + 3 * b))
+    front = -0.35 + 2.35 * b ** 1.25
+    m = np.clip((front - _fr) / 0.55, 0, 1)
+    m = m * m * (3 - 2 * m)
+    band = 4 * m * (1 - m)
+    lit_ = C.PAPER * (1 - band * C.AMBER)
+    return np.clip(x * (1 - m) + lit_ * m + band * 0.25 * (1 - C.AMBER) * (1 - m), 0, 1)
+
+
+def look(img, t, n, vig):
+    """The film's look: halation, vignette, the cool lift, and grain in the light only."""
+    on = V.ease(t / 0.3)
+    lum = img.max(-1)
+    hi = np.clip((lum - 0.5) / 0.5, 0, 1)[..., None] * img
+    hal = _grow(_blur(_shrink(hi, int(2 * S)), 5))
+    img = 1 - (1 - img) * (1 - hal.max(-1, keepdims=True) * np.array((0.5, 0.17, 0.08), np.float32))
+    img = img * VIGNETTE ** vig
+    img = img + C.LIFT * on * (1 - img)
+    L = img.mean(-1)
+    gate = np.clip((L - GRAIN_GATE[0]) / (GRAIN_GATE[1] - GRAIN_GATE[0]), 0, 1)
+    rows, cols = np.nonzero(gate.any(1))[0], np.nonzero(gate.any(0))[0]
+    if len(rows) and GRAIN > 0:
+        y0, y1, x0, x1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+        g = gaussian_filter(np.random.default_rng(1000 + n).standard_normal((y1 - y0, x1 - x0))
+                            .astype(np.float32), 0.6 * S)
+        g *= 0.75 / max(float(g.std()), 1e-6)
+        l = L[y0:y1, x0:x1]
+        amp = 0.05 * np.sqrt(l) * (1 - l) * gate[y0:y1, x0:x1] * GRAIN * on
+        img[y0:y1, x0:x1] += (g * amp)[..., None]
+    return np.clip(img, 0, 1)
+
+
+def frame(t, n):
+    """The frame at t: the figures at one moment, as pixels; out of focus at first; burnt to
+    white at the end."""
+    z = 1.0
+    if t >= V.BURST:
+        z += 0.035 * math.exp(-9 * (t - V.BURST))  # the kick, as the dots fly free
+    img = lit(V.figure_dots(t, 1 / C.FPS), z)
+    R = C.FOCUS[2] * (1 - V.ease((t - C.FOCUS[0]) / C.FOCUS[1])) * S
+    img = C.defocus(img, R).astype(np.float32)
+    b = V.ease((t - C.BURN[0]) / C.BURN[1])
+    img = burn(img, b)
+    img = look(img, t, n, vig=1 - 0.6 * b)
+    return Image.fromarray((np.clip(img + DITHER, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
 def write_cues(cues):
     os.makedirs(os.path.dirname(CUES), exist_ok=True)
     with open(CUES, "w") as f:
@@ -166,13 +324,28 @@ def write_cues(cues):
     print("wrote", os.path.relpath(CUES, ROOT))
 
 
+def render(frames, tmp, part=None):
+    """The frames into tmp as PNGs (those there already kept); part "i/n": every n-th from i."""
+    i0, n = (int(v) for v in part.split("/")) if part else (0, 1)
+    for i in range(i0, frames, n):
+        name = os.path.join(tmp, f"{i:04d}.png")
+        if not os.path.exists(name):
+            frame(i / C.FPS, i).save(name + ".png")
+            os.replace(name + ".png", name)      # whole, or not there
+        if (i - i0) % (24 * n) == 0:
+            print(f"{i}/{frames}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--plan", action="store_true", help="write the times only")
     ap.add_argument("--stills")
     ap.add_argument("--at", default="")
-    ap.add_argument("--crf", default="25")
+    ap.add_argument("--crf", default="20")
     ap.add_argument("--frames", help="keep the frames in this folder (and reuse them if there)")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2),
+                    help="frames drawn side by side, each job a process")
+    ap.add_argument("--part", help=argparse.SUPPRESS)   # a job's share: "i/n"
     ap.add_argument("--paper", default="ffffff", help="the page's white, as hex")
     a = ap.parse_args()
     story = json.load(open(SITE))["about"]["story"]
@@ -180,6 +353,9 @@ def main():
     V.FONT = "franklin"
     V.text_items = lambda t: []               # the words are the page's
     C.PAPER[:] = [int(a.paper[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    if a.part:
+        render(frames, a.frames, a.part)
+        return
     for line in cues["lines"]:
         print(f'{line["at"]:6.2f} {line["to"]:6.2f}  {line["text"]}')
     print(f'spin {V.SPIN0:.2f}  land {V.LAND:.2f}  swell {V.SWELL[0]:.2f}  burst {V.BURST:.2f}  '
@@ -188,26 +364,27 @@ def main():
         os.makedirs(a.stills, exist_ok=True)
         for s in a.at.split(","):
             t = float(s)
-            C.frame(t, int(t * C.FPS), None).save(os.path.join(a.stills, f"t{t:05.2f}.png"))
+            frame(t, int(t * C.FPS)).save(os.path.join(a.stills, f"t{t:05.2f}.png"))
         return
     if a.plan:
         write_cues(cues)
         return
     tmp = a.frames or FILM + ".frames"
     os.makedirs(tmp, exist_ok=True)
-    for i in range(frames):
-        name = os.path.join(tmp, f"{i:04d}.png")
-        if not (a.frames and os.path.exists(name)):
-            C.frame(i / C.FPS, i, None).save(name)
-        if i % 24 == 0:
-            print(f"{i}/{frames}", flush=True)
+    jobs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), "--frames", tmp,
+                              "--paper", a.paper, "--part", f"{i}/{a.jobs}"])
+            for i in range(a.jobs)]
+    if any(j.wait() for j in jobs):
+        sys.exit("a job failed; run again with --frames to keep what was drawn")
     os.makedirs(os.path.dirname(FILM), exist_ok=True)
-    # a keyframe every second, so a click on to the next scene lands without decoding the film
-    # up to it
+    # a keyframe every second, so the replay and the still are found at once; written aside
+    # and moved in whole, so the site never serves half a film
+    out = FILM + ".part.mp4"
     subprocess.run([flap.find_ffmpeg(), "-v", "error", "-y", "-framerate", str(C.FPS),
                     "-i", os.path.join(tmp, "%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                    "-crf", a.crf, "-preset", "slow", "-tune", "grain", "-g", str(C.FPS),
-                    "-keyint_min", str(C.FPS), "-an", "-movflags", "+faststart", FILM], check=True)
+                    "-crf", a.crf, "-preset", "slow", "-g", str(C.FPS),
+                    "-keyint_min", str(C.FPS), "-an", "-movflags", "+faststart", out], check=True)
+    os.replace(out, FILM)
     if not a.frames:
         shutil.rmtree(tmp)
     print("wrote", os.path.relpath(FILM, ROOT), f"{os.path.getsize(FILM) / 1e6:.1f} MB")

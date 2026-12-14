@@ -20,15 +20,16 @@
 // (.is-peek, style.css), so the top of the Q&A rises into view under it and the visitor sees
 // there's more below (the user's ask, the same evening: "영상이 다 재생되고나면, 화면을 내려서
 // 아래에도 내용이 있다는 걸 알 수 있게 유도해줘"); a replay opens it to the whole window again.
-// Its controls, at its foot: a line for where in the film it is, a mark where each scene after
-// the first begins, its dot to drag; under its middle the player's icons (since later the same
-// evening, the user's ask: "이 요소들을 좀 더 직관적으로", of the words Back / Play / Next):
-// previous (to the start of the line being said, or, early in it, of the one before), pause /
-// play / replay, next (to the next line's start; the scene's, when the line begins as its
-// figure turns, so the turn plays); the time at the right. A click on the picture pauses
-// it or plays it on (on a touch screen, while the controls are away, a tap first brings them).
-// They show while the pointer moves over it, and go HIDE ms after it stops while it plays;
-// paused or resting, they stay. Keys while it is in the window: ← Back, → Next, K pause / play.
+// Its one button, at its foot in the middle (since 2026-12-14, the user's ask: "이 재생 바 없애줘.
+// 영상이 다 재생되고 나면 다시 재생 아이콘만 띄워줘"): Replay once it has played; nothing while it
+// plays. A click on the picture pauses it, and then the button is Play; a click on either plays
+// it on (K the same, while it is in the window). In its place while it plays, an arrow down,
+// a link to the Q&A: a sign there's more below (since the same day, the user's ask; a screen
+// 90% of the window and "Q&A" by the arrow tried first, side by side). Scrolled to it, the film
+// waits, and plays on when it's back. From the evening before until then it had a
+// player's bar at its foot: a line for where in the film it was, to drag, previous / pause /
+// next as icons (at first the words Back / Play / Next), and the time, shown while the pointer
+// moved over it.
 //
 // While it plays the header's logo goes quiet (the user's ask, the same evening: "영상이 진행되고
 // 있을때는 상단 로고를 덜 보이게 해줘. 시선이 이 로고로 가지 않게"): html.film-playing.
@@ -43,8 +44,6 @@
   const SEEN = 0.5;          // it plays while this much of it is in the window
   const WAIT = 4000;         // ms at most for the film to start once seen
   const STALL = 6000;        // ms at most for it to load more while playing
-  const HIDE = 2500;         // ms after the pointer last moved, the controls go while it plays
-  const BACK_IN = 1.0;       // s into a line, Back goes to its start; sooner, to the one before
   const WHITE = 950;         // ms: the white over the still goes to black, the darks last
   const BLUR = [8, 850];     // px the still starts out of focus, ms it takes to come in
   const CLOSE = [1.06, 1050];// how close the still starts, ms it takes to settle
@@ -53,39 +52,21 @@
   if (!film) return;
   const main = film.closest("main");
   const video = film.querySelector(".film-video");
-  const seek = film.querySelector(".film-seek");
   const playButton = film.querySelector(".film-play");
-  const backButton = film.querySelector(".film-back");
-  const nextButton = film.querySelector(".film-next");
-  const time = film.querySelector(".film-time");
 
   const timed = (el) => ({ el, at: Number(el.dataset.at), to: Number(el.dataset.to) });
   const words = [...film.querySelectorAll(".film-line, .film-place")].map(timed);
   const pop = film.querySelector(".film-line.is-pop");
-  const scenes = (film.dataset.scenes || "0").split(",").map(Number);
-  const burst = Number(film.dataset.burst);
   const [burn0, burn1] = (film.dataset.burn || "0,0").split(",").map(Number);
   const length = Number(film.dataset.length);
   const still = Number(film.dataset.still);
   const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const total = clock(Math.round(length));
-
-  // where Back and Next go: each line's start, or its scene's if the scene began just before
-  // it (so the spin into the persimmon plays), and for "Pop!" the swell's last moment
-  const points = [0];
-  for (const { el, at } of words) {
-    if (el.classList.contains("film-place")) continue;
-    const scene = scenes.filter((s) => s <= at && at - s < 1.2).pop();
-    const p = el.classList.contains("is-pop") ? burst - 0.25 : scene ?? at;
-    if (p - points[points.length - 1] > 0.5) points.push(p);
-  }
 
   let state = "unseen";   // unseen, loading, on (it has started), off (no film)
   let held = false;       // paused by the visitor
   let rest = false;       // played to its end: resting on the still
-  let inView = false, dragging = false, touch = false;
-  let timer = 0, raf = 0, hideTimer = 0, light = null, settling = [];
+  let inView = false;
+  let timer = 0, raf = 0, light = null, settling = [];
   const later = (ms, fn) => {
     clearTimeout(timer);
     timer = setTimeout(fn, ms);
@@ -128,7 +109,7 @@
   };
   function onKey(e) { keys(e); }  // (hoisted: off() may come before keys is set)
 
-  if (!video || !main || !seek || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!video || !main || !playButton || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     off();
     return;
   }
@@ -142,34 +123,20 @@
     const t = rest ? length : video.currentTime;
     for (const { el, at, to } of words) el.classList.toggle("is-on", !rest && t >= at && t < to);
     if (pop) pop.style.opacity = t > burn0 ? String((1 - ease((t - burn0) / (burn1 - burn0))) ** 2) : "";
-    if (!dragging) seek.value = String(t);
-    seek.style.setProperty("--p", `${(100 * Math.min(1, t / length)).toFixed(2)}%`);
-    seek.setAttribute("aria-valuetext", `${Math.round(t)} of ${Math.round(length)} seconds`);
-    if (time) time.textContent = `${rest ? total : clock(Math.min(t, Math.round(length)))} / ${total}`;
   };
   const tick = () => {
     show();
     raf = video.paused ? 0 : requestAnimationFrame(tick);
   };
 
-  // the middle button's icon and name; and the header's logo quiet while the film plays
-  // (html.film-playing, style.css)
+  // the button: Replay at rest, Play while the visitor holds it, away while it plays (or waits
+  // out of view); and the header's logo quiet while the film plays (html.film-playing, style.css)
   const label = () => {
-    const what = rest ? "replay" : held || video.paused ? "play" : "pause";
+    const what = rest ? "replay" : "play";
     playButton.dataset.state = what;
-    playButton.setAttribute("aria-label", what[0].toUpperCase() + what.slice(1));
-    nextButton.disabled = rest;
+    playButton.setAttribute("aria-label", rest ? "Replay" : "Play");
+    film.classList.toggle("is-controls", state === "on" && (rest || held));
     document.documentElement.classList.toggle("film-playing", state === "on" && !video.paused && !rest);
-  };
-
-  const controlsAway = () => {
-    if (held || rest || state !== "on" || film.matches(":focus-within")) return;
-    film.classList.remove("is-controls");
-  };
-  const controls = (stay = false) => {
-    film.classList.add("is-controls");
-    clearTimeout(hideTimer);
-    if (!stay) hideTimer = setTimeout(controlsAway, HIDE);
   };
 
   // -- playing ---------------------------------------------------------------------------------
@@ -184,7 +151,6 @@
         else {
           held = true;
           label();
-          controls(true);
         }
       });
     }
@@ -238,7 +204,6 @@
     film.classList.add("is-rest");
     label();
     show();
-    controls(true);
     settle();
   };
   const leaveRest = () => {
@@ -248,95 +213,33 @@
     unsettle();
   };
 
-  // -- the controls ----------------------------------------------------------------------------
+  // -- the button, a click, K ------------------------------------------------------------------
 
-  const jump = (t) => {
-    video.currentTime = Math.max(0, Math.min(length, t));
-    show();
-    sync();
-  };
   const toggle = () => {
     if (state !== "on") return;
     if (rest) {
       leaveRest();
       held = false;
-      jump(0);
+      video.currentTime = 0;
+      show();
     } else {
       held = !held;
-      sync();
     }
-    controls(held);
-  };
-  const back = () => {
-    if (state !== "on") return;
-    if (rest) {
-      leaveRest();
-      jump(points[points.length - 1]);
-      return;
-    }
-    const t = video.currentTime;
-    let i = 0;
-    points.forEach((p, n) => { if (p <= t + 0.05) i = n; });
-    jump(t - points[i] > BACK_IN ? points[i] : points[Math.max(0, i - 1)]);
-  };
-  const next = () => {
-    if (state !== "on" || rest) return;
-    const t = video.currentTime;
-    const to = points.find((p) => p > t + 0.1);
-    jump(to !== undefined ? to : burn0);  // after "Pop!": on to the white, and the still
+    sync();
   };
 
   playButton.addEventListener("click", toggle);
-  backButton.addEventListener("click", () => { back(); controls(held || rest); });
-  nextButton.addEventListener("click", () => { next(); controls(held); });
-
-  seek.addEventListener("pointerdown", () => { dragging = true; });
-  addEventListener("pointerup", () => { dragging = false; });
-  addEventListener("pointercancel", () => { dragging = false; });
-  seek.addEventListener("input", () => {
-    if (state !== "on") return;
-    if (rest) {
-      leaveRest();
-      held = true;  // dragged back into it from the still: held where it is let go
-    }
-    video.currentTime = Number(seek.value);
-    show();
-    sync();
-    controls(held);
-  });
-
-  film.addEventListener("pointerdown", (e) => { touch = e.pointerType !== "mouse"; });
   film.addEventListener("click", (e) => {
-    if (e.target.closest(".film-controls")) return;
-    if (touch && !film.classList.contains("is-controls")) {
-      controls();
-      return;
-    }
-    toggle();
-  });
-  film.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "mouse" && state === "on") controls();
-  });
-  film.addEventListener("pointerleave", () => {
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(controlsAway, 600);
-  });
-  film.addEventListener("focusin", () => controls(true));
-  film.addEventListener("focusout", () => {
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(controlsAway, HIDE);
+    if (!e.target.closest(".film-controls, .film-down")) toggle();
   });
 
   const keys = (e) => {
     if (state !== "on" || !inView || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== "k" && e.key !== "K") return;
     const t = e.target;
-    if (t.closest && t.closest("textarea, select, [contenteditable], input:not(.film-seek)")) return;
-    if (e.key === "ArrowRight") next();
-    else if (e.key === "ArrowLeft") back();
-    else if (e.key === "k" || e.key === "K") toggle();
-    else return;
+    if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
-    controls(held || rest);
+    toggle();
   };
   addEventListener("keydown", onKey);
 
@@ -344,10 +247,7 @@
 
   video.addEventListener("playing", () => {
     clearTimeout(timer);
-    if (state === "loading") {
-      state = "on";
-      controls();  // shown for a moment as it starts, so the visitor knows they're there
-    }
+    if (state === "loading") state = "on";
     sync();
     if (!raf) raf = requestAnimationFrame(tick);
   });

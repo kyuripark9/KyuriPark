@@ -178,8 +178,14 @@
   --ink: rgb(22 22 22 / 0.88);
   --ink-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0 0 0 0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E");
 
-  /* ↗ after a link that opens a new tab, as a mask (only its shape counts, not its color). */
-  --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M1 9 8.25 1.75M3 1.75h5.25V7'/%3E%3C/svg%3E");
+  /* ↗ after a link that opens a new tab, as a mask (only its shape counts, not its color): since
+     2026-12-14 the site's arrow (--icon-arrow-right) turned to point up and right, its line, head
+     and weight the same (the user's ask: "화살표가 여기저기 많이 쓰이는데 화살표의 형태가 통일이 되지
+     않은 부분들이 있어. 고쳐줘"; a heavier line and a shorter head of its own before), in a box cut
+     to it, 0.6em at the text's size as the arrow's 0.85em is. Every arrow on the site is that one
+     arrow: turned, or drawn at another size with its line in step (build.py's ARROW_BACK,
+     ARROW_ON and FILM_ICONS, templates/lightbox.html's: chevrons, < >, for a few hours before). */
+  --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8.45 8.45' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M.425 8.025 7.85.6M1.84.6h6.01v6.01'/%3E%3C/svg%3E");
   /* → and +, the marks on Work's cards (2026-11-24 to 2026-11-25; none now): a project's page,
      an item the lightbox opens. */
   --icon-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M5 .75v8M1.75 5.5 5 8.75 8.25 5.5'/%3E%3C/svg%3E");
@@ -877,11 +883,30 @@ button {
   white-space: nowrap;
 }
 
+/* An internal link whose words end in " →" (site.json's "See my work →"): the site's arrow drawn
+   after its last word, as Previous / Next's (build.py's link; the font's own → until
+   2026-12-14, another shape) */
+.link-on {
+  white-space: nowrap;
+}
+
+.link-on::after {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.35em;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
+}
+
 .link-end::after {
   content: "";
   display: inline-block;
-  width: 0.7em;
-  height: 0.7em;
+  width: 0.6em;
+  height: 0.6em;
   margin-left: 0.3em;
   background-color: currentColor;
   -webkit-mask: var(--icon-arrow-out) center / contain no-repeat;
@@ -4843,8 +4868,11 @@ html:not(.js) body[data-page="archive"] .site-header::after {
    깔끔하고 모던한 이미지와 달라. 차라리 화살표의 모양, 크기, 위치등을 조정하는 방식으로"; then,
    of a longer arrow, 28px, "화살표를 < 이 모양으로 하는게 어때? <- 가 아니라"; then, of the
    chevrons at 24px, "화살표 크기도 좀 줄여줘"): a bare chevron, < and >, 18px tall, a right
-   angle, its line a little firmer than the 16px arrow's before, 1.5 (1.25), its point at the
-   outer edge, the button round it a 44px tap. In the bar's corners, by the
+   angle, its line 1.5; since later that day the site's one arrow, ← and →, on an 18px square,
+   its line 1.8px (the user, of the chevron: "이 아카이브에 있는 화살표도 통일해줘"; every other
+   arrow made that one just before), bigger than the 16px square's arrow that was hard to make
+   out (its line 10px long, now 15.75), its point at the outer edge, the button round it a
+   44px tap. In the bar's corners, by the
    caption, as before, each arrow's outer end on the page's edge (from 768px they stood out at the
    sides, halfway down the image, for a few minutes that day; the user: "화살표 위치는 전에 하단에
    있던게 나아"). The muted color while hovered, as every link. */
@@ -4867,7 +4895,7 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 .lightbox-arrow svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.2;  /* of the arrow's 12: 1.8px at 18px */
 }
 
 /* One line: the name and, after it, the type and year or the date. When they don't fit, the
@@ -5253,15 +5281,15 @@ section.project-section.is-row {
 .lock-open {
   display: inline-flex;
   align-items: center;
-  gap: var(--step-1);
+  gap: 0.35em;  /* the arrow as close to its word as Previous / Next's (8px until 2026-12-14) */
   padding: var(--step-1) 0;
   transition: color var(--fade);
 }
 
 .lock-open::after {
   content: "";
-  width: 12px;
-  height: 12px;
+  width: 0.85em;  /* the site's arrow at its size by the text (12px until 2026-12-14) */
+  height: 0.85em;
   background-color: currentColor;
   -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
   mask: var(--icon-arrow-right) center / contain no-repeat;
@@ -5823,7 +5851,7 @@ section.project-section.is-row {
 .chapter-arrow svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.25;
+  stroke-width: 1.2;  /* the site's arrow (build.py's ARROW_BACK, ARROW_ON) */
 }
 
 @media (hover: hover) {
@@ -10397,7 +10425,7 @@ main:has(> .qp:last-child) + .site-footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--step-1);
+  gap: 0.35em;  /* as Previous / Next's (8px until 2026-12-14) */
   width: fit-content;
   margin: var(--step-1) auto 0;
   padding: var(--step-1);  /* (room to hit it) */
@@ -10411,8 +10439,8 @@ main:has(> .qp:last-child) + .site-footer {
 
 .not-found-back::before {
   content: "";
-  width: 11px;
-  height: 11px;
+  width: 0.85em;  /* the site's arrow at its size by the text (11px until 2026-12-14) */
+  height: 0.85em;
   background-color: currentColor;
   -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
   mask: var(--icon-arrow-right) center / contain no-repeat;
@@ -11032,12 +11060,11 @@ html:has(.page-about.is-story) {
    the magpie and rests there (.is-rest), under .film-light, the page's white in lighten going
    to black, as Home develops out of its opening (since later the same evening, the user's ask:
    the film to be seen again any time, and paused or taken back while it plays; until then the
-   screen came off the page and the Q&A developed in its place). Its controls at its foot, in
-   the header's words, white: a line for where in the film it is, a mark where each scene after
-   the first begins, a dot to drag; under it the player's icons in the middle (previous, pause,
-   play, replay, next) and the time at the right, level with the place's name at the left. While
-   it plays the header's logo goes quiet. The controls show while the pointer moves over the film
-   (.is-controls), and stay while it's paused or resting. */
+   screen came off the page and the Q&A developed in its place). At its foot in the middle one
+   button, white as the header's words: Replay once it has played, Play while the visitor has
+   paused it, nothing while it plays (.is-controls; since 2026-12-14, the user's ask: "이 재생 바
+   없애줘. 영상이 다 재생되고 나면 다시 재생 아이콘만 띄워줘"; the evening before, a player's bar: a line
+   to drag, previous / pause / next and the time). While it plays the header's logo goes quiet. */
 .about-film {
   display: none;
 }
@@ -11104,7 +11131,7 @@ html:has(.page-about.is-story) {
 .film-place {
   position: absolute;
   left: var(--gutter);
-  bottom: calc(var(--gutter) + 6px);  /* level with the icons' middle */
+  bottom: calc(var(--gutter) + 12px);  /* level with the button's middle */
   color: rgb(238 238 232 / 0.72);
   font-size: var(--size-menu);
   letter-spacing: var(--tracking-name);
@@ -11124,111 +11151,28 @@ html:has(.page-about.is-story) {
   pointer-events: none;
 }
 
+/* the one button, its icon 20px in a 44px button (16 in 32 when it sat in the bar) */
 .film-controls {
   position: absolute;
-  inset-inline: var(--gutter);
+  left: 50%;
   bottom: var(--gutter);
-  display: flex;
-  flex-direction: column;
-  gap: var(--step-1);
+  translate: -50% 0;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 400ms var(--ease-out);
+  visibility: hidden;
+  transition: opacity 400ms var(--ease-out), visibility 0s 400ms;
 }
 
 .about-film.is-controls .film-controls {
   opacity: 1;
-  pointer-events: auto;
-  transition-duration: 200ms;
+  visibility: visible;
+  transition: opacity 200ms var(--ease-out);
 }
 
-/* where in the film: a 1px line, the part played solid, a dot to drag, the scenes marked */
-.film-bar {
-  position: relative;
-  height: 15px;
-}
-
-.film-mark {
-  position: absolute;
-  top: 50%;
-  left: var(--at);
-  width: 1px;
-  height: 7px;
-  translate: 0 -50%;
-  background: rgb(238 238 232 / 0.55);
-  pointer-events: none;
-}
-
-.film-seek {
-  -webkit-appearance: none;
-  appearance: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.film-seek::-webkit-slider-runnable-track {
-  height: 1px;
-  background: linear-gradient(to right, #eeeee8 var(--p, 0%), rgb(238 238 232 / 0.3) var(--p, 0%));
-}
-
-.film-seek::-moz-range-track {
-  height: 1px;
-  background: rgb(238 238 232 / 0.3);
-}
-
-.film-seek::-moz-range-progress {
-  height: 1px;
-  background: #eeeee8;
-}
-
-.film-seek::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 9px;
-  height: 9px;
-  margin-top: -4px;
-  border: 0;
-  border-radius: 50%;
-  background: #eeeee8;
-}
-
-.film-seek::-moz-range-thumb {
-  width: 9px;
-  height: 9px;
-  border: 0;
-  border-radius: 50%;
-  background: #eeeee8;
-}
-
-.film-seek:focus-visible {
-  outline: 1px solid rgb(238 238 232 / 0.6);
-  outline-offset: 3px;
-}
-
-/* under the line: the player's icons in its middle, the time at its right, the place's name
-   at its left level with them (since later the same evening, the user's ask, of the words Back /
-   Play / Next: "이 요소들을 좀 더 직관적으로 바꿔줘"); each icon 16px in a 32px button */
-.film-buttons {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-}
-
-.film-transport {
-  grid-column: 2;
-  display: flex;
-  gap: var(--step-1);
-}
-
-.film-transport button {
+.film-play {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -11237,38 +11181,57 @@ html:has(.page-about.is-story) {
   transition: color var(--fade);
 }
 
-.film-transport svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.film-transport button:hover {
+.film-play:hover {
   color: rgb(238 238 232 / 0.6);
-}
-
-.film-transport button:disabled {
-  color: rgb(238 238 232 / 0.3);
-  cursor: default;
 }
 
 .film-play svg {
   display: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
 .film-play[data-state="play"] .icon-play,
-.film-play[data-state="pause"] .icon-pause,
 .film-play[data-state="replay"] .icon-replay {
   display: block;
 }
 
-.film-time {
-  grid-column: 3;
-  justify-self: end;
-  color: rgb(238 238 232 / 0.72);
-  font-size: var(--size-menu);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-name);
+/* While it plays, in the button's place, an arrow down to the Q&A, the same size, a sign
+   there's more below (since 2026-12-14, the user's ask: "에니메이션이 진행되는 중에도 화면을 내릴 수
+   있다는 걸 알 수 있는 방법", then, of two tried side by side, the screen 90% of the window and
+   "Q&A" by the arrow at its corner: "화면은 줄이지 말고 꽉 채워줘. 대신 하단에 아래방향 화살표를
+   넣어주고, Q&A 글자는 빼줘"), and quiet, so the film keeps the eye ("화살표가 너무 잘보이지 않게.
+   에니메이션보다 시선을 끌지 않게"): 14px, a thin line, a third of the subtitles' white, whole under
+   the pointer. It goes as the button comes (paused, played), the Q&A by then in view under
+   the still. Scrolled to smoothly (html's). */
+.film-down {
+  position: absolute;
+  left: 50%;
+  bottom: var(--gutter);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: rgb(238 238 232 / 0.32);
+  transition: opacity 200ms var(--ease-out), color var(--fade);
+}
+
+.film-down svg {
+  width: 14px;  /* the site's arrow pointing down, its line 1.4px */
+  height: 14px;
+}
+
+.film-down:hover,
+.film-down:focus-visible {
+  color: #eeeee8;
+}
+
+.about-film:is(.is-controls, .is-rest) .film-down {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--ease-out), visibility 0s 200ms;
 }
 
 /* The header's logo, quiet while the film plays (the user's ask, the same evening: "영상이

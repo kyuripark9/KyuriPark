@@ -10913,3 +10913,28 @@ html.js:has(.page-about.is-film) {
   scroll-snap-type: none;
 }
 
+/* Arriving at Work and Archive ------------------------------------------ */
+
+/* Since 2026-12-13, the user's ask: "About 페이지에 접속하면 자연스럽게 에니메이션이 나오는
+   연출처럼, Work와 Archive 페이지에 들어갈 때도 자연스러운 화면 전환을 넣어줘". The grid
+   comes on whole, all its tiles at once, their pictures, lines and bars together: it only fades
+   in, nothing moving or changing size. The header and Home's magpie are there from the
+   first; the grid starts as the page before fades out (the 300 ms between pages, "Motion"). Once,
+   on arriving: main.js adds .is-arrived when it has come. Not under Home's opening
+   (.opening-on), which develops the whole page itself; not with reduced motion.
+   (The same night, first, each picture developed out of the paper as the opening's page does,
+   out of focus, its darks coming up last, the grid's lines there first ("좀 지져분해보여. 좀 더
+   간결하고 깔끔한 느낌이었으면 좋겠어. 그리고 Work 페이지에 있는 그리드 선들만 먼저 나와있는
+   거 어색해"); then the tiles faded in one after another, 100 ms apart ("이미지가 순서대로
+   나오는 방식 말고 화면 전체가 한번에 나오는 방식으로"); then the whole grid faded in with each
+   picture settling from 3% larger ("크기변화없이 페이드만").) */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.is-arrived, .opening-on) :is(.page-work .work-grid, .page-archive .archive-grid) {
+    animation: arrive-in 800ms cubic-bezier(0.33, 0, 0.2, 1) 100ms both;
+  }
+}
+
+@keyframes arrive-in {
+  from { opacity: 0; }
+}
+

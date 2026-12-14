@@ -65,6 +65,24 @@
     statement.classList.toggle("is-ragged", !even && first < longer);
   });
 
+  // Arriving at Work or Archive, the grid fades in whole (style.css's "Arriving at Work and
+  // Archive"): once it has, html.is-arrived ends it, so a tile shown again (Work's filter)
+  // doesn't come on again. Under Home's opening, which develops the whole page itself, it
+  // doesn't at all.
+  if (document.querySelector(".page-work, .page-archive")) {
+    const root = document.documentElement;
+    const arrived = () => {
+      root.classList.add("is-arrived");
+      dispatchEvent(new Event("scroll"));  // the header's words read the page again (below)
+    };
+    if (root.classList.contains("opening-on")) {
+      root.classList.add("is-arrived");
+    } else {
+      const arriving = document.getAnimations().filter((a) => a.animationName?.startsWith("arrive-"));
+      Promise.allSettled(arriving.map((a) => a.finished)).then(arrived);
+    }
+  }
+
   // Work: two views of the same items, GRID and SLIDER (WORK_VIEWS in build.py, since
   // 2026-11-10), or RING and GRID (WORK_RING, since 2026-11-12), one at a time: the one showing
   // fades out, and the other fades in. The pick is remembered in this browser, so Back from a

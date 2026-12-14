@@ -781,6 +781,7 @@ button {
 .identity,
 .footer-menu a,
 .footer-links a,
+.footer-mail a,
 .text-body a,
 .text-link,
 .qa-a a,
@@ -798,6 +799,7 @@ button {
 .identity:hover,
 .footer-menu a:hover,
 .footer-links a:hover,
+.footer-mail a:hover,
 .text-body a:hover,
 .text-link:hover,
 .qa-a a:hover,
@@ -9979,6 +9981,42 @@ main:has(> .qp:last-child) + .site-footer {
   padding-left: var(--step-3);
 }
 
+/* The email, large, over LinkedIn, GitHub and the résumé in a line (since 2026-12-13, the user's
+   pick of drafts after the two columns read alike, and with no "Contact" over it: build.py's
+   FOOTER_MAIL). The header's links aren't repeated, so one block, --gutter in from the window's
+   edge, in the middle of the footer's height beside the magpie. The email in the display face,
+   48px at 1440 (3.4% of the window, 28px to 48px from 768px; on a phone 28px, less under 390px
+   so it keeps on one line), 12px over the links, the links --step-3 apart. */
+.footer-lists.has-mail {
+  display: block;
+  padding-left: var(--gutter);
+}
+
+.footer-lists.has-mail .footer-contact {
+  padding-left: 0;
+}
+
+.footer-mail {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(1.75rem, 7.2vw);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+}
+
+.footer-lists.has-mail .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--step-3);
+}
+
+@media (min-width: 768px) {
+  .footer-mail {
+    font-size: clamp(1.75rem, 3.4vw, 3rem);
+  }
+}
+
 .copyright {
   color: var(--color-subtle);
 }
@@ -10004,6 +10042,29 @@ main:has(> .qp:last-child) + .site-footer {
    of the footer's line. */
 .footer-logo.is-magpie-dots {
   margin-block: calc(var(--footer-logo-h) / 12);
+}
+
+/* About's magpie in the logo's place since 2026-12-13 (the user's pick, of drafts: the footer as
+   it was, with About's magpie flying at its persimmon, then, of cleaner drafts, the two in even
+   dots on a coarse grid, then the magpie alone; build.py's FOOTER_PAIR, tools/logo/pair.py
+   --magpie): 17 dots tall, their pitch as in the pair: 72px on a phone (its dots 4.2px apart),
+   102px from 768px (6px), 127.5px from 1200px (7.5px), --step-3 over and under it from 768px. */
+.footer-logo.is-pair {
+  height: var(--footer-pair-h, 72px);
+  margin-block: var(--step-1);
+}
+
+@media (min-width: 768px) {
+  .footer-logo.is-pair {
+    --footer-pair-h: 102px;
+    margin-block: var(--step-3);
+  }
+}
+
+@media (min-width: 1200px) {
+  .footer-logo.is-pair {
+    --footer-pair-h: 127.5px;
+  }
 }
 
 @media (min-width: 768px) {

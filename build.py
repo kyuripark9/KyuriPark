@@ -78,6 +78,19 @@ LOGO_MARK_SMALL = "assets/logo/magpie-dots-small.svg"
 # rays, for the footer. The identity sheet and the Q&A poster (both off) still draw them.
 HEADER_LOGO = "assets/logo/logo-small.svg"  # the header's (header_logo)
 FOOTER_LOGO = "assets/logo/logo.svg"  # the footer's, large, with more lines (footer_logo)
+# In the logo's place at the footer's right since 2026-12-13 (the user's pick, of drafts: the
+# footer as it was, with About's magpie flying at its persimmon, "이 이미지를 활용한 건 귀여워",
+# then "2"): the two in dots, as About draws them, one picture (tools/logo/pair.py), set as an
+# image (style.css's .footer-logo.is-pair). None: the logo (LOGO_MARK), large, as before.
+# Since the same evening the magpie alone ("감 없이 까치만 넣어줘"; pair.py --magpie);
+# assets/logo/magpie-persimmon.svg, the two, is kept.
+FOOTER_PAIR = "assets/logo/magpie-footer.svg"
+# The footer's links since 2026-12-13 (the user's pick, of drafts after "어떤 부분이 어떤 것인지
+# 구분이 잘 안가고 중요한 부분인지 잘 모르겠어": "c. 그리고 글자 contact는 빼줘"): the email,
+# large, in the display face, the way to reach the user, with LinkedIn, GitHub and the résumé in
+# a line under it; the header's Work, Archive and About no longer repeated there. False: the two
+# columns, the header's links and the contact links, as before.
+FOOTER_MAIL = True
 ARCHIVE_FOLDER = "assets/images/archive"
 ARCHIVE_COLUMNS = (2, 3, 3)  # Archive's columns on phones, from 768px, from 1200px (as in style.css)
 # How wide an Archive image shows in its column, so the browser can take the smaller copy
@@ -1686,7 +1699,16 @@ class Builder:
         more rays, made for large sizes, inline as the header's is (read_logo).
         It repeats the header's, so screen readers skip it. Left out while the file is missing.
         From 768px its suns are called out (logo_key, FOOTER_KEY) since 2026-11-22.
-        Read once per build."""
+        Since 2026-12-13 About's magpie in its place (FOOTER_PAIR; beside its persimmon for
+        its first hour), as an image, decorative (alt=""), as the logo was skipped; the logo
+        again while its file is missing. Read once per build."""
+        if self.big_logo is None and FOOTER_PAIR and exists(FOOTER_PAIR):
+            with open(os.path.join(ROOT, FOOTER_PAIR), encoding="utf-8") as f:
+                box = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', f.read(400))
+            w, h = box.groups() if box else ("112", "39")
+            self.big_logo = (f'<img class="footer-logo is-pair" '
+                             f'src="{url_for(FOOTER_PAIR)}?v={file_version(FOOTER_PAIR)}" alt="" '
+                             f'width="{w}" height="{h}" loading="lazy" decoding="async">')
         if self.big_logo is None and LOGO_MARK:
             self.big_logo = self.read_mark(LOGO_MARK, "footer-logo", moving=True) or ""
             if not self.big_logo:
@@ -1777,10 +1799,16 @@ class Builder:
     def footer(self):
         s = self.site
         copyright = (s.get("copyright") or "").strip()  # empty or left out: none (off since 2026-11-13)
+        mail = (f'        <p class="footer-mail">'
+                f'{link(esc("mailto:" + s["email"]), esc(s["email"]))}</p>') if FOOTER_MAIL else ""
+        menu = "" if FOOTER_MAIL else (
+            f'      <ul class="footer-menu">\n{self.menu_links("        ")}\n      </ul>')
         return render(
             "footer.html",
-            menu_links=self.menu_links("        "),
-            contact_links=self.contact_links("          "),
+            lists_class=" has-mail" if FOOTER_MAIL else "",
+            menu=menu,
+            mail=mail,
+            contact_links=self.contact_links("          ", mail=not FOOTER_MAIL),
             copyright=f'        <p class="copyright">{esc(copyright)}</p>' if copyright else "",
             logo=("    " + self.footer_logo()) if self.footer_logo() else "",
         )
@@ -1797,15 +1825,15 @@ class Builder:
         ]
         return "\n".join(f"{indent}<li>{item}</li>" for item in items)
 
-    def contact_links(self, indent):
+    def contact_links(self, indent, mail=True):
         """The email, LinkedIn, GitHub, and résumé links from content/site.json, for the
         footer's second column (the résumé moved here from the first late on 2026-11-13, the
         user's ask; until 2026-11-06 About's Contact section listed them too, one under
-        another)."""
+        another). mail=False leaves the email out (FOOTER_MAIL sets it large over them)."""
         s = self.site
         rel = "noopener noreferrer"
         items = [
-            link(esc("mailto:" + s["email"]), esc(s["email"])),
+            *([link(esc("mailto:" + s["email"]), esc(s["email"]))] if mail else []),
             link(esc(s["linkedin"]), "LinkedIn", rel=rel),
             link(esc(s["github"]), "GitHub", rel=rel),
             link(url_for(s["resume"]), "Resume", rel=rel),

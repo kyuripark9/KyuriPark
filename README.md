@@ -35,13 +35,30 @@ footer) (`templates/footer.html`, `footer()` in `build.py`, `.site-footer` in
 ask): a 1px line over it from the window's left edge to its right, and under it, in the type
 of the header's links:
 
-- at the left, the header's links one under another, WORK (8), ARCHIVE (8), ABOUT, as
-  gougoucore's footer repeats its header's links;
-- beside them the email, LinkedIn, GitHub, and RESUME, one under another, their tops level
-  with the first column's (the résumé here since late 2026-11-13, the user's ask; under
-  ABOUT for a few hours before. No copyright since then either; `"copyright"` set again puts
-  it under them, in gray);
-- at the right, the logo, large: the magpie, `assets/logo/magpie.svg` (since 2026-12-11,
+- at the left, since 2026-12-13 (the user's pick, "c. 그리고 글자 contact는 빼줘", of drafts
+  after the two columns below read alike: "어떤 부분이 어떤 것인지 구분이 잘 안가고 중요한
+  부분인지 잘 모르겠어"), the email, large, in the display face (48px at 1440, 3.4% of the
+  window from 768px, 28px at least; 28px on phones, less under 390px so it keeps on one line),
+  and under it LinkedIn, GitHub, and RESUME in a line, 24px apart, the block in the middle of
+  the footer's height, --gutter in from the window's edge, with no label over it (the footer
+  is still headed Contact for screen readers). The header's links aren't repeated there
+  (`FOOTER_MAIL` in build.py; False brings back the two columns: the header's links one under
+  another, WORK (8), ARCHIVE (8), ABOUT, as gougoucore's footer repeats its header's links,
+  and beside them the email, LinkedIn, GitHub, and RESUME, one under another, their tops level
+  with the first column's (the résumé here since late 2026-11-13, the user's ask; under ABOUT
+  for a few hours before). No copyright since late 2026-11-13; `"copyright"` set again puts it
+  under the links, in gray);
+- at the right, since 2026-12-13 (the user's pick, of drafts for a footer in the site's new
+  look: the footer as it was, with About's figures in the logo's place), About's magpie in its
+  black and white, wings up, flying right, in even dots on a grid twice as coarse as About's
+  halftone, as the logo's (the halftone read as messy at this size): first beside its
+  persimmon, then alone ("감 없이 까치만 넣어줘"). One picture, `assets/logo/magpie-footer.svg`,
+  29 by 17 dots, made by `python3 tools/logo/pair.py --magpie` from `assets/about/*.json`
+  (without `--magpie`, the two, `assets/logo/magpie-persimmon.svg`, kept); `FOOTER_PAIR` in
+  build.py, None for the logo again; an image skipped by screen readers, 72px tall on phones,
+  102px from 768px, 127.5px from 1200px (its dots 7.5px apart), 24px over and under it from
+  768px. An editable copy is in Figma (the project pages file, section "Site footer").
+  Before, the logo, large: the magpie, `assets/logo/magpie.svg` (since 2026-12-11,
   `LOGO_MARK`; see Header; for an afternoon before, Kr, without the header's r's); until then
   `assets/logo/logo.svg`, the suns' cut with more rays; inline as the header's (`footer_logo` in `build.py`; left out,
   with a build note, if the file is missing). 144px tall from 768px, 192px from 1200px (`--footer-logo-h`); it sets the

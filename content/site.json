@@ -40,11 +40,11 @@
       {
         "figure": "magpie",
         "lead": "Hi, I'm Kyuri. I grew up in a village full of magpies.",
-        "text": "Kkachiul, Korea"
+        "text": ["Kkachiul, Korea", "Back home, they bring good luck."]
       },
       {
         "figure": "persimmon",
-        "lead": "Every fall, we left the last persimmons on the tree for the magpies.",
+        "lead": "Every fall, we left the last persimmons on the tree for them.",
         "text": "Something sweet, saved for someone else. That's how I design."
       },
       {

@@ -23,6 +23,8 @@ The camera pushes in slowly all the way to the burst, with a small kick as it bu
 - **`video.py`:** the cut: the timeline, the swell and burst, the subtitles, and the light. It also renders a plain 30 fps version.
 - **`cine.py`:** `video.py` shot like a film. With `--web`, the site's cut.
 
+About's film (since 2026-12-13 evening) is these, with a longer timeline cut to About's story and no words in the picture: `tools/about/film.py`.
+
 ## Run
 
 The site's cut (no Home in it; `--paper` is the page's white, `ffffff` by default; crf 25 keeps the grain at about 2.8 MB):

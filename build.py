@@ -486,6 +486,45 @@ if not HOME_TRACK:
 LOCK_FOLDER = "assets/locked"
 PRIVATE_DIR = (os.environ.get("PORTFOLIO_PRIVATE")
                or os.path.join(os.path.dirname(ROOT), "Private"))
+# About as a film (since 2026-12-13, the user's ask: "About 페이지를 오프닝 에니메이션처럼 영화처럼
+# 에니메이션을 보여주는 방식으로 바꿔줘", and their pick: it plays by itself, as a film): the story
+# above told as Home's opening is, on a black screen a window tall at the page's top, under the
+# clear header: the magpie's dots lighting up out of focus and beating its wings while the first
+# step's words go by, its spin into the orange persimmon, which turns slowly through the second
+# step's, and with the last step's line the swell, the burst, "Pop!", and the burn to white,
+# out of which the screen develops back into a still (below). The film (ABOUT_FILM_VIDEO) and its
+# subtitles' times (ABOUT_FILM_CUES) are tools/about/film.py's, made from site.json's story; the
+# words are set over the film by the page, as subtitles (about_film, assets/js/about-film.js,
+# style.css "About as a film"). Since later the same evening (the user's ask: "이 About
+# 에니메이션을 원하면 언제든 다시 볼 수 있는 시스템으로. 지금은 Q&A 로 완전히 넘어가버려서. 그리고
+# 에니메이션이 진행되고 있을때, 멈추거나 뒤로 갈 수 있도록 기능을 추가해줘") the screen stays: at the
+# white it develops back into a still of the magpie (ABOUT_FILM_STILL) with Replay, the Q&A
+# under it, and while it plays it has controls: a line to drag along, Back, Pause and Next
+# (a click on the picture pauses it). Until then the Q&A developed in its place. Where the film
+# can't play (reduced motion, no video playing by itself, too slow to start) the story is the
+# page of steps above (ABOUT_STORY's), which is also what screen readers read. Needs ABOUT_STORY.
+# False: the story as steps, as before.
+ABOUT_FILM = True
+ABOUT_FILM_STILL = 3.3     # s into the film: the frame it rests on once played, the magpie's wings up
+ABOUT_FILM_VIDEO = "assets/images/about/film.mp4"
+ABOUT_FILM_CUES = "assets/about/film.json"
+# The film's controls as the player icons everyone knows (since later the same evening, the
+# user's ask, with the words Back / Play / Next: "이 요소들을 좀 더 직관적으로 바꿔줘"): previous
+# and next (a bar and a triangle: a line back, a line on), play, pause and replay, solid, on a
+# 16-unit square, drawn in the text's color.
+FILM_ICONS = {
+    "back": '<svg class="icon-back" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+            '<path d="M3 2.5h2v11H3zM13 2.5v11L5.5 8z"/></svg>',
+    "next": '<svg class="icon-next" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+            '<path d="M11 2.5h2v11h-2zM3 2.5v11L10.5 8z"/></svg>',
+    "play": '<svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+            '<path d="M4 2v12l10-6z"/></svg>',
+    "pause": '<svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+             '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>',
+    "replay": '<svg class="icon-replay" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+              '<path d="M8 3.4a5.3 5.3 0 1 1-5.3 5.3" fill="none" stroke="currentColor" '
+              'stroke-width="2.1"/><path d="M8.9 0v6.8L4.3 3.4z"/></svg>',
+}
 LOCK_ITERATIONS = 600_000
 LOCK_MIN_PASSWORD = 10
 LOCK_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -5874,13 +5913,14 @@ class Builder:
         p.mono(x + w * 0.8 + 14, y + 22, "Sheet", 13, cls="is-quiet")
         p.serif(x + w * 0.8 + 12, y + h - 16, "000", 50)
 
-    def about_story(self, about):
+    def about_story(self, about, script=True):
         """About's story (ABOUT_STORY): about's "story", a list of steps like
         {"figure": "magpie", "lead": "A line or two.", "text": "More, smaller."}, "text" a
         string or a list of paragraphs, [label](/work/slug/) a link, *words* in the lead set in
         the persimmon's color. "figure" is one of ABOUT_FIGURES; "said" (optional) is what the
         figure says, for screen readers (POP!'s "POP!"), put after the lead. The figures are
-        drawn by about.js on one canvas that stays in the window beside the steps."""
+        drawn by about.js on one canvas that stays in the window beside the steps (script=False
+        leaves about.js out: About's film loads it only if the film can't play)."""
         steps = about.get("story") or []
         if not isinstance(steps, list) or not all(
                 isinstance(s, dict) and s.get("figure") in ABOUT_FIGURES
@@ -5921,8 +5961,88 @@ class Builder:
                 '      </div>\n'
                 '      <div class="story-steps">\n' + "\n".join(rows) + '\n      </div>\n'
                 '    </section>\n'
-                f'    <script src="/assets/js/about.js?v={file_version("assets/js/about.js")}" '
-                'defer></script>\n')
+                + (f'    <script src="/assets/js/about.js?v={file_version("assets/js/about.js")}" '
+                   'defer></script>\n' if script else ""))
+
+    @staticmethod
+    def story_words(story):
+        """The story's words as plain text, each step's lead and texts, " / " between, as
+        tools/about/film.py's signature() reads them: what the film was made from."""
+        parts = []
+        for step in story:
+            texts = step.get("text") or []
+            parts += [step["lead"]] + ([texts] if isinstance(texts, str) else texts)
+        plain = (re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", p).replace("*", "").strip() for p in parts
+                 if p.strip())
+        return " / ".join(plain)
+
+    def about_film(self, about):
+        """About's film (ABOUT_FILM): a screen a window tall at the page's top, the film in it
+        (its address in data-src: about-film.js sets it only when it plays) and over it the
+        story's words as subtitles, each with its times (data-at, data-to, in seconds into the
+        film), and the place's name for the frame's corner, all from ABOUT_FILM_CUES; under them
+        the film's controls (since later on 2026-12-13): a line across the frame for where in
+        the film it is, a mark on it where each scene after the first begins, to drag along, and
+        Back, Pause (Play, Replay) and Next. The film's scenes' times, its burst, its burn, its
+        length and the frame it rests on (ABOUT_FILM_STILL) on the screen for about-film.js;
+        about.js's address for the story's steps, if the film can't play. about-film.js is loaded
+        at once, not deferred, so it decides before the page shows. The picture and the words
+        are hidden from screen readers: they read the story's steps (about_story), which the
+        page keeps out of sight while the film is on."""
+        for rel in (ABOUT_FILM_VIDEO, ABOUT_FILM_CUES):
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                raise BuildError(f"{rel} is missing: run python3 tools/about/film.py, or set "
+                                 "ABOUT_FILM to False.")
+        with open(os.path.join(ROOT, ABOUT_FILM_CUES), encoding="utf-8") as f:
+            cues = json.load(f)
+        if cues.get("story") != self.story_words(about.get("story") or []):
+            raise BuildError("site.json's about story has changed since the film was made: run "
+                             "python3 tools/about/film.py again (its words are the film's "
+                             "subtitles, its scenes as long as they take).")
+        num = lambda v: f"{float(v):g}"
+        lines = []
+        for line in cues["lines"]:
+            pop = " is-pop" if line.get("pop") else ""
+            lines.append(f'        <p class="film-line{pop}" data-at="{num(line["at"])}" '
+                         f'data-to="{num(line["to"])}">{esc(line["text"])}</p>')
+        place = cues.get("place")
+        place = (f'      <p class="film-place" data-at="{num(place["at"])}" '
+                 f'data-to="{num(place["to"])}">{esc(place["text"])}</p>\n' if place else "")
+        src = f"{url_for(ABOUT_FILM_VIDEO)}?v={file_version(ABOUT_FILM_VIDEO)}"
+        story_js = f"/assets/js/about.js?v={file_version('assets/js/about.js')}"
+        scenes = ",".join(num(s["at"]) for s in cues["scenes"])
+        length = float(cues["duration"])
+        clock = lambda v: f"{round(v) // 60}:{round(v) % 60:02d}"   # m:ss, as about-film.js
+        marks = "".join(f'<span class="film-mark" style="--at: {100 * s["at"] / length:.2f}%"></span>'
+                        for s in cues["scenes"] if s["at"] > 0)
+        return ('    <section class="about-film" aria-label="The story, as a film" '
+                f'data-scenes="{scenes}" data-burst="{num(cues["burst"])}" '
+                f'data-burn="{num(cues["burn"][0])},{num(cues["burn"][1])}" '
+                f'data-length="{num(length)}" data-still="{num(ABOUT_FILM_STILL)}" '
+                f'data-story-js="{esc(story_js)}">\n'
+                f'      <video class="film-video" data-src="{esc(src)}" muted playsinline '
+                'preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true">'
+                '</video>\n'
+                '      <div class="film-subtitles" aria-hidden="true">\n' + "\n".join(lines)
+                + '\n      </div>\n'
+                + place.replace('<p class="film-place"', '<p class="film-place" aria-hidden="true"') +
+                '      <div class="film-controls">\n'
+                f'        <div class="film-bar">{marks}<input class="film-seek" type="range" '
+                f'min="0" max="{num(length)}" step="any" value="0" aria-label="Where in the film">'
+                '</div>\n'
+                '        <div class="film-buttons">\n'
+                '          <div class="film-transport">'
+                f'<button class="film-back" type="button" aria-label="Previous line">{FILM_ICONS["back"]}</button>'
+                '<button class="film-play" type="button" aria-label="Pause" data-state="pause">'
+                f'{FILM_ICONS["play"]}{FILM_ICONS["pause"]}{FILM_ICONS["replay"]}</button>'
+                f'<button class="film-next" type="button" aria-label="Next line">{FILM_ICONS["next"]}</button>'
+                '</div>\n'
+                f'          <span class="film-time" aria-hidden="true">0:00 / {clock(length)}</span>\n'
+                '        </div>\n'
+                '      </div>\n'
+                '    </section>\n'
+                f'    <script src="/assets/js/about-film.js?v={file_version("assets/js/about-film.js")}">'
+                '</script>\n')
 
     def about_faq(self, about):
         """About's Q&A beside the story's columns (ABOUT_STORY): about_qa's items, each a
@@ -5939,10 +6059,13 @@ class Builder:
         s = self.site
         about = s["about"]
         if ABOUT_STORY:
-            content = render("about-story.html", story=self.about_story(about),
+            film = self.about_film(about) if ABOUT_FILM else ""
+            content = render("about-story.html",
+                             story=film + self.about_story(about, script=not film),
                              qa=self.about_faq(about))
             self.page("about/index.html", "about", "/about/", f"About — {s['name']}",
-                      s["description"], content, "page-about is-story", current="about",
+                      s["description"], content,
+                      "page-about is-story" + (" is-film" if film else ""), current="about",
                       image=self.og_image())
             return
         # Experience, under the paragraph, only while "experience" in content/site.json lists

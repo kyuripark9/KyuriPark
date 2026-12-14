@@ -10340,3 +10340,282 @@ html:has(.page-about.is-story) {
     animation: none !important;
   }
 }
+/* About as a film (since 2026-12-13, the user's ask: "About 페이지를 오프닝 에니메이션처럼 영화처럼
+   에니메이션을 보여주는 방식으로 바꿔줘", and their pick: it plays by itself, as a film; build.py
+   ABOUT_FILM, assets/js/about-film.js, tools/about/film.py): at the page's top a black screen a
+   window tall, from the window's very top under the clear header (whose words go white over
+   it), the film cut to fill it (cover: its figure sits in the frame's middle, so a window of any
+   shape keeps it), and over it the story's words as subtitles, set as Home's opening sets its
+   own: the text face at 500, 26px at 1440, a little tracked, off-white over a soft shadow, on
+   and off in a few frames, low in the frame (where the opening's are, 701 of 900); the place's
+   name small at the frame's lower left, at the header's gutter, fading in and out slower, as a
+   film's place card, until later that evening (off, the user's ask: "이 글자 없애줘"; film.py's
+   PLACE; .film-place stays for it). Then the Q&A. The story's steps are kept out of sight while the film is on
+   (screen readers read them); where it can't play, about-film.js takes the screen away and the
+   page is the steps, as above. At its end (the white) the screen develops back into a still of
+   the magpie and rests there (.is-rest), under .film-light, the page's white in lighten going
+   to black, as Home develops out of its opening (since later the same evening, the user's ask:
+   the film to be seen again any time, and paused or taken back while it plays; until then the
+   screen came off the page and the Q&A developed in its place). Its controls at its foot, in
+   the header's words, white: a line for where in the film it is, a mark where each scene after
+   the first begins, a dot to drag; under it the player's icons in the middle (previous, pause,
+   play, replay, next) and the time at the right, level with the place's name at the left. While
+   it plays the header's logo goes quiet. The controls show while the pointer moves over the film
+   (.is-controls), and stay while it's paused or resting. */
+.about-film {
+  display: none;
+}
+
+.js .about-film {
+  display: block;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  margin-top: calc(var(--header-h) * -1);
+  overflow: hidden;
+  background: #000;
+  color: #eeeee8;  /* the opening's subtitles (238, 238, 232) */
+  transition: height 1100ms cubic-bezier(.3, 0, .2, 1);
+}
+
+/* Played, resting on its still: the screen lifts to 70% of the window, so the top of the Q&A
+   rises into view under it (at 1440 x 900 its heading and first questions, which fade up as
+   they come, main.js's reveal), a sign there's more below (the user's ask: "영상이 다 재생되고나면,
+   화면을 내려서 아래에도 내용이 있다는 걸 알 수 있게 유도해줘"). A replay opens it to the whole
+   window again. */
+.about-film.is-peek {
+  height: 70vh;
+  height: 70svh;
+}
+
+.film-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film-subtitles {
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: 21%;
+}
+
+.film-line,
+.film-place {
+  opacity: 0;
+  transition: opacity 80ms linear;
+}
+
+.film-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  max-width: 34em;
+  margin-inline: auto;
+  font-size: clamp(1.0625rem, 1.8vw, 1.875rem);  /* 17px, 26px at 1440, 30px at most */
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.023em;  /* the opening's 0.6px at 26px */
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 1px 2px 4px rgb(0 0 0 / 0.86);
+}
+
+.film-place {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--gutter) + 6px);  /* level with the icons' middle */
+  color: rgb(238 238 232 / 0.72);
+  font-size: var(--size-menu);
+  letter-spacing: var(--tracking-name);
+  transition-duration: 700ms;
+}
+
+.film-line.is-on,
+.film-place.is-on {
+  opacity: 1;
+}
+
+.film-light {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+.film-controls {
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.about-film.is-controls .film-controls {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 200ms;
+}
+
+/* where in the film: a 1px line, the part played solid, a dot to drag, the scenes marked */
+.film-bar {
+  position: relative;
+  height: 15px;
+}
+
+.film-mark {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  width: 1px;
+  height: 7px;
+  translate: 0 -50%;
+  background: rgb(238 238 232 / 0.55);
+  pointer-events: none;
+}
+
+.film-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.film-seek::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(to right, #eeeee8 var(--p, 0%), rgb(238 238 232 / 0.3) var(--p, 0%));
+}
+
+.film-seek::-moz-range-track {
+  height: 1px;
+  background: rgb(238 238 232 / 0.3);
+}
+
+.film-seek::-moz-range-progress {
+  height: 1px;
+  background: #eeeee8;
+}
+
+.film-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: #eeeee8;
+}
+
+.film-seek::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: #eeeee8;
+}
+
+.film-seek:focus-visible {
+  outline: 1px solid rgb(238 238 232 / 0.6);
+  outline-offset: 3px;
+}
+
+/* under the line: the player's icons in its middle, the time at its right, the place's name
+   at its left level with them (since later the same evening, the user's ask, of the words Back /
+   Play / Next: "이 요소들을 좀 더 직관적으로 바꿔줘"); each icon 16px in a 32px button */
+.film-buttons {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.film-transport {
+  grid-column: 2;
+  display: flex;
+  gap: var(--step-1);
+}
+
+.film-transport button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--fade);
+}
+
+.film-transport svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.film-transport button:hover {
+  color: rgb(238 238 232 / 0.6);
+}
+
+.film-transport button:disabled {
+  color: rgb(238 238 232 / 0.3);
+  cursor: default;
+}
+
+.film-play svg {
+  display: none;
+}
+
+.film-play[data-state="play"] .icon-play,
+.film-play[data-state="pause"] .icon-pause,
+.film-play[data-state="replay"] .icon-replay {
+  display: block;
+}
+
+.film-time {
+  grid-column: 3;
+  justify-self: end;
+  color: rgb(238 238 232 / 0.72);
+  font-size: var(--size-menu);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-name);
+}
+
+/* The header's logo, quiet while the film plays (the user's ask, the same evening: "영상이
+   진행되고 있을때는 상단 로고를 덜 보이게 해줘. 시선이 이 로고로 가지 않게"; about-film.js's
+   html.film-playing): the film's own magpie is the one to look at. Back as it pauses or ends,
+   or under the pointer or keyboard in the header. */
+html:has(.about-film) .site-header .site-logo {
+  transition: opacity 700ms var(--ease-out);
+}
+
+html.film-playing .site-header:not(:hover):not(:focus-within) .site-logo {
+  opacity: 0.16;
+}
+
+/* the steps out of sight while the film is on, read by screen readers; and no snapping to them */
+.js .page-about.is-film .about-story {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html.js:has(.page-about.is-film) {
+  scroll-snap-type: none;
+}
+

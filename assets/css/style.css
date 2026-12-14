@@ -1188,6 +1188,16 @@ mark.placeholder {
   backdrop-filter: none;
 }
 
+/* Over a page that opens on its black hero, there at once (TypeLab's, .is-sheets): black, its
+   words and the logo white, from the first paint, as main.js will set it, until main.js has
+   (.can-tone), so it never shows the paper's white over the black for a moment first (since
+   2026-12-13, the user's ask: "상단헤더가 검은색으로 안나오고 흰색으로 나오는 거 수정해줘") */
+.js body:has(.is-sheets > .cover > .cover-media.is-dark) .site-header:not(.can-tone) {
+  --ink: var(--color-bg);
+  --ink-hover: rgb(var(--paper-rgb) / 0.62);
+  background: #000;
+}
+
 /* Its own place at the page's head, over a black band (main.js; since 2026-12-12, the user's
    ask, of Editorial Collection's book on its black band: "이렇게 이미지가 검은 색인 경우, 상단
    메뉴바 부분을 검은 색으로"): black, so it and the band are one black field from the first
@@ -5896,7 +5906,7 @@ section.project-section.is-row {
    loop marked for wide windows only (.is-desktop) is left out on phones, the unit then from
    those a phone shows (--span-phone). */
 .stage {
-  --unit: min(100cqh, 100cqw / var(--span, 1));
+  --unit: calc(min(100cqh, 100cqw / var(--span, 1)) * var(--stage-scale, 1));
   position: absolute;
   inset: 0;
   display: flex;
@@ -5920,6 +5930,24 @@ section.project-section.is-row {
      opaque, the phone's black cut off the right of TypeLab's iMac (the user's ask, 2026-12-11:
      "모니터의 오른쪽의 화면이 짤려") */
   mix-blend-mode: lighten;
+}
+
+/* A loop cut over and under ("cropTop", "cropBottom", build.py's stage_loops) on a landscape
+   window from 768px: its frame's empty black over it and the foot of what it shows cut off, and
+   the loop on the stage's foot, so it runs on behind what comes under the stage (TypeLab's hero
+   since 2026-12-13: the iMac's screen 882px across at 1440 x 900, 671 before, its top 38px under
+   the header and its stand going on behind the title's bar; the user's ask: "이 아이맥 화면
+   크기를 더 키워줘"). On phones and upright windows the whole frame, as before. */
+@media (min-width: 768px) and (min-aspect-ratio: 5 / 4) {
+  .stage.has-crop {
+    --unit: calc(min(100cqh, 100cqw / var(--span-crop, var(--span, 1))) * var(--stage-scale, 1));
+    align-items: flex-end;
+  }
+
+  .stage .stage-loop.is-crop {
+    aspect-ratio: var(--ratio-crop);
+    object-position: 50% var(--crop-y);
+  }
 }
 
 .stage .stage-loop.is-fade {
@@ -5975,6 +6003,19 @@ section.project-section.is-row {
 @media (max-width: 767px) {
   .stage {
     --unit: min(100cqh, 100cqw / var(--span-phone, var(--span, 1)));
+  }
+
+  /* "phoneZoom" (build.py's stage): its loops that many times as large on a phone, past the
+     window's sides if need be (the stage's black and the device's own edge), their middle kept,
+     never taller than the box (TypeLab's hero, since 2026-12-13: its iMac 371px across at 390
+     wide, 337 before; the user's ask, "아이멕 화면을 약간 좀더 키워줘") */
+  .stage.has-phone-zoom {
+    --unit: min(100cqh, 100cqw * var(--phone-zoom, 1) / var(--span-phone, var(--span, 1)));
+    justify-content: center;
+  }
+
+  .stage.has-phone-zoom .stage-loop {
+    max-width: none;  /* (into the margins: the iMac's own edge stays whole) */
   }
 
   .stage.is-split {
@@ -6377,17 +6418,19 @@ section.project-section.is-row {
 
 /* A bar under each cell, as Work's tiles have (since 2026-12-13, the user's ask, with a
    screenshot of Work's bars, "001 TypeLab": "이런식으로 이 여백사이에도 라인 두개와 제목을
-   넣어줘"): in place of the strip of white between the rows, the cell's number, "01", at the left
-   and its name at the right (from the user's carousel: Start, Grid & points, Effects, Library &
-   export), in the label style, between two of Work's lines, 1px of black, about 30px tall as
+   넣어줘"): in place of the strip of white between the rows, what the cell shows, at the left
+   (below; until later that day the cell's number, "01", at the left and its name at the right),
+   in the label style, between two of Work's lines, 1px of black, about 30px tall as
    Work's bar is; from 768px the three bars of a row side by side under it, a line between them
    as between Work's tiles; on phones each under its own cell (build.py's --o). */
 .is-cover .project-blocks > .media.media-cells.has-bars {
   row-gap: 0;
 }
 
-.is-cover .project-blocks > .media.media-cells > .cell-bar {
+.is-cover .project-blocks > .media.media-cells > .cell-bar,
+.is-cover .project-blocks > .media > .media-bar {
   grid-column: auto;
+  align-self: stretch;  /* (a row's bars as tall as its tallest, their lines level) */
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -6404,15 +6447,19 @@ section.project-section.is-row {
   color: var(--color-text);
 }
 
-.cell-bar > .cell-number {
-  flex: none;
-}
-
+/* (a few words, what the cell shows, since 2026-12-13, the user's asks after a review of the
+   page: a line each, then "좀 더 간결하게, 필요한 내용만", "Start from 22 typefaces"; at the
+   bar's left since the number there went, "이 넘버링 숫자들은 빼줘"; two lines if a cell is too
+   narrow, the row's bars as tall as the tallest) */
 .cell-bar > .cell-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+}
+
+/* A video's bar (build.py's "bar"; TypeLab's demo since 2026-12-13: "영상 하단에는 이 이미지처럼
+   선 두줄과 간결한 설명을 넣어줘"): as the cells', across the video's whole width under it. */
+.is-cover .project-blocks > .media > .media-bar {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 767px) {
@@ -7457,8 +7504,81 @@ main.is-cover + .site-footer {
 }
 
 .js .is-sheets > .cover {
-  height: calc(100svh - var(--header-h) - var(--cover-bar-h, 0px));
-  min-height: 16rem;
+  height: calc(100svh - var(--header-h));
+  min-height: calc(16rem + var(--cover-bar));
+}
+
+/* The bar's height, --cover-bar: main.js's measure of it (--cover-bar-h), and until main.js has
+   run, the same worked out here, so the first frames are laid out as the last, the iMac never
+   jumping (the user's ask, "렉 걸리는 거 없이 이미지도 바로 나오게"): 8px over the title, its
+   line (0.92 of its size, --size-cover-sheets) and 24px under it, the type's two lines of 13px
+   under the title on phones (16px between), beside it from 768px (11px under them) */
+.js .is-sheets {
+  --size-cover-sheets: clamp(2.75rem, 6.4vw, 7.2rem);
+  --cover-bar-est: calc(var(--step-1) + var(--size-cover-sheets) * 0.92 + var(--step-2)
+    + 2 * var(--size-label) * var(--leading-name) + var(--step-3));
+  --cover-bar: var(--cover-bar-h, var(--cover-bar-est));
+}
+
+@media (min-width: 768px) {
+  .js .is-sheets {
+    --cover-bar-est: calc(var(--step-1) + max(var(--size-cover-sheets) * 0.92,
+      2 * var(--size-label) * var(--leading-name) + 11px) + var(--step-3));
+  }
+}
+
+/* Arriving on TypeLab's page, the hero fills the window, and the paper with the title's bar
+   comes up from the window's foot over the hero's foot, into place (since 2026-12-13, the
+   user's ask: "처음 프로젝트 페이지에 접속했을때 히어로 이미지가 화면 전체를 채운 상태이고,
+   하단에서 흰 부분이 아래에서 위로 올라오는 연출로"). The hero the whole window under the header,
+   its stage laid out as before over the bar's height (the padding: the iMac where it was), the
+   iMac's stand going on down behind the bar; the paper drawn up over the hero's foot by the
+   bar's height (--cover-bar), so once in place all is where it was and scrolls as before; it
+   starts that much lower, its head on the window's foot, and rises into place 0.5 s after the
+   page's first frame, over 0.8 s (a CSS animation, on the compositor, so it waits on no script
+   and nothing redrawn); with reduced motion, or opened at an anchor or scrolled down (main.js's
+   .is-risen), in place at once. The title's words ride on it. */
+.js .is-sheets > .cover .stage {
+  padding-bottom: var(--cover-bar);
+}
+
+.js .is-sheets > .cover-layer {
+  z-index: 1;
+  margin-top: calc(-1 * var(--cover-bar));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .is-sheets:not(.is-risen) > .cover-layer {
+    animation: paper-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 500ms both;
+  }
+}
+
+@keyframes paper-rise {
+  from { transform: translateY(var(--cover-bar)); }
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 5 / 4) {
+  /* the cut loop longer by the bar's height, down behind it, its frame's top cut kept (build.py's
+     --crop-lift; at most all the frame under that cut, --crop-rest) */
+  .js .is-sheets > .cover .stage .stage-loop.is-crop {
+    --tall: calc(var(--h, 1) * var(--unit));
+    --long: min(var(--tall) * var(--crop-rest, 1), var(--tall) + var(--cover-bar));
+    width: calc(var(--tall) * var(--ratio-crop));
+    height: var(--long);
+    aspect-ratio: auto;
+    margin-bottom: calc(var(--tall) - var(--long));
+    object-position: 50% calc(-1 * var(--crop-lift, 0) * var(--tall));
+  }
+}
+
+/* and the hero there at once, whole (the user's ask, after the first try: "렉 걸리는 거 없이
+   이미지도 바로 나오게"): no fade in from the paper or settle from a little larger, as the other
+   covers have */
+@media (prefers-reduced-motion: no-preference) {
+  .is-sheets .cover-bar > *,
+  .is-sheets > .cover > .cover-media {
+    animation: none;
+  }
 }
 
 /* The paper as tall as the window under the header (since 2026-12-13, the user's asks, with a
@@ -7471,9 +7591,26 @@ main.is-cover + .site-footer {
    --beat-gap, 11% of the width, made it taller than a short, wide window), so the words fit in
    it down to a window about 450px tall; past that the paper grows, 32px of white under the
    facts. (Until then the white under the facts the page's --section-gap, 540px at 1440 wide,
-   past the window's foot; for a few minutes the whole window's height, the header's included.) */
+   past the window's foot; for a few minutes the whole window's height, the header's included.)
+   Since later that day the white under the facts is the page's --section-gap again, as from the
+   features to the demo and from the demo to Challenge (the user's ask, with the three: "이 세
+   여백의 크기를 통일해줘"; the paper a window tall left 485px there at 872 x 1000, 233 the
+   others), so the paper is as tall as its words and that white, no longer the window. */
 .is-sheets .cover-paper {
-  min-height: var(--sheet-h);
+  min-height: 0;
+}
+
+/* The title's bar on TypeLab's first screen a little lower (since 2026-12-13, the user's ask, of
+   the white strip under the iMac: "이 흰 부분을 조금 더 줄여줘"): 8px over the title, not 24, so
+   its white over the T's top, 17px at 1108 x 628, about the white under the y's and p's, 15
+   (33 before); the bar 114px there, 138 at 1440 x 900 (130 and 154), the hero taller by as
+   much. The other pages' bars as they were. */
+.is-sheets .cover-paper > .cover-bar {
+  padding-top: var(--step-1);
+  /* and the title a fifth smaller (the user's yes to it, after a comparison of the white over
+     it, "그렇게 해줘"): 92px at 1440 wide, 71 at 1108, 115 from 1800 (115, 89 and 144 before);
+     phones as before, 44 */
+  --size-cover: var(--size-cover-sheets, clamp(2.75rem, 6.4vw, 7.2rem));
 }
 
 .is-sheets .cover-sheet .project-intro {
@@ -7489,7 +7626,7 @@ main.is-cover + .site-footer {
 }
 
 .is-sheets .cover-sheet {
-  padding-bottom: var(--step-4);
+  padding-bottom: var(--section-gap);
 }
 
 /* Under the bar, the page's other covers' layout, as the user laid TypeLab's out in Figma (since
@@ -7574,9 +7711,78 @@ main.is-cover + .site-footer {
   padding-bottom: var(--section-gap);
 }
 
-.is-sheets > .project-blocks > .media:not(.is-dark) > video[data-autoplay] {
+/* (a "wide" one; TypeLab's since 2026-12-13 runs from the window's edge to its edge, its "size"
+   the default, "full", with a bar under it: the user's ask, "이 영상을 좌우로 화면이 꽉차게"; 1440
+   x 810 and its bar, 842px, the window under the header at 1440 x 900) */
+.is-sheets > .project-blocks > .media.is-wide:not(.is-dark) > video[data-autoplay] {
   justify-self: center;
   width: min(100%, 72svh * 16 / 9);
+}
+
+/* A few notes at the page's end (a "notes" block, build.py's notes_block; TypeLab's Challenge and
+   Process since 2026-12-13, the user's ask with a screenshot of gougoucore.com/4/: "이 예시처럼
+   마지막에 챌린지, 프로세스를 간단하게 작성해줘"): as there, each label in the first quarter and
+   its words beside it in the next two, in the text's size; the labels in the gray, as the facts'
+   Role and Team under the title, no lines. On phones each label over its words. On a page of
+   sheets, the page's white between parts over them (from the demo) and under them (to Previous /
+   Next), as the demo had under it when it came last. */
+.is-cover .project-notes {
+  display: grid;
+  grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
+  column-gap: var(--gutter);
+  row-gap: var(--step-6);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+}
+
+.project-notes > .note {
+  grid-column: 2 / 6;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--step-1);
+  align-items: baseline;
+}
+
+.project-notes .note-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--color-subtle);
+}
+
+.project-notes .note-body {
+  grid-column: 1 / -1;
+  max-width: 32em;
+  text-wrap: pretty;
+}
+
+.project-notes .note-body > p {
+  margin: 0;
+}
+
+.project-notes .note-body > p + p {
+  margin-top: 0.75em;
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-notes {
+    row-gap: var(--step-8);
+  }
+
+  .project-notes .note-label {
+    grid-column: 1;
+  }
+
+  .project-notes .note-body {
+    grid-column: 2 / 4;
+  }
+}
+
+.is-sheets > .project-blocks > .project-notes {
+  align-content: start;
+  min-height: 0;
+  padding-block: var(--section-gap);
 }
 
 /* A loop on the black (TypeLab's Export and the Mac it installs on, since 2026-12-13: the
@@ -7734,80 +7940,9 @@ main.is-cover + .site-footer {
   }
 }
 
-/* A dot for each part of a page of sheets (since 2026-12-12, the user's ask, of TypeLab: so a
-   visitor can tell there is more below), in a column in the right gutter, centered under the
-   header, clear of the work. main.js builds them: a faint dot each, darkening (--fill, 0 to 1)
-   as that part's sheet comes, solid once it is there. Only solid dots, in shades (the user: "좀
-   더 깔끔하게"; first a ring each with its disc growing inside, three kinds of dot, a target at
-   mid-fill; a solid disc growing over the faint one kept the target). Drawn in white with
-   difference, so black on the paper, white on the black stage and the video's black sheet, the
-   faint ones light gray on the paper, dark gray on black. */
-.sheet-dots {
-  position: fixed;
-  z-index: 19;  /* under the header (20) and the lightbox (40) */
-  top: calc(50% + var(--header-h) / 2);
-  right: 0;
-  translate: 0 -50%;
-  display: flex;
-  flex-direction: column;
-  width: var(--gutter);
-  color: #fff;
-  mix-blend-mode: difference;
-  transition: opacity 300ms ease;
-}
-
-.sheet-dots.is-gone {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sheet-dot {
-  --dot: 6px;
-  position: relative;
-  height: 16px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.sheet-dot::before,
-.sheet-dot::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--dot);
-  height: var(--dot);
-  margin: calc(var(--dot) / -2);
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.sheet-dot::before {
-  opacity: 0.22;
-  transition: opacity 200ms ease;
-}
-
-.sheet-dot::after {
-  opacity: var(--fill, 0);
-}
-
-.sheet-dot:is(:hover, :focus-visible)::before {
-  opacity: 0.55;
-}
-
-.sheet-dot:focus-visible {
-  outline: none;
-}
-
-@media (max-width: 47.99em) {
-  .sheet-dot {
-    --dot: 5px;
-    height: 14px;
-  }
-}
+/* (Until 2026-12-13 a dot for each part of a page of sheets, in a column at the window's right
+   edge, .sheet-dots, main.js: off since the user's ask of TypeLab's, "응 빼줘", once the features
+   ran to the window's edge and the dots lay on them, and nothing held still any more.) */
 
 /* Impact numbers: only built when the project lists real numbers. */
 .impact {

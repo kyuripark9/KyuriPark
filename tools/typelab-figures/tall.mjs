@@ -24,14 +24,18 @@
             Light, Regular, Italic and Bold picked beside SemiBold, the design's own, then Download 5 fonts pressed,
             "Building…", held (the build's request held back, never sent); nothing after it (since 2026-12-13, the user's ask, of the iPad's Finder cell: the whole
             window as the other cells, "폰트 페밀리 선택하는 장면, 다운로드 버튼 누르는 장면 까지만 보여주고 그 뒤는
-            생략"). 5.8 s. */
+            생략"). 5.8 s. In a 680 x 1097 window since later that day (W, below), the Export window in one column. */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const [which, OUT] = process.argv.slice(2);
 if (!['style', 'points', 'library', 'export'].includes(which) || !OUT) { console.error('usage: tall.mjs style|points|library|export OUT_DIR'); process.exit(1); }
 mkdirSync(OUT, { recursive: true });
-const W = 780, H = 1258, FPS = 30, APP = 'https://typelab.ink';
+// export in a smaller window of the same shape, 680 x 1097 (since 2026-12-13, the user's ask: "배경보다 export 기능이 있는
+// 창이 중요해. 차라리 창을 약간 키워서 기능이 잘 보이게 해줘"): there the app lays its Export window out in one column, the
+// name over the styles and Download under them, about 70% of the cell's height and its type twice as large; at 780 it was
+// a wide window across the middle, the blurred editor over and under it
+const W = which === 'export' ? 680 : 780, H = Math.round(W * 1258 / 780), FPS = 30, APP = 'https://typelab.ink';
 const NOBAR = `(()=>{const s=document.createElement('style');s.textContent='*::-webkit-scrollbar{display:none!important}*{scrollbar-width:none!important}';document.head.appendChild(s);return 1})()`;
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 
@@ -141,7 +145,11 @@ if (which === 'style') {
   const light = await btn('Light'), regular = await btn('Regular'), italic = await btn('Italic'), bold = await btn('Bold');
   const down = await center(`[...document.querySelectorAll('[role=dialog] button')].find(e=>/^Download/.test(e.textContent.trim()))`);
   if (!light || !regular || !italic || !bold || !down) { console.error('No Export window with its styles (is typelab.ink up?)'); process.exit(1); }
-  const rest = { x: down.x - 20, y: down.y + 190 };  // in the window's empty right column, under the button
+  // at rest: in the window's empty right column, under the button; in the one-column window (680 wide), right of its
+  // Styles heading, as under the button is the editor behind it, and a click there would close the window
+  const head = await center(`[...document.querySelectorAll('[role=dialog] *')].find(e=>e.children.length===0&&e.textContent.trim()==='Styles')`);
+  const side = await p.ev(`document.querySelector('[role=dialog]').getBoundingClientRect().right`);
+  const rest = down.y > bold.y && head ? { x: side - 110, y: head.y } : { x: down.x - 20, y: down.y + 190 };
   await p.click(rest.x, rest.y); await sleep(400);  // (a click: the name typed left the button with a keyboard's focus ring)
   const on = (b, dx = 0) => ({ x: b.x + 40 + dx, y: b.y + 4 });
   const L = on(light), R = on(regular), I = on(italic, -10), B = on(bold), D = { x: down.x - 30, y: down.y + 3 };

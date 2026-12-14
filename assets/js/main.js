@@ -595,8 +595,13 @@
   const coverBars = [...document.querySelectorAll(".is-sheets > .cover-layer .cover-bar")];
   if (coverBars.length) {
     const measure = () => coverBars.forEach((bar) => bar.closest(".is-sheets")
-      .style.setProperty("--cover-bar-h", `${bar.offsetHeight}px`));
+      .style.setProperty("--cover-bar-h", `${bar.getBoundingClientRect().height}px`));
     measure();
+    // Arriving, the paper with the bar rises into place over the hero's foot (style.css's
+    // paper-rise, since 2026-12-13); opened at an anchor or scrolled down, in place at once.
+    if (location.hash || scrollY > 2) {
+      coverBars.forEach((bar) => bar.closest(".is-sheets").classList.add("is-risen"));
+    }
     addEventListener("resize", measure);
     if ("ResizeObserver" in window) {
       const watch = new ResizeObserver(measure);
@@ -604,68 +609,9 @@
     }
   }
 
-  // A dot for each part of a project page of sheets, in a column at the window's right edge
-  // (since 2026-12-12, the user's ask, of TypeLab: how a visitor can tell there is more below,
-  // "화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이 채워지는 건 어때?"; every part held
-  // still and filling the window, nothing of the next one showed, and for half a window to a
-  // whole one of the scroll nothing moved). The hero and its paper are the first dot, filled
-  // from the start; each next one darkens from faint to solid as its part comes: from when its
-  // head shows at the window's foot to when it reaches the header (since 2026-12-13 nothing is
-  // held, the page scrolling as any page; until then from when the one before had settled to
-  // when it stopped under the header). The empty ones under the last filled are what is still
-  // to come. A click goes to that part. Gone once the last part goes up off the window,
-  // Previous / Next coming. style.css's .sheet-dots.
-  const parts = [...document.querySelectorAll(".is-sheets > .cover-layer, .is-sheets > .project-blocks > *")];
-  if (parts.length > 1) {
-    const article = parts[0].closest(".is-sheets");
-    const header = document.querySelector(".site-header");
-    const nav = document.createElement("nav");
-    nav.className = "sheet-dots";
-    nav.setAttribute("aria-label", "Parts of this page");
-    const dots = parts.map((part, i) => {
-      const dot = document.createElement("button");
-      dot.type = "button";
-      dot.className = "sheet-dot";
-      const name = part.querySelector(".project-title, .section-title");
-      dot.setAttribute("aria-label",
-        `${name ? `${name.textContent.trim()}, part` : "Part"} ${i + 1} of ${parts.length}`);
-      dot.addEventListener("click", () => {  // its part's head just under the header
-        const top = i ? part.getBoundingClientRect().top + scrollY - under() : 0;
-        scrollTo({ top: Math.max(0, top) });
-      });
-      nav.append(dot);
-      return dot;
-    });
-    document.body.append(nav);
-    const under = () => (header ? header.getBoundingClientRect().height : 0);
-    let asked = false;
-    const fill = () => {
-      asked = false;
-      let at = 0;
-      parts.forEach((part, i) => {
-        let p = 1;
-        if (i) {
-          const end = under();
-          const start = innerHeight + parseFloat(getComputedStyle(part).marginTop);
-          const top = part.getBoundingClientRect().top;
-          p = Math.min(1, Math.max(0, (start - top) / Math.max(1, start - end)));
-        }
-        if (p > 0.995) at = i;
-        dots[i].style.setProperty("--fill", p.toFixed(3));
-      });
-      dots.forEach((dot, i) => (i === at ? dot.setAttribute("aria-current", "step")
-        : dot.removeAttribute("aria-current")));
-      nav.classList.toggle("is-gone", article.getBoundingClientRect().bottom < innerHeight - 1);
-    };
-    const ask = () => {
-      if (asked) return;
-      asked = true;
-      requestAnimationFrame(fill);
-    };
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    fill();
-  }
+  // (Until 2026-12-13 a dot for each part of a project page of sheets at the window's right edge,
+  // style.css's .sheet-dots: off since the user's ask of TypeLab's, "응 빼줘", once its features ran
+  // to the window's edge and the dots lay on them.)
 
   // The header, clear (since 2026-12-13, the user's ask, with a screenshot of TypeLab's
   // checkerboard under its tracing paper: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고

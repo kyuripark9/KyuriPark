@@ -225,8 +225,18 @@ A project with `"sheets": true` (TypeLab's, since 2026-12-11, the user's ask aft
 page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게 배치되도록";
 `templates/project-sheets.html`, style.css's `.is-sheets`) is a stack of sheets instead, each
 a window tall under the header: first, as on every project page, the hero and under it, at
-the window's foot, the title's bar (the hero a bar's height shorter than the window, main.js's
-`--cover-bar-h`); under the bar, as on the other covers but with no statement, a line from the
+the window's foot, the title's bar (the hero the whole window under the header, the paper with the bar drawn up
+over its foot by the bar's height, style.css's `--cover-bar` (main.js's measure, `--cover-bar-h`,
+and until main.js has run the same worked out in CSS, so the first frame is laid out as the
+last), the iMac's stand going on behind it; arriving, the paper starts that much lower, at the
+window's foot, and rises into place 0.5 s after the first frame, over 0.8 s, a CSS animation
+(`paper-rise`; main.js's `.is-risen` stops it when the page opens at an anchor or scrolled down;
+none with reduced motion); the hero there at once, with no fade or settle, its still a
+progressive JPEG (tools/tile-stage/make.py), and the header over it black with its words white
+from the first paint, as main.js sets it, until main.js has (style.css, `:not(.can-tone)`; "상단헤더가
+검은색으로 안나오고 흰색으로 나오는 거 수정해줘"); the user's asks of 2026-12-13, "처음 프로젝트
+페이지에 접속했을때 히어로 이미지가 화면 전체를 채운 상태이고, 하단에서 흰 부분이 아래에서 위로
+올라오는 연출로", then "렉 걸리는 거 없이 이미지도 바로 나오게"); under the bar, as on the other covers but with no statement, a line from the
 window's edge to its edge, the intro in the text face in the first two quarters and the facts
 in the last two, Role, Team and Site, with lines between them (since 2026-12-13 evening, the
 user's Figma frame "TypeLab — Desktop 1440" with screenshots of it, "이렇게 바꿔줘", then with
@@ -246,17 +256,24 @@ as the sheet's height lets it, a three-across grid narrower so its two rows fit)
 the hero the iMac alone; then the features in
 use as a checkerboard of loops and stills (a "cells" block, below; its last row's Export since
 later that day, the band under it that played Export and the Mac it installs on, on an iPad on
-black, taken off: "이 섹션은 없애줘"), and the one-minute video, the page's last part (since
-later that day "How I built it", its claim and dot chart of the test rounds, came after it,
-taken off at the user's ask: "이 섹션 없애줘"); the features' and the video's
+black, taken off: "이 섹션은 없애줘"), and the one-minute video; then, last, Challenge and Process, a few
+lines each (a "notes" block, below; since later that day, the user's ask with a screenshot of
+gougoucore.com/4/: "이 예시처럼 마지막에 챌린지, 프로세스를 간단하게 작성해줘", from their own
+account: not a Clayco project but their own, started from drawing typefaces letter by letter
+there; one month, almost 1,000 GitHub contributions, as their LinkedIn post said it; the test
+rounds' numbers from "How I built it", which came after the video for an hour, its claim and
+dot chart, taken off at the user's ask: "이 섹션 없애줘"); the features' and the video's
 names ("Features", "Demo") and the features' lines left off, as in the frame. The video is on
 the page's white since 2026-12-13 (its `"band": "dark"` taken off, the user's ask: "이 섹션
-검은 배경을 없애서 흰 배경으로 통일해줘"), no window-tall sheet round it, in the middle, as wide
-as 72% of the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900), no line round
+검은 배경을 없애서 흰 배경으로 통일해줘"), no window-tall sheet round it, since later that day
+from the window's edge to its edge with a bar under it, as the features' ("이 영상을 좌우로
+화면이 꽉차게 하고, 영상 하단에는 이 이미지처럼 선 두줄과 간결한 설명을 넣어줘"; 1440 x 810
+and the bar, 842px, the window under the header at 1440 x 900; until then in the middle, as wide
+as 72% of the window's height let a 16:9 picture be, 1152 x 648), no line round
 it (the site's 1px line, there for an hour, came off at the user's ask: "이 영상 검은 테두리
 없애줘"); until then from margin to margin on the same black. Between one part and the
 next the same white, `--section-gap` (26.7% of the window's width, 176 to 424px; 384px at
-1440 wide, 176px on a phone): from the features to the video and the video to Previous / Next
+1440 wide, 176px on a phone): from the features to the video, the video to the notes and the notes to Previous / Next
 (the user's asks, the same day: "섹션간 충분한 여백 간격을 줘", a fifth of the window's height,
 180px at 1440 x 900; then "각 섹션간의 여백을 더 늘려줘. 규칙적이게", 240px; then as in their
 Figma frame, "이 예시처럼 섹션간의 여백 간격을 늘려줘", 540px at 1440; then "아주 살짝
@@ -264,7 +281,14 @@ Figma frame, "이 예시처럼 섹션간의 여백 간격을 늘려줘", 540px a
 the header, its white reaching to the features, so scrolled to the bar the window holds it
 exactly ("이 흰 섹션이 화면에 딱 맞게 꽉차는 정도로만 흰 여백을 줄여줘", then "세로 길이를
 말한거였어, 가로가 아니라"): its white over the line 17.5% of the window's height (32 to 158px),
-so the words fit down to a window about 450px tall; past that it grows, 32px under the facts. The features' cells run from the window's edge to its edge, side by side
+so the words fit down to a window about 450px tall; past that it grows, 32px under the facts. Since later that day the white under the facts is
+`--section-gap`, as from the features to the video and the video to Challenge (the user's ask:
+"이 세 여백의 크기를 통일해줘"; a window tall, it left 485px there at 872 x 1000, 233 the
+others), so the paper is no longer the window's height. The title's bar on the first screen has 8px over the title, not
+24 (the user's ask, of the white strip under the iMac: "이 흰 부분을 조금 더 줄여줘"; 138px at
+1440 x 900, 154 before, the hero taller by as much), and its title a fifth smaller (`--size-cover` 6.4vw, 44 to 115px:
+92px at 1440, 115 before; the user's yes after a comparison, "그렇게 해줘"), the bar 117px at
+1440 x 900; the other pages' bars as they were. The features' cells run from the window's edge to its edge, side by side
 with no gap, and 24px of white between the top three and the bottom three (16px between the
 cells on phones) (the user's ask, the same day: "기능 그리드에 여백을 다시 없애줘. 대신, 위에
 3개 이미지와 아래 3개 이미지 사이에 틈을 줘"; for an hour before, from margin to margin with 24px
@@ -276,15 +300,9 @@ and the first block came up over them with a soft shadow as they darkened (main.
 `--recede`, the ink at up to 0.3; the user's asks of 2026-12-11 and 12: "이렇게 다음 섹션이
 나올때, 이전 섹션은 흐려지게", then "블러 되는 게 아니라 어두워 지는 걸로"); from 2026-12-11 to
 12-13 every block was held in turn ("각 섹션으로 넘어갈때, 그 섹션이 화면에 fit 하게 스티키하게
-배치되도록"; a review of the stack found 2,210 of 5,730px of scroll at 1440x900 moved nothing). In the right gutter, centered under the header, a column of dots, one for
-each part (the hero and its paper, then each block), so a visitor can tell there is more below
-(since 2026-12-12, the user's ask: "화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이
-채워지는 건 어때?"; each part filled the window, nothing of the next showed, and for half a
-window to a whole one of the scroll nothing moved): a faint solid dot each, the first dark,
-each next darkening as its part comes (rings filling from the middle out until "좀 더
-깔끔하게"), from when its head shows at the window's foot to when it reaches the header; a click goes to
-that part; white with difference, so black on paper and white on black; gone once the last
-sheet goes up (main.js builds them, style.css's `.sheet-dots`).
+배치되도록"; a review of the stack found 2,210 of 5,730px of scroll at 1440x900 moved nothing). From 2026-12-12 to 12-13 a column of dots in the right gutter, one for each part, filling as
+it came ("화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이 채워지는 건 어때?"); off since the
+features run to the window's edge and the dots lay on them (the user's ask: "응 빼줘").
 
 The `hero`:
 
@@ -352,11 +370,12 @@ What a block takes on such a page:
 | `"words": "top"` | a `row` with `"size"` `full` or `wide` | Its words over the picture, not under (TypeLab's chart) |
 | `"section"` | `grid`, `row` | The part's name as a title over it, in the display style at the title's size (never under 24px). On a page of sheets it stands in one place on every sheet, on the margin at the sheet's head, the work right under it; over a three-across grid too, the six in the middle of the window at any size: the width they leave goes to the gaps until they match the space between the rows, the rest half to each side, and every named sheet (its name, words and work) keeps that same edge, `--sheet-inset`, so the names stand in one place on every sheet; two across and on the margin on an upright window (since 2026-12-12). No block has one since 2026-12-13: TypeLab's "Features" and "How I built it" had them, the one left off, the other taken off the page with its chart (the rules stay in style.css). |
 | `"variant": "line"` | `text` | Its body as a line said large on its own |
-| `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt` |
+| `"type": "stage"` | (a block) | `loops` as the hero's, on a black band as tall as the window, `heading` and `body` over its first quarter, `alt`; a loop's `cropTop` and `cropBottom`, shares of its frame's height cut off over and under it on a landscape window from 768px, the loop on the stage's foot (TypeLab's hero, 0.06 and 0.18: the black over the iMac and most of its stand cut, its screen 882px across at 1440 x 900, 671 before, the stand running on behind the title's bar; the user's ask, 2026-12-13: "이 아이맥 화면 크기를 더 키워줘"; phones and upright windows the whole frame); `scale` (a hero's too), from 768px its loops that many times as large as fits (TypeLab's hero, 0.95, its screen 838px across at 1440 x 900: "아이맥 화면 크기를 아주 조금만 줄여줘"); `phoneZoom` (a hero's too), its loops that many times as large on phones, into the margins if need be (TypeLab's hero, 1.1: its iMac 371px across at 390 wide, 337 before; the user's ask: "아이멕 화면을 약간 좀더 키워줘") |
 | `"type": "play"` | (a block) | The work itself to play, `src` a folder with its own `index.html` (Clack's), in a 16:10 frame over the last three quarters, the site's line round it; in the first, `heading`, `body`, then a button for each of its `materials` (`id`, `name`), numbered, that turns the frame to it (main.js, the one showing in the ink), and `open`, a link to play it alone (`url`, `label`); `start` the one it opens on; with none of these, the frame alone. On phones the frame first, 4:5 |
 | `"type": "set"` | (a block) | A few pictures in one row at one size (`ratio`, as `"2 / 3"`, cut to it), each its `label` under it; `items` (`src`, `label`, `alt`, and `body` to make it a step: `label` a title in the ink, `body` under it in 16px; an `.mp4` src plays on repeat over its `poster`); `size` `inset` (three of them fall on the last three quarters, the words beside) or `wide` (the words under); `phone`, how many across on phones (2) |
 | `"type": "chapter"` | (a block) | A part of the story, to read: `label` small in the gray in the first quarter (what it answers: Why, The idea ...), `heading` beside it in the display face, `body` (a string or a list of paragraphs) under it in 16px, `points` (`title`, `body`) two to a row (three if there are three), a hairline over each. Every part laid out the same; the picture after it sits close under it. Its HTML class is `part` (`chapter` is the deck's, below) |
 | `"type": "names"` | (a block) | `names` said large one after another, commas between, those in `cut` struck out in a light gray; `body` a small line under them |
+| `"type": "notes"` | (a block) | A few short notes, as gougoucore.com/4/'s Challenge and Process at a page's end: `items`, each a `label` (small, in the gray, in the first quarter) and its `body` (a string or a list of paragraphs, in 16px, in the next two quarters); on phones the label over its words. TypeLab's Design decisions, after its features, and its Challenge and Process, last |
 
 Clack's page (since 2026-12-11, the user's asks): it opens on its Work tile's MacBook, the same
 stroke over Cyanotype, made sharp and window wide (`tools/tile-stage/make.py clack-page`,
@@ -451,19 +470,28 @@ and so do a `row` and `chapters`.
   stage filling the cell's height) or `"screen"` (a piece of a screen across the cell, `scale`
   times its width, unused since); `alt`. A `src` that is a picture (.jpg, .png, .webp, .avif)
   is a still in the cell, no loop. An item's `name` puts a bar under its cell, as Work's tiles
-  have: its number, "01", at the left, the name at the right, between two 1px black lines, a row
+  have: the name, at the left (its number, "01", there until later that day, the name at the right: "이 넘버링 숫자들은 빼줘"), between two 1px black lines, a row
   of three bars under each row from 768px, each under its own cell on phones (TypeLab's since
   2026-12-13, the user's ask with a screenshot of Work's bars: "이런식으로 이 여백사이에도 라인
-  두개와 제목을 넣어줘"; the names from the user's LinkedIn carousel: Start, Grid, Points,
-  Effects, Export, Library). TypeLab's, since 2026-12-13 in the user's order: Start with a
-  style (a still, `tall-style.jpg`), the h's x-height line dragged on a phone, Points on Didone's
+  두개와 제목을 넣어줘"). TypeLab's say in a few words what each cell shows (Start from 22 typefaces,
+  Reshape the grid, Edit points, Add effects, Export .otf fonts, Save to My designs; since later
+  that day: first one word each, Start, Grid ..., then a line each from the LinkedIn post, then
+  "좀 더 간결하게, 필요한 내용만"), two lines where a cell is narrow, a row's bars as tall as its
+  tallest. A `"video"` block's `bar` puts the same bar under it, across its width (TypeLab's
+  demo, "One font from start to finish"). TypeLab's, since 2026-12-13 in the user's order: Start with a
+  style (a still, `tall-style.jpg`), the o's grid circle resized on a phone (`stage-phone-circle`,
+  back since later that day in place of the h's x-height line, the hero's own drag: the user,
+  "02 폰을 그러면 이전에 지웠던 O 그리드 수정하는 화면으로 바꿔줘"), Points on Didone's
   Q, the effects phone on Pixels (a still, `stage-phone-pixels.jpg`, a frame of the effects
   loop), Export, four styles picked and Download pressed, held on "Building…" (the user: "다운로드
   받는 과정은 그리고 설치하는 장면을 다 보여주지 말고 ... 다운로드 버튼 누르는 장면 까지만"; it
   replaced the iPad's Finder cell, and the Export band on an iPad under the cells is gone), and My
   designs on a phone, its cards (a still, `phone.py typelab --library`), black and paper by turns. The phones by
   tools/tile-stage/phone.py, the whole windows of typelab.ink at 780 x 1258 by
-  tools/typelab-figures/tall.py (`style`, `points`, `export`), a real-time screencast with
+  tools/typelab-figures/tall.py (`style`, `points`, `export`; Export since later that day at 680
+  x 1097, where the app lays the Export window out in one column, about 70% of the cell, its type
+  twice as large: "배경보다 export 기능이 있는 창이 중요해. 차라리 창을 약간 키워서 기능이 잘
+  보이게 해줘"), a real-time screencast with
   macOS's own cursor laid on. A `"video"` block with `"loop": true` on a dark band is a little
   over half the page wide on a sheet page.
 - **Chapters** (since 2026-11-29, the user's ask for NBCUniversal: the trend reports' covers

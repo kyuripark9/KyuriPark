@@ -34,15 +34,19 @@
         "url": "https://typelab.ink"
       }
     },
-    "intro": "At Clayco, a brand project needed new letterforms. Drawing each idea by hand took days, and existing fonts couldn’t show anything new.",
+    "intro": "A font design tool in the browser: start from one of 22 typefaces, reshape the letters with sliders or point by point, and watch the whole font change as you go. When it’s ready, export a real font you can install.",
     "hero": {
       "type": "stage",
+      "scale": 0.95,
+      "phoneZoom": 1.1,
       "alt": "TypeLab on a desktop screen, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up, every lowercase letter growing and shrinking with it",
       "loops": [
         {
           "src": "stage-desktop.mp4",
           "poster": "stage-desktop.jpg",
-          "height": 1
+          "height": 1,
+          "cropTop": 0.06,
+          "cropBottom": 0.18
         }
       ]
     },
@@ -53,22 +57,22 @@
         "items": [
           {
             "src": "tall-style.jpg",
-            "name": "Start",
+            "name": "Start from 22 typefaces",
             "ground": "paper",
             "fit": "whole",
             "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters, Didone picked"
           },
           {
-            "src": "stage-phone.mp4",
-            "name": "Grid",
-            "poster": "stage-phone.jpg",
+            "src": "stage-phone-circle.mp4",
+            "name": "Reshape the grid",
+            "poster": "stage-phone-circle.jpg",
             "ground": "dark",
             "fit": "phone",
-            "alt": "Redraw any letter on its construction grid. On a phone, DM Serif Display's h on its construction grid, its x-height line held by a finger and dragged down and back up, every lowercase letter with it"
+            "alt": "Redraw any letter on its construction grid. On a phone, DM Serif Display's o on its construction grid, the oval of its outer curve held by a finger and resized, from 100% out to 112% and in to 88%, the o growing and shrinking with it, in the row of letters too"
           },
           {
             "src": "tall-points.mp4",
-            "name": "Points",
+            "name": "Edit points",
             "poster": "tall-points.jpg",
             "ground": "paper",
             "fit": "whole",
@@ -76,25 +80,25 @@
           },
           {
             "src": "stage-phone-pixels.jpg",
-            "name": "Effects",
+            "name": "Add effects",
             "ground": "dark",
             "fit": "phone",
-            "alt": "Add effects like halftone. On a phone, the sample Amibes Display in Wood Type, its fill set to Pixels"
+            "alt": "Add effects like halftone and pixels. On a phone, the sample Amibes Display in Wood Type, its fill set to Pixels"
           },
           {
             "src": "tall-export.mp4",
-            "name": "Export",
+            "name": "Export .otf fonts",
             "poster": "tall-export.jpg",
             "ground": "paper",
             "fit": "whole",
-            "alt": "Export real fonts. TypeLab's whole window: Amibes Display's Export window, Light, Regular, Italic and Bold picked beside SemiBold, then Download 5 fonts pressed"
+            "alt": "Export real .otf fonts. TypeLab's whole window: Amibes Display's Export window, its name over its styles, Light, Regular, Italic and Bold picked beside SemiBold, then Download 5 fonts pressed"
           },
           {
             "src": "stage-phone-library.jpg",
-            "name": "Library",
+            "name": "Save to My designs",
             "ground": "dark",
             "fit": "phone",
-            "alt": "Keep every font in one library. On a phone, My designs with twelve saved fonts as cards, Ink Trap Display and Extended at the top"
+            "alt": "Keep your fonts in one library. On a phone, My designs with twelve saved fonts as cards, Ink Trap Display and Extended at the top"
           }
         ]
       },
@@ -104,8 +108,24 @@
         "autoplay": true,
         "start": "demo-start.jpg",
         "poster": "demo-cover.jpg",
-        "size": "wide",
+        "bar": "One font from start to finish",
         "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
+      },
+      {
+        "type": "notes",
+        "items": [
+          {
+            "label": "Challenge",
+            "body": "When I had to design a typeface at Clayco, I researched first, then drew it letter by letter. I wanted an easier way to try out the font I had in mind and see how it looks, so I started TypeLab on my own."
+          },
+          {
+            "label": "Process",
+            "body": [
+              "I designed and built it in one month with Claude Code: almost 1,000 GitHub contributions.",
+              "Each test round tried 5,000 random mixes of settings, and broken designs went from 149 in the first round to 1 in the twelfth."
+            ]
+          }
+        ]
       }
     ]
   },

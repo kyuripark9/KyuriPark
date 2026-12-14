@@ -1949,8 +1949,13 @@ class Builder:
             return self.beat_figure(self.beat("media-pair", b, where),
                                     f'<div class="pair">{imgs}</div>', b)
         if kind == "video":
-            return self.beat_figure(self.beat("media-full", b, where),
-                                    self.video(b, folder, p["title"], loading, where), b)
+            video = self.video(b, folder, p["title"], loading, where)
+            if self.cover_page and b.get("bar"):
+                # a bar under it as the cells' (cells_block): two 1px lines, a few words (since
+                # 2026-12-13, TypeLab's demo, the user's ask: "영상 하단에는 이 이미지처럼 선
+                # 두줄과 간결한 설명을 넣어줘")
+                video += f'<p class="media-bar">{inline(b["bar"])}</p>'
+            return self.beat_figure(self.beat("media-full", b, where), video, b)
         if kind == "stage":
             return self.stage_block(b, p, folder, where)
         if kind == "impact":
@@ -1972,10 +1977,12 @@ class Builder:
             return self.set_block(b, p, folder, where)
         if kind == "names":
             return self.names_block(b, where)
+        if kind == "notes":
+            return self.notes_block(b, where)
         if kind == "chapter":
             return self.chapter_block(b, where)
         raise BuildError(f'{where}: unknown block type "{kind}". Use text, row, image, '
-                         'imagePair, set, names, chapter, grid, cells, chapters, video, stage, '
+                         'imagePair, set, names, notes, chapter, grid, cells, chapters, video, stage, '
                          'impact, play or prototype.')
 
     BEAT_SIZES = ("full", "wide", "inset")
@@ -2033,11 +2040,27 @@ class Builder:
         else:
             media = "".join(video for video, _ in loops)
         style = [f"--span: {span:.4g}", f"--span-phone: {span_phone or span:.4g}"] if span > 0 else []
+        # "phoneZoom": on phones its loops that many times as large, past the window's sides if
+        # need be, their middle kept (since 2026-12-13, TypeLab's hero, the user's ask of its iMac
+        # on a phone, 330px across in a tall black band: "아이멕 화면을 약간 좀더 키워줘")
+        zoom = float(b.get("phoneZoom", 1))
+        if zoom != 1 and style:
+            style.append(f"--phone-zoom: {zoom:g}")
+        # "scale": from 768px its loops that many times as large as the stage would make them, a
+        # little less than as large as fits (since 2026-12-13, TypeLab's hero, 0.95: the user's
+        # ask of its iMac, "아이맥 화면 크기를 아주 조금만 줄여줘"; phones keep "phoneZoom")
+        scale = float(b.get("scale", 1))
+        if scale != 1 and style:
+            style.append(f"--stage-scale: {scale:g}")
+        crop = getattr(self, "stage_span_crop", 0.0)
+        if crop and style:  # (its loops' width with their "cropTop" and "cropBottom" cut)
+            style.append(f"--span-crop: {crop:.4g}")
         if split:
             style += [f"--cells: {len(loops)}", f"--cells-phone: {sum(1 for _, ph in loops if ph) or 1}"]
         attr = f' style="{"; ".join(style)}"' if style else ""
-        return (f'<div class="stage{" is-split" if split else ""}"{attr}{self.stage_alt(b, where)}>'
-                f'{media}</div>')
+        cls = ("stage" + (" is-split" if split else "") + (" has-phone-zoom" if zoom != 1 and style else "")
+               + (" has-crop" if crop and style else ""))
+        return f'<div class="{cls}"{attr}{self.stage_alt(b, where)}>{media}</div>'
 
     def stage_loops(self, loops, folder, where, split=False):
         """Short silent loops of the work on the black stage, side by side on black (the tiles'
@@ -2053,7 +2076,7 @@ class Builder:
         (stage_alt). Returns them, each with whether a phone shows it, and how wide they are side
         by side in units (all of them, and those a phone shows)."""
         out = []
-        span = span_phone = 0.0
+        span = span_phone = span_crop = 0.0
         for n, lp in enumerate(loops):
             rel = media_path(need(lp, "src", where), folder)
             if not exists(rel):
@@ -2071,17 +2094,36 @@ class Builder:
                 raise BuildError(f'{where}: a loop\'s "trim" is a share of its width off each side, under 0.5.')
             ratio = w / h * (1 - 2 * trim)
             style = [f"--h: {tall:g}", f"--ratio: {ratio:.5g}"]
+            # "cropTop" and "cropBottom": a share of its frame's height cut off over and under
+            # it on a landscape window from 768px, the loop then on the stage's foot (style.css's
+            # .is-crop; since 2026-12-13, TypeLab's hero, the user's ask of its iMac: "이 아이맥
+            # 화면 크기를 더 키워줘": the empty black over it and most of its stand cut, so the
+            # screen fills the band, the stand running on behind the title's bar)
+            top, bottom = float(lp.get("cropTop", 0)), float(lp.get("cropBottom", 0))
+            if not (0 <= top and 0 <= bottom and top + bottom < 0.8):
+                raise BuildError(f'{where}: a loop\'s "cropTop" and "cropBottom" are shares of its height, under 0.8 together.')
+            cropped = top + bottom > 0
+            ratio_crop = ratio / (1 - top - bottom)
+            if cropped:
+                # (--crop-lift, the frame's top cut, and --crop-rest, all of it under that cut,
+                # in the loop's shown heights: for a stage the loop runs on under, style.css's
+                # rising title bar on TypeLab's page)
+                style += [f"--ratio-crop: {ratio_crop:.5g}", f"--crop-y: {100 * top / (top + bottom):.4g}%",
+                          f"--crop-lift: {top / (1 - top - bottom):.4g}",
+                          f"--crop-rest: {(1 - top) / (1 - top - bottom):.4g}"]
             overlap = float(lp.get("overlap", 0)) if n and not split else 0
             if overlap:
                 style.append(f"--overlap: {overlap:g}")
             phones = lp.get("phones") is not False
             span += tall * ratio - overlap
+            span_crop += tall * ratio_crop - overlap
             if phones:
                 span_phone += tall * ratio
             cls = ("stage-loop" + ("" if phones else " is-desktop")
-                   + (" is-fade" if lp.get("fade") else ""))
+                   + (" is-fade" if lp.get("fade") else "") + (" is-crop" if cropped else ""))
             out.append((f'<video class="{cls}" style="{"; ".join(style)}" {" ".join(attrs)}></video>',
                         phones))
+        self.stage_span_crop = span_crop if span_crop != span else 0.0
         return out, span, span_phone
 
     def stage_block(self, b, p, folder, where):
@@ -2437,8 +2479,9 @@ class Builder:
                 media = f'<video {" ".join(attrs)}></video>'
             cells.append(f'<div class="cell is-{ground} is-{fit}"{label}{style}>{media}</div>')
             if named:
+                # (no number since 2026-12-13, the user's ask: "이 넘버링 숫자들은 빼줘"; "01" at
+                # the left and the name at the right until then)
                 bars.append(f'<p class="cell-bar" style="--o: {2 * k + 1}">'
-                            f'<span class="cell-number" aria-hidden="true">{k + 1:02d}</span>'
                             f'<span class="cell-name">{inline(i.get("name") or "")}</span></p>')
         if named:  # a row's cells, then its bars, three across
             cells = [x for r in range(0, len(cells), 3) for x in cells[r:r + 3] + bars[r:r + 3]]
@@ -2683,6 +2726,25 @@ class Builder:
         return (f'<div class="project-names"><p class="names-list">{spans}</p>'
                 + (f'<p class="caption beat-words names-caption">{words}</p>' if words else "")
                 + "</div>")
+
+    def notes_block(self, b, where):
+        """A few short notes at the page's end, each a label and its words (a "notes" block, since
+        2026-12-13, TypeLab's Challenge and Process, the user's ask with a screenshot of
+        gougoucore.com/4/: "이 예시처럼 마지막에 챌린지, 프로세스를 간단하게 작성해줘"): "items", each
+        a "label" (a heading, small, in the gray, in the first quarter) and its "body" (a line or
+        a list of them, in the text's size, in the next two quarters). style.css's .project-notes."""
+        items = b.get("items")
+        if not isinstance(items, list) or not items:
+            raise BuildError(f'{where}: a "notes" block needs a list of "items".')
+        notes = []
+        for item in items:
+            body = need(item, "body", where)
+            if isinstance(body, str):
+                body = [body]
+            paras = "".join(f"<p>{inline(t)}</p>" for t in body)
+            notes.append(f'<div class="note"><h2 class="note-label">{inline(need(item, "label", where))}</h2>'
+                         f'<div class="note-body">{paras}</div></div>')
+        return f'<div class="project-notes">{"".join(notes)}</div>'
 
     def impact_block(self, b, where):
         """Large numbers that count up on screen. Only real numbers are shown: an item whose

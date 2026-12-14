@@ -175,6 +175,12 @@ def make(name, t, work, ff, out_dir):
             png = cut
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88", png,
                         "--out", base + ".jpg"], check=True, capture_output=True)
+        # progressive, so a page shows the whole still at once and sharpens it as it loads, not
+        # top down (since 2026-12-13, TypeLab's hero: "이미지도 바로 나오게"); its tables kept
+        from PIL import Image
+        with Image.open(base + ".jpg") as still:
+            still.load()
+            still.save(base + ".jpg", "JPEG", quality="keep", progressive=True, optimize=True)
     shutil.rmtree(tmp)
 
 

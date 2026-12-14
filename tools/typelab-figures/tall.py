@@ -10,7 +10,8 @@ for a seamless loop and writes tall-NAME.mp4 and its poster, tall-NAME.jpg, 960 
 style: Start with a style, Fat Face and then Didone picked. points: Didone's Q in Points, the tail's end point dragged
 down and back. library: My designs with twelve fonts, sorted by Name and by Recent again (its list made by the LinkedIn
 kit's designs.mts, in the TypeLab folder). export: the Export window, four styles picked and Download pressed, held on
-"Building…" (since 2026-12-13, in the Finder cell's place). Runs its own headless Chrome (CDP_PORT, 9396), at twice the pixels, and
+"Building…" (since 2026-12-13, in the Finder cell's place), in a 680 x 1097 window since later that day, where the app
+lays the window out in one column, larger in the cell (tall.mjs's W). Runs its own headless Chrome (CDP_PORT, 9396), at twice the pixels, and
 needs Swift (for the cursors), an ffmpeg with libx264 (imageio-ffmpeg) and Pillow."""
 import json
 import os

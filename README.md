@@ -241,7 +241,7 @@ window's edge to its edge, the intro in the text face in the first two quarters 
 in the last two, Role, Team and Site, with lines between them (since 2026-12-13 evening, the
 user's Figma frame "TypeLab — Desktop 1440" with screenshots of it, "이렇게 바꿔줘", then with
 its statement taken out, "이렇게 해줘": its words too, the intro on Clayco's brand project,
-"Since September 2026", "Design and build, with Claude Code"; from 2026-12-12 a line from
+"Since September 2026" (just "2026" since 2026-12-13 night, the user's ask), "Design and build, with Claude Code"; from 2026-12-12 a line from
 margin to margin, one sentence in the display's face at 24px in the first quarter and the
 facts, the site first, in the last), on one sheet of the page's own white paper that scrolls up
 after the hero (`.cover-layer` / `.cover-paper`, since 2026-12-12, the user's asks, with

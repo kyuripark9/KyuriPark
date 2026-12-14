@@ -1,12 +1,8 @@
-// The pointer on trial (2026-12-14, the user's asks: "B, C 시험용 보여줘", then "깔끔하고 디자인적으로는
-// B가 나은데, 직관적으로 알아보기 쉬운건 A야", then "하나로 통일하면 좋겠는데"): drafts A (a dot), B (the
-// pointer's own shapes in the logo's dots: arrow, hand, I, x), C (the site's marks: + → ↗ ×) and B+C
-// (C's marks in B's dots: "b 와 같은 픽셀 스타일을 유지하되, c와 같이 모양을 좀 더 깔끔한 모양으로"), drawn
-// by tools/cursor/make.py into assets/cursors/ with their rules in cursor.css. Then B+C 1-8, B+C with
-// eight shapes over a link ("원이 잘 어울리는 데 다른 디자인은 없을까", "8개 다 시험용으로 보여줘").
-// Off unless asked for: ?cursor=bc1 to bc8 (bc is bc1), a, b or c in the address turns one on for the
-// tab (kept as the pages change), ?cursor=off turns it off. A small switch at the window's foot,
-// right, changes it while it's on: 1 to 8, each shape's name on hover (and A, B or C while that is on).
+// The site's pointer: the site's own marks in the logo's dots (+ at rest, a square's corners round a
+// dot over a link, an I over words, x over the lightbox's paper), drawn by tools/cursor/make.py into
+// assets/cursors/ with their rules in cursor.css; on with a mouse (html.site-cursor), the system's
+// pointer on touch. Picked from a trial on 2026-12-14; its switch and ?cursor= are gone since
+// ("커서 모양을 정했으니 이 선택지는 안보여줘도 돼").
 //
 // The rules know a link from the page's own markup. What they can't know, this marks, read at the
 // pointer as it moves (and every READ_AGAIN ms over a video or a canvas, which change under a
@@ -24,57 +20,10 @@
 //   .cursor-text      on the element whose words the pointer is on, over a letter's own box only
 //                     (as the browser's own I-beam), not in a link
 (() => {
-  const KEY = "cursor-trial";
-  const LINK_SHAPES = ["원 + 점", "원", "겹원", "채운 원", "하프톤 원", "마름모 + 점", "네모 + 점", "모서리 + 점"];
-  const SHAPES = LINK_SHAPES.map((_, i) => `bc${i + 1}`);
-  const DRAFTS = [...SHAPES, "a", "b", "c"];
-  const NAMES = { a: "A", b: "B", c: "C" };
-  const TITLES = { a: "A", b: "B", c: "C" };
-  SHAPES.forEach((d, i) => { NAMES[d] = String(i + 1); TITLES[d] = `B+C ${i + 1}: ${LINK_SHAPES[i]}`; });
   const root = document.documentElement;
-  let draft = null;
-  try {
-    let asked = new URLSearchParams(location.search).get("cursor");
-    if (asked === "bc") asked = "bc1";
-    if (sessionStorage.getItem(KEY) === "bc") sessionStorage.setItem(KEY, "bc1");
-    if (asked === "off") sessionStorage.removeItem(KEY);
-    else if (DRAFTS.includes(asked)) sessionStorage.setItem(KEY, asked);
-    draft = sessionStorage.getItem(KEY);
-  } catch (e) { /* storage blocked: no trial */ }
-  if (!DRAFTS.includes(draft)) return;
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  root.dataset.cursor = draft;
-
-  // the switch
-  const ready = (fn) => (document.body ? fn() : addEventListener("DOMContentLoaded", fn));
-  ready(() => {
-    const bar = document.createElement("div");
-    bar.className = "cursor-switch";
-    bar.setAttribute("aria-label", "Cursor trial");
-    bar.innerHTML = '<span>Cursor</span>'
-      + (SHAPES.includes(draft) ? SHAPES : [draft, ...SHAPES])
-        .map((d) => `<button type="button" data-draft="${d}" title="${TITLES[d]}">${NAMES[d]}</button>`).join("")
-      + '<button type="button" data-draft="off">Off</button>';
-    bar.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      const d = b.dataset.draft;
-      if (d === "off") {
-        sessionStorage.removeItem(KEY);
-        delete root.dataset.cursor;
-        root.classList.remove("cursor-dark");
-        bar.remove();
-        return;
-      }
-      sessionStorage.setItem(KEY, d);
-      root.dataset.cursor = d;
-      mark();
-    });
-    const mark = () => bar.querySelectorAll("button").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.draft === root.dataset.cursor)));
-    mark();
-    document.body.append(bar);
-  });
+  root.classList.add("site-cursor");
+  try { sessionStorage.removeItem("cursor-trial"); } catch (e) { /* storage blocked */ }
 
   // luminance (relative, linear, as contrast is measured), and the ink's
   const LINEAR = new Float32Array(256).map((_, i) => {
@@ -90,7 +39,7 @@
     [-9, 9, 1], [0, 9, 1], [9, 9, 1]];
   const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, .page-not-found";
   const LINKS = "a[href], button, [role='button'], summary, label[for], select, input, textarea, "
-    + ".ring-object, .chapter-open, .play-pick, .qa-q, .film-play, .sound-toggle, .cursor-switch";
+    + ".ring-object, .chapter-open, .play-pick, .qa-q, .film-play, .sound-toggle";
 
   const swatch = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   swatch.canvas.width = swatch.canvas.height = 1;
@@ -265,7 +214,7 @@
   let x = -1, y = -1, queued = false, dark = false, words = null, again = 0;
   const read = () => {
     queued = false;
-    if (!root.dataset.cursor || x < 0) return;
+    if (x < 0) return;
     const [ink, white] = standout(x, y);
     const now = dark ? ink < white * (1 + GIVE) : white > ink * (1 + GIVE);
     if (now !== dark) root.classList.toggle("cursor-dark", (dark = now));

@@ -1632,6 +1632,8 @@ class Builder:
             head_meta=self.head_meta(path, title, description, image, noindex),
             css_version=file_version("assets/css/style.css"),
             js_version=file_version("assets/js/main.js"),
+            cursor_css_version=file_version("assets/css/cursor.css"),
+            cursor_js_version=file_version("assets/js/cursor.js"),
             # No accent face to preload since 2026-11-29: the words Work's sentence and About's
             # paragraph lean on (*...*) are set upright in the display face, as the rest (the
             # display face's italic from 2026-11-23, Kalnia before, preloaded where they were).

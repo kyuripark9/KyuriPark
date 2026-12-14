@@ -652,6 +652,43 @@ FLIGHT_DATA = "assets/logo/magpie-flight.json"
 # 1.6, magpie-flight-small.json, so its dots would read as dots at that size)
 FLIGHT_MARGIN = 2   # dots of room round the bird for its glow (flight.js's MARGIN)
 
+# Home's mark (since 2026-12-13, the user's Figma frames "Home — 1440 · hover off / on", after
+# the headline's draft 3: "헤더 상단 바에 검은 선을 없애고, 홈화면에서는 헤더의 로고를 없애되 다른
+# 화면에서는 헤더에 로고를 보여줘. 커서가 올라가면 pop! 이 드로록"): in place of Work's sentence, the
+# waiting screen's magpie in dots (FLIGHT_DATA), large, in the middle from the page's top, its
+# raised wing up among the header's links (the header clear there, with no logo on this page),
+# beating its wings all the while; under the pointer it swells and bursts, its dots flying out,
+# and POP! in the display face's halftone dots (HOME_MARK_POP; DM Serif Display since
+# 2026-12-13, Bodoni Moda before) springs out of it (the user's asks,
+# later the same day: "평소에는 새가 계속 날갯짓을 하게. POP! 글자 더 크게, 새의 크기를 고려해서 POP의
+# 크기도 키워줘. 새에서 팝으로 전환될때 터지는 효과가 연상되게"; for its first hours the bird held
+# its wings up, frame 1, and turned into a smaller POP!, 48 dots wide, dot by dot as a flip-dot
+# sign's). One dot a cell, the bird's and POP!'s alike, 11px at 1440px (8px until the user's
+# "새가 이미지 부분을 침범해도 되니까 새와 팝을 더 꽉차게 키워줘", the same evening): the bird
+# fills the mark as it holds its wings up, and its wing down reaches over the tiles under it;
+# POP! (64 by 22 dots in DM Serif Display, 63 by 21 in Bodoni Moda, a little wider than the
+# bird) in the mark's middle. The mark's sizes
+# are style.css's (Home's mark), as home-mark.js reads them. home_mark,
+# assets/js/home-mark.js, style.css "Home's mark". The sentence stays, for screen readers and
+# the page without JavaScript. False: the sentence as before.
+HOME_MARK = True
+HOME_MARK_POP = "tools/home/pop-dots.json"   # tools/home/sample-pop.js's, 20 dots tall
+# Since 2026-12-13 evening the bird is no longer the waiting screen's dots but its own: modeled
+# in 3D, lit from the upper left, seen a little from the front and above so both wings show,
+# and set in five glyphs by how dark it is in each cell (tools/home/magpie3d.py; the user's ask,
+# with a pin of birds set in glyphs from a film of real flight: "홈화면에 있는 에니메이션이 좀 더
+# 이렇게 퀄리티가 있음 좋겠어"). 20 frames a beat at 24 fps. None: the waiting screen's dots.
+HOME_MARK_GLYPHS = "assets/logo/magpie-glyphs.json"
+# Then the same bird in the site's dots (round, sized by cover and light, black feathers in ink
+# and white in light gray, as About's), on one grid that is the band itself, moving across it
+# through the beat as the user placed it in their Figma frames, slower (magpie3d.py --band; the
+# user's asks: "너무 빨리 움직여 좀 늦춰줘", "픽셀 디자인은 로고와 다른 곳에 쓰인 픽셀스타일로
+# 통일해줘", "왼쪽 오른쪽 위 아래로 날갯짓에 따라 위치가 바뀌는데"). The bird Home draws: this,
+# or HOME_MARK_GLYPHS, or None for the waiting screen's dots. Since "까치가 입체적이여서 이상해
+# 2d 로", its frames are the site's flat magpie, side on (magpie3d.py --band --flat).
+HOME_MARK_BIRD = "assets/logo/magpie-home.json"
+HOME_MARK_FRAME = 0        # drawn first and kept with reduced motion: the wings up (1 for the dots)
+
 
 def flight_src(rel=FLIGHT_DATA):
     return f"{url_for(rel)}?v={file_version(rel)}"
@@ -3285,6 +3322,55 @@ class Builder:
                            for line in text.split("\n"))
         return f'      <p class="work-statement">{text}</p>\n'
 
+    def home_mark(self):
+        """Home's mark (HOME_MARK): a canvas for home-mark.js, its data-dots: the wingbeat's
+        address (it fetches the frames, as flight.js does) with its fps, dot and width in cells,
+        the still frame's digits (drawn at once), and POP! ({cols, rows, w}, w a character a
+        cell, read across, its dot's
+        width in 35ths of a cell in base 36, 0 none: a disc as wide as the square root of the ink
+        it stood for, none under 0.14 of a cell). Then the sentence (site.json's work
+        "statement"), for screen readers, and a bar
+        at the mark's foot as Work's tiles have (since 2026-12-13, the user's pick of three:
+        "타일 바처럼 이름 왼쪽으로 넣고, 오른쪽은 비워둬. 커서가 올라가서 까치가 pop으로 바뀌면 Kyuri
+        Park 를 I'll make your products 로 바꿔줘"): the name at the left, nothing at the right;
+        while POP! shows, the name gives way to work's "pop" ("I'll make your products"), so the
+        two read as one line (home-mark.js's .is-pop)."""
+        rel = HOME_MARK_BIRD or FLIGHT_DATA
+        with open(os.path.join(ROOT, rel)) as f:
+            flight = json.load(f)
+        with open(os.path.join(ROOT, HOME_MARK_POP)) as f:
+            pop = json.load(f)
+        digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+        widths = ["0"] * (pop["cols"] * pop["rows"])
+        for x, y, v in pop["cells"]:
+            q = min(35, round(math.sqrt(v) * 0.98 * 35))
+            if q >= 5:   # none under 0.14 of a cell
+                widths[y * pop["cols"] + x] = digits[q]
+        dots = json.dumps({
+            "flight": flight_src(rel), "fps": flight["fps"], "dot": flight.get("dot", 1),
+            "glyphs": rel == HOME_MARK_GLYPHS, "band": bool(flight.get("band")),
+            "rows": flight.get("rows"), "cols": flight["cols"], "grid": flight.get("grid"), "still": flight["frames"][HOME_MARK_FRAME],
+            "frame": HOME_MARK_FRAME,
+            "pop": {"cols": pop["cols"], "rows": pop["rows"], "w": "".join(widths)},
+        }, separators=(",", ":"))
+        work = self.site.get("work") or {}
+        text = work.get("statement") or ""
+        words = "<br>".join(inline(line) for line in text.replace("*", "").split("\n"))
+        turned = (f'<span class="home-mark-turned" aria-hidden="true">{inline(work["pop"])}</span>'
+                  if work.get("pop") else "")
+        band = flight.get("band")
+        return (f'    <div class="home-mark{" is-band" if band else ""}">\n'
+                f'      <canvas class="home-mark-dots" data-dots="{esc(dots)}" '
+                + (f'style="--mark-grid: {flight.get("grid", flight["cols"])}; '
+                   f'--mark-cols: {flight["cols"]}; --mark-rows: {flight["rows"]}" ' if band else "")
+                + 'aria-hidden="true"></canvas>\n'
+                f'      <p class="home-mark-bar"><span class="home-mark-name">'
+                f'{inline(self.site["name"])}</span>{turned}</p>\n'
+                + (f'      <p class="home-mark-words">{words}</p>\n' if words else "") +
+                '    </div>\n'
+                f'    <script src="/assets/js/home-mark.js?v={file_version("assets/js/home-mark.js")}" '
+                'defer></script>\n')
+
     def build_work(self):
         """The sentence (work_statement), then one grid of tiles, edge to edge (since
         2026-11-13, after gougoucore.com's Work), under the All / Digital / Brand / Physical
@@ -3317,10 +3403,12 @@ class Builder:
             views = self.ring_views()
             ring = (f'{self.ring()}    <script src="/assets/js/ring.js'
                     f'?v={file_version("assets/js/ring.js")}" defer></script>\n')
-        head = (self.work_statement()
+        head = (("" if HOME_MARK else self.work_statement())
                 + (render("work-tabs.html", tabs=tabs) if WORK_FILTERS else "") + views)
         if head:
             head = f'    <div class="work-head wrap">\n{head}    </div>\n'
+        if HOME_MARK:
+            head = self.home_mark() + head
         content = render("work.html", cards=cards, lightbox=lightbox,
                          head=head, slider=slider, ring=ring, axes=self.axes("      "),
                          grid_class=grid_class)

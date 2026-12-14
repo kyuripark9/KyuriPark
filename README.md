@@ -1802,6 +1802,84 @@ set by `flight.js`), so the page lays out the box as before; the 404 clips it at
 The waiting screen's lit dots are lamps too, a short sideways glow each, so the lit run reads
 as one line of light. Before: plain dots with a faint glow (the 404, 2026-12-12).
 
+Home's magpie, in glyphs (since the evening of 2026-12-13, the user's ask, with a pin of two
+birds set in glyphs from a film of real flight: "홈화면에 있는 에니메이션이 좀 더 이렇게 퀄리티가
+있음 좋겠어"): the big bird at the top of Home is no longer the waiting screen's dots but its own
+wingbeat, the magpie modeled in 3D (body, head, bill, the long tail folded down its middle, two
+wings of arm, coverts and nine fanned primaries; its own black and white) and lit from the upper
+left, seen a little from the front and above so both wings show, the far one over the back. Each
+frame is rasterized and each cell of the grid gets one of five glyphs by how dark the bird is
+there: a rounded square with a paper dot (black in shadow), a disc with a paper X (black in the
+light), a cross (white in shadow), a ring (white in the light), a small dot (a thin part). 20
+frames a beat at 24 fps, 60 by 48 cells (`assets/logo/magpie-glyphs.json`, written by
+`python3 tools/home/magpie3d.py OUT --data assets/logo/magpie-glyphs.json`; also an MP4 on white,
+and `--sheet` a contact sheet; `--yaw 40 --elev 14` the view). `home-mark.js` draws the glyphs
+as paths in the canvas's color (`HOME_MARK_GLYPHS` in build.py; `None` brings back the dots),
+and could burst them into POP! as it did the dots (`HOVER` in `home-mark.js`, off for now).
+Its size and place, since later that evening (the user's Figma frames "Home — 1440 · bird",
+four moments of the beat: "이렇게 바꿔줘. 커서가 올라갔을 때의 효과는 아직 넣지 말아줘"): far
+bigger, 30px a cell at 1440px and in step with the window's width (`--mark-dot` 2.0833vw), in a
+band 548px tall there (`--mark-band` 18.27 cells) that is a window onto it: the raised wings run
+out of its top under the clear header, the tail out of the window's left side, a wing down out
+of its foot; nothing over the tiles. Its feet 0.7 of a cell over the band's foot
+(`--mark-top`, the band less 39.7), its tail's end 2.5 cells past the left edge
+(`--mark-shift` 3.1). The name at the right, in the display face at 20px, its middle 47% down
+the band. On a phone the band is 30 cells and the bird is cut at the header's foot, so it
+doesn't run through the links; no name there.
+
+Home's magpie, in the site's dots, moving with its beat (since later that evening, the user's
+asks: "너무 빨리 움직여 좀 늦춰줘", "픽셀 디자인은 로고와 다른 곳에 쓰인 픽셀스타일로 통일해줘.
+이에 따라 픽셀의 크기도 더 작아야해", and of their four frames, "까치가 날기만 하는게 아니라 왼쪽
+오른쪽 위 아래로 날갯짓에 따라 위치가 바뀌는데 그게 적용이 안되었어"): the glyphs are gone. The
+same 3D bird is drawn in the site's dots, as About's pied magpie: round, 0.74 of a cell at
+most, sized by how much of the cell it covers and, as a halftone (About's persimmon), smaller
+where the light falls on it (`LIT_B`, `LIT_W`); black feathers in ink, white ones in a light
+gray (`--dot-light`). One grid is the band itself, 144 by 55 cells, 10px at 1440px (550px
+tall there), and the bird moves across it: the user's four frames were fitted to the wingbeat
+(they are its frames 0, 6, 10 and 15 of 20), giving where its body's middle stood and how big
+it was at each, and between those it goes on a smooth loop (`KEYS`, a periodic spline),
+forward and up through the downstroke, back and down through the upstroke, a little nearer in
+the glide (`SCALE_KEEP` 0.4 of the frames' change in size). 36 frames at 24 fps, 1.5 s a beat
+(0.83 s before). `python3 tools/home/magpie3d.py OUT --band --frames 36 --fps 24 --data
+assets/logo/magpie-home.json` (`--sheet` a contact sheet, and an MP4 on white). build.py's
+`HOME_MARK_BIRD`; the band is as tall as the grid at the window's width (the canvas's
+aspect-ratio), on a phone under the header, whole. The name stays at the right, 47% down.
+
+Flat, since the same evening (the user: "까치가 입체적이여서 이상해 2d 로"): the bird on
+Home is now the site's own flat magpie, side on, as on the waiting screen and in About
+(tools/magpie-flight/flap.py's shapes and wingbeat), in the same dots with no light on them:
+each dot as big as the share of its cell the bird covers, black feathers in ink, white in the
+light gray. It keeps the path, the 1.5 s beat and the grid; side on it is longer, so it is
+drawn at `FLAT_K` 0.6 of the path's size and `FLAT_DY` 30px higher. `python3
+tools/home/magpie3d.py OUT --band --flat --frames 36 --fps 24 --data
+assets/logo/magpie-home.json` (without `--flat`, the 3D bird in halftone).
+
+Smaller, and the name in the header (since 8:30pm that evening, the user's ask with the same
+four frames redrawn: "까치의 크기와 내 이름 위치를 이렇게 바꿔줘"): the bird a little under
+half as big, whole in the band at every moment of the beat (34 to 505px down at 1440), its
+body's middle moving round the window's middle (`KEYS` refitted to the frames, `FLAT_K` 0.68,
+`FLAT_DX` 10, `FLAT_DY` -91); the name in the header's row, in its middle (where the logo is on
+the other pages), in the display face at 20px (style.css's `.home-mark.is-band .home-mark-bar`).
+Still none on phones.
+
+In the header, no name (since 8:45pm, the user's ask with their first frame redrawn: "이렇게
+바꿔줘"): the bird is in the header's middle, where the logo is on the other pages, 0.427 as big
+as at 8:30pm (230px across in its first frame, as the user's), its path made as much smaller
+round its first place, its dots as many as before and so half as big (5px at 1440px); the
+band only as tall as the bird's beat needs, 230px at 1440 (the user's 231), the tiles from
+there; the name is gone (`.home-mark.is-band .home-mark-bar` not shown). The frames hold only
+the 68 columns the bird flies in, in the middle of a band 288 wide (`grid`, `col0` in
+magpie-home.json; magpie3d.py's `crop`), which is drawn in the middle; on a phone the band
+under the header shows those columns alone, as wide as the window (`--mark-crop`), so the
+bird is about 280px across there.
+
+In place (since 8:50pm, the user's ask: "까치가 제자리에서 날개짓만 하게 다시 바꿔줘.
+상하좌우로 움직이는 거 빼줘"): the bird no longer moves round its path; it beats its wings in
+one place (magpie3d.py's `HOLD`, its body's middle and size; None brings the path back), at
+the size of the user's frame, its whole beat in the band's middle both ways (615 to 825px
+across and 15 to 210px down at 1440). The frames hold 64 columns (11 spare each side), so on a
+phone it is about as big as before.
+
 Home intro (`OPENING` in build.py, `assets/js/opening.js`, style.css's "Home's opening"):
 since 2026-12-13 a film, the first time Home opens in a browser tab (the user's scene, made as
 a film in `tools/opening/`; then "위아래 검은 띠 잘리는 건 없애줘. 그리고 웹사이트에 적용해서"). It

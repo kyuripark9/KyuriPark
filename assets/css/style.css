@@ -597,6 +597,7 @@ button {
 .project-title,
 .not-found-code,
 .work-statement,
+.home-mark-words,
 .about-statement {
   font-family: var(--font-display);
   font-size: var(--size-display);
@@ -637,6 +638,7 @@ button {
    name, since h1-h3 set their own weight. */
 .work-tab,
 .work-caption,
+.home-mark-bar,
 .collection-bar,
 .collection-bar :is(h1, p),
 .card-caption,
@@ -2109,6 +2111,204 @@ mark.placeholder {
 .work-statement em,
 .about-statement em {
   font-style: normal;
+}
+
+/* Home's mark (since 2026-12-13, build.py's HOME_MARK, home-mark.js; the user's Figma frames
+   "Home — 1440 · hover off / on"): in place of the sentence, the magpie in dots in the
+   window's middle from the page's top, under the header, beating its wings; under the pointer
+   it bursts into POP!. Its dot's cell (--mark-dot) is 11px at 1440px (8px, as drawn in the
+   frames, until the user's "새가 이미지 부분을 침범해도 되니까 새와 팝을 더 꽉차게 키워줘"), and
+   grows and shrinks with the window, 5px under 655px (the bird 290px wide on a 390px phone),
+   15px at most (1964px and up). The mark is --mark-band cells tall (440px at 1440px), the
+   still bird filling it from --mark-top cells down (from 768px its raised wing up between the
+   header's links, 2 cells down; on a phone, where it would run into ABOUT, under the header,
+   10 cells down) to 2 cells over its foot; the grid right under it, no line between. The bird
+   is moved --mark-shift cells off the middle (from 768px 4 to the left, on a phone 3 to the
+   right), so its wing, where it reaches over the grid, is over a light tile, the middle one
+   (Light Life's sky) or, on a phone, the right one: there the ink dots show, as a bird over the
+   sky; on a black tile they'd be lost. POP! stays in the middle. Its
+   canvas (no pointer on it: the tiles under it are still the tiles) is the window's width and
+   54 cells taller than --mark-top, so the wing, when down, 17 rows under the still bird's
+   feet, and the burst reach over the tiles' tops: the mark stands over the grid (z-index 2;
+   the tiles' paper is at 1).
+   On this page the header has no logo (the page's own magpie is under it) and, while the page
+   is at its top, no paper or frost either, so the wing shows; its paper back once the page
+   moves (home-mark.js's .is-scrolled). Without JavaScript, the sentence in the display style,
+   as it stood until then, and the header as on every page.
+   Since the evening of 2026-12-13 (the user's Figma frames "Home — 1440 · bird", four moments
+   of the glyph bird's wingbeat: "이렇게 바꿔줘. 커서가 올라갔을 때의 효과는 아직 넣지 말아줘"):
+   the bird far bigger, 30px a cell at 1440px and in step with the window's width (2.0833vw),
+   the band 548px there (18.27 cells), and the band a window onto it: the raised wings run out
+   of its top under the header, the tail out of the window's left side, a wing down out of its
+   foot, nothing over the tiles (the canvas is the band). The bird's feet (its frames' row 38)
+   stand 0.7 of a cell over the band's foot (--mark-top, the frames' first row, from the band's
+   top: the band less 39.7 cells), its tail's end 2.5 cells past the window's left edge
+   (--mark-shift, off the middle, 3.1). On a phone the band is 30 cells (244px at 390px), so
+   more of the bird shows under the header. No hover yet: no POP!. */
+.home-mark {
+  --mark-dot: 2.0833vw;
+  --mark-band: 30;
+  --mark-top: -9.7;   /* the band less 39.7, plain numbers: home-mark.js reads them */
+  --mark-shift: 3.1;
+  padding: var(--step-2) var(--gutter) var(--step-3);
+}
+
+@media (min-width: 768px) {
+  .home-mark {
+    --mark-band: 18.27;
+    --mark-top: -21.43;
+  }
+}
+
+.home-mark-dots {
+  display: none;
+}
+
+.js .home-mark {
+  position: relative;
+  z-index: 2;
+  height: calc(var(--mark-band) * var(--mark-dot));
+  margin-top: calc(-1 * var(--header-h));
+  padding: 0;
+}
+
+.js .home-mark-dots {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: calc(var(--mark-band) * var(--mark-dot));   /* (--mark-top + 54) cells, over the tiles, until the bird grew */
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+/* On a phone the bird is cut at the header's foot, so its wings don't run through the links
+   (from 768px they do, under the header, as in the user's frames). */
+@media (max-width: 767px) {
+  .js .home-mark-dots {
+    clip-path: inset(var(--header-h) 0 0 0);
+  }
+}
+
+/* The bird in the site's dots on a grid that is the band (build.py's HOME_MARK_BIRD, since
+   the user's asks of that evening: the site's pixel style, smaller dots, slower, moving with
+   its beat): the band as tall as the grid at the window's width (the canvas's own
+   aspect-ratio, from the frames: --mark-grid by --mark-rows cells, set by build.py; 144 by 55,
+   10px at 1440px, until the bird went into the header, below). Its white feathers in About's
+   light gray. */
+.js .home-mark.is-band {
+  height: auto;
+}
+
+.js .home-mark.is-band .home-mark-dots {
+  position: relative;
+  height: auto;
+  aspect-ratio: var(--mark-grid) / var(--mark-rows);
+  --dot-light: #bdbcb7;
+}
+
+/* Since the user's frame of 8:45pm ("이렇게 바꿔줘"): the bird small, in the header's middle,
+   where the logo is on the other pages, the band only as tall as it (230px at 1440px, the
+   tiles from there), 5px a dot, and no name. On a phone the band is under the header and
+   shows only the columns the bird flies in (--mark-cols of --mark-grid), as wide as the
+   window, so the bird is as big as it was there before (about 280px), not a quarter of it. */
+@media (max-width: 767px) {
+  .js .home-mark.is-band {
+    --mark-crop: 1;
+    margin-top: 0;
+  }
+
+  .js .home-mark.is-band .home-mark-dots {
+    aspect-ratio: var(--mark-cols) / var(--mark-rows);
+    clip-path: none;
+  }
+}
+
+.js .home-mark.is-band .home-mark-bar {
+  display: none;
+}
+
+/* Its bar (since 2026-12-13, the user's pick: "타일 바처럼 이름 왼쪽으로 넣고, 오른쪽은 비워둬"):
+   as a tile's under its picture, the name at the left in the tiles' label style and their
+   padding, at the mark's foot, nothing at the right. While POP! shows (.is-pop), the name
+   rises away and "I'll make your products" rises into its place, so the bar and POP! read as
+   one line (the words' rise as the covers' titles', shorter); with reduced motion, at once.
+   Not on phones, under 768px (the user's ask, the same day: "모바일 버전에서는 이 글자들을
+   없애줘"; for an hour it was a row of its own there, under the magpie, whose tail would have
+   run into the name). */
+.home-mark-bar {
+  display: none;
+}
+
+/* Since the bird grew (the user's Figma frames of the evening): the name at the right, in the
+   display face at 20px, right to the gutter, its middle 47% down the band (258px of 548 at
+   1440px), over the bird where they meet. (Until then: at the mark's foot, at the left, in the
+   tiles' label style and their padding: inset: auto 0 0, justify-items start, 7px padding.) */
+@media (min-width: 768px) {
+  .js .home-mark-bar {
+    position: absolute;
+    inset: 47.08% 0 auto;
+    display: grid;
+    justify-items: end;
+    padding: 0 var(--gutter);
+    transform: translateY(-50%);
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--color-text);
+  }
+}
+
+.home-mark-bar > span {
+  grid-area: 1 / 1;
+  transition: opacity 250ms ease, transform 600ms var(--ease-out);
+}
+
+.home-mark-turned,
+.home-mark.is-pop .home-mark-name {
+  opacity: 0;
+  transform: translateY(0.35em);
+}
+
+.home-mark.is-pop .home-mark-name {
+  transform: translateY(-0.35em);
+}
+
+.home-mark.is-pop .home-mark-turned {
+  opacity: 1;
+  transform: none;
+}
+
+/* in step with the mark (home-mark.js): the name goes as the bird bursts, the words come as
+   POP! springs out; back, the name comes as the bird's dots come together */
+.home-mark.is-pop .home-mark-name {
+  transition-delay: 140ms;
+}
+
+.home-mark.is-pop .home-mark-turned,
+.home-mark:not(.is-pop) .home-mark-name {
+  transition-delay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-mark-bar > span {
+    transition: none;
+  }
+}
+
+.js .home-mark-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+body:has(.home-mark) .site-header .identity {
+  visibility: hidden;
 }
 
 .work-tabs {

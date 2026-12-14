@@ -1176,10 +1176,10 @@ mark.placeholder {
 }
 
 /* Clear (since 2026-12-13, the user's ask: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고
-   글자를 흰/검 으로 배경에 따라 바뀌게"): the page shows through it as it is, and each of its
-   words and the logo is black or white by what is right under it (main.js reads it: .is-light,
-   white, below). Without JavaScript, nothing reads it, so it stays the strip of tracing paper
-   above. */
+   글자를 흰/검 으로 배경에 따라 바뀌게"): the page shows through it as it is, and its words and
+   the logo are black over what is light and white over what is dark, split where the two meet
+   (main.js reads it: .site-nav-light, below). Without JavaScript, nothing reads it, so it stays
+   the strip of tracing paper above. */
 .js .site-header {
   background: none;
   -webkit-backdrop-filter: none;
@@ -1407,23 +1407,49 @@ mark.placeholder {
 }
 
 .site-header .site-menu a:hover,
-.site-header .site-menu a:focus-visible {
+.site-header .site-menu a:focus-visible,
+.site-header .site-menu a:is(.is-hover, .is-focus) {
   color: var(--ink-hover, var(--color-muted));
 }
 
-.site-header .identity:hover {
+.site-header .identity:is(:hover, .is-hover) {
   color: var(--ink-hover, var(--color-subtle));
 }
 
-/* White, over something dark (main.js, since 2026-12-13; the whole header over the black bands
-   from 2026-12-12): the paper's color, and hovered the paper's color thinned, as the black
-   bands' own gray words. */
+/* White, over something dark (main.js, since the evening of 2026-12-13; until then a whole
+   word or the logo turned white, .is-light; the whole header over the black bands from
+   2026-12-12): a copy of the nav in the paper's color, hovered the paper's color thinned, as the
+   black bands' own gray words, laid over the nav and clipped to where the page under it is
+   dark, so a word is white there and black elsewhere, split where the two meet, inside a letter
+   too (the user's ask: "한 글자 안에서도 흑백 나뉘게"). It takes no pointer; the nav's hover and
+   focus are mirrored onto it (.is-hover, .is-focus). */
+.site-nav-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The page's words going under the header (main.js, since 2026-12-13, the user's ask: the
+   header's words and the page's ran over each other): gone above --fade-from, from their box's
+   top, whole below --fade-to, set by main.js as they go. The mask reaches 40px past the box all
+   round, unclipped, so letters standing out of their box (a title's tight lines) aren't cut. */
+.under-header {
+  -webkit-mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px),
+                #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;
+  mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px),
+        #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;
+  mask-clip: no-clip;
+}
+
+/* (.is-light: a word white as a whole, until main.js has laid the copy: about-film.js's, over
+   its black film from the first paint) */
+.site-nav-light,
 .site-header .is-light {
   --ink: var(--color-bg);
   --ink-hover: rgb(var(--paper-rgb) / 0.62);
 }
 
-.site-header .identity:has(.is-kr):hover {
+.site-header .identity:has(.is-kr):is(:hover, .is-hover) {
   color: var(--ink, inherit);  /* Kr's r's answer instead (Header: the logo) */
 }
 
@@ -1431,7 +1457,7 @@ mark.placeholder {
    crescents, pecks (2026-12-11, tools/logo/peck.py), so it stays in the ink; with less motion
    asked for it stays still, and grays as the logo did. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .site-header .identity:has(.site-logo:is([data-flap], [data-peck])):hover {
+  .js .site-header .identity:has(.site-logo:is([data-flap], [data-peck])):is(:hover, .is-hover) {
     color: var(--ink, inherit);
   }
 }

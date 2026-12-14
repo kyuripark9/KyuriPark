@@ -669,17 +669,25 @@
 
   // The header, clear (since 2026-12-13, the user's ask, with a screenshot of TypeLab's
   // checkerboard under its tracing paper: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고
-  // 글자를 흰/검 으로 배경에 따라 바뀌게"): the page shows through it as it is, and each of its
-  // words and the logo is in black or in white, whichever reads better over what is right under
-  // it, each on its own (the checkerboard puts black under WORK and an app's light window under
-  // ARCHIVE). What is under a word is read in thirds along it, through what is painted there from
-  // the top down (elementsFromPoint): a picture, a video or a canvas by its own pixels under that
-  // third (drawn small into a canvas and averaged), anything else by its background color, each
-  // as opaque as it is, down to the page, in lightness as the eye sees it (CIE L*, 0 black to 1
-  // white, so a word half over black and half over a light gray goes white, not black). Darker
-  // than INK_TURN (where black and white words read alike, luminance 0.18), the word is white
-  // (.is-light, style.css), with INK_ROOM either way so a word on the line doesn't flicker. Read again with the scroll, as pictures load, and every READ_AGAIN ms
-  // while a video plays under a word.
+  // 글자를 흰/검 으로 배경에 따라 바뀌게"): the page shows through it as it is, and its words and
+  // the logo are black over what is light and white over what is dark, split where the two meet,
+  // inside a letter too (since that evening, the user's ask, with a screenshot of a black band's
+  // foot running through WORK and ARCHIVE, their lower halves lost in white on the white: "헤더
+  // 흑백을 흑 또는 백으로 통일하는게 아니라, 배경에 따라 벡터단위로 배경이 걸쳐있는 경우에도 그
+  // 걸쳐져 있는 경계선에 따라 한 글자 안에서도 흑백 나뉘게"; until then each word and the logo was
+  // all black or all white, by the average under it). The nav stays black, and over it lies a
+  // copy of it in white (.site-nav-light, style.css: hidden from screen readers, inert, its hover
+  // and focus following the nav's, its logo's shape too), clipped (clip-path: path()) to where
+  // the page under the words is dark. That is read under each word and the logo, through what is
+  // painted there from the top down (elementsFromPoint): its box is cut along the edges of
+  // everything found under it, so a band's or a cell's edge splits a letter where it runs; in
+  // each piece, a picture, a video or a canvas by its own pixels, one to a CSS pixel (smoothed
+  // over SMOOTH pixels each way, so a photo's grain doesn't speckle a letter; a sharp edge in it
+  // stays where it is), anything else by its background color, each as opaque as it is, down to
+  // the window's white, in lightness as the eye sees it (CIE L*, 0 black to 1 white). Darker than
+  // INK_TURN (where black and white words read alike, luminance 0.18), it's white. Read again with
+  // the scroll, as pictures load, and every READ_AGAIN ms while a video plays or a canvas draws
+  // under a word.
   //
   // Its own place at the page's head keeps the black of a black band right under it (since
   // 2026-12-12, the user's ask, of Editorial Collection's book on its black band: "이렇게
@@ -694,12 +702,48 @@
     + ".page-not-found";  // (the 404, black since 2026-12-12)
   const TONE_REACH = 2;
   const INK_TURN = 0.5;   // lightness (0 black to 1 white)
-  const INK_ROOM = 0.04;
-  const READ_AGAIN = 200;
+  const SMOOTH = 2;       // CSS pixels each way
+  const READ_AGAIN = 100;
   const siteHeader = document.querySelector(".site-header");
-  if (siteHeader) {
-    const words = [...siteHeader.querySelectorAll(".site-menu a, .identity")];
+  const siteNav = siteHeader && siteHeader.querySelector(".site-nav");
+  if (siteHeader && siteNav) {
+    const items = [...siteNav.querySelectorAll(".site-menu a, .identity")];
     const bands = Boolean(document.querySelector(DARK_BANDS));
+
+    // the copy in white, over the nav
+    const light = siteNav.cloneNode(true);
+    light.classList.add("site-nav-light");
+    light.removeAttribute("aria-label");
+    light.setAttribute("aria-hidden", "true");
+    light.inert = true;
+    light.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    light.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+    const NONE = "inset(50%)";
+    light.style.clipPath = NONE;
+    siteHeader.append(light);
+    const twins = [...light.querySelectorAll(".site-menu a, .identity")];
+    // (a word set white as a whole before this, about-film.js's: the copy does it now)
+    [...items, ...twins].forEach((el) => el.classList.remove("is-light"));
+    items.forEach((item, i) => {
+      const twin = twins[i];
+      if (!twin) return;
+      item.addEventListener("pointerenter", () => twin.classList.add("is-hover"));
+      item.addEventListener("pointerleave", () => twin.classList.remove("is-hover"));
+      item.addEventListener("focus", () => twin.classList.toggle("is-focus", item.matches(":focus-visible")));
+      item.addEventListener("blur", () => twin.classList.remove("is-focus"));
+    });
+    // the logo's shape as it moves (its wingbeat, below), and read again under it (a wing
+    // down reaches out under its box at rest)
+    const shapes = [...siteNav.querySelectorAll("svg path")];
+    const lightShapes = [...light.querySelectorAll("svg path")];
+    new MutationObserver((changes) => {
+      changes.forEach(({ target }) => {
+        const twin = lightShapes[shapes.indexOf(target)];
+        if (twin) twin.setAttribute("d", target.getAttribute("d"));
+      });
+      ask();
+    }).observe(siteNav, { subtree: true, attributes: true, attributeFilter: ["d"] });
+
     const ease = (t) => t * t * (3 - 2 * t);
     const edge = (a, b, at) => {  // where at() changes between a and b, to half a pixel
       const from = at(a);
@@ -712,126 +756,282 @@
     };
 
     // lightness, sRGB's 0 to 255 in
-    const linear = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    const LINEAR = new Float32Array(256).map((_, i) => {
+      const v = i / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
     const lum = (r, g, b) => {
-      const y = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      const y = 0.2126 * LINEAR[r] + 0.7152 * LINEAR[g] + 0.0722 * LINEAR[b];
       return y > 0.008856 ? 1.16 * Math.cbrt(y) - 0.16 : 9.033 * y;
     };
-    const canvas = document.createElement("canvas");
-    canvas.width = 1;
-    canvas.height = 1;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const swatch = document.createElement("canvas");
+    swatch.width = 1;
+    swatch.height = 1;
+    const swatchCtx = swatch.getContext("2d", { willReadFrequently: true });
     const colors = new Map();
     const color = (css) => {  // a CSS color, any syntax, as [lightness, opacity]
       if (!colors.has(css)) {
-        ctx.clearRect(0, 0, 1, 1);
-        ctx.fillStyle = "#0000";
-        ctx.fillStyle = css;
-        ctx.fillRect(0, 0, 1, 1);
-        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        swatchCtx.clearRect(0, 0, 1, 1);
+        swatchCtx.fillStyle = "#0000";
+        swatchCtx.fillStyle = css;
+        swatchCtx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = swatchCtx.getImageData(0, 0, 1, 1).data;
         colors.set(css, [lum(r, g, b), a / 255]);
       }
       return colors.get(css);
     };
-    // Each picture kept small (one pixel for every THUMB of the window's, as it is shown), its
-    // pixels' lightness and opacity, so reading a word's background reads no video frame: a
-    // picture's again when it changes, a playing video's and a canvas's every READ_AGAIN ms.
-    const THUMB = 12;
-    const shrink = document.createElement("canvas");
-    const shrinkCtx = shrink.getContext("2d", { willReadFrequently: true });
-    const thumbs = new WeakMap();
-    let playing = false;
-    const thumb = (el, shownWidth, shownHeight) => {
-      const src = el.currentSrc || el.src || "";
-      const video = el.tagName === "VIDEO";
-      const live = el.tagName === "CANVAS" || (video && !el.paused);
-      if (video && !el.paused) playing = true;
-      let t = thumbs.get(el);
-      if (t && t.src === src && !(live && performance.now() - t.at > READ_AGAIN)) return t;
-      const w = Math.max(2, Math.min(240, Math.round(shownWidth / THUMB)));
-      const h = Math.max(2, Math.min(240, Math.round(shownHeight / THUMB)));
-      try {
-        shrink.width = w;
-        shrink.height = h;
-        shrinkCtx.drawImage(el, 0, 0, w, h);
-        const d = shrinkCtx.getImageData(0, 0, w, h).data;
-        const l = new Float32Array(w * h), a = new Float32Array(w * h);
-        for (let i = 0; i < w * h; i++) {
-          l[i] = lum(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
-          a[i] = d[i * 4 + 3] / 255;
-        }
-        t = { src, at: performance.now(), w, h, l, a };
-      } catch {
-        t = { src, at: performance.now(), w: 0, h: 0 };
-      }
-      thumbs.set(el, t);
-      return t;
+
+    // a picture's pixels as it shows them, copied small (FRAME pixels at most on its long side,
+    // about one to a CSS pixel), as RGBA (d), none where it isn't drawn (a contained one's bars),
+    // with where it is shown now; or null if it has none yet. Copied once (the last KEEP pictures
+    // read are kept), and again when it has changed: a still when its file does, a video when its
+    // frame has and READ_AGAIN ms have gone by, a canvas every READ_AGAIN ms (four times that while
+    // the page scrolls: each copy waits for the GPU, a millisecond or two); the scroll reads the
+    // copy. A still whole, drawn into a canvas kept in memory and read; of a video's frame or a
+    // canvas only the band of it by the header (BAND px over and under it; again at once when the
+    // scroll has carried it off), drawn into a canvas the GPU draws, which is never read itself
+    // (read, Chrome moves it into memory, and then turns each whole video frame over there
+    // first, 5 to 7 ms a time), then copied into one in memory and read there.
+    const FRAME = 1024;
+    const KEEP = 8;
+    const BAND = 160;
+    const hard = document.createElement("canvas").getContext("2d");
+    const soft = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const kept = new Map();  // (the last read last)
+    let seen = new Map();    // (this read's)
+    const fitTo = (ctx, w, h) => {
+      if (ctx.canvas.width !== w || ctx.canvas.height !== h) {
+        ctx.canvas.width = w;
+        ctx.canvas.height = h;
+        ctx.imageSmoothingQuality = "high";
+      } else ctx.clearRect(0, 0, w, h);
     };
-    // a picture's pixels under a box of the window, as [lightness, opacity], or null if none
-    const pixels = (el, st, x, y, w, h) => {
+    const pixels = (el, s) => {
+      if (seen.has(el)) return seen.get(el);
+      seen.set(el, null);
       const nw = el.videoWidth || el.naturalWidth || el.width;
       const nh = el.videoHeight || el.naturalHeight || el.height;
       if (!nw || !nh) return null;
-      if (el.tagName === "IMG" && !el.complete) return null;
+      const still = el.tagName === "IMG";
+      if (still && !el.complete) return null;
       if (el.tagName === "VIDEO" && el.readyState < 2) return null;
       const r = el.getBoundingClientRect();
       let kx = r.width / nw, ky = r.height / nh;  // fill
-      const fit = st.objectFit;
-      if (fit === "cover") kx = ky = Math.max(kx, ky);
-      else if (fit === "contain") kx = ky = Math.min(kx, ky);
-      else if (fit === "scale-down") kx = ky = Math.min(kx, ky, 1);
-      else if (fit === "none") kx = ky = 1;
-      const [px, py = px] = st.objectPosition.split(" ");
+      if (s.fit === "cover") kx = ky = Math.max(kx, ky);
+      else if (s.fit === "contain") kx = ky = Math.min(kx, ky);
+      else if (s.fit === "scale-down") kx = ky = Math.min(kx, ky, 1);
+      else if (s.fit === "none") kx = ky = 1;
+      const [px, py = px] = s.position.split(" ");
       const at = (v, free) => (v.endsWith("%") ? (free * parseFloat(v)) / 100 : parseFloat(v) || 0);
-      const left = r.left + at(px, r.width - nw * kx);
-      const top = r.top + at(py, r.height - nh * ky);
-      // the box on the picture, 0 to 1 across and down
-      const u0 = Math.max(0, (x - left) / (nw * kx)), u1 = Math.min(1, (x + w - left) / (nw * kx));
-      const v0 = Math.max(0, (y - top) / (nh * ky)), v1 = Math.min(1, (y + h - top) / (nh * ky));
-      if (u1 <= u0 || v1 <= v0) return null;  // off the picture (a contained one's bars)
-      const t = thumb(el, nw * kx, nh * ky);
-      if (!t.w) return null;
-      const i0 = Math.min(t.w - 1, Math.floor(u0 * t.w)), i1 = Math.max(i0 + 1, Math.ceil(u1 * t.w));
-      const j0 = Math.min(t.h - 1, Math.floor(v0 * t.h)), j1 = Math.max(j0 + 1, Math.ceil(v1 * t.h));
-      let l = 0, a = 0, n = 0;
-      for (let j = j0; j < j1; j++) {
-        for (let i = i0; i < i1; i++) {
-          const k = t.a[j * t.w + i];
-          l += t.l[j * t.w + i] * k;
-          a += k;
-          n++;
+      const sw = nw * kx, sh = nh * ky;
+      const k = Math.min(1, FRAME / Math.max(sw, sh));
+      const fw = Math.max(1, Math.round(sw * k)), fh = Math.max(1, Math.round(sh * k));
+      const left = r.left + at(px, r.width - sw), top = r.top + at(py, r.height - sh);
+      // its rows by the header (all of a still's)
+      const near = (y) => Math.min(fh, Math.max(0, Math.floor(((y - top) / sh) * fh)));
+      const from = still ? 0 : near(headerTop - 2), to = still ? fh : near(headerBottom + 2) + 1;
+      if (to <= from) return null;
+      const now = performance.now();
+      const time = still ? el.currentSrc || el.src : el.tagName === "VIDEO" ? el.currentTime : now;
+      let f = kept.get(el);
+      if (!f || f.fw !== fw || f.fh !== fh || from < f.row || to > f.row + f.rows
+          || (f.time !== time
+              && (still || el.paused || now - f.at >= (now - scrolled < READ_AGAIN ? 4 : 1) * READ_AGAIN))) {
+        const row = still ? 0 : near(headerTop - BAND), rows = still ? fh : near(headerBottom + BAND) + 1 - row;
+        try {
+          if (still) {
+            fitTo(soft, fw, fh);
+            soft.drawImage(el, 0, 0, fw, fh);
+          } else {
+            fitTo(hard, fw, rows);
+            hard.drawImage(el, 0, (row / fh) * nh, nw, (rows / fh) * nh, 0, 0, fw, rows);
+            fitTo(soft, fw, rows);
+            soft.drawImage(hard.canvas, 0, 0);
+          }
+          f = { d: soft.getImageData(0, 0, fw, rows).data, fw, fh, row, rows, time, at: now };
+        } catch {
+          return null;
         }
       }
-      return a ? [l / a, a / n] : null;
+      kept.delete(el);
+      kept.set(el, f);
+      if (kept.size > KEEP) kept.delete(kept.keys().next().value);
+      const got = { d: f.d, fw, fh, row: f.row, rows: f.rows, sw, sh, left, top };
+      seen.set(el, got);
+      return got;
     };
-    // what the page shows under a box of the window, as lightness, from `left` of it on (the
-    // rest under the header's own black)
-    const page = (x, y, w, h, left) => {
-      let l = 0;
-      for (const el of document.elementsFromPoint(x + w / 2, y + h / 2)) {
-        if (siteHeader.contains(el)) continue;
-        const st = getComputedStyle(el);
-        const opacity = parseFloat(st.opacity);
-        if (!opacity) continue;
-        const layers = [];  // its own pixels over its background
-        if (el.matches("img, video, canvas")) layers.push(pixels(el, st, x, y, w, h));
-        layers.push(color(st.backgroundColor));
-        if (el.matches(DARK_BANDS)) layers.push([0, 1]);  // (some drawn by a ::before, unseen here)
-        for (const layer of layers) {
-          if (!layer) continue;
-          const a = layer[1] * opacity;
-          l += layer[0] * a * left;
-          left *= 1 - a;
+    // a line of samples averaged over SMOOTH each way, along rows (step 1) or columns
+    const blur = (v, n, count, step, stride) => {
+      const line = new Float32Array(n);
+      for (let k = 0; k < count; k++) {
+        const base = k * stride;
+        for (let i = 0; i < n; i++) line[i] = v[base + i * step];
+        for (let i = 0; i < n; i++) {
+          let sum = 0;
+          for (let o = -SMOOTH; o <= SMOOTH; o++) sum += line[Math.min(n - 1, Math.max(0, i + o))];
+          v[base + i * step] = sum / (2 * SMOOTH + 1);
         }
+      }
+    };
+
+    // what is painted at a point, from the top down, as layers: [lightness, opacity], or a
+    // picture's own pixels
+    let looks = new Map();
+    let live = false;
+    const look = (el) => {
+      let s = looks.get(el);
+      if (!s) {
+        const st = getComputedStyle(el);
+        s = {
+          opacity: parseFloat(st.opacity),
+          bg: color(st.backgroundColor),
+          picture: el.matches("img, video, canvas"),
+          band: el.matches(DARK_BANDS),  // (some drawn by a ::before, unseen here)
+          fit: st.objectFit,
+          position: st.objectPosition,
+        };
+        looks.set(el, s);
+      }
+      return s;
+    };
+    const under = (x, y) => document.elementsFromPoint(x, y).filter((el) => !siteHeader.contains(el));
+    const layersAt = (x, y, own) => {
+      const layers = own ? [own] : [];
+      let left = own ? 1 - own[1] : 1;
+      for (const el of under(x, y)) {
+        const s = look(el);
+        if (!s.opacity) continue;
+        if (s.picture) layers.push({ el, s });  // its own pixels over its background
+        const bg = s.bg[1] * s.opacity;
+        if (bg) layers.push([s.bg[0], bg]);
+        if (s.band) layers.push([0, 1]);
+        left *= s.band ? 0 : 1 - bg;
         if (left < 0.02) break;
+      }
+      return layers;
+    };
+    const flat = (layers) => {
+      let l = 0, left = 1;
+      for (const [lightness, a] of layers) {
+        l += lightness * a * left;
+        left *= 1 - a;
       }
       return l + left;  // the window's own white under all
     };
 
-    let asked = false, again = 0;
+    // where a piece of a box (all of one stack) is dark, as rects of the window
+    const piece = (x0, y0, x1, y1, own, rects) => {
+      const layers = layersAt((x0 + x1) / 2, (y0 + y1) / 2, own);
+      if (!layers.some((layer) => layer.el)) {
+        if (flat(layers) < INK_TURN) rects.push([x0, y0, x1 - x0, y1 - y0]);
+        return;
+      }
+      const w = x1 - x0, h = y1 - y0;
+      const cols = Math.max(1, Math.round(w)), rows = Math.max(1, Math.round(h));
+      const fx = w / cols, fy = h / rows;
+      const n = cols * rows;
+      const l = new Float32Array(n), left = new Float32Array(n).fill(1);
+      for (const layer of layers) {
+        if (layer.el) {
+          const { el, s } = layer;
+          if (el.tagName === "CANVAS" || (el.tagName === "VIDEO" && !el.paused)) live = true;
+          const p = pixels(el, s);
+          if (!p) continue;
+          for (let i = 0; i < n; i++) {
+            const u = (x0 + ((i % cols) + 0.5) * fx - p.left) / p.sw;
+            const v = (y0 + (Math.floor(i / cols) + 0.5) * fy - p.top) / p.sh;
+            const row = Math.floor(v * p.fh) - p.row;
+            if (u < 0 || u >= 1 || v < 0 || v >= 1 || row < 0 || row >= p.rows) continue;  // (off it)
+            const k = (row * p.fw + Math.floor(u * p.fw)) * 4;
+            const a = (p.d[k + 3] / 255) * s.opacity;
+            if (!a) continue;
+            l[i] += lum(p.d[k], p.d[k + 1], p.d[k + 2]) * a * left[i];
+            left[i] *= 1 - a;
+          }
+        } else {
+          const [lightness, a] = layer;
+          for (let i = 0; i < n; i++) {
+            l[i] += lightness * a * left[i];
+            left[i] *= 1 - a;
+          }
+        }
+      }
+      for (let i = 0; i < n; i++) l[i] += left[i];
+      if (SMOOTH && cols > 1) blur(l, cols, rows, 1, cols);
+      if (SMOOTH && rows > 1) blur(l, rows, cols, cols, 1);
+      // runs of dark along each row, a run going on down while the next row has it too
+      let open = new Map();
+      for (let j = 0; j < rows; j++) {
+        const next = new Map();
+        for (let i = 0; i < cols;) {
+          if (l[j * cols + i] >= INK_TURN) {
+            i++;
+            continue;
+          }
+          const i0 = i;
+          while (i < cols && l[j * cols + i] < INK_TURN) i++;
+          const key = i0 * 4096 + i;
+          let r = open.get(key);
+          if (r) r[3] += fy;
+          else rects.push((r = [x0 + i0 * fx, y0 + j * fy, (i - i0) * fx, fy]));
+          next.set(key, r);
+        }
+        open = next;
+      }
+    };
+
+    // a box of the window cut along the edges of everything under it, each piece read
+    const cut = (lo, hi, at) => [lo, ...[...new Set(at)].filter((v) => v > lo + 0.25 && v < hi - 0.25)
+      .sort((a, b) => a - b), hi];
+    const read = (box, own, ownTo, rects) => {
+      const x0 = box.x, y0 = box.y, x1 = box.x + box.w, y1 = box.y + box.h;
+      const xs = [], ys = [ownTo];
+      const seen = new Set();
+      const across = Math.max(2, Math.ceil((x1 - x0) / 80) + 1);
+      const down = y1 - y0 > 20 ? 3 : 2;
+      for (let j = 0; j < down; j++) {
+        const y = y0 + 0.5 + ((y1 - y0 - 1) * j) / (down - 1);
+        for (let i = 0; i < across; i++) {
+          const x = x0 + 0.5 + ((x1 - x0 - 1) * i) / (across - 1);
+          for (const el of under(x, y)) {
+            if (seen.has(el)) continue;
+            seen.add(el);
+            const r = el.getBoundingClientRect();
+            xs.push(r.left, r.right);
+            ys.push(r.top, r.bottom);
+          }
+        }
+      }
+      const cx = cut(x0, x1, xs), cy = cut(y0, y1, ys);
+      for (let j = 0; j + 1 < cy.length; j++) {
+        for (let i = 0; i + 1 < cx.length; i++) {
+          piece(cx[i], cy[j], cx[i + 1], cy[j + 1], cy[j] < ownTo ? own : null, rects);
+        }
+      }
+    };
+    // a word's or the logo's box, with what of it reaches out (its count, its arrow, a wing)
+    const boxOf = (item) => {
+      if (!item.getClientRects().length || getComputedStyle(item).visibility === "hidden") return null;
+      let { left, top, right, bottom } = item.getBoundingClientRect();
+      item.querySelectorAll("*").forEach((el) => {
+        if (el.closest(".visually-hidden")) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        left = Math.min(left, r.left);
+        top = Math.min(top, r.top);
+        right = Math.max(right, r.right);
+        bottom = Math.max(bottom, r.bottom);
+      });
+      const pad = 2;
+      return { x: left - pad, y: top - pad, w: right - left + 2 * pad, h: bottom - top + 2 * pad };
+    };
+
+    let asked = false, again = 0, shown = NONE, headerTop = 0, headerBottom = 0, scrolled = 0;
     const tone = () => {
       asked = false;
       const { top, bottom, height } = siteHeader.getBoundingClientRect();
+      headerTop = top;
+      headerBottom = bottom;
       // its own place at the page's head, from its top down to `end`, in black as strong as dark
       let dark = 0, end = top;
       if (bands) {
@@ -859,22 +1059,33 @@
         siteHeader.style.setProperty("--dark", dark.toFixed(3));
         siteHeader.style.setProperty("--dark-to", `${Math.max(0, bottom - end).toFixed(1)}px`);
       }
-      // each word in black or white
-      playing = false;
-      words.forEach((word) => {
-        const r = word.getBoundingClientRect();
-        if (!r.width || getComputedStyle(word).visibility === "hidden") return;
-        const covered = Math.max(0, Math.min(r.bottom, end) - r.top) / r.height;
-        const left = 1 - dark * Math.min(1, covered);
-        let l = 0;
-        for (let i = 0; i < 3; i++) {
-          l += page(r.left + (r.width * i) / 3, r.top, r.width / 3, r.height, left) / 3;
-        }
-        const light = word.classList.contains("is-light");
-        word.classList.toggle("is-light", l < INK_TURN + (light ? INK_ROOM : -INK_ROOM));
+      // where under the words and the logo it's dark
+      looks = new Map();
+      live = false;
+      const own = dark > 0 ? [0, dark] : null;
+      const rects = [];
+      seen = new Map();
+      items.forEach((item) => {
+        const box = boxOf(item);
+        if (box) read(box, own, own ? end + 1 : -Infinity, rects);
       });
+      // (side by side pieces of a row as one)
+      rects.sort((a, b) => a[1] - b[1] || a[3] - b[3] || a[0] - b[0]);
+      const joined = [];
+      for (const r of rects) {
+        const last = joined[joined.length - 1];
+        if (last && last[1] === r[1] && last[3] === r[3] && Math.abs(last[0] + last[2] - r[0]) < 0.01) {
+          last[2] = r[0] + r[2] - last[0];
+        } else joined.push(r.slice());
+      }
+      const o = light.getBoundingClientRect();
+      const f = (v) => +v.toFixed(2);
+      const path = joined.map(([x, y, w, h]) => `M${f(x - o.left)} ${f(y - o.top)}h${f(w)}v${f(h)}h${f(-w)}z`)
+        .join("");
+      const clip = path ? `path("${path}")` : NONE;
+      if (clip !== shown) light.style.clipPath = shown = clip;
       clearTimeout(again);
-      if (playing && !document.hidden) again = setTimeout(ask, READ_AGAIN);
+      if (live && !document.hidden) again = setTimeout(ask, READ_AGAIN);
     };
     const ask = () => {
       if (asked) return;
@@ -882,13 +1093,124 @@
       requestAnimationFrame(tone);
     };
     if (bands) siteHeader.classList.add("can-tone");
-    addEventListener("scroll", ask, { passive: true });
+    addEventListener("scroll", () => {
+      scrolled = performance.now();
+      ask();
+    }, { passive: true });
     addEventListener("resize", ask);
     document.addEventListener("load", ask, true);  // a picture loaded
     document.addEventListener("loadeddata", ask, true);
     document.addEventListener("play", ask, true);
     document.addEventListener("visibilitychange", ask);
+    if (document.fonts) document.fonts.ready.then(ask);
     tone();
+  }
+
+  // The page's words fade out as they go under the header (since 2026-12-13, the user's ask, with
+  // a screenshot of TypeLab's cell names, 01 START, 02 GRID and 03 POINTS, running under WORK,
+  // ARCHIVE and RESUME in the clear header: "글자들이 겹치는 경우는 어떻게하지", and, of the way
+  // put to them, words only, pictures running on under it as they are: "그렇게 해줘"). Each box
+  // holding words (the nearest one round each run of text that isn't inline, and holds no
+  // picture, video, canvas or frame) is masked (style.css's .under-header) from FADE_ABOVE px
+  // over the header's foot, gone above it, to FADE_BELOW px under it, whole below it: the words
+  // are gone before they reach the header's own, which end some 15px over its foot. Only the
+  // boxes near the header are masked, watched as they come within NEAR px of the fade
+  // (IntersectionObserver); not in a layer over the page (the lightbox, the films) or one held
+  // in the window (position: fixed). Looked for again as the page changes (an Archive story
+  // opening, About's steps coming).
+  const FADE_ABOVE = 10;
+  const FADE_BELOW = 14;
+  const NEAR = 120;
+  if (siteHeader && "IntersectionObserver" in window) {
+    const NOT = ".site-header, .lightbox, .opening, .about-film";
+    const MEDIA = "img, video, canvas, iframe";
+    let texts = [];
+    const active = new Set();
+    const clear = (el) => {
+      el.classList.remove("under-header");
+      el.style.removeProperty("--fade-from");
+      el.style.removeProperty("--fade-to");
+    };
+    let asked = false;
+    const fade = () => {
+      asked = false;
+      const foot = siteHeader.getBoundingClientRect().bottom;
+      active.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const from = foot - FADE_ABOVE - r.top;  // gone above this, in its own pixels
+        if (from + FADE_ABOVE + FADE_BELOW <= 0 || r.bottom <= 0) {
+          clear(el);
+          return;
+        }
+        el.style.setProperty("--fade-from", `${from.toFixed(1)}px`);
+        el.style.setProperty("--fade-to", `${(from + FADE_ABOVE + FADE_BELOW).toFixed(1)}px`);
+        el.classList.add("under-header");
+      });
+    };
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      requestAnimationFrame(fade);
+    };
+    let io = null;
+    const watch = () => {
+      if (io) io.disconnect();
+      const keep = new Set(texts);
+      active.forEach((el) => {
+        if (keep.has(el)) return;
+        active.delete(el);
+        clear(el);
+      });
+      const reach = Math.ceil(siteHeader.getBoundingClientRect().bottom + FADE_BELOW + NEAR);
+      io = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (isIntersecting) active.add(target);
+          else if (active.delete(target)) clear(target);
+        });
+        ask();
+      }, { rootMargin: `0px 0px ${-Math.max(0, innerHeight - reach)}px 0px` });
+      texts.forEach((el) => io.observe(el));
+    };
+    const find = () => {
+      const styles = new Map();
+      const style = (el) => {
+        if (!styles.has(el)) styles.set(el, getComputedStyle(el));
+        return styles.get(el);
+      };
+      const held = new Map();  // in a box held in the window
+      const isHeld = (el) => {
+        if (!el || el === document.body) return false;
+        if (!held.has(el)) held.set(el, style(el).position === "fixed" || isHeld(el.parentElement));
+        return held.get(el);
+      };
+      const found = new Set();
+      document.querySelectorAll("main, .site-footer").forEach((root) => {
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: (n) => (/\S/.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+        });
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          let el = n.parentElement;
+          while (el && el !== root && ["inline", "contents"].includes(style(el).display)) el = el.parentElement;
+          if (!el || found.has(el) || el.closest(NOT) || el.querySelector(MEDIA)) continue;
+          if (style(el).display === "none" || isHeld(el)) continue;
+          if (style(el).maskImage !== "none" && !el.classList.contains("under-header")) continue;  // (its own)
+          found.add(el);
+        }
+      });
+      texts = [...found];
+      watch();
+    };
+    let again = 0;
+    const findAgain = () => {
+      clearTimeout(again);
+      again = setTimeout(find, 250);
+    };
+    const roots = document.querySelectorAll("main, .site-footer");
+    const changed = new MutationObserver(findAgain);
+    roots.forEach((root) => changed.observe(root, { childList: true, subtree: true }));
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", findAgain);
+    find();
   }
 
   // The work to play on the page (build.py's play_block, since 2026-12-11, Clack's): it opens on
@@ -989,7 +1311,8 @@
   // round and round; let go, it beats on to the end of the wingbeat and is still again, its
   // wings up, as it rests. Fetched once the page is idle, only with a mouse and with motion
   // welcome; the header's keyboard focus beats it too, until the focus leaves.
-  const flapping = [...document.querySelectorAll("svg[data-flap]")];
+  const flapping = [...document.querySelectorAll("svg[data-flap]")]
+    .filter((mark) => !mark.closest(".site-nav-light"));  // (the header's white copy follows)
   if (flapping.length && fineHover.matches && !reduceMotion.matches) {
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
     flapping.forEach((mark) => {

@@ -1330,12 +1330,30 @@ the links at the right.
 The header is sticky: it stays at the top of the window while the page scrolls. Since
 2026-12-13 it is clear (the user's ask: "상단 헤더가 반투명한 배경 말고 아예 투명하게 하고
 글자를 흰/검 으로 배경에 따라 바뀌게"), its two lines too (so it keeps its height): the page runs
-on under it as it is, and each of its links and the logo is black or white by what is right
-under it, each on its own. `main.js` reads that in thirds along each word, through what is
-painted there from the top down: a picture, a video, or a canvas by its own pixels (each kept
-small, a playing video's read again every 200 ms), anything else by its background color, the
-black bands as black; white (`.is-light`) where that is darker than the middle gray, in
-lightness as the eye sees it. Over a black hero, its own place at the page's head is black too,
+on under it as it is, and its links and the logo are black over what is light and white over
+what is dark, split where the two meet, inside a letter or a dot too (since that evening, the
+user's ask, with a screenshot of a black band's foot through WORK and ARCHIVE: "한 글자
+안에서도 흑백 나뉘게"; until then each word was all black or all white, by the average under
+it). The nav stays black, and `main.js` lays a copy of it in white over it
+(`.site-nav-light`: hidden from screen readers, inert, the nav's hover, focus and wingbeat
+mirrored onto it), clipped (`clip-path: path()`) to where the page under the words is dark. It
+reads that through what is painted under each word from the top down: the word's box cut along
+the edges of everything there, so a band's or a cell's edge splits a letter exactly where it
+runs; in each piece a picture, a video or a canvas by its own pixels, one to a CSS pixel,
+smoothed over 2px each way so a photo's grain doesn't speckle a letter (each copied small once
+and kept, the last 8; of a video's frame or a canvas only a band by the header, through a GPU
+canvas so the frame isn't turned over in memory, and again when it has changed, at most every
+100 ms, 400 ms while the page scrolls), anything else by its background color, the black bands
+as black; white where that is darker than the middle gray, in lightness as the eye sees it. Read
+with the scroll (about 2 to 4 ms a frame where videos play under it, in headless Chrome), and
+every 100 ms while a video plays or a canvas draws under a word. The page's own words fade out as they go under it
+(since the same evening, the user's ask, with a screenshot of TypeLab's cell names running
+under WORK, ARCHIVE and RESUME): each box holding words (no picture, video, canvas or frame in
+it) is masked from 10px over the header's foot, gone, to 14px under it, whole (`.under-header`,
+`--fade-from` / `--fade-to` set by `main.js` for the boxes near it only, watched with an
+IntersectionObserver), so they are gone before they reach the header's words; pictures and
+videos run on under it as they are. Not in the lightbox, the films, or anything held in the
+window. Over a black hero, its own place at the page's head is black too,
 so the hero and the header are one black field from the first screen (`.can-tone`, since
 2026-12-12). Without JavaScript it keeps a strip of tracing paper (`--color-header`, on every
 page from 2026-11-23 to 2026-12-13, black over the black bands from 2026-12-12); a white, opaque

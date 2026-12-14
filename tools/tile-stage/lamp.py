@@ -151,14 +151,21 @@ FLOOR = np.clip(1 - (((xx - 750) / 480) ** 2 + ((yy - 735) / 150) ** 2), 0, 1) *
 
 def tile(a, alpha, sky_img, W):
     k = W / 720
-    H = round(W * 25 / 18)
-    s = S0 * k
+    return place(a, alpha, sky_img, W, round(W * 25 / 18), S0 * k, X0 * k, Y0 * k, k)
+
+
+def place(a, alpha, sky_img, W, H, s, X, Y, k=None):
+    """The lamp's box at scale s with its corner at (X, Y) in a W x H frame of the sky (sky_img
+    resized to it), its floor's shadow and light on the sky under it and its sun's glow round the
+    head (k, the glow's scale, s / S0 by default). The tile's frame is one (tile); Light Life's
+    page's first screen another, wide (tools/light-life/hero.py, since 2026-12-14)."""
+    k = s / S0 if k is None else k
     sky = np.asarray(sky_img.resize((W, H), Image.LANCZOS)).astype(np.float32)
     # the floor under it: the studio floor against its unlit gray, laid on the sky
     ratio = 1 + (a / STUDIO - 1) * (FLOOR * (1 - alpha))[..., None]
     m = Image.fromarray(np.clip(ratio * 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))
     m = np.asarray(m.resize((round(1500 * s), round(844 * s)), Image.LANCZOS)).astype(np.float32)
-    ox, oy = round(X0 * k - BX * s), round(Y0 * k - BY * s)
+    ox, oy = round(X - BX * s), round(Y - BY * s)
     r = np.full((H, W, 3), 128, np.float32)
     x1, y1 = max(ox, 0), max(oy, 0)
     x2, y2 = min(ox + m.shape[1], W), min(oy + m.shape[0], H)
@@ -170,7 +177,7 @@ def tile(a, alpha, sky_img, W):
     rgba = np.dstack([a, alpha * 255]).clip(0, 255).astype(np.uint8)[BY:BY + BH, BX:BX + BW]
     L = Image.fromarray(rgba).resize((round(BW * s), round(BH * s)), Image.LANCZOS)
     lay = np.zeros((H, W, 4), np.float32)
-    x, y = round(X0 * k), round(Y0 * k)
+    x, y = round(X), round(Y)
     lay[y:y + L.size[1], x:x + L.size[0]] = np.asarray(L).astype(np.float32)
     al = lay[..., 3:] / 255
     o = sky * (1 - al) + lay[..., :3] * al

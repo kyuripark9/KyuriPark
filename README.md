@@ -332,13 +332,18 @@ but for the few bars that say what a picture shows, marked below):
   right; then Challenge (The problem's words) and Idea (The idea's). The statement, the parts'
   headings ("The wait pulls your focus away" ...), "Feel it let go" and the Try it line "The
   sample agent is done in a few seconds, so you can feel clack let go." are off the page.
-- **Light Life**: Who it's for, the lamps and the pair edge to edge, each with a bar ("Who it's
-  for", from the picture's alt; "Flip it to stack the suns, rotate it to color your space", from
-  the lamp's words, for the three lamps turned different ways; "The lamp"); then notes, The lamp
-  and The app (their words); then the lamp and its app, a bar "The app, playing a day" with Open
-  in a new tab at the right; the earlier app on a tablet (its caption as its bar); then Process,
-  "From an object to a screen, it has grown the way I have." (the closing line, until then said
-  large on its own).
+- **Light Life**: its first screen the Work tile's lamp in the sky, wide (`sky.mp4`, its still
+  `sky.jpg`, made by `tools/light-life/hero.py`; since 2026-12-14, the user's ask), looping with
+  no controls; then the lamps flipped and stacked, edge to edge, a bar "Flip it to stack the suns
+  and expand the light"; three of the 2024 renders three across ("Its sunlight faces you", "Two
+  lamps, stacked", "Its color light turns toward any wall"). All four are on the 2024 pictures'
+  yellow, made by `tools/light-life/images.py` from the user's own files (the user's ask, the
+  same day: they are sharper than the 2000px pictures there before). Then notes: Who it's for,
+  The lamp and The app (their words); then the lamp and its app, a bar "The app, playing a day"
+  with Open in a new tab at the right; then Process, "From an object to a screen, it has grown
+  the way I have." (the closing line, until then said large on its own). The earlier app on a
+  tablet is off the page (the user's ask, 2026-12-14: too unlike the app now, it would confuse a
+  recruiter).
 - **NBCUniversal**: its statement in the intro's place, Role and Team; On request a note
   (`lock_section`), the sentence and the field as its words. What the password opens is sealed
   in the earlier markup, so style.css lays its Context out as a note (no line, no number, the

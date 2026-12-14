@@ -346,34 +346,51 @@
     },
     "intro": "Many people struggle to wake up or wind down due to seasonal changes, jet lag, or limited daylight exposure. Light Life addresses this by recreating the rhythm of sunlight indoors.",
     "hero": {
-      "type": "image",
-      "src": "hero.webp",
-      "focus": "30% 30%",
-      "alt": "Two Light Life lamps stacked, lit white and warm yellow, on a yellow to blue gradient"
+      "type": "video",
+      "src": "sky.mp4",
+      "poster": "sky.jpg",
+      "loop": true,
+      "alt": "The Light Life lamp in a blue sky over its own shadow: its light goes out, its head turns up and back, its base flashes, its color comes in, and it lights again"
     },
     "sheets": true,
     "blocks": [
       {
         "type": "image",
-        "src": "audience.webp",
-        "bar": "Who it's for",
-        "alt": "Who it's for: people aged 18 to 35, patients, and parents"
+        "src": "stack.webp",
+        "bar": "Flip it to stack the suns and expand the light",
+        "alt": "Light Life lamps flipped and stacked on a pale floor under a yellow glow: two laid on their sides, one on another, their bases glowing yellow and blue"
       },
       {
-        "type": "image",
-        "src": "lamps.webp",
-        "bar": "Flip it to stack the suns, rotate it to color your space",
-        "alt": "Three Light Life lamps, flipped and turned different ways, under the Light Life name"
-      },
-      {
-        "type": "image",
-        "src": "pair.webp",
-        "bar": "The lamp",
-        "alt": "Two Light Life lamps side by side, each a rounded-square head with a white light over a ribbed base"
+        "type": "cells",
+        "ratio": "4 / 5",
+        "items": [
+          {
+            "src": "lamp-lit.webp",
+            "name": "Its sunlight faces you",
+            "fit": "whole",
+            "alt": "A Light Life lamp from the side: a brushed-silver rounded-square head round a white light, over a ribbed base glowing yellow"
+          },
+          {
+            "src": "lamp-stacked.webp",
+            "name": "Two lamps, stacked",
+            "fit": "whole",
+            "alt": "Two Light Life lamps, one stacked on the other, one lit white and yellow, the other pale blue"
+          },
+          {
+            "src": "lamp-color.webp",
+            "name": "Its color light turns toward any wall",
+            "fit": "whole",
+            "alt": "A Light Life lamp turned to the side, its ribbed glass base glowing warm"
+          }
+        ]
       },
       {
         "type": "notes",
         "items": [
+          {
+            "label": "Who it's for",
+            "body": "People aged 18 to 35, patients, and parents."
+          },
           {
             "label": "The lamp",
             "body": "Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space."
@@ -395,12 +412,6 @@
         "lamp": "lamp.html",
         "lampTitle": "The Light Life lamp, lit as the app beside it sets it",
         "bar": "The app, playing a day"
-      },
-      {
-        "type": "image",
-        "src": "tablet-app.webp",
-        "bar": "The earlier app, on a tablet",
-        "alt": "The earlier Light Life app on a tablet, lying on a concrete surface"
       },
       {
         "type": "notes",

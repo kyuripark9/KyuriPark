@@ -82,7 +82,12 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   its app; in a sky, as the work is about sunlight; the moving shadow under it kept): its own
   2024 render (`Portfolio/Sejong/light life/linked_1.252.avi`), keyed off its studio and
   floating in an overcast sky, with the render's own floor shadow and floor light laid on the
-  sky under it, so they move as the lamp does. The one tile not on the black stage. The sky,
+  sky under it, so they move as the lamp does. Since 2026-12-14 (the user's ask, once Light
+  Life's page's first screen was so) the lamp is drawn as shapes, not keyed pixels
+  (`tools/light-life/vector.py`: sharp edges, its head's turn going up eased and coming down
+  the render's own, its base's top face always there with the sky in it, its base's light on the
+  floor in its own color), 1440 x 2000 as the other tiles (720 x 1000 before; `--raster` makes
+  the keyed one). The one tile not on the black stage. The sky,
   `light-life-sky.jpg`, is "Cloudy Sky (Via Andrea Costa) in 2024.01.jpg" by CAPTAIN RAJU on
   Wikimedia Commons, CC0 (no credit needed), cropped to its clouds. Needs numpy, Pillow, and
   scipy.

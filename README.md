@@ -334,7 +334,8 @@ but for the few bars that say what a picture shows, marked below):
   sample agent is done in a few seconds, so you can feel clack let go." are off the page.
 - **Light Life**: its first screen the Work tile's lamp in the sky, wide (`sky.mp4`, its still
   `sky.jpg`, made by `tools/light-life/hero.py`; since 2026-12-14, the user's ask), looping with
-  no controls; then the lamps flipped and stacked, edge to edge, a bar "Flip it to stack the suns
+  no controls, 3200 x 1800, the lamp in it drawn as shapes, its edges sharp, not the render's
+  pixels enlarged (`tools/light-life/vector.py`, the user's ask later that day); then the lamps flipped and stacked, edge to edge, a bar "Flip it to stack the suns
   and expand the light"; three of the 2024 renders three across ("Its sunlight faces you", "Two
   lamps, stacked", "Its color light turns toward any wall"). All four are on the 2024 pictures'
   yellow, made by `tools/light-life/images.py` from the user's own files (the user's ask, the

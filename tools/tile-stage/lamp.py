@@ -2,6 +2,13 @@
 
     python3 tools/tile-stage/lamp.py              # assets/images/light-life/stage.jpg + .mp4
     python3 tools/tile-stage/lamp.py --out DIR    # somewhere else, to compare
+    python3 tools/tile-stage/lamp.py --raster     # the render's pixels keyed, as until 2026-12-14
+
+Since 2026-12-14 the lamp is drawn as shapes, as on Light Life's page's first screen
+(tools/light-life/vector.py; the user's ask: "썸네일 이미지도 이렇게 바꿔줘", once the page's was):
+its edges sharp, its head's turn going up eased (coming down, the render's own), its base's top face always there with the sky in it, its
+base's light on the floor in its own color; the video 1440 x 2000 as the other tiles' (720 x
+1000 before), dithered by half a level, at -crf 19.
 
 Since 2026-11-28 (the user's asks: the product, not its app; then in a sky, "sunlight 에 관련된
 작업이니"; the moving shadow under it kept). The lamp is its own 2024 render, `linked_1.252.avi`
@@ -206,23 +213,41 @@ def main():
         sky = Image.open(SKY).convert("RGB")
         if SKY_TIME:
             sky = tint_sky(sky, SKY_TIME)
-        base_pill = pill(frames)
-        print("keying and staging, ", end="", flush=True)
-        for n in sorted(set(SEQ)):  # each render frame once; the loop repeats some
-            alpha, a = key(load(frames, n), base_pill)
-            tile(a, alpha, sky, 720).save(os.path.join(tmp, f"t{n:04d}.jpg"), quality=95)
-            if n == SEQ[0]:
-                tile(a, alpha, sky, 1440).save(os.path.join(tmp, "still.png"))
-        for i, n in enumerate(SEQ):
-            shutil.copy(os.path.join(tmp, f"t{n:04d}.jpg"), os.path.join(loop, f"{i:04d}.jpg"))
+        if "--raster" in args:
+            base_pill = pill(frames)
+            print("keying and staging, ", end="", flush=True)
+            for n in sorted(set(SEQ)):  # each render frame once; the loop repeats some
+                alpha, a = key(load(frames, n), base_pill)
+                tile(a, alpha, sky, 720).save(os.path.join(tmp, f"t{n:04d}.png"))
+                if n == SEQ[0]:
+                    tile(a, alpha, sky, 1440).save(os.path.join(tmp, "still.png"))
+        else:
+            sys.path.insert(0, os.path.join(ROOT, "tools", "light-life"))
+            import vector  # (here: it imports this file)
+            W, H, k = 1440, 2000, 2
+            sky = np.asarray(sky.resize((W, H), Image.LANCZOS)).astype(np.float32)
+            print("fitting the shapes, ", end="", flush=True)
+            L = vector.Lamp(frames)
+            print("drawing, ", end="", flush=True)
+            shots = vector.shots(SEQ)
+            for n, fall in sorted(set(shots)):
+                o = vector.scene(L, n, sky, S0 * k, X0 * k, Y0 * k, k, fall)
+                o = o + np.random.default_rng(2 * n + fall).uniform(-.5, .5, o.shape)
+                Image.fromarray(o.clip(0, 255).astype(np.uint8)).save(os.path.join(tmp, f"t{n:04d}{'d' * fall}.png"))
+                if (n, fall) == shots[0]:
+                    shutil.copy(os.path.join(tmp, f"t{n:04d}.png"), os.path.join(tmp, "still.png"))
+        names = [f"t{n:04d}{'d' * fall}.png" for n, fall in vector.shots(SEQ)] if "--raster" not in args \
+            else [f"t{n:04d}.png" for n in SEQ]
+        for i, name in enumerate(names):
+            shutil.copy(os.path.join(tmp, name), os.path.join(loop, f"{i:04d}.png"))
         print("encoding.")
         subprocess.run([ff, "-loglevel", "error", "-y", "-framerate", "30",
-                        "-i", os.path.join(loop, "%04d.jpg"), "-c:v", "libx264", "-preset", "slow",
-                        "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+                        "-i", os.path.join(loop, "%04d.png"), "-c:v", "libx264", "-preset", "slow",
+                        "-crf", "22" if "--raster" in args else "19", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", "-an",
                         base + ".mp4"], check=True)
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88",
-                        os.path.join(tmp, "still.png"), "--out", base + ".jpg"],
-                       check=True, capture_output=True)
+        Image.open(os.path.join(tmp, "still.png")).save(base + ".jpg", quality=88, optimize=True,
+                                                         progressive=True)
         print(base + ".jpg", base + ".mp4")
     finally:
         shutil.rmtree(tmp)

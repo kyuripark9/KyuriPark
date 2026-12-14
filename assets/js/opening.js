@@ -1,7 +1,7 @@
 // Home's opening, the first time Home opens in a browser tab (since 2026-12-13, the user's asks:
 // the scene they drew, as a film, tools/opening/; then "위아래 검은 띠 잘리는 건 없애줘. 그리고
 // 웹사이트에 적용해서"): the film over the whole window, cut to fill it (object-fit: cover; its
-// figure and subtitles sit in the middle of the frame, so a window of any shape keeps them):
+// figure sits in the middle of the frame, so a window of any shape keeps it):
 //   Black. The magpie's dots light up out of focus, the focus pulls in: "Hi, I'm Kyuri". As its
 //   wings pass level it spins into an orange persimmon: "I'll make your products". It swells,
 //   trembles, ripens redder and bursts: "Pop!". The burst's light floods the window and burns
@@ -16,10 +16,13 @@
 // browser that won't play it (iOS's Low Power Mode won't play video by itself), or a film that
 // hasn't started within WAIT ms or stops to load for STALL ms. ?opening in the address plays it
 // again.
+// The words are not in the film (since 2026-12-14, the user's ask: "오프닝 페이지의 자막을 about
+// 페이지의 자막과 사이즈를 맞춰줘"): the page sets them over it as About's film's are (style.css's
+// .film-line: the same size at any window's), each on for its times (data-at, data-to, from
+// tools/opening/cine.py's assets/images/opening/opening.json), "Pop!" fading as the burn takes the frame.
 // Loaded at the start of Home's main (build.py's opening), so it decides before the rest of the
 // page is read; style.css (Home's opening) keeps the page hidden until it has.
 (() => {
-  const BURST = 4.65;        // s into the film: the persimmon bursts (video.py's BURST)
   const JUMP = 0.2;          // a jump lands this long before it, at the swell's height
   const QUICK = 1.4;         // how much quicker the end plays when cut short
   const WAIT = 3500;         // ms at most for the film to start
@@ -34,7 +37,26 @@
   const cover = document.querySelector(".opening");
   if (!cover) return;
   const video = cover.querySelector("video");
+  const BURST = Number(cover.dataset.burst) || 4.65;  // s into the film: the persimmon bursts
+
+  // the subtitles, as about-film.js shows About's
+  const lines = [...cover.querySelectorAll(".film-line")]
+    .map((el) => ({ el, at: Number(el.dataset.at), to: Number(el.dataset.to) }));
+  const pop = cover.querySelector(".film-line.is-pop");
+  const [burn0, burn1] = (cover.dataset.burn || "0,0").split(",").map(Number);
+  const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  let raf = 0;
+  const words = () => {
+    const t = video.currentTime;
+    for (const { el, at, to } of lines) el.classList.toggle("is-on", t >= at && t < to);
+    if (pop && burn1 > burn0) {
+      pop.style.opacity = t > burn0 ? String((1 - ease((t - burn0) / (burn1 - burn0))) ** 2) : "";
+    }
+    raf = requestAnimationFrame(words);
+  };
+
   const settle = () => {
+    cancelAnimationFrame(raf);
     cover.remove();
     root.classList.remove("opening-on");
     root.classList.add("opening-done");
@@ -118,6 +140,7 @@
   video.addEventListener("playing", () => {
     if (state === "waiting") state = "playing";
     clearTimeout(timer);
+    if (!raf) words();
   });
   video.addEventListener("waiting", () => {
     if (state !== "waiting") later(STALL, develop);  // (before it starts, WAIT holds)

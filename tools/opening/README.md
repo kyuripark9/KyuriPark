@@ -1,6 +1,6 @@
 # Opening (film)
 
-The site's opening, as a film. Since 2026-12-13 it plays over Home the first time Home opens in a browser tab: `assets/images/opening/opening.mp4` (1440x900, 24 fps, 5.5 s), cut by `cine.py --web` up to the white, and the site's `assets/js/opening.js` develops the page itself out of that white (see the main README, Motion, "Home intro"). It fills the whole frame, with no bars (the user's ask of 2026-12-13: "위아래 검은 띠 잘리는 건 없애줘"; it was shot in scope, 2.39:1, before; the first draft, `opening-draft.mp4`, with the bars and a screenshot of Home at its end, is in git history at 0ecd740).
+The site's opening, as a film. Since 2026-12-13 it plays over Home the first time Home opens in a browser tab: `assets/images/opening/opening.mp4` (3600x2250, 24 fps, 5.5 s, 2.2 MB), cut by `cine.py --web` up to the white and drawn as pixels by `pixels.py`, and the site's `assets/js/opening.js` develops the page itself out of that white (see the main README, Motion, "Home intro"). It fills the whole frame, with no bars (the user's ask of 2026-12-13: "위아래 검은 띠 잘리는 건 없애줘"; it was shot in scope, 2.39:1, before; the first draft, `opening-draft.mp4`, with the bars and a screenshot of Home at its end, is in git history at 0ecd740).
 
 ## The scene
 
@@ -9,7 +9,7 @@ The site's opening, as a film. Since 2026-12-13 it plays over Home the first tim
 3. Subtitle: *I'll make your products*. The persimmon swells. Its throbs and its shaking grow, and it ripens redder. It holds for a moment, then bursts. As it bursts, the subtitle cuts to *Pop!*.
 4. The burst's light floods the frame from where it burst and burns it out to white. Home develops out of the white, out of focus and a little close at first, its darks coming up last. The grain goes as it settles, ending on the page itself. On the site, the film stops at the white and the page develops live (`opening.js`), so it fits any window and any Home.
 
-The camera pushes in slowly all the way to the burst, with a small kick as it bursts. Shooting choices:
+The site's cut (since 2026-12-14, the user's ask: "about페이지 검은 배경과 화질 수정된 것처럼, 오프닝 에니메이션도 수정해줘", About's film's fix) is drawn by `pixels.py`: 3600x2250 (the 1440x900 frame at 2.5x), each dot on whole pixels 11 px apart, the camera held still (no push-in; the kick at the burst stays), one moment a frame (no half shutter), no grain in the black (it boiled in the encode), grain only in the light, the glow 1.3x. It has no words in it (since later the same day, the user's ask: "오프닝 페이지의 자막을 about 페이지의 자막과 사이즈를 맞춰줘"): the page sets the subtitles over it as About's film's are (style.css's `.film-line`, the same size at any window's), at the times `cine.py --web` writes beside the film, `assets/images/opening/opening.json` (build.py's `opening` reads it, `assets/js/opening.js` shows them). Before, they were burned in, so they grew and shrank with the window's crop of the film (24px on a phone, where About's are 17px). The full film ending on Home (below) is still drawn by `cine.py` at 1440x900 as before: the camera pushes in slowly all the way to the burst, with a small kick as it bursts. Its shooting choices:
 
 - **Shutter:** a half shutter (three moments a frame).
 - **Burst:** the burst's nearer dots fly into bokeh.
@@ -21,19 +21,21 @@ The camera pushes in slowly all the way to the burst, with a small kick as it bu
 - **`solid.py`:** the magpie (from `tools/magpie-flight/flap.py`'s measures) and the persimmon as 3D solids, drawn in the magpie's dots.
 - **`spin.py`:** the spin from magpie to persimmon.
 - **`video.py`:** the cut: the timeline, the swell and burst, the subtitles, and the light. It also renders a plain 30 fps version.
-- **`cine.py`:** `video.py` shot like a film. With `--web`, the site's cut.
+- **`cine.py`:** `video.py` shot like a film. With `--web`, the site's cut, drawn by `pixels.py`.
+- **`pixels.py`:** the site's cut as pixels (3600x2250, a clean black). `tools/about/film.py` has its own copy of the same renderer (the same numbers); keep the two alike.
 
 About's film (since 2026-12-13 evening) is these, with a longer timeline cut to About's story and no words in the picture: `tools/about/film.py`.
 
 ## Run
 
-The site's cut (no Home in it; `--paper` is the page's white, `ffffff` by default; crf 25 keeps the grain at about 2.8 MB):
+The site's cut (no Home in it; `--paper` is the page's white, `ffffff` by default; crf 24 is about 2.2 MB and looks the same as 20, at 4.4 MB):
 
 ```sh
-python3 tools/opening/cine.py assets/images/opening/opening.mp4 --web --crf 25 [--frames DIR]
+python3 tools/opening/cine.py assets/images/opening/opening.mp4 --web --crf 24 [--frames DIR] [--jobs N]
+python3 tools/opening/cine.py x.mp4 --web --stills DIR --at 1.4,3.6,4.9      # single frames
 ```
 
-`--frames DIR` keeps the frames there and reuses them, to encode again without drawing them again.
+`--cues-only` writes the subtitles' times alone (after a change to `video.py`'s times, the film must be drawn again too). `--frames DIR` keeps the frames there and reuses them, to encode again without drawing them again (keep it outside `assets/`). The frames are drawn in `--jobs` processes side by side (the cores but two; about 1 GB each): about a minute in 10. The film is written aside and moved in whole.
 
 The whole film, ending on Home: Home is the page the film ends on: a 1440x900 screenshot of the running site. Headless Chrome keeps a 15px scrollbar gutter (`scrollbar-gutter: stable`), so capture 15px wider and cut it off:
 

@@ -2052,8 +2052,11 @@ mark.placeholder {
    the user's scene: the magpie's dots light up, "Hi, I'm Kyuri"; it spins into an orange
    persimmon, "I'll make your products"; it swells and bursts, "Pop!", and its light burns the
    window out to white; tools/opening/, build.py's opening). The film is cut to fill the window
-   (cover): its figure and subtitles sit in the frame's middle, so a window of any shape keeps
-   them. assets/js/opening.js plays it, then develops the page out of its white: the page out of
+   (cover): its figure sits in the frame's middle, so a window of any shape keeps it. Its words
+   are the page's, set over it as About's film's are (.film-subtitles, .film-line, under "About
+   as a film"; since 2026-12-14, the user's ask: "오프닝 페이지의 자막을 about 페이지의 자막과 사이즈를
+   맞춰줘"; burned into the film before, so they grew and shrank with the window's crop of it).
+   assets/js/opening.js plays it, then develops the page out of its white: the page out of
    focus and a little close, settling, under .opening-light, the page's white in lighten going
    to black, so the page's darks come up last.
    Until opening.js has decided, and while the film plays, the page and the header are hidden,
@@ -2083,6 +2086,7 @@ mark.placeholder {
   inset: 0;
   z-index: 50;  /* over the header (20) and the page, under the grain (60) */
   background: #000;
+  color: #eeeee8;  /* the subtitles' off-white, as About's film's */
 }
 
 .opening-film {
@@ -11018,7 +11022,7 @@ html:has(.page-about.is-story) {
    window tall, from the window's very top under the clear header (whose words go white over
    it), the film cut to fill it (cover: its figure sits in the frame's middle, so a window of any
    shape keeps it), and over it the story's words as subtitles, set as Home's opening sets its
-   own: the text face at 500, 26px at 1440, a little tracked, off-white over a soft shadow, on
+   own: the text face at 500, 24px at 1440 (26 until 2026-12-14), a little tracked, off-white over a soft shadow, on
    and off in a few frames, low in the frame (where the opening's are, 701 of 900); the place's
    name small at the frame's lower left, at the header's gutter, fading in and out slower, as a
    film's place card, until later that evening (off, the user's ask: "이 글자 없애줘"; film.py's
@@ -11086,7 +11090,9 @@ html:has(.page-about.is-story) {
   bottom: 0;
   max-width: 34em;
   margin-inline: auto;
-  font-size: clamp(1.0625rem, 1.8vw, 1.875rem);  /* 17px, 26px at 1440, 30px at most */
+  /* 16px, 24px at 1440, 28px at most (since 2026-12-14, a little smaller on both films, the
+     user's ask: "두 페이지의 자막 사이즈를 아주 조금 줄여줘"; 17, 26 and 30 before) */
+  font-size: clamp(1rem, 1.65vw, 1.75rem);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: 0.023em;  /* the opening's 0.6px at 26px */

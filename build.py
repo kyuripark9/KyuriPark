@@ -157,6 +157,10 @@ HOME_TRACK = False
 # False: / opens straight on the page.
 OPENING = True
 OPENING_FILM = "assets/images/opening/opening.mp4"
+# The opening's subtitles' times (since 2026-12-14, the user's ask: "오프닝 페이지의 자막을 about
+# 페이지의 자막과 사이즈를 맞춰줘"): the film has no words in it; the page sets them over it as
+# About's are (style.css's .film-line, opening.js times them), written by cine.py --web.
+OPENING_CUES = "assets/images/opening/opening.json"
 # Whether Work offers a second view of the same items (since 2026-11-10): two icons, grid and
 # slider, at the right of the line over the grid, where the filters were (work_views). The
 # slider is Home's track (track.js) with every item on Work, one at a time. The grid shows
@@ -3472,15 +3476,28 @@ class Builder:
     def opening(self):
         """Home's opening (OPENING): a cover with the film in it, its address in data-src
         (opening.js sets it only when the film plays, so a visit without it loads none of it),
-        and opening.js, loaded at once, not deferred, so it decides before the rest of the page
+        its subtitles over it as About's (since 2026-12-14; OPENING_CUES), and opening.js,
+        loaded at once, not deferred, so it decides before the rest of the page
         is read (style.css keeps the page hidden until it has)."""
-        if not os.path.exists(os.path.join(ROOT, OPENING_FILM)):
-            raise BuildError(f"{OPENING_FILM} is missing: make it with tools/opening/cine.py "
-                             "--web, or set OPENING to False.")
+        for rel in (OPENING_FILM, OPENING_CUES):
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                raise BuildError(f"{rel} is missing: make it with tools/opening/cine.py "
+                                 "--web, or set OPENING to False.")
+        with open(os.path.join(ROOT, OPENING_CUES), encoding="utf-8") as f:
+            cues = json.load(f)
+        num = lambda v: f"{float(v):g}"
+        # the subtitles, as About's (about_film): each with its times in seconds into the film
+        lines = "".join(
+            f'<p class="film-line{" is-pop" if line.get("pop") else ""}" '
+            f'data-at="{num(line["at"])}" data-to="{num(line["to"])}">{esc(line["text"])}</p>'
+            for line in cues["lines"])
         src = f"{url_for(OPENING_FILM)}?v={file_version(OPENING_FILM)}"
-        return ('    <div class="opening" aria-hidden="true">'
+        return ('    <div class="opening" aria-hidden="true" '
+                f'data-burst="{num(cues["burst"])}" '
+                f'data-burn="{num(cues["burn"][0])},{num(cues["burn"][1])}">'
                 f'<video class="opening-film" data-src="{esc(src)}" muted playsinline '
-                'preload="auto" disablepictureinpicture disableremoteplayback></video></div>\n'
+                'preload="auto" disablepictureinpicture disableremoteplayback></video>'
+                f'<div class="film-subtitles">{lines}</div></div>\n'
                 f'    <script src="/assets/js/opening.js?v={file_version("assets/js/opening.js")}">'
                 '</script>\n')
 

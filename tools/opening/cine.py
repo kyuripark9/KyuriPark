@@ -14,7 +14,13 @@ blacks, a soft vignette; subtitles set clean over it all, a little tracked.
 
 The site's cut (assets/images/opening/opening.mp4): it stops once the burst has burned the
 frame out to the page's white (DEVELOP's start), with no Home in it; the site's opening.js
-develops the page itself out of that white.
+develops the page itself out of that white. Since 2026-12-14 it is drawn as pixels by
+pixels.py (3600 x 2250, a clean black, the dots on whole pixels, no push-in, no half shutter;
+About's film's fix, the user's ask), its frames in --jobs processes side by side, and with no
+words in it: the page sets the subtitles over it as About's are (the user's ask, the same day:
+"오프닝 페이지의 자막을 about 페이지의 자막과 사이즈를 맞춰줘"), at the times this writes beside the
+film, assets/images/opening/opening.json: {"duration", "burst", "burn", "lines": [{"text", "at",
+"to", "pop"}]} (build.py's opening reads it).
 """
 import argparse, math, os, random, shutil, subprocess, sys
 
@@ -274,6 +280,79 @@ def frame(t, n, home):
     return subtitles(film, items)
 
 
+CUES = os.path.join(spin.ROOT, "assets/images/opening/opening.json")
+
+
+def cues(n):
+    """The subtitles' times, as video.py's text_items has them: each on and off in a few frames
+    (the page's 80 ms), "Pop!" on the cut as it bursts, fading as the burn takes the frame."""
+    r = lambda v: round(float(v), 3)
+    return {
+        "duration": r(n / FPS),
+        "burst": r(V.BURST),
+        "burn": [r(BURN[0]), r(BURN[0] + BURN[1])],
+        "lines": [{"text": V.HELLO, "at": r(V.HELLO_IN), "to": r(V.SPIN0)},
+                  {"text": V.LINE, "at": r(V.LINE_IN), "to": r(V.BURST)},
+                  {"text": V.POP, "at": r(V.BURST), "to": r(min(V.HOME[0] + 0.1, BURN[0] + BURN[1])),
+                   "pop": True}],
+    }
+
+
+def write_cues(n):
+    import json
+    os.makedirs(os.path.dirname(CUES), exist_ok=True)
+    with open(CUES, "w") as f:
+        json.dump(cues(n), f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print("wrote", os.path.relpath(CUES, spin.ROOT))
+
+
+def web(a):
+    """The site's cut, drawn as pixels (pixels.py), no words in it: up to the white, a keyframe
+    every second (a click jumps to the burst without decoding the whole film up to it), written
+    aside and moved in whole, so the site never serves half a film; then the subtitles' times."""
+    import pixels as P
+    V.text_items = lambda t: []                # the words are the page's
+    n = int(math.ceil(DEVELOP[0] * FPS))
+    if a.cues_only:
+        write_cues(n)
+        return
+    if a.stills:
+        os.makedirs(a.stills, exist_ok=True)
+        for s in a.at.split(","):
+            t = float(s)
+            P.frame(t, int(t * FPS)).save(os.path.join(a.stills, f"t{t:05.2f}.png"))
+        return
+    tmp = a.frames or a.out + ".frames"
+    os.makedirs(tmp, exist_ok=True)
+    if a.part:
+        i0, k = (int(v) for v in a.part.split("/"))
+        for i in range(i0, n, k):
+            name = os.path.join(tmp, f"{i:04d}.png")
+            if not os.path.exists(name):
+                P.frame(i / FPS, i).save(name + ".png")
+                os.replace(name + ".png", name)          # whole, or not there
+            if (i - i0) % (24 * k) == 0:
+                print(f"{i}/{n}", flush=True)
+        return
+    print(f"{n} frames, {P.WD}x{P.HD}, {a.jobs} jobs")
+    jobs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), a.out, "--web",
+                              "--paper", a.paper, "--frames", tmp, "--part", f"{i}/{a.jobs}"])
+            for i in range(a.jobs)]
+    if any(j.wait() for j in jobs):
+        sys.exit("a job failed; run again with --frames to keep what was drawn")
+    out = a.out + ".part.mp4"
+    subprocess.run([flap.find_ffmpeg(), "-v", "error", "-y", "-framerate", str(FPS),
+                    "-i", os.path.join(tmp, "%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-crf", a.crf, "-preset", "slow", "-g", str(FPS), "-keyint_min", str(FPS),
+                    "-an", "-movflags", "+faststart", out], check=True)
+    os.replace(out, a.out)
+    if not a.frames:
+        shutil.rmtree(tmp)
+    print("wrote", a.out, f"{os.path.getsize(a.out) / 1e6:.1f} MB")
+    write_cues(n)        # last, with the film it times, so the two never disagree for long
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -284,11 +363,17 @@ def main():
     ap.add_argument("--at", default="")
     ap.add_argument("--crf", default="14")
     ap.add_argument("--frames", help="keep the frames in this folder (and reuse them if there)")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2),
+                    help="--web: frames drawn side by side, each job a process (about 1 GB each)")
+    ap.add_argument("--part", help=argparse.SUPPRESS)   # a job's share: "i/n"
+    ap.add_argument("--cues-only", action="store_true", help="--web: write the subtitles' times only")
     a = ap.parse_args()
     V.FONT = "franklin"
     if a.web:
         home = None
         PAPER[:] = np.array([int(a.paper[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
+        web(a)
+        return
     elif not a.home:
         ap.error("HOME_PNG is needed, except with --web")
     else:

@@ -1549,6 +1549,7 @@ class Builder:
         self.big_logo = None           # the footer's, once read (footer_logo)
         self.sheet = None              # the page's sheet number while a drawing sheet is built
         self.cover_page = False        # a project page opening on its work is being built (PROJECT_COVER)
+        self.sheets_page = False       # and laid out as TypeLab's ("sheets": true)
         self.section_no = 0            # its sections so far, for their callouts
 
     # Output -----------------------------------------------------------------
@@ -1940,9 +1941,17 @@ class Builder:
         inset = self.cover_page and b.get("size") == "inset"
         if kind == "image":
             rel = media_path(need(b, "src", where), folder)
-            return self.beat_figure(self.beat("media-full", b, where),
-                                    self.img(rel, b.get("alt"), "wide", p["title"], loading,
-                                             sizes=INSET_SIZES if inset else WIDE_SIZES), b)
+            image = self.img(rel, b.get("alt"), "wide", p["title"], loading,
+                             sizes=INSET_SIZES if inset else WIDE_SIZES)
+            if self.cover_page and b.get("bar"):
+                # a bar under it as the demo video's (since 2026-12-13, every page laid out as
+                # TypeLab's: Light Life's pictures, from the window's edge to its edge), its shape
+                # on the figure (--media-ratio), so a short window fits it whole (style.css)
+                image += f'<p class="media-bar">{inline(b["bar"])}</p>'
+                w, h = (exists(rel) and media_size(rel)) or PLACEHOLDER_SIZES["wide"]
+                return self.beat_figure(self.beat("media-full", b, where), image, b).replace(
+                    "<figure ", f'<figure style="--media-ratio: {w} / {h}" ', 1)
+            return self.beat_figure(self.beat("media-full", b, where), image, b)
         if kind == "imagePair":
             images = b.get("images")
             if not isinstance(images, list) or len(images) != 2:
@@ -2491,7 +2500,13 @@ class Builder:
         if named:  # a row's cells, then its bars, three across
             cells = [x for r in range(0, len(cells), 3) for x in cells[r:r + 3] + bars[r:r + 3]]
         cls = " has-bars" if named else ""
-        return f'<div class="media media-cells{cls}">{"".join(cells)}</div>'
+        # "ratio": the cells' shape, "35 / 33" (since 2026-12-13, Clack's three steps in the
+        # browser, the shape of their pictures); TypeLab's window's, 780 / 1258, by default
+        ratio = b.get("ratio")
+        if ratio is not None and not re.fullmatch(r"\d+(\.\d+)? / \d+(\.\d+)?", str(ratio)):
+            raise BuildError(f'{where}: a "cells" block\'s "ratio" should be like "35 / 33".')
+        style = f' style="--cell-ratio: {ratio}"' if ratio else ""
+        return f'<div class="media media-cells{cls}"{style}>{"".join(cells)}</div>'
 
     def chapters_block(self, b, p, folder, where):
         """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for
@@ -2596,10 +2611,15 @@ class Builder:
         else:
             frames = (f'<div class="prototype"><iframe src="{url}" title="{title}" loading="lazy">'
                       '</iframe></div>')
-        return (frames +
-                f'<p class="prototype-open"><a class="text-link" href="{url}" target="_blank" '
-                'rel="noopener">Open in a new <span class="link-end">tab</span>'
-                '<span class="visually-hidden"> (opens in a new tab)</span></a></p>')
+        open_link = (f'<a class="text-link" href="{url}" target="_blank" '
+                     'rel="noopener">Open in a new <span class="link-end">tab</span>'
+                     '<span class="visually-hidden"> (opens in a new tab)</span></a>')
+        if self.cover_page and b.get("bar"):
+            # a bar under the two as the demo video's, its words at the left and the link at the
+            # right (since 2026-12-13, every page laid out as TypeLab's: Light Life's lamp and app)
+            return (frames + f'<p class="media-bar"><span>{inline(b["bar"])}</span>'
+                    f'{open_link}</p>')
+        return frames + f'<p class="prototype-open">{open_link}</p>'
 
     def play_block(self, b, where):
         """The work itself, to play on the page (a "play" block, since 2026-12-11, Clack's: the
@@ -2635,6 +2655,13 @@ class Builder:
         words = self.beat_words(b)
         frame = (f'<div class="play"><iframe src="{url}" title="{title}" loading="lazy" '
                  f'data-start="{esc(start)}" allow="autoplay"></iframe></div>')
+        if self.cover_page and b.get("bar"):
+            # from the window's edge to its edge with a bar under it, as TypeLab's demo video
+            # (since 2026-12-13, every page laid out as TypeLab's: Clack's, to play), what to
+            # do at the bar's left and its "open" link at the right
+            return (f'<figure class="media play-band is-bar" data-play>{frame}'
+                    f'<p class="media-bar"><span>{inline(b["bar"])}</span>{pick}{open_link}</p>'
+                    '</figure>')
         cap = (f'<figcaption class="caption beat-words play-words">{words}{pick}{open_link}</figcaption>'
                if words or pick or open_link else "")
         return f'<figure class="media play-band is-inset" data-play>{frame}{cap}</figure>'
@@ -4728,8 +4755,9 @@ class Builder:
         folder = f"assets/images/{p['slug']}"
         locked = p.get("locked") is True
         self.cover_page, self.sheet, self.section_no = True, None, 0
+        self.sheets_page = p.get("sheets") is True
         blocks = self.lock_section(p) if locked else self.sections(p.get("blocks") or [], p, folder)
-        self.cover_page = False
+        self.cover_page = self.sheets_page = False
         when = [t for t in (p.get("type"), p.get("timeline")) if t]
         intro = p.get("intro")
         if intro is not None and not isinstance(intro, str):
@@ -4746,7 +4774,14 @@ class Builder:
         # 합쳐줘"); the statement left off it, as in the mock; then each block (style.css's
         # .is-sheets; main.js sets --sheet-top). Otherwise the title's bar under the hero on the
         # first screen.
-        sheets = p.get("sheets") is True and not locked
+        # Every project's page laid out as TypeLab's since 2026-12-13 (the user's ask, once
+        # TypeLab's was done: "Typelab처럼 다른 프로젝트 페이지들도 페이지 형식, 레이아웃, 디자인을
+        # 따라 적용해줘"): "sheets": true on each, a locked one's too (its On request a note,
+        # lock_section). With no "intro", its "statement" says what it is in the intro's place,
+        # in the text face: the sheet's paper shows no statement of its own.
+        sheets = p.get("sheets") is True
+        if sheets and not intro and statement:
+            intro = statement
         return render(
             "project-sheets.html" if sheets else "project-cover.html",
             hero=self.cover_hero(p, folder),
@@ -4959,8 +4994,13 @@ class Builder:
                 f'style="{grid_cols(COLLECTION_GRID_COLS)}">\n'
                 + "\n".join(cells) + "\n      </ol>\n")
         # with PROJECT_COVER (since 2026-12-10) its first screen as a project page's: its opener
-        # over the title's bar (title large, type over year), the bar under the grid gone
+        # over the title's bar (title large, type over year), the bar under the grid gone; with
+        # "sheets": true (since 2026-12-13, every project's page as TypeLab's) as TypeLab's: the
+        # opener filling the window, the title's paper rising over its foot, the works' names in
+        # a bar under each, as TypeLab's features' (style.css)
+        sheets = PROJECT_COVER and p.get("sheets") is True
         content = render(
+            "collection-sheets.html" if sheets else
             "collection-cover.html" if PROJECT_COVER else "collection.html",
             number=f"{self.items.index(p) + 1:03d}",
             title=inline(title),
@@ -5006,6 +5046,26 @@ class Builder:
         email = self.site.get("email")
         ask = (f' <a href="mailto:{esc(email)}?subject={quote("Password for " + p["title"])}">'
                "Ask me for the password</a>." if email else "")
+        form = ('<form class="lock-form" hidden>'
+                '<label class="lock-label" for="lock-password">Password</label>'
+                '<div class="lock-field">'
+                '<input id="lock-password" name="password" type="password" '
+                'autocomplete="current-password" autocapitalize="off" spellcheck="false" required>'
+                '<button class="lock-open" type="submit">Open</button>'
+                '</div>'
+                '<p class="lock-status" role="status"></p>'
+                '</form>')
+        script = (f'        {flight_script()}\n'
+                  f'        <script src="/assets/js/lock.js?v={file_version("assets/js/lock.js")}" '
+                  'defer></script>')
+        if self.sheets_page:
+            # on a page laid out as TypeLab's (since 2026-12-13): a note, as its Challenge and
+            # Process, "On request" as the label, the sentence and the field as its words
+            return (f'        <section class="project-notes lock" data-lock="{url_for(sealed)}/" '
+                    f'data-flight="{flight_src()}" aria-labelledby="lock-heading">'
+                    '<div class="note"><h2 class="note-label" id="lock-heading">On request</h2>'
+                    f'<div class="note-body"><p>I share this work on request.{ask}</p>{form}</div>'
+                    '</div></section>\n' + script)
         # data-flight: the magpie's dots for the waiting screen while it opens (lock.js)
         return (f'        <section class="project-section lock" data-lock="{url_for(sealed)}/" '
                 f'data-flight="{flight_src()}" aria-labelledby="lock-heading">\n'

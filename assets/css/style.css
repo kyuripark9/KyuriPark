@@ -1232,7 +1232,7 @@ mark.placeholder {
    words and the logo white, from the first paint, as main.js will set it, until main.js has
    (.can-tone), so it never shows the paper's white over the black for a moment first (since
    2026-12-13, the user's ask: "상단헤더가 검은색으로 안나오고 흰색으로 나오는 거 수정해줘") */
-.js body:has(.is-sheets > .cover > .cover-media.is-dark) .site-header:not(.can-tone) {
+.js body:has(.is-sheets > .cover > :is(.cover-media.is-dark, .collection-opener)) .site-header:not(.can-tone) {
   --ink: var(--color-bg);
   --ink-hover: rgb(var(--paper-rgb) / 0.62);
   background: #000;
@@ -7794,7 +7794,7 @@ main.is-cover + .site-footer {
 }
 @media (min-width: 768px) {
   .is-sheets > .project-blocks > .media.media-cells {
-    --fit-d: calc(100% - 3 * var(--fit-h) * 780 / 1258);
+    --fit-d: calc(100% - 3 * var(--fit-h) * var(--cell-ratio, 780 / 1258));
     padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
   }
 }
@@ -8033,6 +8033,227 @@ main.is-cover + .site-footer {
 /* (Until 2026-12-13 a dot for each part of a page of sheets, in a column at the window's right
    edge, .sheet-dots, main.js: off since the user's ask of TypeLab's, "응 빼줘", once the features
    ran to the window's edge and the dots lay on them, and nothing held still any more.) */
+
+/* Every project's page laid out as TypeLab's (since 2026-12-13, the user's ask once TypeLab's
+   was done: "Typelab처럼 다른 프로젝트 페이지들도 페이지 형식, 레이아웃, 디자인을 따라
+   적용해줘"): Clack's, Light Life's, NBCUniversal's and Editorial Collection's pages are pages
+   of sheets too ("sheets": true), the hero filling the window, the title's paper rising over
+   its foot, the words and the facts under it, then the parts with the page's one white between
+   them (--section-gap). A picture, a frame to watch or play, as TypeLab's demo: from the
+   window's edge to its edge, no window-tall sheet round it, a bar under it; pictures one after
+   another meet at their bars, as the rows of TypeLab's features do; the notes carry the white
+   over and under them. */
+.is-sheets > .project-blocks > .media {
+  min-height: 0;
+  padding-block: 0;
+}
+
+/* (the page's first part: the paper's white over it is the gap; its last: the gap under it,
+   Previous / Next adding none of its own) */
+.is-sheets > .project-blocks > .project-notes:first-child {
+  padding-top: 0;
+}
+
+.is-sheets > .project-blocks > .media:last-child {
+  padding-bottom: var(--section-gap);
+}
+
+/* A cells block in its own shape ("ratio"; Clack's three steps in the browser, 35 / 33) */
+.is-cover .project-blocks > .media.media-cells > .cell {
+  aspect-ratio: var(--cell-ratio, 780 / 1258);
+}
+
+/* Clack to play, as TypeLab's demo: from edge to edge, 16:9, no line round it, its bar under it,
+   what to do at the bar's left, the link to play it alone at its right. On phones a little
+   taller than wide, as before. */
+.is-sheets .play-band.is-bar > .play {
+  aspect-ratio: 4 / 5;
+  max-height: 72svh;
+  outline: 0;
+}
+
+@media (min-width: 768px) {
+  .is-sheets .play-band.is-bar > .play {
+    aspect-ratio: 16 / 9;
+    max-height: none;
+  }
+}
+
+.is-cover .project-blocks > .media > .media-bar > a {
+  flex: none;
+  margin: 0;
+}
+
+/* Light Life's lamp and app, as the demo: the two frames from edge to edge, as tall as the window
+   under the header leaves room for with their bar under them (--fit-h, below). */
+.is-sheets .prototype-band.is-pair > .media-bar {
+  grid-row: 2;
+}
+
+@media (min-width: 768px) {
+  .is-sheets .project-blocks .prototype.is-pair {
+    height: min(var(--fit-h), 64vw);
+  }
+}
+
+/* A picture with its bar (Light Life's, in its own shape, build.py's --media-ratio) and Clack to
+   play (16:9), whole in a short window as the demo is (above): as large as the window under the
+   header leaves room for, in the middle, the page's white at its sides, never less than a
+   gutter. */
+.is-sheets > .project-blocks > .media:not(.is-dark):is(.play-band.is-bar, :has(> img + .media-bar)) {
+  --fit-d: calc(100% - var(--fit-h) * var(--media-ratio, 16 / 9));
+  padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
+}
+
+@media (max-width: 767px) {
+  .is-sheets > .project-blocks > .media.play-band.is-bar {
+    padding-inline: 0;
+  }
+}
+
+/* What a locked page's password opens (sealed in the earlier markup, .project-section): its parts
+   as tall as their work, the page's white under each. */
+.is-sheets > .project-blocks > .project-section {
+  min-height: 0;
+  padding-block: 0 var(--section-gap);
+}
+
+/* Its Context (a text block under a numbered heading, in the sealed markup), as the notes: no line
+   over it and no number, the heading in the text's size, thin, in the first quarter, its words
+   from the third, where the facts' labels start, as Challenge and Process on TypeLab's. */
+.is-sheets > .project-blocks > section.project-section:has(> .text-block > .is-title) {
+  padding-top: 0;
+  border-top: 0;
+  border-image: none;
+}
+
+.is-sheets > .project-blocks > .project-section > .text-block {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--step-1);
+  align-items: baseline;
+  margin-inline: 0;
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+}
+
+.is-sheets > .project-blocks > .project-section > .text-block > * {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline: 0;
+}
+
+.is-sheets > .project-blocks > .project-section > .text-block > .section-heading.is-title {
+  display: block;
+  font-family: var(--font);
+  font-size: var(--size-body);
+  font-weight: var(--weight-label);
+  line-height: var(--leading-body);
+  letter-spacing: normal;
+}
+
+.is-sheets > .project-blocks > .project-section .section-no {
+  display: none;
+}
+
+.is-sheets > .project-blocks > .project-section > .text-block > .text-body {
+  max-width: 32em;
+  text-wrap: pretty;
+}
+
+@media (min-width: 768px) {
+  .is-sheets > .project-blocks > .project-section > .text-block > .section-heading.is-title {
+    grid-column: 1;
+  }
+
+  .is-sheets > .project-blocks > .project-section > .text-block > .text-body {
+    grid-column: 3 / 5;
+  }
+}
+
+/* A locked page's On request as a note (build.py's lock_section): the sentence, the field under
+   it. */
+.is-sheets .project-notes.lock .lock-form {
+  margin-top: var(--step-3);
+}
+
+/* Editorial Collection's page as TypeLab's (build.py's collection-sheets.html): its book filling
+   the window, laid out over the bar's height as TypeLab's iMac, the title's paper rising over
+   its foot; the page's white between the bar and the works and under them; under each work its
+   name in a bar as TypeLab's features have, between two 1px black lines, a line between the
+   bars of a row; no lines between the works themselves, as between TypeLab's cells; a short last
+   row's room left as the page's paper. */
+.js .is-sheets > .cover > .collection-opener {
+  padding-bottom: var(--cover-bar);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-sheets > .cover > .collection-opener {
+    animation: none;
+  }
+}
+
+/* (over the works the white TypeLab's paper has over its line, under the bar, 17.5% of the
+   window's height, 32 to 158px: no words or facts come between; under them the page's white
+   between parts, --section-gap, then Previous / Next) */
+.collection.is-sheets > .archive-grid {
+  margin-top: clamp(var(--step-4), 17.5svh, 158px);
+  margin-bottom: var(--section-gap);
+}
+
+.collection.is-sheets + .project-nav {
+  margin-top: 0;
+}
+
+.collection.is-sheets .archive-grid.is-flow > li:nth-child(n) {
+  border: 0;
+}
+
+.collection.is-sheets .archive-grid.is-flow::after {
+  content: none !important;
+}
+
+.js .collection.is-sheets .archive-text,
+.collection.is-sheets .archive-text {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  padding: 7px var(--gutter);
+  border-block: 1px solid var(--color-text);
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text);
+}
+
+.collection.is-sheets .archive-text > .archive-name {
+  font: inherit;
+  letter-spacing: inherit;
+  text-wrap: balance;
+}
+
+.collection.is-sheets .archive-text > .archive-date {
+  display: none;
+}
+
+/* (the bars of a row side by side, a line between them, none at the window's edge) */
+.collection.is-sheets .archive-text {
+  border-right: 1px solid var(--color-text);
+}
+
+@media (max-width: 767px) {
+  .collection.is-sheets .archive-grid.is-flow > li.row-end-phone > .archive-text {
+    border-right: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .collection.is-sheets .archive-grid.is-flow > li.row-end-desktop > .archive-text {
+    border-right: 0;
+  }
+}
 
 /* Impact numbers: only built when the project lists real numbers. */
 .impact {

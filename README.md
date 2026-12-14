@@ -311,6 +311,45 @@ and the first block came up over them with a soft shadow as they darkened (main.
 it came ("화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이 채워지는 건 어때?"); off since the
 features run to the window's edge and the dots lay on them (the user's ask: "응 빼줘").
 
+Every project's page is laid out as TypeLab's since 2026-12-13 (the user's ask, once TypeLab's
+was done: "Typelab처럼 다른 프로젝트 페이지들도 페이지 형식, 레이아웃, 디자인을 따라 적용해줘"):
+Clack, Light Life and NBCUniversal have `"sheets": true` too, and Editorial Collection's page of
+works as well (`templates/collection-sheets.html`). On each, the hero fills the window and the
+paper with the title's bar rises over its foot; under the bar the line, the intro and the facts
+(no statement shown; a page with no `intro`, NBCUniversal's, has its `statement` there in the
+text face); then the parts with `--section-gap` between them; notes (`notes` blocks) for the
+words, each a thin label in the first quarter and its words from the third; pictures, the play
+frame and the lamp beside its app from the window's edge to its edge, each with a bar under it
+(`bar`), pictures one after another meeting at their bars as the rows of TypeLab's features do,
+and as large as a short window lets them be, as TypeLab's demo; at the end the story, Challenge
+and the like. What each page's parts became (its words all the page's own, moved, not new,
+but for the few bars that say what a picture shows, marked below):
+
+- **Clack**: its three steps as `cells` in their own shape (`"ratio": "35 / 33"`), named Start a
+  wait, Play, Go back; then notes, How it works (the steps' words) and Design decisions (Design
+  intent's three points, the label as TypeLab's); then Clack to play from edge to edge, 16:9,
+  its bar "Turn the sound on, press Try a sample agent and move" with Play full screen at the
+  right; then Challenge (The problem's words) and Idea (The idea's). The statement, the parts'
+  headings ("The wait pulls your focus away" ...), "Feel it let go" and the Try it line "The
+  sample agent is done in a few seconds, so you can feel clack let go." are off the page.
+- **Light Life**: Who it's for, the lamps and the pair edge to edge, each with a bar ("Who it's
+  for", from the picture's alt; "Flip it to stack the suns, rotate it to color your space", from
+  the lamp's words, for the three lamps turned different ways; "The lamp"); then notes, The lamp
+  and The app (their words); then the lamp and its app, a bar "The app, playing a day" with Open
+  in a new tab at the right; the earlier app on a tablet (its caption as its bar); then Process,
+  "From an object to a screen, it has grown the way I have." (the closing line, until then said
+  large on its own).
+- **NBCUniversal**: its statement in the intro's place, Role and Team; On request a note
+  (`lock_section`), the sentence and the field as its words. What the password opens is sealed
+  in the earlier markup, so style.css lays its Context out as a note (no line, no number, the
+  heading a thin label) and gives each part the page's white under it, with no new seal.
+- **Editorial Collection**: the book filling the window, the bar over its foot; the works on
+  their grid with 17.5% of the window's height over them (no words come between) and
+  `--section-gap` under them; under each its `caption` in a bar, as TypeLab's features' (lines
+  between a row's bars, none between the works); a short last row's room left as paper. The two
+  works with no caption until then are named "Museum of scale, in motion" (the scale posters'
+  loop, one project with them) and "Mock & Proper".
+
 The `hero`:
 
 ```json
@@ -371,6 +410,7 @@ What a block takes on such a page:
 | `"size": "inset"` | `image`, `video`, `imagePair`, `prototype` | Over the last three quarters, its words beside it in the first |
 | a `row` with no `size` | `row` | Its picture over the last three quarters, its words beside it in the first (`"side": "left"` turns it round; no page uses it) |
 | `"heading"`, `"body"` | `image`, `imagePair`, `video`, `prototype` | Words for the picture, as a row's, in place of a `caption` (Light Life's lamp, its app beside the prototype, Clack's Result) |
+| `"bar"` | `image`, `video`, `prototype`, `play` | On a page opening on its work, a bar under it from edge to edge, as under TypeLab's features: its words at the left in the label style, between two 1px black lines; a prototype's Open in a new tab and a play block's `open` at its right. A `play` block with a `bar` is from the window's edge to its edge, 16:9 (4:5 on phones), no line round it, its `heading`, `body` and buttons not shown (Clack's since 2026-12-13) |
 | `"frame": true` | any picture | The site's 1px line round it, for a screen whose paper-like color would melt into the page |
 | `"band": "dark"` | any picture | On black from edge to edge, as on the stage |
 | `"feature": true` | `row` | The heading in the display style over the picture: the one point a page leans on |
@@ -397,7 +437,8 @@ user's own telling, in English), The idea (something to clack instead of scrolli
 feel it let go), Design intent (three points). Its other words are Clack's own (the Keyboard
 repo's site, store pictures and listing, case study). The materials loop, close-ups, first
 versions, material names and Wax Ball's looks are off the page (`tools/clack/make.py hero` and
-`stills` make them again). Its Team is still a placeholder.
+`stills` make them again). Its Team is still a placeholder. Since 2026-12-13 laid out as TypeLab's (above: its steps as cells,
+its words as notes, the toy from edge to edge with a bar).
 
 A `row`'s `label` isn't shown there (its `heading` says it); a `text` block with a `heading` shows
 as a row with no picture: the heading in the first quarter, the words in the next two.
@@ -485,7 +526,8 @@ and so do a `row` and `chapters`.
   that day: first one word each, Start, Grid ..., then a line each from the LinkedIn post, then
   "좀 더 간결하게, 필요한 내용만"), two lines where a cell is narrow, a row's bars as tall as its
   tallest. A `"video"` block's `bar` puts the same bar under it, across its width (TypeLab's
-  demo, "One font from start to finish"). TypeLab's, since 2026-12-13 in the user's order: Start with a
+  demo, "One font from start to finish"). A block's `ratio` (`"35 / 33"`) gives its cells another shape than
+  TypeLab's window's (Clack's three steps in the browser, since 2026-12-13). TypeLab's, since 2026-12-13 in the user's order: Start with a
   style (a still, `tall-style.jpg`), the o's grid circle resized on a phone (`stage-phone-circle`,
   back since later that day in place of the h's x-height line, the hero's own drag: the user,
   "02 폰을 그러면 이전에 지웠던 O 그리드 수정하는 화면으로 바꿔줘"), Points on Didone's
@@ -738,6 +780,9 @@ work on request. Ask me for the password." (a mailto link to `site.json`'s `"ema
 password field. The password opens the hero and the sections in the browser, and it's asked
 for every time the page is entered (since 2026-11-29, the user's ask; it was remembered for the
 tab before): reloaded, visited again, or brought back with Back or Forward.
+Since 2026-12-13 the page is laid out as TypeLab's (`"sheets": true`; see "The page"): the
+statement where the intro goes, On request a note, and what the password opens laid out as notes
+by style.css, with no new seal.
 
 The work itself is kept out of the site and this repo: only sealed (encrypted) files are
 published, and without the password they say nothing.
@@ -806,7 +851,9 @@ Since 2026-11-28 (the user's ask, with a screenshot of gougoucore.com/4/: "edito
 이렇게 여러 작업물을 보여줄 수 있는 레이아웃으로 바꿔줘") an item with no `slug` can have a page of
 its works instead of the lightbox: Editorial Collection's, at `/work/editorial/`. Give it a
 `page` (its address under `/work/`) and, in place of `images`, a `gallery`, its works in order,
-each with its own `caption` and `alt` (files in `assets/images/pieces/`):
+each with its own `caption` and `alt` (files in `assets/images/pieces/`); with `"sheets": true`
+(Editorial Collection's since 2026-12-13) laid out as TypeLab's, each caption in a bar under its
+work (see "The page"):
 
 ```json
 "page": "editorial",

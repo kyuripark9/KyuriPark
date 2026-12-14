@@ -188,85 +188,74 @@
         { "src": "stage-page.mp4", "poster": "stage-page.jpg", "height": 1 }
       ]
     },
+    "sheets": true,
     "blocks": [
       {
-        "type": "chapter",
-        "label": "The problem",
-        "heading": "The wait pulls your focus away",
-        "body": [
-          "While an AI writes an answer, all you can do is wait. It's easy to fill that wait by scrolling, and by the time you come back, your focus is somewhere else and the answer has been sitting there, ready."
-        ]
-      },
-      {
-        "type": "chapter",
-        "label": "The idea",
-        "heading": "Something to clack instead of scrolling",
-        "body": [
-          "Clack sits beside the chat, in the browser's side panel: something for your hands while you wait, then a clear sign to go back."
-        ]
-      },
-      {
-        "type": "chapter",
-        "label": "How it works",
-        "heading": "It lets go of you the moment it's done"
-      },
-      {
-        "type": "set",
-        "size": "wide",
+        "type": "cells",
         "ratio": "35 / 33",
-        "phone": 1,
         "items": [
           {
             "src": "extension-writing.jpg",
-            "label": "Start a wait",
-            "body": "Open clack in the side panel beside claude.ai or ChatGPT. It wakes up the moment an answer starts.",
-            "alt": "Clack in the browser's side panel beside claude.ai while an answer is being written: Soap Cutting, a path shaved through it, CLAUDE.AI WRITING · 0:12 under it"
+            "name": "Start a wait",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Start a wait. Clack in the browser's side panel beside claude.ai while an answer is being written: Soap Cutting, a path shaved through it, CLAUDE.AI WRITING · 0:12 under it"
           },
           {
             "src": "extension-play.jpg",
-            "label": "Play",
-            "body": "Ten materials under your cursor, each with its own sound and picture.",
-            "alt": "Clack beside chatgpt.com while an answer is being written: Thocky Keys, holes burnt open along the cursor's path, CHATGPT WRITING · 0:26 under it"
+            "name": "Play",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Play. Clack beside chatgpt.com while an answer is being written: Thocky Keys, holes burnt open along the cursor's path, CHATGPT WRITING · 0:26 under it"
           },
           {
             "src": "extension-done.jpg",
-            "label": "Go back",
-            "body": "The picture fades to grey and the sound stops, even if you keep playing. That's your cue to go back and read it.",
-            "alt": "When the answer is done, the picture in the side panel fades to gray, ANSWER READY · GO BACK under it"
+            "name": "Go back",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "Go back. When the answer is done, the picture in the side panel fades to gray, ANSWER READY · GO BACK under it"
           }
         ]
       },
       {
-        "type": "chapter",
-        "label": "Try it",
-        "heading": "Feel it let go",
-        "body": [
-          "Turn the sound on, press Try a sample agent and move. The sample agent is done in a few seconds, so you can feel clack let go.",
-          "[Play full screen](https://kyuripark9.github.io/Keyboard/play/)"
+        "type": "notes",
+        "items": [
+          {
+            "label": "How it works",
+            "body": [
+              "Start a wait. Open clack in the side panel beside claude.ai or ChatGPT. It wakes up the moment an answer starts.",
+              "Play. Ten materials under your cursor, each with its own sound and picture.",
+              "Go back. The picture fades to grey and the sound stops, even if you keep playing. That's your cue to go back and read it."
+            ]
+          },
+          {
+            "label": "Design decisions",
+            "body": [
+              "Nothing keeps you there. No clicks, no goals, no score and no streak. A quiet count of your clacks is the only number on screen.",
+              "Soft, never sharp. A quick stroke can fire twenty sounds a second, so anything with a hard edge soon sounds like gunfire. The sounds are shaped from soft, filtered noise instead, so a stroke blends into one gentle wash.",
+              "Private by design. Clack only checks whether the chat is writing an answer, by its stop button. It doesn't read your messages or the answers, and it sends nothing anywhere."
+            ]
+          }
         ]
       },
       {
         "type": "play",
         "src": "assets/prototypes/clack",
         "title": "Clack, to play",
-        "start": "cyano"
+        "start": "cyano",
+        "bar": "Turn the sound on, press Try a sample agent and move",
+        "open": { "url": "https://kyuripark9.github.io/Keyboard/play/", "label": "Play full screen" }
       },
       {
-        "type": "chapter",
-        "label": "Design intent",
-        "heading": "Calm while you wait, clear when it's done",
-        "points": [
+        "type": "notes",
+        "items": [
           {
-            "title": "Nothing keeps you there",
-            "body": "No clicks, no goals, no score and no streak. A quiet count of your clacks is the only number on screen."
+            "label": "Challenge",
+            "body": "While an AI writes an answer, all you can do is wait. It's easy to fill that wait by scrolling, and by the time you come back, your focus is somewhere else and the answer has been sitting there, ready."
           },
           {
-            "title": "Soft, never sharp",
-            "body": "A quick stroke can fire twenty sounds a second, so anything with a hard edge soon sounds like gunfire. The sounds are shaped from soft, filtered noise instead, so a stroke blends into one gentle wash."
-          },
-          {
-            "title": "Private by design",
-            "body": "Clack only checks whether the chat is writing an answer, by its stop button. It doesn't read your messages or the answers, and it sends nothing anywhere."
+            "label": "Idea",
+            "body": "Clack sits beside the chat, in the browser's side panel: something for your hands while you wait, then a clear sign to go back."
           }
         ]
       }
@@ -313,7 +302,8 @@
         }
       ]
     },
-    "locked": true
+    "locked": true,
+    "sheets": true
   },
   {
     "order": 2,
@@ -361,33 +351,42 @@
       "focus": "30% 30%",
       "alt": "Two Light Life lamps stacked, lit white and warm yellow, on a yellow to blue gradient"
     },
+    "sheets": true,
     "blocks": [
       {
         "type": "image",
         "src": "audience.webp",
-        "size": "inset",
+        "bar": "Who it's for",
         "alt": "Who it's for: people aged 18 to 35, patients, and parents"
       },
       {
         "type": "image",
         "src": "lamps.webp",
+        "bar": "Flip it to stack the suns, rotate it to color your space",
         "alt": "Three Light Life lamps, flipped and turned different ways, under the Light Life name"
       },
       {
         "type": "image",
         "src": "pair.webp",
-        "alt": "Two Light Life lamps side by side, each a rounded-square head with a white light over a ribbed base",
-        "heading": "The lamp",
-        "body": [
-          "Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space."
-        ]
+        "bar": "The lamp",
+        "alt": "Two Light Life lamps side by side, each a rounded-square head with a white light over a ribbed base"
       },
       {
-        "type": "image",
-        "src": "tablet-app.webp",
-        "size": "inset",
-        "alt": "The earlier Light Life app on a tablet, lying on a concrete surface",
-        "caption": "The earlier app, on a tablet"
+        "type": "notes",
+        "items": [
+          {
+            "label": "The lamp",
+            "body": "Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space."
+          },
+          {
+            "label": "The app",
+            "body": [
+              "Tell it your day and your city, and it suggests the light you need.",
+              "The lamp's sunlight faces you, so you get the daylight your body needs, even indoors.",
+              "Its color light turns toward any wall, bringing color and life into your room, whatever the weather or the hour."
+            ]
+          }
+        ]
       },
       {
         "type": "prototype",
@@ -395,18 +394,21 @@
         "title": "Light Life app prototype",
         "lamp": "lamp.html",
         "lampTitle": "The Light Life lamp, lit as the app beside it sets it",
-        "heading": "The app",
-        "body": [
-          "Tell it your day and your city, and it suggests the light you need.",
-          "The lamp's sunlight faces you, so you get the daylight your body needs, even indoors.",
-          "Its color light turns toward any wall, bringing color and life into your room, whatever the weather or the hour."
-        ]
+        "bar": "The app, playing a day"
       },
       {
-        "type": "text",
-        "variant": "line",
-        "body": [
-          "From an object to a screen, it has grown the way I have."
+        "type": "image",
+        "src": "tablet-app.webp",
+        "bar": "The earlier app, on a tablet",
+        "alt": "The earlier Light Life app on a tablet, lying on a concrete surface"
+      },
+      {
+        "type": "notes",
+        "items": [
+          {
+            "label": "Process",
+            "body": "From an object to a screen, it has grown the way I have."
+          }
         ]
       }
     ]
@@ -419,6 +421,7 @@
     "type": "Editorial design",
     "year": "2024",
     "page": "editorial",
+    "sheets": true,
     "gallery": [
       {
         "src": "editorial-1-still.jpg",
@@ -449,11 +452,13 @@
         "motion": "editorial-dots.mp4",
         "cell": "editorial-dots-cell.jpg",
         "cellMotion": "editorial-dots-cell.mp4",
+        "caption": "Museum of scale, in motion",
         "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching"
       },
       {
         "src": "editorial-mock-proper.jpg",
         "motion": "editorial-mock-proper.mp4",
+        "caption": "Mock & Proper",
         "alt": "Mock & Proper, its red wordmark and ribbon over five photos in turn: a smile over a glass, bottles on a long table, a couple in silver under the words Impeccably Improper, two glasses raised, and drinks among fruit"
       }
     ],

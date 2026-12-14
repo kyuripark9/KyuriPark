@@ -1545,6 +1545,10 @@ its type, a team member's title and an event's where in the facts, the lightbox'
 or date, an Archive image's credit (and its line, when shown), a chapter's count, captions, Archive's words
 without JavaScript, About's story's smaller lines and Work's "Coming soon". Gray stays for
 states (a link hovered) and on the black (About's film).
+At the label's size (13px, 14px from 1920px) it is 300, `--weight-label-small`, as 200 reads too
+thin there (2026-12-14, the user, of the lightbox's year and "Made with Midjourney": "이 부분
+글자가 너무 얇아 보이는데"): the lightbox's words after the name, a chapter's count, the year
+under a project's type, a project's captions and Archive's words without JavaScript.
 DM Serif Display keeps its own spacing; its ascenders and descenders reach 0.951em, so
 display's line height is 1.05 and title's 0.93 (the same in Bodoni Moda, 1.021em; 1.1
 and 0.97, the display at -0.01em, in Libre Caslon Text, 1.079em; 1.05 and 0.93 in Amibes

@@ -192,7 +192,14 @@
                                   but thinner, Libre Franklin ExtraLight, set apart from the
                                   words by weight, not color (since 2026-12-13, the user's ask:
                                   "회색으로 쓰였던 폰트들은 검은색으로 쓰되, 더 획을 더 얇게.
-                                  다른 폰트와 확실히 구분되었음 좋겠어"; in the gray before) */
+                                  다른 폰트와 확실히 구분되었음 좋겠어"; in the gray before).
+                                  Since 2026-12-14 every gray text on the paper too (the user:
+                                  "적용이 안된 부분들이 있어", of Light Life's "Temple University"
+                                  and an Archive image's year): a team member's title and an
+                                  event's where (.sheet-sub), the lightbox's type, year or date,
+                                  an Archive image's credit (and line, when shown), a chapter's count, captions,
+                                  Archive's words without JavaScript, About's story's smaller
+                                  lines, Work's "Coming soon" */
   --weight-display: 400;       /* display and title both: DM Serif Display's one weight (Bodoni
                                   Moda at 613 with its optical size held at 20, a "opsz"
                                   setting on each display rule, 2026-12-12 to 2026-12-13) */
@@ -774,9 +781,11 @@ button {
   text-transform: none;
 }
 
+/* (in the text's black and thin, --weight-label, since 2026-12-14; in the gray before. An
+   Archive image's name keeps the name style's 500) */
 .caption,
 .archive-text {
-  color: var(--color-subtle);
+  font-weight: var(--weight-label);
 }
 
 .work-tab {
@@ -3297,7 +3306,7 @@ body:has(.home-mark) .site-header .identity {
 
 /* A filter with nothing in it yet. */
 .work-empty {
-  color: var(--color-subtle);
+  font-weight: var(--weight-label);  /* black and thin since 2026-12-14, in the gray before */
 }
 
 /* Archive --------------------------------------------------------------- */
@@ -4771,7 +4780,7 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 .lightbox-meta {
   flex: none;
   max-width: 60%;
-  color: var(--color-subtle);
+  font-weight: var(--weight-label);  /* black and thin since 2026-12-14, in the gray before */
 }
 
 /* With no type, year, or date, nothing takes the gap after the name. (A name only for screen
@@ -4781,7 +4790,8 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 }
 
 /* An Archive image's line about it ("story" in archive.json; since 2026-12-10, the user's ask),
-   under its title, small and gray (2026-12-11, the user's ask: the eye should go to the title,
+   under its title, small and thin, in black since 2026-12-14, in gray before (2026-12-11, the
+   user's ask: the eye should go to the title,
    the line read only by who wants more), no wider than reads easily; how the image was made
    ("credit") on a line of its own, smaller still. The title keeps the name style (tried larger,
    at 22px, the same day; the user liked the name style better) but wraps rather than being cut
@@ -4805,8 +4815,8 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   margin-top: 6px;
   font-family: var(--font);
   font-size: var(--size-label);
+  font-weight: var(--weight-label);  /* black and thin since 2026-12-14, in the gray before */
   line-height: 1.5;
-  color: var(--color-subtle);
   text-align: center;
   text-wrap: pretty;
 }
@@ -4818,8 +4828,7 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 .story-credit {
   display: block;
   margin-top: 2px;
-  font-size: 0.75rem;
-  opacity: 0.75;
+  font-size: 0.75rem;  /* smaller still; at 0.75 opacity, a lighter gray, until 2026-12-14 */
 }
 
 .archive-story {
@@ -5737,13 +5746,15 @@ section.project-section.is-row {
   display: none;
 }
 
+/* (the count's "/ 17" black and thin since 2026-12-14, the slide showing at the label's 400;
+   the count in the gray before, the slide showing in black) */
 .chapter-count {
-  color: var(--color-subtle);
+  font-weight: var(--weight-label);
   font-variant-numeric: tabular-nums;
 }
 
 .chapter-count [data-at] {
-  color: var(--color-text);
+  font-weight: 400;
 }
 
 @media (min-width: 768px) {
@@ -6312,7 +6323,6 @@ section.project-section.is-row {
   grid-row: 2;
   margin-top: var(--step-2);
   padding: 0;
-  color: var(--color-subtle);
 }
 
 /* Two pictures side by side, the gutter between them, as the grid's columns. */
@@ -8082,7 +8092,7 @@ main.is-cover + .site-footer {
    label style as the labels are, nothing but a shade of gray told label from value, and
    sentences in mono capitals read a letter at a time); the labels stay in the label style.
    A list one to a line; a value's second half (a team member's title, an event's where) in
-   --color-subtle. Each fact right under its label (the timeline at its cell's foot until
+   the text's black and thin, --weight-label (since 2026-12-14; in --color-subtle before). Each fact right under its label (the timeline at its cell's foot until
    2026-11-26). */
 .is-sheet .project-meta dd {
   font-family: var(--font);
@@ -8100,7 +8110,7 @@ main.is-cover + .site-footer {
 }
 
 .sheet-sub {
-  color: var(--color-subtle);
+  font-weight: var(--weight-label);
 }
 
 .sheet-role { grid-area: role; }
@@ -10454,7 +10464,7 @@ html:has(.page-about.is-story) {
 /* The steps' words: a line or two said big, in the display face since 2026-12-13 (the user,
    the main font changed to DM Serif Display: "안고쳐진 부분들도 보이는데 모두 다 고쳐진거야?";
    until then the text face at 500, Home's lead in its draft 3: Libre Franklin 500, 36px at
-   1440, -0.01em), then a few smaller lines in gray. */
+   1440, -0.01em), then a few smaller lines, thin (in gray until 2026-12-14). */
 .story-lead {
   max-width: 15em;
   font-family: var(--font-display);
@@ -10472,7 +10482,7 @@ html:has(.page-about.is-story) {
 
 .story-text {
   max-width: 30em;
-  color: var(--color-muted);
+  font-weight: var(--weight-label);  /* black and thin since 2026-12-14, --color-muted before */
   font-size: clamp(1rem, 1.25vw, 1.125rem);  /* 16px, 18px from 1440 */
   line-height: var(--leading-body);
   text-wrap: pretty;

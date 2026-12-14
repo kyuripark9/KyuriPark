@@ -1483,6 +1483,14 @@ fontTools' instancer to 400, its italic, and 500, latin only, about 16KB each, O
 numbers get a fixed width; the body is at 400, links, names and a project's facts at 500). The words a sentence leans on (`*...*` in
 `content/site.json`) stay marked but are set upright, as the rest: no italic accent. Names and
 labels are as typed, not in capitals, at 13px; a label is set apart from the text by its size and gray, not by a second face.
+Since 2026-12-13 no text on the paper is gray (the user: "회색으로 쓰였던 폰트들은 검은색으로 쓰되, 더 획을
+더 얇게", then on 2026-12-14, of what still was, "적용이 안된 부분들이 있어"): what was in `--color-subtle`
+or `--color-muted` is in the text's black at `--weight-label`, 200, Libre Franklin ExtraLight
+(`assets/fonts/libre-franklin-light.woff2`): a project's fact and note labels, the year under
+its type, a team member's title and an event's where in the facts, the lightbox's type, year
+or date, an Archive image's credit (and its line, when shown), a chapter's count, captions, Archive's words
+without JavaScript, About's story's smaller lines and Work's "Coming soon". Gray stays for
+states (a link hovered) and on the black (About's film).
 DM Serif Display keeps its own spacing; its ascenders and descenders reach 0.951em, so
 display's line height is 1.05 and title's 0.93 (the same in Bodoni Moda, 1.021em; 1.1
 and 0.97, the display at -0.01em, in Libre Caslon Text, 1.079em; 1.05 and 0.93 in Amibes

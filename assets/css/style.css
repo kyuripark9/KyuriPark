@@ -182,8 +182,13 @@
   --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M1 9 8.25 1.75M3 1.75h5.25V7'/%3E%3C/svg%3E");
   /* → and +, the marks on Work's cards (2026-11-24 to 2026-11-25; none now): a project's page,
      an item the lightbox opens. */
+  --icon-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M5 .75v8M1.75 5.5 5 8.75 8.25 5.5'/%3E%3C/svg%3E");
   --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0.5 6h10.5M6.75 1.75 11 6l-4.25 4.25'/%3E%3C/svg%3E");
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M6 0.5v11M0.5 6h11'/%3E%3C/svg%3E");
+  /* The pointer over the lightbox's paper (since 2026-12-14): a click there closes it. A thin ×
+     in the text's color, 12px across as the + is, a white edge under it, its middle on the
+     pointer's spot. */
+  --cursor-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23161616' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, pointer;
 
   --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;          /* 400, 500 */
   --font-display: "DM Serif Display", Georgia, serif;                       /* 400 */
@@ -4696,12 +4701,21 @@ html:not(.js) body[data-page="archive"] .site-header::after {
    below. Fades in and out. On a sheet of tracing paper laid over the page (since 2026-11-23,
    the user's moodboard: prints laid on vellum): the page soft under it, the image sharp on it;
    the paper's color alone before. */
+/* Laid out in three fixed bands since 2026-12-14 (the user's ask: "화살표 위치가 이미지에 따라
+   바뀌지 않게 해줘. 그리고 전체적인 레이아웃을 정돈해줘"): over the images and under them the same
+   height, --lightbox-band, so the images' room sits in the window's middle, every image centered
+   in it; the bottom band holds, at one place whatever the image, the arrows and the caption on
+   one row (the arrows' 44px tap), and under it a line's room for a credit ("Made with
+   Midjourney"), kept empty when there is none. Until then the top was Close's row and the bar
+   only as tall as its words, so with a credit the caption and the arrows stood 26px higher and
+   the image ended higher. */
 .lightbox {
+  --lightbox-band: calc(var(--step-2) + var(--arrow-hit) + 28px + var(--step-3));
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: var(--lightbox-band) minmax(0, 1fr) var(--lightbox-band);
   background: var(--vellum);
   -webkit-backdrop-filter: blur(var(--vellum-thick-blur));
   backdrop-filter: blur(var(--vellum-thick-blur));
@@ -4728,19 +4742,42 @@ html:not(.js) body[data-page="archive"] .site-header::after {
 .lightbox-top {
   display: flex;
   justify-content: flex-end;
-  padding-block: var(--step-3);
+  align-items: flex-start;
+  padding-top: var(--step-3);
 }
 
-/* CLOSE, in the name style as the header's links are: it stands in for the header while the
-   lightbox is open. */
+/* No Close in sight (since 2026-12-14, the user's ask, with a screenshot of it: "이 Close 글자
+   없애줘. 대신 유저가 바탕화면을 누르면 바로 되돌아 갈 수 있다는 걸 알 수 있게"): a click on
+   the paper round the image closes the lightbox, as it always did, and the pointer says so
+   there, a thin × (--cursor-close, the site's + turned), the plain arrow over the image, its
+   caption and line, which don't close it. The button stays, unseen, where it was (the image
+   doesn't move up), for screen readers and the keyboard: it shows, in the name style as the
+   header's links are, only when Tab comes to it. main.js now focuses the lightbox, not it. */
+.lightbox {
+  cursor: var(--cursor-close);
+}
+
+.lightbox :is(img, video, .lightbox-caption, .lightbox-story) {
+  cursor: auto;
+}
+
+.lightbox :is(.lightbox-arrow, a) {
+  cursor: pointer;
+}
+
 .lightbox-close {
   /* A bigger tap target without moving the text. */
   margin: calc(-1 * var(--step-1));
   padding: var(--step-1);
+  cursor: inherit;
+  opacity: 0;
+}
+
+.lightbox-close:focus-visible {
+  opacity: 1;
 }
 
 .lightbox-stage {
-  flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -4759,27 +4796,74 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   min-height: 100%;
 }
 
-/* Each image as large as fits, never cropped (a loop too: an Archive image's "motion"). */
+/* Each image whole, never cropped (a loop too: an Archive image's "motion"). With its shape known
+   (--ratio, from main.js, since 2026-12-14), in one square, --fit on a side: a tall image as tall as
+   it, a wide one as wide, so every image weighs about the same. From 768px the square is 44% of
+   the room's width (600px at least), and never taller than the room: at 1440 x 900 about 630px,
+   what a tall image came to before (the user, of the images as tall as the room, for an hour that
+   day: "이미지가 갑자기 너무 커졌어. 다시 줄여줘"); on phones the room's height, so the width
+   decides. Without a known shape, at the file's own size. (Until that day the copy of a tile's
+   image could keep the size the tile's srcset picked, a third of the window wide, so a wide
+   image came out small, and not every time.) */
 .lightbox-images :is(img, video) {
   width: auto;
   max-height: 100cqh;
   background: var(--color-fill);
 }
 
+.lightbox-images [style*="--ratio"] {
+  --fit: 100cqh;
+  width: calc(var(--fit) * min(1, var(--ratio)));
+  max-width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .lightbox-images [style*="--ratio"] {
+    --fit: min(100cqh, max(44cqw, 600px));
+  }
+}
+
 .lightbox-bar {
   display: grid;
-  grid-template-columns: var(--step-5) minmax(0, 1fr) var(--step-5);
-  grid-template-rows: minmax(3em, auto);
+  grid-template-columns: var(--arrow-hit) minmax(0, 1fr) var(--arrow-hit);
+  grid-template-rows: var(--arrow-hit) auto;
+  align-content: start;
   align-items: center;
   column-gap: var(--step-1);
-  padding-block: var(--step-2) var(--step-3);
+  padding-top: var(--step-2);
+}
+
+/* Previous / Next (since 2026-12-14, the user's ask, with a screenshot of the left one: "이 화살표를
+   알아보기 힘들어"; then, of a deck's paper box in a 1px line round each, tried first, "내 기존의
+   깔끔하고 모던한 이미지와 달라. 차라리 화살표의 모양, 크기, 위치등을 조정하는 방식으로"; then,
+   of a longer arrow, 28px, "화살표를 < 이 모양으로 하는게 어때? <- 가 아니라"; then, of the
+   chevrons at 24px, "화살표 크기도 좀 줄여줘"): a bare chevron, < and >, 18px tall, a right
+   angle, its line a little firmer than the 16px arrow's before, 1.5 (1.25), its point at the
+   outer edge, the button round it a 44px tap. In the bar's corners, by the
+   caption, as before, each arrow's outer end on the page's edge (from 768px they stood out at the
+   sides, halfway down the image, for a few minutes that day; the user: "화살표 위치는 전에 하단에
+   있던게 나아"). The muted color while hovered, as every link. */
+.lightbox {
+  --arrow-hit: 44px;
 }
 
 .lightbox-arrow {
   display: grid;
-  place-items: center;
-  width: var(--step-5);
-  height: var(--step-5);
+  align-items: center;
+  justify-items: start;
+  width: var(--arrow-hit);
+  height: var(--arrow-hit);
+}
+
+.lightbox-arrow[data-step="1"] {
+  justify-items: end;
+}
+
+.lightbox-arrow svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
 /* One line: the name and, after it, the type and year or the date. When they don't fit, the
@@ -4790,6 +4874,10 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   justify-content: center;
   align-items: baseline;
   column-gap: var(--step-2);
+  /* its first line on the arrows' middle, whatever comes under it (on a phone, a caption with a
+     link takes two lines: the second goes under, not the first up) */
+  align-self: start;
+  padding-top: calc((var(--arrow-hit) - 20px) / 2);
 }
 
 .lightbox-name,
@@ -8333,8 +8421,7 @@ main.is-cover + .site-footer {
   color: var(--color-subtle);
 }
 
-.project-nav-label svg,
-.lightbox-arrow svg {
+.project-nav-label svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.25;

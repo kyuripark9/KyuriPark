@@ -261,8 +261,9 @@
 
   // Lightbox: a Work tile with no page of its own, or an Archive image, opens its item's images
   // (copied from the item's <template>, or else the tile's own image at full size) with the
-  // item's [data-lightbox-name] and [data-lightbox-meta] text under them. Esc, Close, or a click
-  // outside the images and caption closes it, and focus goes back to that tile. Left/right arrow
+  // item's [data-lightbox-name] and [data-lightbox-meta] text under them. Esc, Close (unseen till
+  // Tab comes to it), or a click outside the images and caption closes it, and focus goes back
+  // to that tile. Left/right arrow
   // keys and buttons step through the items on screen, looping at the ends. An Archive cell
   // whose images take turns (data-frame, "cycle" in archive.json) is one stop per image, each
   // with its own caption, and opens on the one showing. A deck's slides (build.py's
@@ -332,6 +333,15 @@
           }, { once: true });
         }
       }
+      // Each image's shape from its width and height, for the CSS to size it by (since
+      // 2026-12-14): a copy of a tile's image could keep the size the tile's srcset picked for it
+      // (Chrome), 475px wide in a window that holds 506 (195px on a phone, not 358), so images came
+      // out smaller after stepping round, and not every time.
+      images.querySelectorAll("img, video").forEach((media) => {
+        const w = Number(media.getAttribute("width"));
+        const h = Number(media.getAttribute("height"));
+        if (w && h) media.style.setProperty("--ratio", w / h);
+      });
       const text = frame === null ? item : item.querySelector(`.archive-text${pick}`);
       const nameSource = text.querySelector("[data-lightbox-name]");
       name.innerHTML = nameSource.innerHTML;
@@ -365,7 +375,9 @@
       show(index);
       void lightbox.offsetWidth;  // apply the starting opacity first, so the fade runs
       lightbox.classList.add("is-open");
-      closeButton.focus();
+      // The dialog itself, not Close: Close shows only when Tab comes to it (since 2026-12-14,
+      // no Close in sight; a click on the paper round the image closes it, its pointer an ×).
+      lightbox.focus();
     };
     const close = () => {
       if (current < 0) return;

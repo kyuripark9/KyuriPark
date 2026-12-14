@@ -118,7 +118,8 @@ INSET_SIZES = "(min-width: 768px) 67vw, 100vw"      # an image set in from the e
 GRID_SIZES = PAIR_SIZES
 GRID3_SIZES = "(min-width: 768px) 33vw, 100vw"   # a grid three across ("columns": 3)
 # A deck's slides in a "chapters" block: two and a half across from 768px, a little over one
-# on phones (since 2026-11-30); and its arrows, the lightbox's (templates/lightbox.html).
+# on phones (since 2026-11-30); and its arrows, drawn as the lightbox's were until 2026-12-14
+# (templates/lightbox.html's are chevrons since).
 CHAPTER_SIZES = "(min-width: 768px) 40vw, 85vw"
 ARROW_BACK = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
               'focusable="false"><path d="M13 8H3M7 4 3 8l4 4"/></svg>')

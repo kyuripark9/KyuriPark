@@ -822,7 +822,7 @@ that isn't a word or a name.
 
 An item in `content/projects.json` with no `slug` has no page of its own and isn't on Home. On
 Work it's a tile like any other, with "Type · Year" at the right of its title. Clicking it opens its images
-larger in a lightbox (Esc, Close, or a click outside the image closes it; ← and → step through the
+larger in a lightbox (Esc or a click outside the image closes it, the pointer a thin × there; ← and → step through the
 items of this kind that the filter is showing). Its images go in `assets/images/pieces/`:
 
 ```json
@@ -1160,8 +1160,17 @@ Each entry then names its scale:
   (`009-small.jpg` for `009.jpg`). The grid then uses it where it's enough, and the lightbox
   always shows the full image. Leave `src` as it is.
 
-Clicking an image opens it large: Esc, Close, or a click outside the image closes it, and ← and →
-step through the images, column by column. The plain gallery is 2 columns on phones, 3 from
+Clicking an image opens it large: Esc or a click outside the image closes it (no Close in sight
+since 2026-12-14, the user's ask: over the paper round the image the pointer is a thin ×, saying
+a click there closes it; Close shows only when Tab comes to it), and ← and → (in the bar's corners by the caption; since 2026-12-14 bare chevrons, < and >, 18px tall (24px for an hour), a 1.5 line;
+16px arrows before, hard to see; a paper box round each, the arrows at the sides halfway down the
+image, and longer 28px arrows, tried that day and dropped) step through the images (since
+2026-12-14 the lightbox is laid out in fixed bands, the same height over the image and under it, so
+the image sits in the window's middle and the caption and arrows stay at one place whatever the
+image, a line's room under them for a credit; each image whole in one square, a tall one as tall
+as it, a wide one as wide, 44% of the room's width from 768px (600px at least), never taller than
+the room, sized by its own width and height, as a copy of a tile's image could come out at the
+tile's size), column by column. The plain gallery is 2 columns on phones, 3 from
 768px, edge to edge (4 from 1200px, in the page's width, until 2026-11-13). Without
 JavaScript, an image opens on its own instead, and the caption and date show under it.
 

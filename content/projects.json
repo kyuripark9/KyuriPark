@@ -9,10 +9,10 @@
     "oneLiner": "Font design tool",
     "type": "Font design tool",
     "roles": [
-      "Design and build"
+      "Design and build, with Claude Code"
     ],
     "team": "Personal project",
-    "timeline": "2026",
+    "timeline": "Since September 2026",
     "statement": "Don't edit numbers. Design letters.",
     "cover": {
       "src": "cover.jpg",
@@ -34,7 +34,7 @@
         "url": "https://typelab.ink"
       }
     },
-    "intro": "I couldn’t find the font in my head, so I built a tool to make it.",
+    "intro": "At Clayco, a brand project needed new letterforms. Drawing each idea by hand took days, and existing fonts couldn’t show anything new.",
     "hero": {
       "type": "stage",
       "alt": "TypeLab on a desktop screen, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up, every lowercase letter growing and shrinking with it",
@@ -53,12 +53,14 @@
         "items": [
           {
             "src": "tall-style.jpg",
+            "name": "Start",
             "ground": "paper",
             "fit": "whole",
             "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters, Didone picked"
           },
           {
             "src": "stage-phone.mp4",
+            "name": "Grid",
             "poster": "stage-phone.jpg",
             "ground": "dark",
             "fit": "phone",
@@ -66,6 +68,7 @@
           },
           {
             "src": "tall-points.mp4",
+            "name": "Points",
             "poster": "tall-points.jpg",
             "ground": "paper",
             "fit": "whole",
@@ -73,12 +76,14 @@
           },
           {
             "src": "stage-phone-pixels.jpg",
+            "name": "Effects",
             "ground": "dark",
             "fit": "phone",
             "alt": "Add effects like halftone. On a phone, the sample Amibes Display in Wood Type, its fill set to Pixels"
           },
           {
             "src": "tall-export.mp4",
+            "name": "Export",
             "poster": "tall-export.jpg",
             "ground": "paper",
             "fit": "whole",
@@ -86,6 +91,7 @@
           },
           {
             "src": "stage-phone-library.jpg",
+            "name": "Library",
             "ground": "dark",
             "fit": "phone",
             "alt": "Keep every font in one library. On a phone, My designs with twelve saved fonts as cards, Ink Trap Display and Extended at the top"

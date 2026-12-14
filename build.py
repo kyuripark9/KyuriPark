@@ -2325,12 +2325,17 @@ class Builder:
         "screen" (a piece of a screen across the cell, "scale" times its width, more than 1
         running off both sides, as first laid out from the Figma frame; unused since then); and
         its "alt", what it shows (the cell says it, as an
-        image; the loop itself is hidden from screen readers). Played while on screen (main.js's
-        data-loop), the poster with reduced motion. style.css's .media-cells."""
+        image; the loop itself is hidden from screen readers); and its "name", if any (since
+        2026-12-13, the user's ask, with Work's bars: "이런식으로 이 여백사이에도 라인 두개와 제목을
+        넣어줘"): under each cell a bar as Work's tiles have, its number, "01", at the left and the
+        name at the right, between two lines. The bars of a row come after its cells, so from
+        768px they make a row of their own under them; on phones each follows its cell (--o, the
+        order). Played while on screen (main.js's data-loop), the poster with reduced motion.
+        style.css's .media-cells."""
         items = b.get("items") or []
         if not items:
             raise BuildError(f'{where}: a "cells" block needs a list of "items".')
-        cells = []
+        cells, bars, named = [], [], any(i.get("name") for i in items)
         for i in items:
             ground, fit = i.get("ground", "paper"), i.get("fit", "screen")
             if ground not in self.CELL_GROUNDS:
@@ -2346,7 +2351,10 @@ class Builder:
                 self.warnings.append(f'{where}: a cell has no "alt".')
             label = f' role="img" aria-label="{esc(i["alt"])}"' if i.get("alt") else ""
             scale = float(i.get("scale", 1))
-            style = f' style="--scale: {scale:g}"' if fit == "screen" and scale != 1 else ""
+            k = len(cells)
+            props = ([f"--scale: {scale:g}"] if fit == "screen" and scale != 1 else []) + \
+                ([f"--o: {2 * k}"] if named else [])
+            style = f' style="{"; ".join(props)}"' if props else ""
             if rel.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".avif")):
                 # a still in place of a loop (since 2026-12-13, TypeLab's, the user's ask of its style, effects
                 # and library cells: "이 세 이미지는 에니메이션 없애줘")
@@ -2361,7 +2369,14 @@ class Builder:
                 attrs += ['aria-hidden="true"', 'tabindex="-1"']
                 media = f'<video {" ".join(attrs)}></video>'
             cells.append(f'<div class="cell is-{ground} is-{fit}"{label}{style}>{media}</div>')
-        return f'<div class="media media-cells">{"".join(cells)}</div>'
+            if named:
+                bars.append(f'<p class="cell-bar" style="--o: {2 * k + 1}">'
+                            f'<span class="cell-number" aria-hidden="true">{k + 1:02d}</span>'
+                            f'<span class="cell-name">{inline(i.get("name") or "")}</span></p>')
+        if named:  # a row's cells, then its bars, three across
+            cells = [x for r in range(0, len(cells), 3) for x in cells[r:r + 3] + bars[r:r + 3]]
+        cls = " has-bars" if named else ""
+        return f'<div class="media media-cells{cls}">{"".join(cells)}</div>'
 
     def chapters_block(self, b, p, folder, where):
         """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for

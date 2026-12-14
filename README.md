@@ -193,9 +193,14 @@ page out in Figma: "각 섹션으로 넘어갈때, 그 섹션이 화면에 fit �
 `templates/project-sheets.html`, style.css's `.is-sheets`) is a stack of sheets instead, each
 a window tall under the header: first, as on every project page, the hero and under it, at
 the window's foot, the title's bar (the hero a bar's height shorter than the window, main.js's
-`--cover-bar-h`); under the bar a line from margin to margin, then the intro (one sentence in
-the display's face at 24px, the first quarter) and the facts (the site first, its address in
-the same face; the last quarter), on one sheet of the page's own white paper that scrolls up
+`--cover-bar-h`); under the bar, as on the other covers but with no statement, a line from the
+window's edge to its edge, the intro in the text face in the first two quarters and the facts
+in the last two, Role, Team and Site, with lines between them (since 2026-12-13 evening, the
+user's Figma frame "TypeLab — Desktop 1440" with screenshots of it, "이렇게 바꿔줘", then with
+its statement taken out, "이렇게 해줘": its words too, the intro on Clayco's brand project,
+"Since September 2026", "Design and build, with Claude Code"; from 2026-12-12 a line from
+margin to margin, one sentence in the display's face at 24px in the first quarter and the
+facts, the site first, in the last), on one sheet of the page's own white paper that scrolls up
 after the hero (`.cover-layer` / `.cover-paper`, since 2026-12-12, the user's asks, with
 Clack's first screen: "다시 이렇게 하단에 제목이 보이는 버전으로 해줘"; laid out after the
 user's Figma frame of it at 1440x900, 2026-12-12: "이렇게 수정해줘"; until 2026-12-13 it came
@@ -217,10 +222,16 @@ the page's white since 2026-12-13 (its `"band": "dark"` taken off, the user's as
 as 72% of the window's height lets a 16:9 picture be (1152 x 648 at 1440 x 900), no line round
 it (the site's 1px line, there for an hour, came off at the user's ask: "이 영상 검은 테두리
 없애줘"); until then from margin to margin on the same black. Between one part and the
-next the same white, `--section-gap` (a fifth of the window's height, 96 to 200px; 180px at
-1440 x 900): from the facts to the features, the features to the video, the video to Previous / Next
-(the user's ask, the same day: "섹션간 충분한
-여백 간격을 줘"). The features' cells run from the window's edge to its edge, side by side
+next the same white, `--section-gap` (26.7% of the window's width, 176 to 424px; 384px at
+1440 wide, 176px on a phone): from the features to the video and the video to Previous / Next
+(the user's asks, the same day: "섹션간 충분한 여백 간격을 줘", a fifth of the window's height,
+180px at 1440 x 900; then "각 섹션간의 여백을 더 늘려줘. 규칙적이게", 240px; then as in their
+Figma frame, "이 예시처럼 섹션간의 여백 간격을 늘려줘", 540px at 1440; then "아주 살짝
+줄여줘", 480px; then "살짝 줄여줘" again). The paper with the title's bar, the intro and the facts is as tall as the window under
+the header, its white reaching to the features, so scrolled to the bar the window holds it
+exactly ("이 흰 섹션이 화면에 딱 맞게 꽉차는 정도로만 흰 여백을 줄여줘", then "세로 길이를
+말한거였어, 가로가 아니라"): its white over the line 17.5% of the window's height (32 to 158px),
+so the words fit down to a window about 450px tall; past that it grows, 32px under the facts. The features' cells run from the window's edge to its edge, side by side
 with no gap, and 24px of white between the top three and the bottom three (16px between the
 cells on phones) (the user's ask, the same day: "기능 그리드에 여백을 다시 없애줘. 대신, 위에
 3개 이미지와 아래 3개 이미지 사이에 틈을 줘"; for an hour before, from margin to margin with 24px
@@ -406,7 +417,12 @@ and so do a `row` and `chapters`.
   whole window, made in the cells' shape, filling the cell), `"phone"` (a phone on the black
   stage filling the cell's height) or `"screen"` (a piece of a screen across the cell, `scale`
   times its width, unused since); `alt`. A `src` that is a picture (.jpg, .png, .webp, .avif)
-  is a still in the cell, no loop. TypeLab's, since 2026-12-13 in the user's order: Start with a
+  is a still in the cell, no loop. An item's `name` puts a bar under its cell, as Work's tiles
+  have: its number, "01", at the left, the name at the right, between two 1px black lines, a row
+  of three bars under each row from 768px, each under its own cell on phones (TypeLab's since
+  2026-12-13, the user's ask with a screenshot of Work's bars: "이런식으로 이 여백사이에도 라인
+  두개와 제목을 넣어줘"; the names from the user's LinkedIn carousel: Start, Grid, Points,
+  Effects, Export, Library). TypeLab's, since 2026-12-13 in the user's order: Start with a
   style (a still, `tall-style.jpg`), the h's x-height line dragged on a phone, Points on Didone's
   Q, the effects phone on Pixels (a still, `stage-phone-pixels.jpg`, a frame of the effects
   loop), Export, four styles picked and Download pressed, held on "Building…" (the user: "다운로드

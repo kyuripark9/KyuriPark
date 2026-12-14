@@ -6343,6 +6343,58 @@ section.project-section.is-row {
   }
 }
 
+/* A bar under each cell, as Work's tiles have (since 2026-12-13, the user's ask, with a
+   screenshot of Work's bars, "001 TypeLab": "이런식으로 이 여백사이에도 라인 두개와 제목을
+   넣어줘"): in place of the strip of white between the rows, the cell's number, "01", at the left
+   and its name at the right (from the user's carousel: Start, Grid & points, Effects, Library &
+   export), in the label style, between two of Work's lines, 1px of black, about 30px tall as
+   Work's bar is; from 768px the three bars of a row side by side under it, a line between them
+   as between Work's tiles; on phones each under its own cell (build.py's --o). */
+.is-cover .project-blocks > .media.media-cells.has-bars {
+  row-gap: 0;
+}
+
+.is-cover .project-blocks > .media.media-cells > .cell-bar {
+  grid-column: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--step-2);
+  min-width: 0;
+  margin: 0;
+  padding: 7px var(--gutter);
+  border-block: 1px solid var(--color-text);
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text);
+}
+
+.cell-bar > .cell-number {
+  flex: none;
+}
+
+.cell-bar > .cell-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .is-cover .project-blocks > .media.media-cells.has-bars > * {
+    order: var(--o);
+  }
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-blocks > .media.media-cells > .cell-bar + .cell-bar {
+    border-left: 1px solid var(--color-text);
+  }
+}
+
 /* A screen whose paper-like color would melt into the page ("frame"): the site's 1px line
    round it, drawn on its own edge so it adds nothing to its size. */
 .is-cover .is-framed :is(.row-images img, .pair img),
@@ -7159,13 +7211,23 @@ section.project-section.is-row {
   --sheet-h: calc(100svh - var(--header-h));
   --sheet-pad: clamp(var(--step-6), 7svh, var(--step-12));  /* over and under its work */
   /* The white between one part and the next, the same everywhere on the page: from the facts
-     to the features, the features to the demo, the demo to How I built it, its chart to
-     Previous / Next (since 2026-12-13, the user's ask, the demo's black band gone: "섹션간
-     충분한 여백 간격을 줘"): a fifth of the window's height, 96px at the least, 200px at most
-     (180px at 1440 x 900). --cover-foot: the paper's own white under the facts (50px from
-     768px, as in the user's Figma frame, else a gutter), which the features take off theirs so
-     the white from the facts to them is the same --section-gap. */
-  --section-gap: clamp(var(--step-12), 20svh, 200px);
+     to the features, the features to the demo, the demo to Previous / Next (since 2026-12-13,
+     the user's ask, the demo's black band gone: "섹션간 충분한 여백 간격을 줘"; a third more
+     since later that day: "각 섹션간의 여백을 더 늘려줘. 규칙적이게"; then as in the user's Figma
+     frame of the page, its white from the facts to the features, about 540px at 1440 wide:
+     "이 예시처럼 섹션간의 여백 간격을 늘려줘", then a little less, "이 부분의 흰 여백도 아주 살짝
+     줄여줘", and less again, "이 부분 여백도 살짝 줄여줘"): 26.7% of the window's width, 176px at
+     the least, 424px at most (384px at 1440 wide, 273px at 1024, 176px on a phone; for a few
+     minutes a third, 224 to 528px, 480px at 1440; before that 37.5%, 256 to 600px, 540px at
+     1440; from the facts to the features since then the paper's own white instead, the window's
+     height, .cover-paper below; for an hour before,
+     4/15 of the window's height, 128 to 264px, 240px at 1440 x 900; until then a fifth, 96 to
+     200px, 180px at 1440 x 900). (For half an hour the same line over the first row of cells
+     as under it: "이 이미지 상단에도 라인을 그어줘", then "다시 없애줘".) --cover-foot: the paper's
+     own white under the facts (50px from 768px, as in the user's Figma frame, else a gutter),
+     which the features take off theirs so the white from the facts to them is the same
+     --section-gap. */
+  --section-gap: clamp(176px, 26.667vw, 424px);
   --cover-foot: var(--gutter);
 }
 
@@ -7200,7 +7262,7 @@ section.project-section.is-row {
    768px, so the last three are the last row; on phones, one under another, the last one
    (since 2026-12-13, the user's ask, the library phone and Export swapped, a black cell). */
 .is-sheets > .project-blocks > .media.media-cells {
-  padding-block: calc(var(--section-gap) - var(--cover-foot)) var(--section-gap);
+  padding-block: 0 var(--section-gap);  /* over it, the paper's own white (.cover-paper) */
 }
 
 .is-sheets > .project-blocks > .media.media-cells:has(+ .is-dark) > .cell.is-dark:last-child::after {
@@ -7303,6 +7365,25 @@ section.project-section.is-row {
   min-height: 16rem;
 }
 
+/* The paper as tall as the window under the header (since 2026-12-13, the user's asks, with a
+   screenshot of it from the bar to the window's foot: "이 흰 섹션이 화면에 딱 맞게 꽉차는 정도로만
+   흰 여백을 줄여줘", then "세로 길이를 말한거였어, 가로가 아니라 ... 이 글자가 있는 섹션의 세로
+   높이가 화면크기에 맞게"): from the bar's top to the features, the paper's own white under the
+   facts, so scrolled to the bar, just under the header, the window holds it all and the features
+   start at the window's foot. Its white over the line goes with the window's height, not its
+   width (17.5% of it, 32 to 158px: 158px at 900 tall, as in the user's Figma frame; the page's
+   --beat-gap, 11% of the width, made it taller than a short, wide window), so the words fit in
+   it down to a window about 450px tall; past that the paper grows, 32px of white under the
+   facts. (Until then the white under the facts the page's --section-gap, 540px at 1440 wide,
+   past the window's foot; for a few minutes the whole window's height, the header's included.) */
+.is-sheets .cover-paper {
+  min-height: var(--sheet-h);
+}
+
+.is-sheets .cover-sheet .project-intro {
+  padding-top: clamp(var(--step-4), 17.5svh, 158px);
+}
+
 .cover-sheet {
   flex: 1 1 auto;
   display: flex;
@@ -7311,80 +7392,25 @@ section.project-section.is-row {
   padding-bottom: var(--cover-foot);
 }
 
-.cover-sheet .project-intro {
-  padding-top: 0;
+.is-sheets .cover-sheet {
+  padding-bottom: var(--step-4);
 }
 
-/* Laid out as the user laid it out in Figma (2026-12-12, their frame "TypeLab cover — 2 ·
-   scrolled: paper up over the hero, held", 1440x900: "이렇게 수정해줘"): under the bar, 63px
-   down, a line from margin to margin, the ink at half, half a pixel; 48px under it the sentence
-   in the display's face at 24px (as the parts' names on a phone) in the first quarter, and the
-   facts in the last, their first lines level: the site first, its address in the sentence's
-   face, then the role and the team; the labels in a column 168px wide ending a gutter before
-   the values; 50px of paper under them. The type and the year over the bar's foot, a little
-   higher than the title's (their lines' foot 10px over the title's). On a phone the same, the
-   space round the line less. (Until then: the sentence in the lead's size over the first two
-   quarters, beside the facts in the last two, the labels in the third, no line.) */
-.cover-sheet .project-intro > .project-about {
-  position: relative;
-  align-items: start;
-  margin-top: var(--step-6);
-  padding-top: var(--step-4);
-  border-top: 0;
-}
-
-.cover-sheet .project-intro > .project-about::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: var(--gutter);
-  right: var(--gutter);
-  border-top: 0.5px solid rgb(22 22 22 / 0.5);
-}
-
-.cover-sheet .project-lede > .project-intro-text,
-.cover-sheet .project-facts > div > dd:has(> a) {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: 1.5rem;
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-title);
-}
-
-/* The sentence runs to three lines, so its lines get room the title's 0.93 doesn't give
-   (DM Serif Display's descenders met the next line's ascenders, its strokes heavier than
-   Bodoni Moda's; the user's ask of 2026-12-13, "응 1,2 번 둘다 고쳐줘"): 1.2, pulled up by
-   the half-leading it adds, so its first line stays level with the site's address. */
-.cover-sheet .project-lede > .project-intro-text {
-  max-width: none;
-  margin: calc((var(--leading-title) - 1.2) / 2 * 1em) 0 0;
-  line-height: 1.2;
-  text-wrap: pretty;
-}
-
-.cover-sheet .project-facts {
-  row-gap: var(--step-1);
-}
-
-.cover-sheet .project-facts > div {
-  padding-block: 0;
-  border-top: 0;
-}
-
-/* the site first, its address's head level with its label's */
-.cover-sheet .project-facts > div:has(> dd > a) {
-  order: -1;
-  align-items: start;
-}
-
-.cover-sheet .project-facts dd > a .link-end::after {
-  width: 11px;
-  height: 11px;
-  margin-left: 5px;
-}
-
-.cover-sheet .project-facts dt {
-  color: rgb(22 22 22 / 0.58);  /* the ink thinned */
+/* Under the bar, the page's other covers' layout, as the user laid TypeLab's out in Figma (since
+   2026-12-13, their frame "TypeLab — Desktop 1440" with a screenshot of it: "이렇게 바꿔줘"),
+   with no statement (their next screenshot of it, the statement taken out: "이렇게 해줘"; for
+   a few minutes "Don't edit numbers. Design letters." in the display's size over the line):
+   158px under the bar (--beat-gap) a line from the window's edge to its edge; under that the
+   sentence in the text face in the first two quarters, and the facts in the last two, Role,
+   Team and Site, the labels in the third and lines between them (.project-about,
+   .project-facts above). (From 2026-12-12, the user's frame
+   "TypeLab cover — 2 · scrolled": no statement; a half-pixel line a gutter in from each side
+   63px under the bar; the sentence in the display's face at 24px in the first quarter and the
+   facts in the last, the site first, no lines between them, the labels in a column 168px wide.)
+   The type and the year over the bar's foot, a little higher than the title's (their lines'
+   foot 10px over the title's); 50px of paper under the facts. */
+.cover-sheet .project-intro > .project-about:first-child {
+  margin-top: 0;
 }
 
 @media (min-width: 768px) {
@@ -7396,18 +7422,9 @@ section.project-section.is-row {
     --cover-foot: 50px;
   }
 
-  .cover-sheet .project-intro > .project-about {
-    margin-top: 63px;
-    padding-top: var(--step-6);
-  }
-
+  /* (the sentence's wrapper in the first two quarters, beside the facts) */
   .cover-sheet .project-lede {
-    grid-column: 2 / 3;
-  }
-
-  .cover-sheet .project-facts dt {
-    justify-self: end;
-    width: 10.5rem;
+    grid-column: 2 / 4;
   }
 }
 

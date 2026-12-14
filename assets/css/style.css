@@ -1432,7 +1432,9 @@ mark.placeholder {
 /* The page's words going under the header (main.js, since 2026-12-13, the user's ask: the
    header's words and the page's ran over each other): gone above --fade-from, from their box's
    top, whole below --fade-to, set by main.js as they go. The mask reaches 40px past the box all
-   round, unclipped, so letters standing out of their box (a title's tight lines) aren't cut. */
+   round, unclipped, so letters standing out of their box (a title's tight lines) aren't cut.
+   Not the big words, 40px and up (main.js's BIG_TEXT): the header's words split black and white
+   over their letters instead. */
 .under-header {
   -webkit-mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px),
                 #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;

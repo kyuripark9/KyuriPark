@@ -1353,7 +1353,14 @@ it) is masked from 10px over the header's foot, gone, to 14px under it, whole (`
 `--fade-from` / `--fade-to` set by `main.js` for the boxes near it only, watched with an
 IntersectionObserver), so they are gone before they reach the header's words; pictures and
 videos run on under it as they are. Not in the lightbox, the films, or anything held in the
-window. Over a black hero, its own place at the page's head is black too,
+window. Big words, 40px and up (a project's title, its statement, Clack's part headings,
+Previous / Next's titles), don't fade (since the same night, the user's ask, with a screenshot
+of TypeLab's title fading out under WORK and ARCHIVE: "크고 부피감 있는 타이틀 글자 위를
+지나갈때는 그라데이션을 적용하지 말아줘. 헤더 글자를 흑백효과로"): the header's words split
+black and white over their letters instead, white where they cross a stroke, along the stroke's
+edge. `main.js` draws those letters again from their font where the page sets them (each one's
+place from a Range, measured once), in a canvas the size of the piece it reads, two samples to a
+CSS pixel on a 2x screen, cut to any box round them that hides what overflows it. Over a black hero, its own place at the page's head is black too,
 so the hero and the header are one black field from the first screen (`.can-tone`, since
 2026-12-12). Without JavaScript it keeps a strip of tracing paper (`--color-header`, on every
 page from 2026-11-23 to 2026-12-13, black over the black bands from 2026-12-12); a white, opaque

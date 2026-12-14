@@ -698,12 +698,26 @@
   // TONE_REACH header heights. Read at the window's left edge (the bands run edge to edge).
   // (A strip of tracing paper from 2026-11-23 to 2026-12-13, black over the black bands from
   // 2026-12-12, their edges wiping through it with the scroll.)
+  //
+  // The page's big words, BIG_TEXT px and up (a project's title, the display sentences), are read
+  // by their letters' own shapes (since 2026-12-13, the user's ask, with a screenshot of
+  // TypeLab's title fading out under WORK and ARCHIVE: "이렇게 헤더 글자가 크고 부피감 있는 타이틀
+  // 글자 위를 지나갈때는 그라데이션을 적용하지 말아줘. 헤더 글자를 흑백효과로"): they don't fade
+  // out under the header as the smaller words do (below), and a word of the header is white
+  // where it crosses their strokes, split along a stroke's edge inside its letters. Each letter
+  // is drawn again from its font where the page sets it (its place from a Range, its baseline
+  // from the font's own height in that place), in a canvas the size of the piece being read, at
+  // TEXT_RES samples to a CSS pixel, and taken as a layer over its box and all it is in.
   const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, "
     + ".page-not-found";  // (the 404, black since 2026-12-12)
   const TONE_REACH = 2;
   const INK_TURN = 0.5;   // lightness (0 black to 1 white)
   const SMOOTH = 2;       // CSS pixels each way
   const READ_AGAIN = 100;
+  const BIG_TEXT = 40;    // px
+  const TEXT_RES = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+  let bigTexts = [];      // the big words' boxes, [{ el, em }], found with the fade's (below)
+  let bigTextsFound = () => {};
   const siteHeader = document.querySelector(".site-header");
   const siteNav = siteHeader && siteHeader.querySelector(".site-nav");
   if (siteHeader && siteNav) {
@@ -860,18 +874,131 @@
       seen.set(el, got);
       return got;
     };
-    // a line of samples averaged over SMOOTH each way, along rows (step 1) or columns
-    const blur = (v, n, count, step, stride) => {
+    // a line of samples averaged over `by` each way, along rows (step 1) or columns
+    const blur = (v, n, count, step, stride, by) => {
       const line = new Float32Array(n);
       for (let k = 0; k < count; k++) {
         const base = k * stride;
         for (let i = 0; i < n; i++) line[i] = v[base + i * step];
         for (let i = 0; i < n; i++) {
           let sum = 0;
-          for (let o = -SMOOTH; o <= SMOOTH; o++) sum += line[Math.min(n - 1, Math.max(0, i + o))];
-          v[base + i * step] = sum / (2 * SMOOTH + 1);
+          for (let o = -by; o <= by; o++) sum += line[Math.min(n - 1, Math.max(0, i + o))];
+          v[base + i * step] = sum / (2 * by + 1);
         }
       }
+    };
+
+    // a big words' box's letters: each one's character, font, color, its pen's place (x, its
+    // baseline y) and its ink's box (l, t, r, b, a pixel out), from the box's top left; kept
+    // while the box keeps its size and words (and the fonts are the ones they were)
+    const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    let letterSets = new WeakMap();
+    const letters = (block, r) => {
+      const words = block.textContent;
+      let set = letterSets.get(block);
+      if (set && set.w === r.width && set.h === r.height && set.words === words) return set;
+      const glyphs = [];
+      const range = document.createRange();
+      const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const host = n.parentElement;
+        if (!host || host.closest(".visually-hidden")) continue;
+        if (host.checkVisibility && !host.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const st = getComputedStyle(host);
+        const font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+        const color = st.webkitTextFillColor || st.color;
+        const upper = st.textTransform === "uppercase", lower = st.textTransform === "lowercase";
+        pen.font = font;
+        for (let i = 0; i < n.data.length;) {
+          const len = n.data.codePointAt(i) > 0xffff ? 2 : 1;
+          let ch = n.data.slice(i, i + len);
+          range.setStart(n, i);
+          range.setEnd(n, i + len);
+          i += len;
+          if (!/\S/.test(ch)) continue;
+          const box = [...range.getClientRects()].find((b) => b.width && b.height);
+          if (!box) continue;
+          const cased = upper ? ch.toUpperCase() : lower ? ch.toLowerCase() : ch;
+          if (cased.length === ch.length) ch = cased;
+          const m = pen.measureText(ch);
+          const up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
+          const x = box.left - r.left;
+          const y = box.top - r.top + (box.height - up - down) / 2 + up;
+          glyphs.push({
+            ch, font, color, x, y,
+            l: x - m.actualBoundingBoxLeft - 1, r: x + m.actualBoundingBoxRight + 1,
+            t: y - m.actualBoundingBoxAscent - 1, b: y + m.actualBoundingBoxDescent + 1,
+          });
+        }
+      }
+      // only what shows inside its own box and each round it that cuts off what overflows it (a
+      // sentence kept for screen readers in a pixel, a box hiding words till they rise)
+      let clip = null;
+      for (let a = block; a && a !== document.body; a = a.parentElement) {
+        const st = getComputedStyle(a);
+        if (st.clip === "auto" && st.overflowX === "visible" && st.overflowY === "visible") continue;
+        const b = a.getBoundingClientRect();
+        const c = [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top];
+        clip = clip ? [Math.max(clip[0], c[0]), Math.max(clip[1], c[1]), Math.min(clip[2], c[2]),
+          Math.min(clip[3], c[3])] : c;
+      }
+      let ink = glyphs.length ? glyphs.reduce((a, g) => [Math.min(a[0], g.l), Math.min(a[1], g.t),
+        Math.max(a[2], g.r), Math.max(a[3], g.b)], [Infinity, Infinity, -Infinity, -Infinity]) : null;
+      if (ink && clip) {
+        ink = [Math.max(ink[0], clip[0]), Math.max(ink[1], clip[1]), Math.min(ink[2], clip[2]),
+          Math.min(ink[3], clip[3])];
+        if (ink[2] - ink[0] < 1 || ink[3] - ink[1] < 1) ink = null;
+      }
+      set = { w: r.width, h: r.height, words, glyphs, ink, clip };
+      letterSets.set(block, set);
+      return set;
+    };
+    // a big words' box's letters in a piece of the window, drawn at cols x rows, as RGBA; null
+    // if none of them reach into it
+    const draw = (t, x0, y0, x1, y1, cols, rows) => {
+      const hits = t.set.glyphs.filter((g) => t.left + g.l < x1 && t.left + g.r > x0
+        && t.top + g.t < y1 && t.top + g.b > y0);
+      if (!hits.length) return null;
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      if (pen.canvas.width !== cols || pen.canvas.height !== rows) {
+        pen.canvas.width = cols;
+        pen.canvas.height = rows;
+      } else pen.clearRect(0, 0, cols, rows);
+      const kx = cols / (x1 - x0), ky = rows / (y1 - y0);
+      pen.setTransform(kx, 0, 0, ky, (t.left - x0) * kx, (t.top - y0) * ky);
+      pen.textAlign = "left";
+      pen.textBaseline = "alphabetic";
+      const clip = t.set.clip;
+      if (clip) {
+        pen.save();
+        pen.beginPath();
+        pen.rect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]);
+        pen.clip();
+      }
+      let font = "", color = "";
+      for (const g of hits) {
+        if (g.font !== font) pen.font = font = g.font;
+        if (g.color !== color) pen.fillStyle = color = g.color;
+        pen.fillText(g.ch, g.x, g.y);
+      }
+      if (clip) pen.restore();
+      return pen.getImageData(0, 0, cols, rows).data;
+    };
+    // the big words by the header now, with where their box and their ink are in the window
+    let near = [];
+    const findNear = () => {
+      near = [];
+      bigTexts.forEach(({ el, em }) => {
+        if (!el.isConnected) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.bottom + em < headerTop - 2 || r.top - em > headerBottom + 2) return;
+        const set = letters(el, r);
+        if (!set.ink) return;
+        const x0 = r.left + set.ink[0], y0 = r.top + set.ink[1];
+        const x1 = r.left + set.ink[2], y1 = r.top + set.ink[3];
+        if (y1 < headerTop - 2 || y0 > headerBottom + 2) return;
+        near.push({ el, set, left: r.left, top: r.top, x0, y0, x1, y1 });
+      });
     };
 
     // what is painted at a point, from the top down, as layers: [lightness, opacity], or a
@@ -898,7 +1025,17 @@
     const layersAt = (x, y, own) => {
       const layers = own ? [own] : [];
       let left = own ? 1 - own[1] : 1;
+      const words = near.filter((t) => x >= t.x0 && x < t.x1 && y >= t.y0 && y < t.y1);
       for (const el of under(x, y)) {
+        // big words over their box, all it is in and what is in it (their letters reach out
+        // of their box: read where their ink is, not where the box is)
+        for (let k = 0; k < words.length; k++) {
+          const t = words[k];
+          if (el === t.el || el.contains(t.el) || t.el.contains(el)) {
+            layers.push({ el: t.el, s: look(t.el), text: t });
+            words.splice(k--, 1);
+          }
+        }
         const s = look(el);
         if (!s.opacity) continue;
         if (s.picture) layers.push({ el, s });  // its own pixels over its background
@@ -927,12 +1064,25 @@
         return;
       }
       const w = x1 - x0, h = y1 - y0;
-      const cols = Math.max(1, Math.round(w)), rows = Math.max(1, Math.round(h));
+      // (a picture's grain smoothed; big words' edges sharp, read finer)
+      const res = layers.some((layer) => layer.text) ? TEXT_RES : 1;
+      const smooth = layers.some((layer) => layer.el && !layer.text) ? SMOOTH * res : 0;
+      const cols = Math.max(1, Math.round(w * res)), rows = Math.max(1, Math.round(h * res));
       const fx = w / cols, fy = h / rows;
       const n = cols * rows;
       const l = new Float32Array(n), left = new Float32Array(n).fill(1);
       for (const layer of layers) {
-        if (layer.el) {
+        if (layer.text) {
+          const d = draw(layer.text, x0, y0, x1, y1, cols, rows);
+          if (!d) continue;
+          const o = layer.s.opacity;
+          for (let i = 0, k = 0; i < n; i++, k += 4) {
+            const a = (d[k + 3] / 255) * o;
+            if (!a) continue;
+            l[i] += lum(d[k], d[k + 1], d[k + 2]) * a * left[i];
+            left[i] *= 1 - a;
+          }
+        } else if (layer.el) {
           const { el, s } = layer;
           if (el.tagName === "CANVAS" || (el.tagName === "VIDEO" && !el.paused)) live = true;
           const p = pixels(el, s);
@@ -957,8 +1107,8 @@
         }
       }
       for (let i = 0; i < n; i++) l[i] += left[i];
-      if (SMOOTH && cols > 1) blur(l, cols, rows, 1, cols);
-      if (SMOOTH && rows > 1) blur(l, rows, cols, cols, 1);
+      if (smooth && cols > 1) blur(l, cols, rows, 1, cols, smooth);
+      if (smooth && rows > 1) blur(l, rows, cols, cols, 1, smooth);
       // runs of dark along each row, a run going on down while the next row has it too
       let open = new Map();
       for (let j = 0; j < rows; j++) {
@@ -1002,6 +1152,11 @@
           }
         }
       }
+      near.forEach((t) => {  // (and along big words' ink)
+        if (t.x1 <= x0 || t.x0 >= x1 || t.y1 <= y0 || t.y0 >= y1) return;
+        xs.push(t.x0, t.x1);
+        ys.push(t.y0, t.y1);
+      });
       const cx = cut(x0, x1, xs), cy = cut(y0, y1, ys);
       for (let j = 0; j + 1 < cy.length; j++) {
         for (let i = 0; i + 1 < cx.length; i++) {
@@ -1065,6 +1220,7 @@
       const own = dark > 0 ? [0, dark] : null;
       const rects = [];
       seen = new Map();
+      findNear();
       items.forEach((item) => {
         const box = boxOf(item);
         if (box) read(box, own, own ? end + 1 : -Infinity, rects);
@@ -1102,7 +1258,17 @@
     document.addEventListener("loadeddata", ask, true);
     document.addEventListener("play", ask, true);
     document.addEventListener("visibilitychange", ask);
-    if (document.fonts) document.fonts.ready.then(ask);
+    if (document.fonts) {
+      document.fonts.ready.then(ask);
+      document.fonts.addEventListener("loadingdone", () => {  // (big words' letters measured again)
+        letterSets = new WeakMap();
+        ask();
+      });
+    }
+    bigTextsFound = () => {
+      letterSets = new WeakMap();
+      ask();
+    };
     tone();
   }
 
@@ -1117,7 +1283,8 @@
   // boxes near the header are masked, watched as they come within NEAR px of the fade
   // (IntersectionObserver); not in a layer over the page (the lightbox, the films) or one held
   // in the window (position: fixed). Looked for again as the page changes (an Archive story
-  // opening, About's steps coming).
+  // opening, About's steps coming). A box with big words in it (BIG_TEXT px and up) isn't
+  // masked: the header's words split black and white over their letters instead (above).
   const FADE_ABOVE = 10;
   const FADE_BELOW = 14;
   const NEAR = 120;
@@ -1184,6 +1351,7 @@
         return held.get(el);
       };
       const found = new Set();
+      const big = new Map();  // (a box with big words in it, and their size: not faded)
       document.querySelectorAll("main, .site-footer").forEach((root) => {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
           acceptNode: (n) => (/\S/.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
@@ -1191,14 +1359,18 @@
         for (let n = walk.nextNode(); n; n = walk.nextNode()) {
           let el = n.parentElement;
           while (el && el !== root && ["inline", "contents"].includes(style(el).display)) el = el.parentElement;
-          if (!el || found.has(el) || el.closest(NOT) || el.querySelector(MEDIA)) continue;
+          if (!el || el.closest(NOT) || el.querySelector(MEDIA)) continue;
           if (style(el).display === "none" || isHeld(el)) continue;
           if (style(el).maskImage !== "none" && !el.classList.contains("under-header")) continue;  // (its own)
-          found.add(el);
+          const em = parseFloat(style(n.parentElement).fontSize) || 0;
+          if (em >= BIG_TEXT) big.set(el, Math.max(em, big.get(el) || 0));
+          else found.add(el);
         }
       });
-      texts = [...found];
+      texts = [...found].filter((el) => !big.has(el));
       watch();
+      bigTexts = [...big].map(([el, em]) => ({ el, em }));
+      bigTextsFound();
     };
     let again = 0;
     const findAgain = () => {

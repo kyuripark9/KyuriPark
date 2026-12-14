@@ -386,6 +386,11 @@ ARCHIVE_MAT = True
 # "+ 40으로 해줘").
 ARCHIVE_MAT_X = 0.10
 ARCHIVE_MAT_Y = 0.10 + 20 / 480
+# Archive's stories (archive.json's "story", a line under an image's caption in the lightbox,
+# since 2026-12-10) off since 2026-12-14, the user's ask ("아카이브에 이 설명 문장들 없애줘"):
+# the caption and date only, and a "credit" ("Made with Midjourney") still on its own line.
+# The lines stay in archive.json; True shows them again.
+ARCHIVE_STORIES = False
 # About's scales (since 2026-11-22, the user's ask: About carrying the drawing system and their
 # story): under the paragraph, site.json's "scales" as a title block, a cell each, A to D, its
 # bubble and name, the field it comes from and a line of the user's own account, and a link to
@@ -4535,7 +4540,9 @@ class Builder:
         # Its "story" (since 2026-12-10, the user's ask: a few lines on each image when it's
         # clicked, so a recruiter gets to know them), under the caption line in the lightbox,
         # and its "credit" (how it was made: "Made with Midjourney") on a line of its own.
-        story, credit = inline(item.get("story") or ""), inline(item.get("credit") or "")
+        # Stories off with ARCHIVE_STORIES False (2026-12-14); the credit stays.
+        story = inline(item.get("story") or "") if ARCHIVE_STORIES else ""
+        credit = inline(item.get("credit") or "")
         words = story + (f'<span class="story-credit">{credit}</span>' if credit else "")
         story = (f' <span class="archive-story" data-lightbox-story>{words}</span>'
                  if words else "")

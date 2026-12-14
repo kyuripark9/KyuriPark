@@ -72,6 +72,19 @@
     U+FEFF, U+FFFD;
 }
 
+/* (Libre Franklin's light cuts, for the labels that were in the gray: Google Fonts' variable
+   file, its latin part, 100 to 900 on its weight axis, here 100 to 300; since 2026-12-13) */
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("/assets/fonts/libre-franklin-light.woff2") format("woff2");
+  font-weight: 100 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
 @font-face {
   font-family: "Libre Franklin";
   src: url("/assets/fonts/libre-franklin-500.woff2") format("woff2");
@@ -174,6 +187,12 @@
 
   --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;          /* 400, 500 */
   --font-display: "DM Serif Display", Georgia, serif;                       /* 400 */
+  --weight-label: 200;         /* a project page's labels (its facts' Role, Team and Site, its
+                                  notes' labels, the year under its type), in the text's black
+                                  but thinner, Libre Franklin ExtraLight, set apart from the
+                                  words by weight, not color (since 2026-12-13, the user's ask:
+                                  "회색으로 쓰였던 폰트들은 검은색으로 쓰되, 더 획을 더 얇게.
+                                  다른 폰트와 확실히 구분되었음 좋겠어"; in the gray before) */
   --weight-display: 400;       /* display and title both: DM Serif Display's one weight (Bodoni
                                   Moda at 613 with its optical size held at 20, a "opsz"
                                   setting on each display rule, 2026-12-12 to 2026-12-13) */
@@ -6116,11 +6135,11 @@ section.project-section.is-row {
 
 .cover-kind {
   display: grid;
-  color: var(--color-subtle);
 }
 
-.cover-kind > :first-child {
-  color: var(--color-text);
+/* (the year under the type, a label: black and thin since 2026-12-13, in the gray before) */
+.cover-kind > * + * {
+  font-weight: var(--weight-label);
 }
 
 /* What the page is about, in one block to read in one go (since 2026-12-10 evening, the user's
@@ -6128,7 +6147,7 @@ section.project-section.is-row {
    "조금 조잡하고 정보가 쉽게 읽히지 않아"): the statement, large; under it a line from the
    window's edge to its edge, and under the line the few words in the first two quarters and
    the facts in the last two, a label and its value to a row, thin lines between the rows; all
-   in the text's 16px, the labels in the gray. On phones the facts under the words. */
+   in the text's 16px, the labels in the black and thin, --weight-label (in the gray until 2026-12-13). On phones the facts under the words. */
 .project-intro {
   padding-top: var(--beat-gap);
 }
@@ -6187,9 +6206,12 @@ section.project-section.is-row {
   padding-bottom: 0;
 }
 
+/* (the labels in the text's black since 2026-12-13, the user's ask of TypeLab's Role, Team and
+   Site and its notes' labels: "회색 말고 검은 색으로. 이 폰트가 쓰인 다른 부분들도 검은색으로";
+   in the gray before), and thin, --weight-label, so they stay apart from the words */
 .project-facts dt {
   grid-column: 1;
-  color: var(--color-subtle);
+  font-weight: var(--weight-label);
 }
 
 .project-facts dd {
@@ -7722,8 +7744,11 @@ main.is-cover + .site-footer {
 /* A few notes at the page's end (a "notes" block, build.py's notes_block; TypeLab's Challenge and
    Process since 2026-12-13, the user's ask with a screenshot of gougoucore.com/4/: "이 예시처럼
    마지막에 챌린지, 프로세스를 간단하게 작성해줘"): as there, each label in the first quarter and
-   its words beside it in the next two, in the text's size; the labels in the gray, as the facts'
-   Role and Team under the title, no lines. On phones each label over its words. On a page of
+   its words beside it, in the text's size, no lines. Its words in the last two quarters since
+   later that day, where the facts' labels under the title start, Role, Team and Site, one line
+   down the page ("이 문단의 왼쪽 정렬을 이 텍스트가 쓰인 세로 선상에서 같은 위치에서 시작하게
+   통일해줘"; in the second and third before); the labels in the text's black and thin as the facts'
+   are (--weight-label; in the gray before). On phones each label over its words. On a page of
    sheets, the page's white between parts over them (from the demo) and under them (to Previous /
    Next), as the demo had under it when it came last. */
 .is-cover .project-notes {
@@ -7747,8 +7772,8 @@ main.is-cover + .site-footer {
   grid-column: 1 / -1;
   margin: 0;
   font: inherit;
+  font-weight: var(--weight-label);
   letter-spacing: inherit;
-  color: var(--color-subtle);
 }
 
 .project-notes .note-body {
@@ -7775,7 +7800,7 @@ main.is-cover + .site-footer {
   }
 
   .project-notes .note-body {
-    grid-column: 2 / 4;
+    grid-column: 3 / 5;
   }
 }
 
@@ -7783,6 +7808,13 @@ main.is-cover + .site-footer {
   align-content: start;
   min-height: 0;
   padding-block: var(--section-gap);
+}
+
+/* (TypeLab's Design decisions, since 2026-12-13, between the features and the demo: the
+   features' white under them is the gap over the notes, so the notes add none of their own
+   there, and the one gap stays --section-gap) */
+.is-sheets > .project-blocks > .media-cells + .project-notes {
+  padding-top: 0;
 }
 
 /* A loop on the black (TypeLab's Export and the Mac it installs on, since 2026-12-13: the

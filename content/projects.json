@@ -103,6 +103,19 @@
         ]
       },
       {
+        "type": "notes",
+        "items": [
+          {
+            "label": "Design decisions",
+            "body": [
+              "No blank page. The hardest part of starting a typeface is finding a coherent first direction, so you start from one of 22 finished typefaces.",
+              "Words, not numbers. Each control is named for what it changes, like Weight, Width or Slant, and one slider reshapes the whole alphabet at once.",
+              "One grid for every letter. Drag a line or circle of a letter’s construction grid, and every letter built on it follows, so the font stays coherent."
+            ]
+          }
+        ]
+      },
+      {
         "type": "video",
         "src": "demo.mp4",
         "autoplay": true,

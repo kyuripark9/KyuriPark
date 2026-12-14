@@ -256,7 +256,7 @@ as the sheet's height lets it, a three-across grid narrower so its two rows fit)
 the hero the iMac alone; then the features in
 use as a checkerboard of loops and stills (a "cells" block, below; its last row's Export since
 later that day, the band under it that played Export and the Mac it installs on, on an iPad on
-black, taken off: "이 섹션은 없애줘"), and the one-minute video; then, last, Challenge and Process, a few
+black, taken off: "이 섹션은 없애줘"); under them Design decisions, three lines, each a decision and its why, in the words of the user's LinkedIn posts and TypeLab's README (a "notes" block, its label "Design decisions"; since 2026-12-13, the user's ask for the text a case study needs there: "1번을 추가해줘"; the features' white under them is the gap over it, so it adds none there); and the one-minute video; then, last, Challenge and Process, a few
 lines each (a "notes" block, below; since later that day, the user's ask with a screenshot of
 gougoucore.com/4/: "이 예시처럼 마지막에 챌린지, 프로세스를 간단하게 작성해줘", from their own
 account: not a Clayco project but their own, started from drawing typefaces letter by letter
@@ -375,7 +375,7 @@ What a block takes on such a page:
 | `"type": "set"` | (a block) | A few pictures in one row at one size (`ratio`, as `"2 / 3"`, cut to it), each its `label` under it; `items` (`src`, `label`, `alt`, and `body` to make it a step: `label` a title in the ink, `body` under it in 16px; an `.mp4` src plays on repeat over its `poster`); `size` `inset` (three of them fall on the last three quarters, the words beside) or `wide` (the words under); `phone`, how many across on phones (2) |
 | `"type": "chapter"` | (a block) | A part of the story, to read: `label` small in the gray in the first quarter (what it answers: Why, The idea ...), `heading` beside it in the display face, `body` (a string or a list of paragraphs) under it in 16px, `points` (`title`, `body`) two to a row (three if there are three), a hairline over each. Every part laid out the same; the picture after it sits close under it. Its HTML class is `part` (`chapter` is the deck's, below) |
 | `"type": "names"` | (a block) | `names` said large one after another, commas between, those in `cut` struck out in a light gray; `body` a small line under them |
-| `"type": "notes"` | (a block) | A few short notes, as gougoucore.com/4/'s Challenge and Process at a page's end: `items`, each a `label` (small, in the gray, in the first quarter) and its `body` (a string or a list of paragraphs, in 16px, in the next two quarters); on phones the label over its words. TypeLab's Design decisions, after its features, and its Challenge and Process, last |
+| `"type": "notes"` | (a block) | A few short notes, as gougoucore.com/4/'s Challenge and Process at a page's end: `items`, each a `label` (in 16px, in the black, thin: `--weight-label`, Libre Franklin ExtraLight, as the facts' labels, in the first quarter) and its `body` (a string or a list of paragraphs, in 16px, in the last two quarters, where the facts' labels under the title start; since 2026-12-13, the user's ask, the labels black, in the gray before, and the words in the second and third quarters before); on phones the label over its words. TypeLab's Design decisions, after its features, and its Challenge and Process, last |
 
 Clack's page (since 2026-12-11, the user's asks): it opens on its Work tile's MacBook, the same
 stroke over Cyanotype, made sharp and window wide (`tools/tile-stage/make.py clack-page`,

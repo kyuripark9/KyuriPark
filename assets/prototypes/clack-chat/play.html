@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clack's ten materials</title>
+<style>
+/* Clack's ten materials in their order (since 2026-12-14, the user's ask for Clack's cells on a laptop: "10개의
+   클락 옵션들을 순서대로 보여주는 에니메이션. 화면 안에"): its web version (../clack, as at
+   kyuripark9.github.io/Keyboard/play/) filling a Mac's screen, one stroke of the cursor across each material, 1.2 s
+   each, 01 Crunchy Slime to 10 Sugar Slime, then 01 again. ?demo for the cell's loop (tools/clack/capture.mjs laptop). */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="clack" src="../clack/index.html" title="Clack"></iframe>
+<script>
+(() => {
+  const IDS = ['slime', 'cyano', 'bubble', 'wax', 'thock', 'gummy', 'pudding', 'soap', 'snow', 'sugar'], EACH = 1200;
+  const frame = document.getElementById('clack');
+  let ready = false, t0 = null, shown = -1;
+  frame.addEventListener('load', () => {
+    const w = frame.contentWindow;
+    const go = () => { try { w.__clack.set({ sound: 'snow', count: 1206 }); w.__clack.set({ sound: IDS[0] }); } catch (e) { return setTimeout(go, 100); }
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { ready = true; }, 1200)); };
+    go();
+  });
+  window.isReady = () => ready;
+  function tick(now) {
+    if (t0 != null) {
+      const i = Math.floor((now - t0) / EACH) % IDS.length;
+      if (i !== shown) { shown = i; try { frame.contentWindow.__clack.set({ sound: IDS[i] }); } catch (e) {} }
+    }
+    requestAnimationFrame(tick);
+  }
+  // material i from i x 1.2 s: set as the stroke turns at a side of the screen, so each gets a stroke of its own
+  window.demo = { begin() { t0 = performance.now(); shown = -1; } };
+  window.plan = () => {
+    const W = innerWidth, H = innerHeight, ys = [0.38, 0.56, 0.4, 0.6, 0.36, 0.52, 0.62, 0.42, 0.56, 0.44];
+    const pt = i => [W * (i % 2 ? 0.86 : 0.14), H * ys[i % 10]];
+    const legs = [];
+    for (let i = 0; i < 10; i++) {
+      const a = pt(i), b = pt(i + 1), mid = [W / 2, H * (i % 2 ? 0.3 + 0.04 * (i % 3) : 0.64 - 0.04 * (i % 3))];
+      legs.push([i * 1.2, (i + 1) * 1.2, [a, mid, b]]);
+    }
+    return { T: 12, hide: [[0, 12, { x: 0, y: 0, w: W, h: H }]], clicks: [], legs };
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

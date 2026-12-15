@@ -523,7 +523,30 @@ feel it let go), Design intent (three points). Its other words are Clack's own (
 repo's site, store pictures and listing, case study). The materials loop, close-ups, first
 versions, material names and Wax Ball's looks are off the page (`tools/clack/make.py hero` and
 `stills` make them again). Its Team is still a placeholder. Since 2026-12-13 laid out as TypeLab's (above: its steps as cells,
-its words as notes, the toy from edge to edge with a bar).
+its words as notes, the toy from edge to edge with a bar). Since 2026-12-14 (the user's asks: Clack's
+pictures, their order and its story as TypeLab's; then "이 프로젝트의 주 아이디어는 Ai 가 작동하는 동안 내 집중력이
+다른 곳으로 새지 않게 잡아두고, ai작업이 끝나면 바로 돌아갈 수 있게 알려주고 유도하는 아이디어인데 그게 잘 안보여")
+the page tells one wait: its kind "Browser extension", its intro the idea (you drift to another tab while an AI
+writes; Clack keeps you beside the chat and lets go the moment the answer is ready); six cells (since 2026-12-14 ~8:20pm, "모바일 화면보다는 노트북 화면이 이 툴에 더 걸맞아 ... 검은 배경
+이미지들을 에니메이션으로 쓰고, 나머지 세개는 안움직이는 이미지로", then as TypeLab's, "6개 체커보드"), three
+across and two down, a still of Clack on paper and a laptop on black (a loop, its screen playing) by turns: Clack opened from Chrome's toolbar into the side
+panel at the screen's right; while AI writes, you play (Soap Cutting); when AI is done, it turns gray and lets you go
+(Sugar Slime); at first a Mac app, its popover under the menu bar's ring beside Claude Code (the app Clack was in October
+2026); the ten materials in order on the web version; back at work, BACK IN 6S (Thocky Keys); the paper cells made as
+posters since 2026-12-14 ~9pm (the user's ask: "포스터처럼 보일 정도로 이쁘게"), Clack drawn whole at 1320 x 2128 with
+one stroke drawn on purpose in each: one straight cut rising across the soap (an S first, "못생겼어"), five raked rows, a ring of holes;
+both laptops' loops, since ~9:30pm, go back only when Clack says so (the user's ask: "클락에서 돌아가라는 유도가 나오면
+돌아가는 걸로"): the answer, or Claude Code's change, done, Clack fading to gray, then shut and the pointer back at the work
+(`tools/clack/make.py cells`; the screens are pages in `assets/prototypes/clack-chat/`, captured by capture.mjs
+laptop and set on tile-stage's MacBook); the wait itself in a Mac's Chrome as a loop with no controls (a chat on claude.ai asking about Clack, Clack in
+the side panel), after Design decisions since 2026-12-14 ~8pm (the user's ask); Challenge and Process last. The video is `assets/prototypes/clack-chat/` (a sample chat with
+three questions about Clack beside the real Clack) as captured, 2880 x 1620; the page itself was on the page as the
+toy for an hour ("이 부분, AI 활용과 관련되게. 그리고 실제 클락과 인터렉션이 달라"), then taken off as the video says the
+same ("이 내용이 겹쳐 ... 이 화질로 자동 재생 영상을 보여주고 직접 해보는 칸은 없애는 걸로"), the video made sharp
+enough to stand for it. `tools/clack/make.py chat --capture` makes the
+video (`chat.mp4`, `chat-poster.jpg`); a browser triptych with a sketched
+chat before it was "복잡해서 내용을 이해하기도 쉽지 않아", and six cells with Clack's materials on phones crowded the idea
+out.
 
 A `row`'s `label` isn't shown there (its `heading` says it); a `text` block with a `heading` shows
 as a row with no picture: the heading in the first quarter, the words in the next two.

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clack, one moment of a wait</title>
+<style>
+/* Clack alone at one moment of a wait, for the paper cells of Clack's page (since 2026-12-14, the user's ask: "이
+   이미지들 화질 좋게, 그리고 레이아웃이나 이미지 바뀌어도 되니까 포스터처럼 보일 정도로 이쁘게"): the real Clack
+   (../clack, ?agent=panel, in a frame as the side panel holds it) filling the window, 660 x 1064 CSS px, twice the side
+   panel's frame, so at 2x its canvas is drawn at full size (Clack draws at most at 2x; the panel's frame at 3x came
+   out soft), its marks twice ?tidy's sizes so they sit on the picture as they do in the panel. The page sets the
+   moment itself and gives the pointer one drawn path (capture.mjs laptop runs plan() and keeps the last frame):
+   ?state=writing (an answer being written), gray (the answer ready, the picture let go and gone gray), back (BACK IN
+   6S); ?sound=ID. */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="clack" src="../clack/index.html?agent=panel" title="Clack"></iframe>
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search), STATE = qs.get('state') || 'writing', SOUND = qs.get('sound') || 'soap';
+  const frame = document.getElementById('clack');
+  const BIG = `:root { --count-size: 32px; }
+    .app { padding-left: 32px; padding-right: 32px; }
+    .top { padding-block: 40px 12px; }
+    .brand h1 { font-size: 44px; letter-spacing: -.035em; }
+    .brand h1 sup { font-size: 16px; margin-left: 3px; top: .1em; }
+    .tally { bottom: 46px; }
+    .agent, .tally .agent span { font-size: 17px; letter-spacing: .12em; }
+    .agent { gap: 12px; min-height: 22px; margin-bottom: 16px; }
+    .agent .dot { width: 9px; height: 9px; }
+    .tally b { font-weight: 500; letter-spacing: .02em; }
+    .pager { bottom: calc(46px + var(--count-size) * .55 - 44px) !important; padding-inline: 12px; }
+    .edge { width: 88px; height: 88px; }
+    .edge svg { width: 40px; height: 40px; }
+    .edge svg path { stroke-width: 1.6; }
+    .cursor { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+    .haze { --f: 192px; }
+    .haze.head { height: calc(40px + 44px + 12px + var(--f)); }
+    .haze.foot { height: calc(46px + 32px * 1.1 + 32px + var(--f)); }`;
+  let ready = false, t0 = null, steps = [];
+  const tell = (type, extra) => frame.contentWindow.postMessage({ clack: { type, at: Date.now(), session: 'tab-1', site: 'claude.ai', ...extra } }, '*');
+  addEventListener('message', m => {
+    if (m.source !== frame.contentWindow || !m.data || m.data.clack !== 'ready') return;
+    const w = frame.contentWindow, d = frame.contentDocument;
+    try { const st = d.createElement('style'); st.textContent = BIG; d.head.appendChild(st); } catch (e) {}
+    try { w.__clack.set({ sound: SOUND === 'snow' ? 'soap' : 'snow', count: 236 }); w.__clack.set({ sound: SOUND }); } catch (e) {}
+    try { w.localStorage.removeItem('clack-returns'); } catch (e) {}
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { ready = true; }, 1500));
+  });
+  window.isReady = () => ready;
+
+  // the moment: told as the extension tells it, then, for "back", the return as Clack keeps it
+  const A = () => frame.contentWindow.__clackAgent;
+  const PLAN = {
+    // the answer being written for 3 s when the stroke begins
+    writing: [[0, () => { const s = Date.now() - 3000; tell('start', { working: 1, since: s, prompted: s }); }]],
+    // written while you play; done as the stroke ends; the picture let go over Clack's 5 s
+    gray: [[0, () => { const s = Date.now() - 2000; tell('start', { working: 1, since: s, prompted: s }); }],
+           [8600, () => tell('done', { working: 0, since: 0, prompted: 0 })]],
+    // the next question sent as you came back, 6 s after the last answer was ready
+    back: [[0, () => { const s = Date.now(); tell('start', { working: 1, since: s, prompted: s }); Object.assign(A().AG, { backMs: 6000, backAt: Date.now() }); }]],
+  }[STATE];
+  function tick(now) {
+    if (t0 != null) for (const s of steps) if (!s.done && now - t0 >= s[0]) { s.done = true; s[1](); }
+    requestAnimationFrame(tick);
+  }
+  window.demo = { begin() { t0 = performance.now(); steps = PLAN.map(s => [...s]); } };
+
+  // one drawn path for each material, in the frame's own share of its width and height
+  const ring = (cx, cy, r, turns, n) => { const p = []; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI * 2 * turns; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a) * 0.62]); } return p; };
+  const PATHS = {
+    // one straight cut rising across the soap, the pointer at its head. An S through it came first ("이 s 라인
+    // 못생겼어", the user); then rows and slanted cuts apart (they join: Clack draws the pointer's jumps too), an arc
+    // off the edge, a bow, a meander (an S again) and a curved rise (a worm) were tried
+    soap: [[0.02, 0.74], [0.38, 0.55], [0.74, 0.36]],
+    // raked across, five times, as a garden is
+    sugar: (() => { const p = []; [0.2, 0.32, 0.44, 0.56, 0.68].forEach((v, i) => { const xs = i % 2 ? [0.96, 0.66, 0.34, 0.04] : [0.04, 0.34, 0.66, 0.96]; xs.forEach((u, k) => p.push([u, v + (k % 2 ? 0.025 : -0.015) * (i % 2 ? -1 : 1)])); }); return p.slice(0, -1).concat([[0.62, 0.69]]); })(),
+    thock: ring(0.5, 0.45, 0.3, 1.0, 48),
+  };
+  // how long each stroke takes (s), and how long the pointer then rests: the soap's cut at an even speed, rested 1.6 s
+  // so the dots it shook loose have dropped; the rake 8 s, then done and Clack's 5 s of letting go; the ring quicker,
+  // 2.6 s, so the keys' heat stays in a ring rather than filling its middle
+  const TIMES = { soap: [2.4, 1.6], sugar: [8.0, 0], thock: [2.6, 0] };
+  window.plan = () => {
+    const W = innerWidth, H = innerHeight, pts = (PATHS[SOUND] || PATHS.soap).map(([u, v]) => [u * W, v * H]);
+    const [d, rest] = TIMES[SOUND] || TIMES.soap, end = 0.3 + d, T = STATE === 'gray' ? 14.4 : end + 0.3 + rest;
+    return { T, hide: [[0, T, { x: 0, y: 0, w: W, h: H }]], clicks: [0.02], legs: [[0.3, end, pts, SOUND === 'soap']] };
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

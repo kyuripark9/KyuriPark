@@ -150,7 +150,7 @@
     "slug": "clack",
     "title": "Clack",
     "oneLiner": "While AI works",
-    "type": "Interactive sound toy",
+    "type": "Browser extension",
     "roles": [
       "Concept",
       "Interaction design",
@@ -159,10 +159,6 @@
     ],
     "team": "[PLACEHOLDER]",
     "timeline": "2026",
-    "milestones": [
-      { "year": "Oct 2026", "note": "First version · a keyboard that clicks" },
-      { "year": "Nov 2026", "note": "Browser extension · on the Chrome Web Store" }
-    ],
     "statement": "Back to work the moment your agent is done.",
     "cover": {
       "src": "cover.jpg",
@@ -180,7 +176,7 @@
         "url": "https://kyuripark9.github.io/Keyboard/"
       }
     },
-    "intro": "Clack gives your hands something to do while claude.ai or ChatGPT writes an answer, and lets go of you the moment it's done.",
+    "intro": "While an AI writes an answer, it's easy to drift off to another tab and lose your focus. Clack holds you beside the chat, in the browser's side panel, with sound and touch: every move of your cursor clicks, pops or squishes. The moment the answer is ready, the picture fades to gray and the sound stops, so you go straight back to work.",
     "hero": {
       "type": "stage",
       "alt": "Clack on a laptop on a black stage: the cursor sweeping across Cyanotype, white halftone dots coming up on the blue where it passes",
@@ -192,28 +188,51 @@
     "blocks": [
       {
         "type": "cells",
-        "ratio": "35 / 33",
         "items": [
           {
-            "src": "extension-writing.jpg",
-            "name": "Start a wait",
+            "src": "cell-writing.jpg",
+            "name": "While AI writes, you play",
             "ground": "paper",
             "fit": "whole",
-            "alt": "Start a wait. Clack in the browser's side panel beside claude.ai while an answer is being written: Soap Cutting, a path shaved through it, CLAUDE.AI WRITING · 0:12 under it"
+            "alt": "Clack alone: one straight cut rising across Soap Cutting's pink, the pointer at its head, CLAUDE.AI WRITING · 0:07 under it"
           },
           {
-            "src": "extension-play.jpg",
-            "name": "Play",
-            "ground": "paper",
+            "src": "cell-panel.mp4",
+            "poster": "cell-panel.jpg",
+            "name": "Clack opens in the side panel, beside the chat",
+            "ground": "dark",
             "fit": "whole",
-            "alt": "Play. Clack beside chatgpt.com while an answer is being written: Thocky Keys, holes burnt open along the cursor's path, CHATGPT WRITING · 0:26 under it"
+            "alt": "A MacBook on black: claude.ai writing an answer in Chrome; the pointer clicks Clack's ring in the toolbar, the side panel slides in at the window's right with Clack in it and is played while the answer is written; when it's done Clack fades to gray, is shut, and the pointer goes back to the answer"
           },
           {
-            "src": "extension-done.jpg",
-            "name": "Go back",
+            "src": "cell-ready.jpg",
+            "name": "When AI is done, it turns gray and lets you go",
             "ground": "paper",
             "fit": "whole",
-            "alt": "Go back. When the answer is done, the picture in the side panel fades to gray, ANSWER READY · GO BACK under it"
+            "alt": "Clack gone gray: Sugar Slime raked in five rows, its color let go, CLACK LET GO · YOUR ANSWER IS WAITING under it"
+          },
+          {
+            "src": "cell-menubar.mp4",
+            "poster": "cell-menubar.jpg",
+            "name": "At first a Mac app, in the menu bar beside Claude Code",
+            "ground": "dark",
+            "fit": "whole",
+            "alt": "A MacBook on black: Claude Code at work in Terminal; the pointer clicks Clack's ring in the menu bar, its window opens under the ring with Chewy Jellies in it and is played; when Claude Code is done the ring fills its dot and Clack fades to gray, the ring is clicked again, and the pointer goes back to Terminal"
+          },
+          {
+            "src": "cell-back.jpg",
+            "name": "Back at work, it shows how fast you went",
+            "ground": "paper",
+            "fit": "whole",
+            "alt": "The next question sent: Clack in color again, a ring of holes burned open in Thocky Keys, BACK IN 6S under it"
+          },
+          {
+            "src": "cell-materials.mp4",
+            "poster": "cell-materials.jpg",
+            "name": "Ten materials, each with its own sound and picture",
+            "ground": "dark",
+            "fit": "whole",
+            "alt": "A MacBook on black filled with Clack's web version: a stroke across each of its ten materials in turn, 01 Crunchy Slime to 10 Sugar Slime"
           }
         ]
       },
@@ -221,30 +240,23 @@
         "type": "notes",
         "items": [
           {
-            "label": "How it works",
-            "body": [
-              "Start a wait. Open clack in the side panel beside claude.ai or ChatGPT. It wakes up the moment an answer starts.",
-              "Play. Ten materials under your cursor, each with its own sound and picture.",
-              "Go back. The picture fades to grey and the sound stops, even if you keep playing. That's your cue to go back and read it."
-            ]
-          },
-          {
             "label": "Design decisions",
             "body": [
-              "Nothing keeps you there. No clicks, no goals, no score and no streak. A quiet count of your clacks is the only number on screen.",
-              "Soft, never sharp. A quick stroke can fire twenty sounds a second, so anything with a hard edge soon sounds like gunfire. The sounds are shaped from soft, filtered noise instead, so a stroke blends into one gentle wash.",
-              "Private by design. Clack only checks whether the chat is writing an answer, by its stop button. It doesn't read your messages or the answers, and it sends nothing anywhere."
+              "Sound and touch hold your focus. Every move clicks, pops or squishes and draws its own picture, like a material under your hand, so your hands and ears have something to do and your focus stays put instead of drifting off.",
+              "Beside the chat, not in another tab. Clack sits in the browser's side panel next to claude.ai or ChatGPT and watches only the chat's stop button, so it knows the moment an answer starts and ends, without reading a word of it.",
+              "It lets go, even if you keep playing. When the answer is ready, the picture fades to gray and the sound stops on a clock, not on your strokes, so playing on can't hold you there.",
+              "Nothing to win. No goals, no score and no streak, so nothing keeps you there. The only numbers are a quiet count of your clacks and how fast you went back."
             ]
           }
         ]
       },
       {
-        "type": "play",
-        "src": "assets/prototypes/clack",
-        "title": "Clack, to play",
-        "start": "cyano",
-        "bar": "Turn the sound on, press Try a sample agent and move",
-        "open": { "url": "https://kyuripark9.github.io/Keyboard/play/", "label": "Play full screen" }
+        "type": "video",
+        "src": "chat.mp4",
+        "loop": true,
+        "poster": "chat-poster.jpg",
+        "bar": "One wait, from question to answer",
+        "alt": "A 22-second loop in Chrome on a Mac: a question typed into claude.ai, What should I do while you write?, and Clack waking in the side panel; the pointer plays in Clack while the answer, about Clack, is written beside it; the answer done, Clack's picture fades to gray, ANSWER READY · GO BACK; the pointer goes back to the chat, reads, sends the next question, Does it read my chats?, and Clack, waiting again, says BACK IN 6S"
       },
       {
         "type": "notes",
@@ -254,8 +266,11 @@
             "body": "While an AI writes an answer, all you can do is wait. It's easy to fill that wait by scrolling, and by the time you come back, your focus is somewhere else and the answer has been sitting there, ready."
           },
           {
-            "label": "Idea",
-            "body": "Clack sits beside the chat, in the browser's side panel: something for your hands while you wait, then a clear sign to go back."
+            "label": "Process",
+            "body": [
+              "It began in October 2026 as a keyboard on the screen that clicked under a passing cursor. Three days later it learned to wait with an AI agent, first from the Mac's menu bar, then in the browser's side panel. It's been on the Chrome Web Store since November 2026.",
+              "I designed and built it with Claude Code, in 233 commits. Seventeen materials were built, played and cut on the way to these ten."
+            ]
           }
         ]
       }

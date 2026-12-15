@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clack beside a chat</title>
+<style>
+/* Clack as it's used (since 2026-12-14, the user's asks for Clack's page: "실제 맥 윈도우로, 사실감 있게",
+   "질문과 답변 내용도 클락과 관련된 내용들", the toy "AI 활용과 관련되게"): a Mac's Chrome, in its dark theme,
+   a chat on claude.ai and the real Clack in the browser's side panel (../clack, ?agent=panel), told when an answer
+   starts and ends as the extension's panel tells it (Keyboard/extension/panel.js). The chat is a sample: three
+   questions about Clack, answered from its store listing, written word by word. ?demo for the page's video
+   (tools/clack/capture.mjs chat drives it on a virtual clock); ?panel=N for the side panel N px wide. */
+:root {
+  --frame: #202124; --bar: #35363a; --omni: #202124; --card: #292a2d; --ui: #e8eaed; --ui-2: #9aa0a6; --icon: #c4c7c5;
+  --page: #f9f8f5; --text: #1f1e1c; --text-2: #75736c; --line: #e3e0d8;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; padding: var(--inset, 26px 30px 34px); background: #fff; font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+svg { display: block; }
+
+/* the window: rounded, its hairline edge and the Mac's shadow under it */
+.win { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 11px; overflow: hidden; background: var(--bar);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.6), 0 24px 60px rgba(0,0,0,.24), 0 6px 18px rgba(0,0,0,.14); }
+.win::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); pointer-events: none; z-index: 5; }
+
+/* the tab strip: the three lights, tab search, the chat's tab, a new tab */
+.tabs { position: relative; flex: none; display: flex; align-items: flex-end; height: 40px; padding-left: 110px; background: var(--frame); }
+.lights { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #28c840; }
+.tsearch { position: absolute; left: 76px; top: 8px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; color: var(--icon); }
+.tsearch svg, .newtab svg { width: 16px; height: 16px; }
+.tab { position: relative; display: flex; align-items: center; gap: 8px; width: 240px; height: 34px; padding: 0 8px 0 12px; border-radius: 9px 9px 0 0; background: var(--bar); color: var(--ui); font-size: 12px; }
+.tab::before, .tab::after { content: ""; position: absolute; bottom: 0; width: 9px; height: 9px; }
+.tab::before { left: -9px; background: radial-gradient(circle at 0 0, transparent 8.5px, var(--bar) 9px); }
+.tab::after { right: -9px; background: radial-gradient(circle at 100% 0, transparent 8.5px, var(--bar) 9px); }
+.fav { flex: none; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; background: #f1efe9; color: #3b3a36; }
+.fav svg { width: 11px; height: 11px; }
+.tab b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 400; -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
+.tab .x { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--icon); }
+.tab .x svg { width: 10px; height: 10px; }
+.newtab { align-self: center; margin: 3px 0 0 14px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--icon); }
+
+/* the toolbar: back, forward, reload, the address, then the extensions with Clack pinned, the profile, the menu */
+.bar { flex: none; display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 8px; background: var(--bar); color: var(--icon); }
+.ib { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; }
+.ib svg { width: 18px; height: 18px; }
+.ib.dim { opacity: .42; }
+.omni { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 32px; margin: 0 6px; padding: 0 6px 0 4px; border-radius: 16px; background: var(--omni); color: var(--ui); font-size: 14px; }
+.omni .tune { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; color: var(--icon); }
+.omni .tune svg { width: 15px; height: 15px; }
+.omni span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; letter-spacing: .005em; }
+.omni span i { font-style: normal; color: var(--ui-2); }
+.omni .star { flex: none; color: var(--icon); }
+.omni .star svg { width: 17px; height: 17px; }
+.ring { flex: none; width: 18px; height: 18px; border-radius: 4px; background: radial-gradient(circle closest-side, #fff 11%, transparent 12% 31%, #fff 32% 46%, transparent 47%) #2c62fb; }
+.ib.on { background: rgba(255,255,255,.1); }
+.sep { flex: none; width: 1px; height: 20px; margin: 0 4px; background: rgba(255,255,255,.14); }
+.me-av { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: end center; overflow: hidden; background: #5f6368; }
+.me-av svg { width: 20px; height: 20px; color: #c4c7c5; }
+
+/* under it the page, and the side panel beside it, a card of its own */
+.body { flex: 1; display: flex; min-height: 0; }
+.page { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--page); color: var(--text); }
+.side { flex: none; width: var(--panel, 360px); padding: 0 8px 8px; display: flex; }
+.card { flex: 1; display: flex; flex-direction: column; min-height: 0; border-radius: 10px; overflow: hidden; background: var(--card); }
+.sp { flex: none; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 6px 0 12px; color: var(--ui); font-size: 13px; font-weight: 500; }
+.sp .ring { width: 16px; height: 16px; }
+.sp .gap { flex: 1; }
+.sp .ib { width: 28px; height: 28px; color: var(--icon); }
+.sp .ib svg { width: 16px; height: 16px; }
+.card iframe { flex: 1; display: block; width: 100%; min-height: 0; border: 0; background: #e6e6e6; }
+
+/* the chat: your questions, the answers written word by word, the box you send from */
+.scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.thread { max-width: 680px; margin: 0 auto; padding: 30px 36px 12px; }
+.q { width: fit-content; max-width: 80%; margin: 0 0 22px auto; padding: 9px 15px; border-radius: 18px; background: #efece5; font-size: 15px; line-height: 1.45; }
+.a { margin: 0 0 34px; }
+.a p { margin: 0 0 12px; font-size: 15.5px; line-height: 1.62; text-wrap: pretty; }
+.a .w { display: inline-block; width: 10px; height: 10px; margin-left: 3px; border-radius: 50%; background: var(--text); vertical-align: -.5px; }
+.foot { flex: none; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 36px 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chips[hidden] { display: none; }
+.chip { padding: 6px 13px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #dedad1; font-size: 13.5px; color: #34332f; cursor: pointer; }
+.chip:hover { background: #f2efe9; }
+.chip:focus-visible { outline: 2px solid #2c62fb; outline-offset: 2px; }
+.box { padding: 14px 12px 10px 18px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 4px 16px rgba(0,0,0,.05); }
+.in { min-height: 24px; font-size: 15px; }
+.in .ph { color: #9d9a92; }
+.in .caret { display: inline-block; width: 1.5px; height: 18px; margin-left: 1px; vertical-align: -3.5px; background: var(--text); }
+.row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.tool { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; box-shadow: 0 0 0 1px var(--line); color: #6f6c65; }
+.tool svg { width: 15px; height: 15px; }
+.go { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--text); }
+.go svg { width: 16px; height: 16px; }
+.go.off { background: #dad6cd; }
+.go.stop svg { display: none; }
+.go.stop::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: #fff; }
+
+/* ?mac: the whole screen of a Mac (since 2026-12-14, the user's ask, Clack's cells on a laptop: "이렇게 화면 오른쪽에 뜬
+   모습"): its menu bar, Chrome zoomed to fill the rest, its corners round on the desktop, and the side panel shut
+   until Clack's ring in the toolbar is clicked, when it slides in at the window's right (on the page's clock, so a
+   capture's virtual one runs it too); its own × shuts it. ?demo=open plays that (capture.mjs laptop). */
+.menubar { display: none; }
+.mac body { flex-direction: column; padding: 0; background: linear-gradient(160deg, #3b4a6b, #1d2436 60%, #141a28); }
+.mac .menubar { flex: none; display: flex; align-items: center; gap: 19px; height: 26px; padding: 0 12px 0 18px; color: #fff; font-size: 13px; letter-spacing: -.005em; background: rgba(28,34,50,.62); }
+.mac .menubar b { font-weight: 700; }
+.mac .menubar .apple { font-size: 15px; margin-right: 1px; }
+.mac .menubar .gap { flex: 1; }
+.mac .menubar .mi { display: grid; place-items: center; }
+.mac .menubar .mi svg { width: 17px; height: 17px; }
+.mac .menubar .clock { margin-left: 2px; }
+.mac .win { border-radius: 10px; box-shadow: 0 0 0 .5px rgba(0,0,0,.7); }
+.mac .side { width: 0; padding: 0 0 8px; overflow: hidden; justify-content: flex-start; }
+.mac .card { flex: none; width: calc(var(--panel, 360px) - 16px); margin-left: 8px; }
+.mac .ib.ring-b { cursor: default; }
+
+/* on a phone: the chat over the side panel */
+@media (max-width: 640px) {
+  body { padding: 0; }
+  .win { border-radius: 0; box-shadow: none; }
+  .win::after { display: none; }
+  .tabs { height: 34px; padding-left: 76px; }
+  .lights { top: 11px; }
+  .tsearch, .newtab, .hide-s { display: none; }
+  .tab { width: 170px; height: 28px; }
+  .bar { height: 38px; }
+  .body { flex-direction: column; }
+  .page { flex: 0 0 42%; }
+  .side { width: auto; flex: 1; padding-top: 6px; }
+  .thread { padding: 14px 16px 6px; }
+  .q { margin-bottom: 12px; font-size: 13.5px; }
+  .a p { font-size: 13.5px; }
+  .foot { padding: 0 12px 8px; }
+  .chip { font-size: 12.5px; padding: 5px 11px; }
+  .box { padding: 8px 8px 8px 14px; display: flex; align-items: center; }
+  .row { margin: 0 0 0 auto; }
+  .row .tool { display: none; }
+  .in { font-size: 13.5px; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<div class="menubar" aria-hidden="true"><span class="apple">&#xF8FF;</span><b>Chrome</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Bookmarks</span><span>Profiles</span><span>Tab</span><span>Window</span><span>Help</span>
+  <span class="gap"></span>
+  <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="7.5" width="17" height="9" rx="2.6"/><rect x="4.5" y="9.5" width="10" height="5" rx="1.2" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg></span>
+  <span class="mi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18.6l2.2-2.6a3.2 3.2 0 0 0-4.4 0z"/><path d="M12 9.6c2.4 0 4.6.9 6.3 2.4l1.5-1.8a12 12 0 0 0-15.6 0l1.5 1.8A9.5 9.5 0 0 1 12 9.6z" opacity=".95"/><path d="M12 13.2c1.5 0 2.9.5 4 1.4l1.5-1.8a8.6 8.6 0 0 0-11 0l1.5 1.8c1.1-.9 2.5-1.4 4-1.4z"/></svg></span>
+  <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l4.5 4.5"/></svg></span>
+  <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="6" rx="3"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="17.5" cy="8" r="1.6" fill="currentColor"/><circle cx="6.5" cy="16" r="1.6" fill="currentColor"/></svg></span>
+  <span class="clock">Mon Dec 14&nbsp;&nbsp;2:14 PM</span></div>
+<div class="win">
+  <div class="tabs">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <span class="tsearch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l4 4 4-4"/></svg></span>
+    <div class="tab"><span class="fav"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 2.5h8v5.5H5.2L3 10V8H2z"/></svg></span><b id="title">New chat</b>
+      <span class="x"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 1.5l7 7m0-7l-7 7"/></svg></span></div>
+    <span class="newtab"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></span>
+  </div>
+  <div class="bar">
+    <span class="ib hide-s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4m5-5l-5 5 5 5"/></svg></span>
+    <span class="ib dim hide-s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5l5 5-5 5"/></svg></span>
+    <span class="ib"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 9.5a5.5 5.5 0 1 1-1.7-4"/><path d="M14.5 2.8v3.4h-3.4"/></svg></span>
+    <div class="omni"><span class="tune"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 5h6m3 0h2M2.5 11h2m3 0h6"/><circle cx="10" cy="5" r="1.6"/><circle cx="6" cy="11" r="1.6"/></svg></span>
+      <span>claude.ai<i id="path">/new</i></span>
+      <span class="ib star hide-s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.8l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L2.8 8l5-.6z"/></svg></span></div>
+    <span class="ib"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z" transform="scale(.78) translate(3.4 3.4)"/></svg></span>
+    <span class="ib on ring-b" id="ringb"><i class="ring"></i></span>
+    <span class="sep hide-s"></span>
+    <span class="ib hide-s"><span class="me-av"><svg viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="7.5" r="3.6"/><path d="M2.5 20c.6-4.4 3.6-7 7.5-7s6.9 2.6 7.5 7z"/></svg></span></span>
+    <span class="ib"><svg viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="4.5" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15.5" r="1.5"/></svg></span>
+  </div>
+  <div class="body">
+    <main class="page">
+      <div class="scroll" id="scroll"><div class="thread" id="thread"></div></div>
+      <div class="foot">
+        <div class="chips" id="chips" hidden></div>
+        <div class="box"><div class="in" id="in"><span class="ph">Reply…</span></div>
+          <div class="row"><span class="tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></span>
+            <span class="go off" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span></div></div>
+      </div>
+    </main>
+    <aside class="side">
+      <div class="card">
+        <div class="sp"><i class="ring"></i>clack<span class="gap"></span>
+          <span class="ib"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6 2.5h4l-.6 4 2.1 2.2H4.5l2.1-2.2zM8 8.7V14"/></svg></span>
+          <span class="ib" id="shut"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg></span></div>
+        <iframe id="clack" src="../clack/index.html?agent=panel" title="Clack, in the browser's side panel" allow="autoplay"></iframe>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const MAC = qs.has('mac');
+  if (MAC) document.documentElement.classList.add('mac');
+  const DEMO = qs.has('demo'), OPEN = qs.get('demo') === 'open';
+  if (qs.get('panel')) document.documentElement.style.setProperty('--panel', +qs.get('panel') + 'px');
+  const SOUND = qs.get('sound') || 'soap';
+  // three questions about Clack, answered from its Chrome Web Store listing (Keyboard/store/listing.md)
+  const QA = [
+    { q: 'What should I do while you write?', title: 'Staying focused while AI writes', a: [
+      'Stay right here. Clack waits with you in the side panel: move your cursor across it and every step clicks, pops or squishes, and draws its own picture.',
+      'It only watches this chat’s stop button, so it knows the moment I’m done without reading a word. Then the picture fades to gray and the sound stops, even if you keep playing. That’s your cue to come back and read this.'] },
+    { q: 'Does it read my chats?', a: [
+      'No. On claude.ai and chatgpt.com, Clack only checks whether an answer is being written, by the chat’s stop button.',
+      'It doesn’t read your messages or my answers, and it sends nothing anywhere. Your count and settings stay in your browser.'] },
+    { q: 'Why is there no score?', a: [
+      'So nothing keeps you there. Clack has no score and no streak: the only numbers are a quiet count of your clacks and, when you come back, how fast you went.',
+      'There are ten materials, each with its own sound and picture, and every sound is made live in your browser.'] },
+  ];
+  const $ = id => document.getElementById(id);
+  const scroll = $('scroll'), thread = $('thread'), input = $('in'), go = $('go'), chips = $('chips'), frame = $('clack');
+  const PAUSE = 1500; // the extension counts an answer done once its stop button has been gone this long (panel.js)
+  let typing = null, writing = null, pending = null, since = null, asked = new Set(), titled = false;
+
+  // told in the extension panel's words: how many are at work, since when, on which site
+  function tell(type, extra) {
+    const w = frame.contentWindow; if (!w) return;
+    w.postMessage({ clack: { type, at: Date.now(), session: 'tab-1', working: since ? 1 : 0, since, prompted: since, site: 'claude.ai', ...extra } }, '*');
+  }
+  // ?tidy: Clack's marks a size down and spaced apart (since 2026-12-14, the user's ask of the page's cells, where Clack's
+  // frame is shown 1.4 to 2 times its size: "이 부분들의 글자와 요소들의 크기와 간격을 조정해줘"): the logo and its
+  // page number closer, the agent line smaller with air under it, the count and the arrows lighter, all a little in
+  // from the frame's foot. Clack itself (Keyboard's) is as it was.
+  const TIDY = `:root { --count-size: 16px; }
+    .top { padding-block: 20px 6px; }
+    .brand h1 { font-size: 22px; letter-spacing: -.035em; }
+    .brand h1 sup { font-size: 8px; margin-left: 1.5px; top: .1em; }
+    .tally { bottom: 22px; }
+    .agent, .tally .agent span { font-size: 8.5px; letter-spacing: .12em; }
+    .agent { gap: 6px; min-height: 11px; margin-bottom: 8px; }
+    .agent .dot { width: 4.5px; height: 4.5px; }
+    .tally b { font-weight: 500; letter-spacing: .02em; }
+    .pager { bottom: calc(22px + var(--count-size) * .55 - 22px) !important; padding-inline: 6px; }
+    .edge svg { width: 20px; height: 20px; }
+    .edge svg path { stroke-width: 1.6; }`;
+  addEventListener('message', m => {
+    if (m.source !== frame.contentWindow || !m.data || m.data.clack !== 'ready') return;
+    if (qs.has('tidy')) try { const d = frame.contentDocument, st = d.createElement('style'); st.textContent = TIDY; d.head.appendChild(st); } catch (e) {}
+    try { frame.contentWindow.__clack.set(DEMO ? { sound: SOUND, count: 214 } : { sound: SOUND }); } catch (e) {}
+    tell('hello', { phase: since ? 'wait' : 'idle' });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { ready = true; }, 1200));
+  });
+  let ready = false;
+  window.isReady = () => ready;
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function showChips() {
+    chips.textContent = '';
+    QA.forEach((x, i) => {
+      if (asked.has(i)) return;
+      const b = el('button', 'chip', x.q); b.type = 'button';
+      b.addEventListener('click', () => {
+        // the press is the visitor's: Clack's sound may start with it
+        try { frame.contentWindow.__clack.initAudio(); } catch (e) {}
+        compose(i, 520, () => send(i, {}));
+      });
+      chips.appendChild(b);
+    });
+    chips.hidden = DEMO || !chips.children.length;
+    if (!DEMO && !chips.children.length) { asked.clear(); showChips(); }
+  }
+
+  // a question typed into the box, letter by letter, then sent
+  function compose(i, dur, then) { chips.hidden = true; typing = { text: QA[i].q, t0: performance.now(), dur, then }; }
+  function send(i, o) {
+    typing = null; asked.add(i);
+    input.innerHTML = '<span class="ph">Reply…</span>';
+    thread.appendChild(el('p', 'q', QA[i].q));
+    const a = el('div', 'a'); thread.appendChild(a);
+    const paras = QA[i].a.map(t => { const p = el('p'); a.appendChild(p); return { p, words: t.split(' ') }; });
+    const total = paras.reduce((n, x) => n + x.words.length, 0);
+    const t0 = performance.now(), think = o.think ?? 1600;
+    const wps = o.until ? total / ((o.until - think) / 1000) : (o.wps || 6);
+    const dot = el('i', 'w');
+    writing = { a, paras, total, t0, think, wps, dot, shown: -1 };
+    paras[0].p.appendChild(dot);
+    if (!titled && QA[i].title) { titled = true; $('title').textContent = QA[i].title; $('path').textContent = '/chat'; }
+    if (pending) { clearTimeout(pending.t); pending = null; }
+    if (!since) { since = Date.now(); tell('start', { reason: 'UserPromptSubmit' }); }
+    go.className = 'go stop';
+    stick();
+  }
+  const stick = () => { scroll.scrollTop = scroll.scrollHeight; };
+
+  function frameTick(now) {
+    if (typing) {
+      const k = Math.min(typing.text.length, Math.floor((now - typing.t0) / typing.dur * typing.text.length));
+      const caret = Math.floor((now - typing.t0) / 530) % 2 === 0 || k < typing.text.length;
+      input.innerHTML = (k ? '<span></span>' : '') + (caret ? '<i class="caret"></i>' : '') + (k ? '' : '<span class="ph">Reply…</span>');
+      if (k) input.firstChild.textContent = typing.text.slice(0, k);
+      go.className = k ? 'go' : 'go off';
+      if (k >= typing.text.length && typing.then && now - typing.t0 >= typing.dur + 180) { const f = typing.then; typing.then = null; f(); }
+    }
+    if (writing) {
+      const w = writing, e = now - w.t0;
+      const n = e < w.think ? 0 : Math.min(w.total, Math.floor((e - w.think) / 1000 * w.wps) + 1);
+      if (n !== w.shown) {
+        w.shown = n; let left = n, last = w.paras[0].p;
+        for (const x of w.paras) {
+          const k = Math.max(0, Math.min(x.words.length, left)); left -= k;
+          x.p.textContent = x.words.slice(0, k).join(' '); x.p.hidden = !k && x !== w.paras[0];
+          if (k) last = x.p;
+        }
+        last.appendChild(w.dot);
+        stick();
+      }
+      w.dot.style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.cos(e / 1000 * Math.PI * 2 / 1.1))).toFixed(3);
+      if (n >= w.total) {
+        w.dot.remove(); writing = null;
+        go.className = 'go off';
+        // the stop button gone a moment: the extension tells Clack the answer is done
+        pending = { at: now + PAUSE };
+        if (!DEMO) showChips();
+      }
+    }
+    if (pending && now >= pending.at) { pending = null; since = null; tell('done', { reason: 'Stop' }); }
+    if (slide) {
+      const u = Math.min(1, (now - slide.t0) / slide.dur), e = 1 - Math.pow(1 - u, 3);
+      side.style.width = (slide.from + (slide.to - slide.from) * e).toFixed(1) + 'px';
+      if (u >= 1) slide = null;
+    }
+    if (demo.t0 != null) for (const s of demo.plan) if (!s.done && now - demo.t0 >= s.at) { s.done = true; s.run(); }
+    requestAnimationFrame(frameTick);
+  }
+
+  // the page's video: one wait, from a question to its answer, the next question sent (capture.mjs chat)
+  const demo = { t0: null, plan: [
+    { at: 900, run: () => compose(0, 1100) },
+    { at: 2200, run: () => send(0, { think: 700, until: 6200 }) },
+    { at: 17800, run: () => compose(1, 800) },
+    { at: 19300, run: () => send(1, { think: 700, wps: 9 }) },
+  ] };
+  window.demo = { begin() {
+    demo.t0 = performance.now();
+    if (OPEN) {
+      since = Date.now(); tell('start', { reason: 'UserPromptSubmit' });
+      // the answer written from 1 s to 4 s, so Clack is told it's done at 5.5 s (the stop button gone PAUSE)
+      Object.assign(writing, { t0: demo.t0, think: 1000, wps: writing.total / 3 });
+    }
+  } };
+
+  // ?mac: the side panel shut until the ring in the toolbar is clicked, then slid in from the window's right edge as
+  // Chrome's is (0.26 s); its × slides it out again
+  const side = document.querySelector('.side'), PANEL = +(qs.get('panel') || 360);
+  let slide = null, open = !MAC;
+  function panel(on) {
+    if (!MAC || on === open) return;
+    open = on; $('ringb').classList.toggle('on', on);
+    slide = { t0: performance.now(), dur: on ? 260 : 200, from: parseFloat(side.style.width) || 0, to: on ? PANEL : 0 };
+  }
+  if (MAC) {
+    side.style.width = '0px'; $('ringb').classList.remove('on');
+    $('ringb').addEventListener('click', () => panel(!open));
+    $('shut').addEventListener('click', () => panel(false));
+  }
+  // ?demo=open: a laptop's cell; an answer already read and the next being written; Clack opened from the toolbar and
+  // played while it's written, and when it's done and Clack lets go (the picture fading to gray, "answer ready · go
+  // back"), played a moment longer, shut and the pointer back at the answer (since 2026-12-14 ~9:30pm, the user's ask:
+  // "ai로 돌아갈때, 클락에서 돌아가라는 유도가 나오면 돌아가는 걸로"; before, it was shut while the answer was still
+  // being written). plan(): the pointer's legs, its clicks and where Clack draws its own (capture.mjs laptop), in CSS
+  // px; the take's last half second dissolves into its first (make.py cells), the chat being another by then
+  if (OPEN) {
+    demo.plan = [];
+    const a = QA[0];
+    thread.appendChild(el('p', 'q', a.q));
+    const d = el('div', 'a'); a.a.forEach(t => d.appendChild(el('p', '', t))); thread.appendChild(d);
+    $('title').textContent = a.title; $('path').textContent = '/chat'; titled = true;
+    send(1, { think: 1e9 });  // its dot only until demo.begin()
+    asked = new Set([0, 1, 2]);
+  }
+  window.plan = () => {
+    const r = e => { const b = (typeof e === 'string' ? document.querySelector(e) : e).getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+    const ring = r('#ringb'), W = innerWidth, top = r('.body').y;
+    // Clack's frame once the panel is open: the card's iframe, PANEL wide less the gaps, under its header
+    // (shut, the card is laid out off the window's right edge: open, PANEL to the left of there)
+    const fr = r('#clack'), sh = r('#shut');
+    const card = { x: fr.x - PANEL, y: fr.y, w: fr.w, h: fr.h }, x = { x: sh.x - PANEL + sh.w / 2, y: sh.y + sh.h / 2 };
+    const at = (u, v) => [card.x + u * card.w, card.y + v * card.h];
+    const rest = [W * 0.47, top + (innerHeight - top) * 0.46], ringc = [ring.x + ring.w / 2, ring.y + ring.h / 2];
+    // opened at 1.3 s; the answer done at 4 s and Clack told at 5.5; played on into its letting go until 7.9, shut at
+    // 8.7; 11 s
+    return { T: 11.0, hide: [[1.4, 8.7, card]], clicks: [1.3, 2.45, 8.7], legs: [
+      [0.3, 1.2, [rest, [ringc[0] - 160, ringc[1] + 70], ringc]],
+      [1.75, 2.4, [ringc, [ringc[0] + 40, ringc[1] + 160], at(0.42, 0.44)]],
+      [2.4, 7.9, [at(0.42, 0.44), at(0.72, 0.36), at(0.82, 0.56), at(0.5, 0.64), at(0.22, 0.58), at(0.2, 0.38), at(0.5, 0.3), at(0.78, 0.46), at(0.64, 0.7), at(0.36, 0.66), at(0.3, 0.5), at(0.56, 0.48)]],
+      [8.05, 8.65, [at(0.56, 0.48), [x.x - 30, x.y + 120], [x.x, x.y]]],
+      [8.95, 10.1, [[x.x, x.y], [W * 0.7, top + 160], rest]],
+    ] };
+  };
+  showChips();
+  requestAnimationFrame(frameTick);
+})();
+</script>
+</body>
+</html>

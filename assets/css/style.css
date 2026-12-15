@@ -7689,9 +7689,77 @@ main.is-cover + .site-footer {
   background: var(--color-bg);
 }
 
+/* The hero the whole window, under the header too, and the title's bar laid on its foot, its
+   words white, or black over a light hero, with no paper under them; the paper with the words
+   and the facts starts at the window's foot (since 2026-12-14, the user's ask, with a screenshot
+   of Editorial Collection's first screen: "하단은 흰색 배경으로 영역을 나누지 말고, 히어로
+   이미지로 화면을 꽉채우고 그 위에 글자를 흰색 또는 검은 색으로 올리는 게 어떨지 보여줘", then,
+   of the draft, "마음에 든다"; until then the bar on the paper's white under the hero, the hero
+   the window under the header less the bar). The work stays where it was, clear of the header
+   and the title: the stage (below) and the opener padded by both. Without JavaScript the header
+   is its strip of tracing paper and the bar lies under the hero on the paper, as before. */
 .js .is-sheets > .cover {
-  height: calc(100svh - var(--header-h));
-  min-height: calc(16rem + var(--cover-bar));
+  height: 100svh;
+  min-height: calc(16rem + var(--cover-bar) + var(--header-h));
+  margin-top: calc(-1 * var(--header-h));
+}
+
+.js .is-sheets > .cover > .collection-opener {
+  box-sizing: border-box;
+  padding-block: var(--header-h) var(--cover-bar);
+}
+
+.js .is-sheets .cover-paper {
+  background: none;
+}
+
+.js .is-sheets .cover-sheet {
+  background: var(--color-bg);
+}
+
+.js .is-sheets .cover-paper > .cover-bar,
+.js .is-sheets .cover-paper > .cover-bar * {
+  color: var(--cover-ink, #fff);
+}
+
+/* (black over a hero that isn't a black stage: Light Life's sky, the white clouds at its foot
+   took a white title) */
+.js .is-sheets:has(> .cover > .cover-media:not(.is-dark)) {
+  --cover-ink: var(--color-text);
+}
+
+/* The title on the hero set off its foot as the words are off its sides (since 2026-12-14, the
+   user's ask, with a screenshot of Light Life's: "제목의 글자 크기와 다음 섹션의 여백들 등을 새로
+   바뀐 스타일에 맞게 다시 조정해줘"): from 768px its descenders, the g's and y's, a gutter over the
+   hero's foot (32px at 1440 wide; they hung 0.13em under its line, 10px over the foot, at 1440 x
+   900, the g of Light Life all but on the paper's edge), the type beside it on its baseline (6px
+   under it before). Phones as before, the type under the title, 24px over the foot. */
+@media (min-width: 768px) {
+  .js .is-sheets .cover-paper > .cover-bar {
+    align-items: last baseline;
+    padding-bottom: 0;
+  }
+
+  .js .is-sheets .cover-paper > .cover-bar > .project-title {
+    margin-bottom: calc(0.13em + var(--gutter));
+  }
+}
+
+/* A long title set by its letters' real width (since 2026-12-14, with the title its full size
+   again, below): DM Serif Display's are about 0.42 to 0.55em a letter, a long title's about
+   0.43 (Editorial Collection's 0.426), so 0.45 here, not the other covers' 0.7: Editorial
+   Collection 110px at 1440 wide (70 before), its line 937px of the first three quarters' 1013;
+   58px at 768, 491 of 534; on a phone 40px, on one line, by the others' 44 (32 before). So 8vw
+   is about the largest size every title can have alike: past it Editorial Collection's stops at
+   110px at 1440 while the others grow. */
+.is-sheets .project-title {
+  font-size: clamp(2rem, (100vw - 2 * var(--gutter)) / (var(--chars, 8) * 0.45), var(--size-cover));
+}
+
+@media (min-width: 768px) {
+  .is-sheets .project-title {
+    font-size: min(var(--size-cover), (100vw - 2 * var(--gutter)) * 0.72 / (var(--chars, 8) * 0.45));
+  }
 }
 
 /* The bar's height, --cover-bar: main.js's measure of it (--cover-bar-h), and until main.js has
@@ -7700,7 +7768,7 @@ main.is-cover + .site-footer {
    line (0.92 of its size, --size-cover-sheets) and 24px under it, the type's two lines of 13px
    under the title on phones (16px between), beside it from 768px (11px under them) */
 .js .is-sheets {
-  --size-cover-sheets: clamp(2.75rem, 6.4vw, 7.2rem);
+  --size-cover-sheets: clamp(2.75rem, 8vw, 9rem);
   --cover-bar-est: calc(var(--step-1) + var(--size-cover-sheets) * 0.92 + var(--step-2)
     + 2 * var(--size-label) * var(--leading-name) + var(--step-3));
   --cover-bar: var(--cover-bar-h, var(--cover-bar-est));
@@ -7708,8 +7776,8 @@ main.is-cover + .site-footer {
 
 @media (min-width: 768px) {
   .js .is-sheets {
-    --cover-bar-est: calc(var(--step-1) + max(var(--size-cover-sheets) * 0.92,
-      2 * var(--size-label) * var(--leading-name) + 11px) + var(--step-3));
+    --cover-bar-est: calc(var(--step-1) + max(var(--size-cover-sheets) * 1.06 + var(--gutter),
+      2 * var(--size-label) * var(--leading-name) + 11px + var(--step-3)));
   }
 }
 
@@ -7723,8 +7791,11 @@ main.is-cover + .site-footer {
    starts that much lower, its head on the window's foot, and rises into place 0.5 s after the
    page's first frame, over 0.8 s (a CSS animation, on the compositor, so it waits on no script
    and nothing redrawn); with reduced motion, or opened at an anchor or scrolled down (main.js's
-   .is-risen), in place at once. The title's words ride on it. */
+   .is-risen), in place at once. The title's words ride on it (since 2026-12-14 the paper under
+   the bar clear, so the title rises over the hero's foot, and the paper's white comes after it,
+   from the window's foot; the stage padded by the header's height too, the hero under it). */
 .js .is-sheets > .cover .stage {
+  padding-top: var(--header-h);
   padding-bottom: var(--cover-bar);
 }
 
@@ -7793,10 +7864,11 @@ main.is-cover + .site-footer {
    much. The other pages' bars as they were. */
 .is-sheets .cover-paper > .cover-bar {
   padding-top: var(--step-1);
-  /* and the title a fifth smaller (the user's yes to it, after a comparison of the white over
-     it, "그렇게 해줘"): 92px at 1440 wide, 71 at 1108, 115 from 1800 (115, 89 and 144 before);
-     phones as before, 44 */
-  --size-cover: var(--size-cover-sheets, clamp(2.75rem, 6.4vw, 7.2rem));
+  /* the title as large as the other covers': 115px at 1440 wide, 89 at 1108, 144 from 1800;
+     phones 44 (since 2026-12-14, the title over the hero, the user's ask: "제목의 폰트 크기도
+     다시 키우고"; from 2026-12-13 a fifth smaller, 92, 71 and 115, the user's yes to it after a
+     comparison of the white over it, "그렇게 해줘") */
+  --size-cover: var(--size-cover-sheets, clamp(2.75rem, 8vw, 9rem));
 }
 
 /* (and no more than 11% of the window's width, 96px at the least, since 2026-12-14, the user's
@@ -7806,6 +7878,19 @@ main.is-cover + .site-footer {
    1024 x 768 (134 before); from 1440 wide as before) */
 .is-sheets .cover-sheet .project-intro {
   padding-top: clamp(6rem, min(17.5svh, 11vw), 158px);
+}
+
+/* (since 2026-12-14, the title off the paper, on the hero: the words and the facts a part of the
+   page's own, the page's white between parts over them as under them, --section-gap, 384px at
+   1440 x 900, 291 at 1106 x 749, 176 on a phone; the white just over them was half that, 182,
+   144 and 120, when it lay between them and the title over them on the paper, so they read as
+   the title's: the user's ask, "다음 섹션의 여백들 등을 새로 바뀐 스타일에 맞게 다시 조정해줘") */
+.js .is-sheets .cover-sheet .project-intro {
+  padding-top: var(--section-gap);
+}
+
+.js .is-sheets .cover-sheet .project-intro > .project-about {
+  padding-top: 0;
 }
 
 .cover-sheet {
@@ -7835,6 +7920,12 @@ main.is-cover + .site-footer {
    foot 10px over the title's); 50px of paper under the facts. */
 .cover-sheet .project-intro > .project-about:first-child {
   margin-top: 0;
+}
+
+/* (no line over them on a page of sheets since 2026-12-14, the title off the paper, on the hero:
+   the user's ask, with a screenshot of it, "이 경계선은 없애줘"; the words where they were) */
+.is-sheets .cover-sheet .project-intro > .project-about {
+  border-top: 0;
 }
 
 @media (min-width: 768px) {
@@ -8334,6 +8425,12 @@ main.is-cover + .site-footer {
 .collection.is-sheets > .archive-grid {
   margin-top: clamp(var(--step-4), 17.5svh, 158px);
   margin-bottom: var(--section-gap);
+}
+
+/* (the page's white between parts over them too since 2026-12-14, the title on the hero, as over
+   the other pages' words and facts) */
+.js .collection.is-sheets > .archive-grid {
+  margin-top: var(--section-gap);
 }
 
 .collection.is-sheets + .project-nav {

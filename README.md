@@ -318,6 +318,28 @@ and the first block came up over them with a soft shadow as they darkened (main.
 it came ("화면 한쪽에 섹션 갯수만큼 세로로 나열된 점이 있고 점이 채워지는 건 어때?"); off since the
 features run to the window's edge and the dots lay on them (the user's ask: "응 빼줘").
 
+Since 2026-12-14 the title lies on the hero, not on the paper (the user's asks, with a screenshot
+of Editorial Collection's first screen: "하단은 흰색 배경으로 영역을 나누지 말고, 히어로 이미지로
+화면을 꽉채우고 그 위에 글자를 흰색 또는 검은 색으로 올리는 게 어떨지 보여줘", then, of the draft,
+"마음에 든다. 그러면 제목의 폰트 크기도 다시 키우고, 이 경계선은 없애줘"): on every page of sheets
+the hero is the whole window, under the clear header too, the title's bar on its foot with no
+paper under it, its words white over the black stages and black over a light hero (Light Life's
+sky, whose white clouds took a white title: style.css's `--cover-ink`); the stage and Editorial's
+opener padded by the header's and the bar's heights, so the work stays where it was; the paper
+with the intro and the facts starts at the window's foot, with no line over them. The title as
+large as the other covers' again, `--size-cover-sheets` 8vw, 44 to 144px (114 at 1440), and from
+768px a long one set by its letters' real width (0.45em a letter, not 0.7): Editorial Collection
+109px at 1440, 70 before (on phones 40px, one line, by the others' 44; 32 before); 8vw is about
+the largest every title can share, past it Editorial Collection's stops at 110 while the others
+grow. Then, the user's ask with a screenshot of Light Life's: "제목의 글자 크기와 다음 섹션의
+여백들 등을 새로 바뀐 스타일에 맞게 다시 조정해줘": from 768px the title's descenders a gutter
+off the hero's foot, as its words are off the sides (32px at 1440; they hung 10px over it), the
+type on the title's baseline (`align-items: last baseline`); the words and the facts a part of
+their own, the page's white between parts over them as under them (`--section-gap`: 384px at
+1440 x 900, 291 at 1106 x 749, 176 on a phone; it was about half, 182, 144 and 120), and over
+Editorial Collection's works the same. The work on the first screen about 3% smaller at 1440 x
+900, the bar 24px taller. Without JavaScript, the bar under the hero on the paper as before.
+
 Every project's page is laid out as TypeLab's since 2026-12-13 (the user's ask, once TypeLab's
 was done: "Typelab처럼 다른 프로젝트 페이지들도 페이지 형식, 레이아웃, 디자인을 따라 적용해줘"):
 Clack, Light Life and NBCUniversal have `"sheets": true` too, and Editorial Collection's page of

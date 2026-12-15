@@ -1531,6 +1531,16 @@ mark.placeholder {
   pointer-events: none;
 }
 
+/* A halo round each black word and the logo, in the color of what is light under them
+   (main.js sets --halo; since 2026-12-15, the user's ask: the header's words lost among a
+   picture's own letters and lines under them). On a plain ground it is that ground, unseen; over
+   a picture's detail it pushes the detail back a few pixels from the letters. It reaches under
+   10px (main.js's HALO). Not round the white copy's. */
+.js .site-nav:not(.site-nav-light) :is(.site-menu a, .identity) {
+  filter: drop-shadow(0 0 1px var(--halo, transparent)) drop-shadow(0 0 2px var(--halo, transparent))
+          drop-shadow(0 0 3px var(--halo, transparent));
+}
+
 /* The page's words going under the header (main.js, since 2026-12-13, the user's ask: the
    header's words and the page's ran over each other): gone above --fade-from, from their box's
    top, whole below --fade-to, set by main.js as they go. The mask reaches 40px past the box all

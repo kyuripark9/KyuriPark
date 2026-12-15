@@ -1655,7 +1655,18 @@ of TypeLab's title fading out under WORK and ARCHIVE: "크고 부피감 있는 �
 black and white over their letters instead, white where they cross a stroke, along the stroke's
 edge. `main.js` draws those letters again from their font where the page sets them (each one's
 place from a Range, measured once), in a canvas the size of the piece it reads, two samples to a
-CSS pixel on a 2x screen, cut to any box round them that hides what overflows it. Over a black hero, its own place at the page's head is black too,
+CSS pixel on a 2x screen, cut to any box round them that hides what overflows it. The black
+words and the logo have a halo a few pixels round their letters, in the color of what is light
+under them (since 2026-12-15, the user's ask, with a screenshot of WORK and ARCHIVE run through
+by TypeLab's window's cards, "Design everything" and its chips: "상단 헤더 글자가 배경에 있는
+이미지의 요소들과 겹치며 잘 안보이게 되는 경우 해결"; `--halo`, three soft drop-shadows reaching
+under 10px, set by `main.js` from the same reading, each word read 10px round its letters): on a
+plain ground, the paper, the app's cream, the sky, it is that ground and can't be seen; where a
+picture's own letters and lines run into the header's, it pushes them back from its letters.
+Not round the white ones (one in the dark round them drew a dark outline where a white letter
+reaches a little onto the light); the black nav is clipped to outside the white copy's rects, so
+the halo is never round a white letter. (Pictures fading out under the header, as the page's
+words do, were tried first: "넘 극잔적이고 티가 많이 나는 방식이야".) Over a black hero, its own place at the page's head is black too,
 so the hero and the header are one black field from the first screen (`.can-tone`, since
 2026-12-12). Without JavaScript it keeps a strip of tracing paper (`--color-header`, on every
 page from 2026-11-23 to 2026-12-13, black over the black bands from 2026-12-12); a white, opaque

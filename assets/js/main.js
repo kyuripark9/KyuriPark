@@ -625,6 +625,20 @@
   // is drawn again from its font where the page sets it (its place from a Range, its baseline
   // from the font's own height in that place), in a canvas the size of the piece being read, at
   // TEXT_RES samples to a CSS pixel, and taken as a layer over its box and all it is in.
+  //
+  // Each word and the logo have a halo of what is under them (since 2026-12-15, the user's ask,
+  // with a screenshot of WORK and ARCHIVE run through by TypeLab's window's cards, "Design
+  // everything" and its chips: "상단 헤더 글자가 배경에 있는 이미지의 요소들과 겹치며 잘
+  // 안보이게 되는 경우 해결"; and of pictures fading out under the header, tried first: "넘
+  // 극잔적이고 티가 많이 나는 방식이야"): a soft rim a few pixels round their letters
+  // (style.css's --halo), in the color the page has round them where it is light, read with their
+  // black and white. On a plain ground it is that ground, unseen; where a picture's own letters
+  // and lines run into them, it pushes those back a few pixels, so the header's own letters stand
+  // clear. The black letters only: the nav is clipped to outside the white copy's dark rects, so
+  // the halo is never round a white letter. (One round the white letters, in the dark round
+  // them, drew a dark outline where a white letter reaches a little onto the light, as it does by
+  // its smoothing; tried and left out.) Each word is read HALO px round its
+  // letters, as far as the halo reaches, so it never ends in a line where the dark begins.
   const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, "
     + ".page-not-found";  // (the 404, black since 2026-12-12)
   const TONE_REACH = 2;
@@ -632,6 +646,7 @@
   const SMOOTH = 2;       // CSS pixels each way
   const READ_AGAIN = 100;
   const BIG_TEXT = 40;    // px
+  const HALO = 10;        // px, how far round a letter its halo reaches (style.css's drop-shadows)
   const TEXT_RES = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
   let bigTexts = [];      // the big words' boxes, [{ el, em }], found with the fade's (below)
   let bigTextsFound = () => {};
@@ -700,14 +715,14 @@
     swatch.height = 1;
     const swatchCtx = swatch.getContext("2d", { willReadFrequently: true });
     const colors = new Map();
-    const color = (css) => {  // a CSS color, any syntax, as [lightness, opacity]
+    const color = (css) => {  // a CSS color, any syntax, as [lightness, opacity, r, g, b]
       if (!colors.has(css)) {
         swatchCtx.clearRect(0, 0, 1, 1);
         swatchCtx.fillStyle = "#0000";
         swatchCtx.fillStyle = css;
         swatchCtx.fillRect(0, 0, 1, 1);
         const [r, g, b, a] = swatchCtx.getImageData(0, 0, 1, 1).data;
-        colors.set(css, [lum(r, g, b), a / 255]);
+        colors.set(css, [lum(r, g, b), a / 255, r, g, b]);
       }
       return colors.get(css);
     };
@@ -957,8 +972,8 @@
         if (!s.opacity) continue;
         if (s.picture) layers.push({ el, s });  // its own pixels over its background
         const bg = s.bg[1] * s.opacity;
-        if (bg) layers.push([s.bg[0], bg]);
-        if (s.band) layers.push([0, 1]);
+        if (bg) layers.push([s.bg[0], bg, s.bg[2], s.bg[3], s.bg[4]]);
+        if (s.band) layers.push([0, 1, 0, 0, 0]);
         left *= s.band ? 0 : 1 - bg;
         if (left < 0.02) break;
       }
@@ -972,12 +987,33 @@
       }
       return l + left;  // the window's own white under all
     };
+    const tint = (layers) => {  // (their color, as r, g, b, 0 to 255)
+      let r = 0, g = 0, b = 0, left = 1;
+      for (const [, a, lr = 0, lg = 0, lb = 0] of layers) {
+        r += lr * a * left;
+        g += lg * a * left;
+        b += lb * a * left;
+        left *= 1 - a;
+      }
+      return [r + 255 * left, g + 255 * left, b + 255 * left];
+    };
+    // (a piece's color added to what is light under a word, by its area)
+    const addTo = (halo, dark, r, g, b, area) => {
+      if (dark) return;
+      halo[0] += r * area;
+      halo[1] += g * area;
+      halo[2] += b * area;
+      halo[3] += area;
+    };
 
-    // where a piece of a box (all of one stack) is dark, as rects of the window
-    const piece = (x0, y0, x1, y1, own, rects) => {
+    // where a piece of a box (all of one stack) is dark, as rects of the window; and the color of
+    // what is light in it added to `halo`
+    const piece = (x0, y0, x1, y1, own, rects, halo) => {
       const layers = layersAt((x0 + x1) / 2, (y0 + y1) / 2, own);
       if (!layers.some((layer) => layer.el)) {
-        if (flat(layers) < INK_TURN) rects.push([x0, y0, x1 - x0, y1 - y0]);
+        const dark = flat(layers) < INK_TURN;
+        if (dark) rects.push([x0, y0, x1 - x0, y1 - y0]);
+        addTo(halo, dark, ...tint(layers), (x1 - x0) * (y1 - y0));
         return;
       }
       const w = x1 - x0, h = y1 - y0;
@@ -988,6 +1024,7 @@
       const fx = w / cols, fy = h / rows;
       const n = cols * rows;
       const l = new Float32Array(n), left = new Float32Array(n).fill(1);
+      const R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n);
       for (const layer of layers) {
         if (layer.text) {
           const d = draw(layer.text, x0, y0, x1, y1, cols, rows);
@@ -996,7 +1033,11 @@
           for (let i = 0, k = 0; i < n; i++, k += 4) {
             const a = (d[k + 3] / 255) * o;
             if (!a) continue;
-            l[i] += lum(d[k], d[k + 1], d[k + 2]) * a * left[i];
+            const t = a * left[i];
+            l[i] += lum(d[k], d[k + 1], d[k + 2]) * t;
+            R[i] += d[k] * t;
+            G[i] += d[k + 1] * t;
+            B[i] += d[k + 2] * t;
             left[i] *= 1 - a;
           }
         } else if (layer.el) {
@@ -1012,20 +1053,34 @@
             const k = (row * p.fw + Math.floor(u * p.fw)) * 4;
             const a = (p.d[k + 3] / 255) * s.opacity;
             if (!a) continue;
-            l[i] += lum(p.d[k], p.d[k + 1], p.d[k + 2]) * a * left[i];
+            const t = a * left[i];
+            l[i] += lum(p.d[k], p.d[k + 1], p.d[k + 2]) * t;
+            R[i] += p.d[k] * t;
+            G[i] += p.d[k + 1] * t;
+            B[i] += p.d[k + 2] * t;
             left[i] *= 1 - a;
           }
         } else {
-          const [lightness, a] = layer;
+          const [lightness, a, lr = 0, lg = 0, lb = 0] = layer;
           for (let i = 0; i < n; i++) {
-            l[i] += lightness * a * left[i];
+            const t = a * left[i];
+            l[i] += lightness * t;
+            R[i] += lr * t;
+            G[i] += lg * t;
+            B[i] += lb * t;
             left[i] *= 1 - a;
           }
         }
       }
-      for (let i = 0; i < n; i++) l[i] += left[i];
+      for (let i = 0; i < n; i++) {
+        l[i] += left[i];
+        R[i] += 255 * left[i];
+        G[i] += 255 * left[i];
+        B[i] += 255 * left[i];
+      }
       if (smooth && cols > 1) blur(l, cols, rows, 1, cols, smooth);
       if (smooth && rows > 1) blur(l, rows, cols, cols, 1, smooth);
+      for (let i = 0; i < n; i++) addTo(halo, l[i] < INK_TURN, R[i], G[i], B[i], fx * fy);
       // runs of dark along each row, a run going on down while the next row has it too
       let open = new Map();
       for (let j = 0; j < rows; j++) {
@@ -1050,7 +1105,7 @@
     // a box of the window cut along the edges of everything under it, each piece read
     const cut = (lo, hi, at) => [lo, ...[...new Set(at)].filter((v) => v > lo + 0.25 && v < hi - 0.25)
       .sort((a, b) => a - b), hi];
-    const read = (box, own, ownTo, rects) => {
+    const read = (box, own, ownTo, rects, halo) => {
       const x0 = box.x, y0 = box.y, x1 = box.x + box.w, y1 = box.y + box.h;
       const xs = [], ys = [ownTo];
       const seen = new Set();
@@ -1077,7 +1132,7 @@
       const cx = cut(x0, x1, xs), cy = cut(y0, y1, ys);
       for (let j = 0; j + 1 < cy.length; j++) {
         for (let i = 0; i + 1 < cx.length; i++) {
-          piece(cx[i], cy[j], cx[i + 1], cy[j + 1], cy[j] < ownTo ? own : null, rects);
+          piece(cx[i], cy[j], cx[i + 1], cy[j + 1], cy[j] < ownTo ? own : null, rects, halo);
         }
       }
     };
@@ -1094,11 +1149,17 @@
         right = Math.max(right, r.right);
         bottom = Math.max(bottom, r.bottom);
       });
-      const pad = 2;
+      const pad = HALO;  // (read as far out as its halo reaches)
       return { x: left - pad, y: top - pad, w: right - left + 2 * pad, h: bottom - top + 2 * pad };
     };
+    // a halo's color, from what `read` added up: the light under a word, on the whole
+    const haloOf = (halo) => (halo[3]
+      ? `rgb(${[0, 1, 2].map((c) => Math.round(halo[c] / halo[3])).join(" ")})` : "transparent");
+    const setHalo = (el, c) => {
+      if (el.style.getPropertyValue("--halo") !== c) el.style.setProperty("--halo", c);
+    };
 
-    let asked = false, again = 0, shown = NONE, headerTop = 0, headerBottom = 0, scrolled = 0;
+    let asked = false, again = 0, shown = NONE, navShown = "", headerTop = 0, headerBottom = 0, scrolled = 0;
     const tone = () => {
       asked = false;
       const { top, bottom, height } = siteHeader.getBoundingClientRect();
@@ -1138,9 +1199,23 @@
       const rects = [];
       seen = new Map();
       findNear();
-      items.forEach((item) => {
-        const box = boxOf(item);
-        if (box) read(box, own, own ? end + 1 : -Infinity, rects);
+      const boxes = items.map(boxOf);
+      // (two side by side, a phone's, each read only to the middle of what is between them, so
+      // their dark rects don't overlap: see the nav's clip, below)
+      const across = boxes.filter(Boolean).sort((a, b) => a.x - b.x);
+      for (let k = 1; k < across.length; k++) {
+        const a = across[k - 1], b = across[k];
+        if (a.x + a.w <= b.x || a.y >= b.y + b.h || b.y >= a.y + a.h) continue;
+        const mid = (a.x + a.w + b.x) / 2;
+        a.w = mid - a.x;
+        b.w = b.x + b.w - mid;
+        b.x = mid;
+      }
+      items.forEach((item, i) => {
+        if (!boxes[i]) return;
+        const halo = [0, 0, 0, 0];
+        read(boxes[i], own, own ? end + 1 : -Infinity, rects, halo);
+        setHalo(item, haloOf(halo));
       });
       // (side by side pieces of a row as one)
       rects.sort((a, b) => a[1] - b[1] || a[3] - b[3] || a[0] - b[0]);
@@ -1157,6 +1232,13 @@
         .join("");
       const clip = path ? `path("${path}")` : NONE;
       if (clip !== shown) light.style.clipPath = shown = clip;
+      // the nav in black everywhere else, so its halo in the paper's color isn't round the white
+      const n = siteNav.getBoundingClientRect();
+      const holes = joined.map(([x, y, w, h]) => `M${f(x - n.left)} ${f(y - n.top)}h${f(w)}v${f(h)}h${f(-w)}z`)
+        .join("");
+      const navClip = holes
+        ? `path(evenodd, "M-60 -60H${f(n.width + 60)}V${f(n.height + 60)}H-60z${holes}")` : "";
+      if (navClip !== navShown) siteNav.style.clipPath = navShown = navClip;
       clearTimeout(again);
       if (live && !document.hidden) again = setTimeout(ask, READ_AGAIN);
     };

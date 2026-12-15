@@ -55,9 +55,16 @@ of the header's links:
   persimmon, then alone ("감 없이 까치만 넣어줘"). One picture, `assets/logo/magpie-footer.svg`,
   29 by 17 dots, made by `python3 tools/logo/pair.py --magpie` from `assets/about/*.json`
   (without `--magpie`, the two, `assets/logo/magpie-persimmon.svg`, kept); `FOOTER_PAIR` in
-  build.py, None for the logo again; an image skipped by screen readers, 72px tall on phones,
+  build.py, None for the logo again; skipped by screen readers, 72px tall on phones,
   102px from 768px, 127.5px from 1200px (its dots 7.5px apart), 24px over and under it from
-  768px. An editable copy is in Figma (the project pages file, section "Site footer").
+  768px. Since 2026-12-14 it flies in place while the pointer is anywhere on the footer (the
+  user's ask): About's twelve wing frames on the same grid, at 15 fps, the body heaving up 6
+  rows on the downstroke so the lowered wing stays clear of the window's foot; let go, it ends
+  the wingbeat and is still again. `pair.py --magpie` writes them beside it,
+  `assets/logo/magpie-footer-flap.json` (3.8 KB gzipped, fetched once the page is idle, only
+  with a mouse and with motion welcome); with that file the magpie is inline, without it an
+  image as before (`footer_logo`, main.js's data-flap). An editable copy is in Figma (the
+  project pages file, section "Site footer").
   Before, the logo, large: the magpie, `assets/logo/magpie.svg` (since 2026-12-11,
   `LOGO_MARK`; see Header; for an afternoon before, Kr, without the header's r's); until then
   `assets/logo/logo.svg`, the suns' cut with more rays; inline as the header's (`footer_logo` in `build.py`; left out,

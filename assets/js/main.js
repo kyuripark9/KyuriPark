@@ -1459,14 +1459,24 @@
   // round and round; let go, it beats on to the end of the wingbeat and is still again, its
   // wings up, as it rests. Fetched once the page is idle, only with a mouse and with motion
   // welcome; the header's keyboard focus beats it too, until the focus leaves.
+  // The footer's magpie, About's in two colors (since 2026-12-14, the user's ask: "Footer 에
+  // 있는 까치, Footer 섹션에 커서를 올리면 나는 에니메이션을 보여줘"; build.py's footer_logo,
+  // tools/logo/pair.py's frames), flies in place while the pointer is anywhere on the footer:
+  // a frame there is a d for each of its paths, in their order.
   const flapping = [...document.querySelectorAll("svg[data-flap]")]
     .filter((mark) => !mark.closest(".site-nav-light"));  // (the header's white copy follows)
   if (flapping.length && fineHover.matches && !reduceMotion.matches) {
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
     flapping.forEach((mark) => {
-      const shape = mark.querySelector("path");
-      if (!shape) return;
-      const rest = shape.getAttribute("d");
+      const shapes = [...mark.querySelectorAll("path")];
+      if (!shapes.length) return;
+      const rest = shapes.map((shape) => shape.getAttribute("d"));
+      const show = (frame) => {
+        shapes.forEach((shape, k) => {
+          const d = Array.isArray(frame) ? frame[k] : k ? null : frame;
+          if (typeof d === "string") shape.setAttribute("d", d);
+        });
+      };
       let frames = null;
       let fps = 12;
       let over = false;
@@ -1485,12 +1495,12 @@
       const step = (now) => {
         const i = Math.floor((now - start) * fps / 1000) % frames.length;
         if (!over && i === 0 && now - start >= 1000 / fps) {  // round to its rest: still
-          shape.setAttribute("d", rest);
+          show(rest);
           shown = 0;
           raf = 0;
           return;
         }
-        if (i !== shown) shape.setAttribute("d", frames[i]);
+        if (i !== shown) show(frames[i]);
         shown = i;
         raf = requestAnimationFrame(step);
       };
@@ -1503,7 +1513,7 @@
       const stop = () => {
         over = false;
       };
-      const target = mark.closest("a") || mark;
+      const target = mark.closest("a, .site-footer") || mark;
       target.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "mouse" || e.pointerType === "pen") go();
       });

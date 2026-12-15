@@ -1728,14 +1728,28 @@ class Builder:
         From 768px its suns are called out (logo_key, FOOTER_KEY) since 2026-11-22.
         Since 2026-12-13 About's magpie in its place (FOOTER_PAIR; beside its persimmon for
         its first hour), as an image, decorative (alt=""), as the logo was skipped; the logo
-        again while its file is missing. Read once per build."""
+        again while its file is missing. Read once per build.
+        Since 2026-12-14 it flies in place while the pointer is on the footer (the user's ask:
+        "Footer 에 있는 까치, Footer 섹션에 커서를 올리면 나는 에니메이션을 보여줘"): with its
+        wingbeat beside it (NAME-flap.json, tools/logo/pair.py --magpie) it's inline, its paths
+        as the file has them, the wingbeat as data-flap for main.js; the image as before
+        without it."""
         if self.big_logo is None and FOOTER_PAIR and exists(FOOTER_PAIR):
             with open(os.path.join(ROOT, FOOTER_PAIR), encoding="utf-8") as f:
-                box = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', f.read(400))
+                svg = f.read()
+            box = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
             w, h = box.groups() if box else ("112", "39")
-            self.big_logo = (f'<img class="footer-logo is-pair" '
-                             f'src="{url_for(FOOTER_PAIR)}?v={file_version(FOOTER_PAIR)}" alt="" '
-                             f'width="{w}" height="{h}" loading="lazy" decoding="async">')
+            flap = re.sub(r"\.svg$", "-flap.json", FOOTER_PAIR)
+            tags = re.findall(r'<path\b[^>]*/>', svg)
+            if box and tags and exists(flap):
+                self.big_logo = (f'<svg class="footer-logo is-pair" viewBox="0 0 {w} {h}" '
+                                 f'style="aspect-ratio: {w} / {h}" aria-hidden="true" '
+                                 f'focusable="false" data-flap="/{flap}?v={file_version(flap)}">'
+                                 f'{"".join(tags)}</svg>')
+            else:
+                self.big_logo = (f'<img class="footer-logo is-pair" '
+                                 f'src="{url_for(FOOTER_PAIR)}?v={file_version(FOOTER_PAIR)}" '
+                                 f'alt="" width="{w}" height="{h}" loading="lazy" decoding="async">')
         if self.big_logo is None and LOGO_MARK:
             self.big_logo = self.read_mark(LOGO_MARK, "footer-logo", moving=True) or ""
             if not self.big_logo:

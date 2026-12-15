@@ -3264,9 +3264,12 @@ body:has(.home-mark) .site-header .identity {
 /* A lighter grade, for an item whose work reads best clean ("grade": "light" in projects.json;
    since 2026-11-28, the user's ask, of Editorial Collection's book: "책에 그레인 효과와 어두운
    필터를 줄여줘"): a lighter touch of the filter, and less of the paper and its grain. On the
-   item's page too, its opener's band under the same grade, so its black still meets the loop's. */
+   item's page too, its opener's band under the same grade, so its black still meets the loop's.
+   No contrast() in it since 2026-12-14 (contrast(0.98) before): it lifted the band's black and
+   the loop's to 3 of 255, a step under the header's own #000 over the band; saturate() and
+   sepia() leave black black, so the header, the band and the loop are one black. */
 :is(.work-media, .collection-opener)[data-grade="light"] {
-  --tile-filter: saturate(0.97) contrast(0.98) sepia(0.03);
+  --tile-filter: saturate(0.97) sepia(0.03);
   --tile-paper: 0.35;
 }
 
@@ -3686,8 +3689,10 @@ html:not(.js) body[data-page="archive"] .site-header::after {
    on a band of the stage's own black from edge to edge, as tall as the window under the header
    allows, so the whole book shows on the first screen; on phones the tile's shape fills the
    width. The band's black is the loop's edge, under the same grade, so no seam shows where the
-   loop ends: #000 (its video's blacks are deeper than its stills'), or with reduced motion,
-   where the stills show, theirs, #060606. The grid's line under it. */
+   loop ends: #000, as the loop's and its stills' edges are (since 2026-12-14, the user's ask:
+   "검은 배경이 고르지 않고 회색 사각형이 있어": the book's table was #050505 and its light ran
+   past the frame's top and bottom, a lighter box on the band; tools/tile-stage/book.html). The
+   grid's line under it. */
 .collection-opener {
   --opener-ratio: var(--tile-ratio);
   position: relative;
@@ -3705,12 +3710,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   inset: 0;
   background: #000;
   filter: var(--tile-filter);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .collection-opener::before {
-    background: #060606;
-  }
 }
 
 .collection-opener .work-media {

@@ -16,8 +16,12 @@
      user's ask: less grain, less darkening toward its foot and corners). Seamless over 6 s. The
      pages are the book's own, from its print files. */
   :root { --light: 255, 244, 228; }
-  html, body { margin: 0; background: #050505; }
-  .stage { position: relative; overflow: hidden; background: #050505; }
+  /* the table pure black (#050505 until 2026-12-14), and the light on it (the pool) gone by the
+     frame's edges: so the frame's edges are the black of the band the page sets the loop on, and
+     no lighter rectangle shows round the loop (the user's ask: "검은 배경이 고르지 않고 회색
+     사각형이 있어") */
+  html, body { margin: 0; background: #000; }
+  .stage { position: relative; overflow: hidden; background: #000; }
   .pool { position: absolute; border-radius: 50%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(var(--light), .10), rgba(var(--light), .045) 55%, transparent); }
   .book { position: absolute; inset: 0; }
@@ -67,7 +71,9 @@
   stage.style.width = px(S.W); stage.style.height = px(S.H);
   const el = (cls, style, parent = stage) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, style); parent.append(e); return e; };
 
-  el('pool', { left: px(CX - PW * 1.35), top: px(CY - PH * 0.95), width: px(PW * 2.7), height: px(PH * 1.9) });
+  // the pool as wide as before, but only as tall as the frame (PH * 1.9 before, past its top and
+  // bottom, cut off there): an ellipse, its light gone at the frame's top and bottom edges
+  el('pool', { left: px(CX - PW * 1.35), top: px(0), width: px(PW * 2.7), height: px(S.H) });
   const book = el('book', { transformOrigin: `${CX}px ${CY}px` });
   const foot = el('foot', {}, book);
   const edgeL = el('edge', {}, book), edgeR = el('edge', {}, book);

@@ -156,7 +156,7 @@ def make(name, t, work, ff, out_dir):
     # crop_h: only that share of the frame's height, from its middle, or from crop_y of the way
     # down (even, for H.264)
     top = (f"trunc(ih*{t['crop_y']}/2)*2" if t.get("crop_y") is not None
-           else f"trunc(ih*(1-{t['crop_h']})/4)*2")
+           else f"trunc(ih*(1-{t.get('crop_h', 1)})/4)*2")
     crop = ([f"crop=iw:trunc(ih*{t['crop_h']}/2)*2:0:{top}"] if t.get("crop_h") else [])
     vf = ["-vf", crop[0]] if crop else []
     subprocess.run([ff, "-loglevel", "error", "-y", "-framerate", "30",

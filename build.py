@@ -770,6 +770,11 @@ HOME_MARK_GLYPHS = "assets/logo/magpie-glyphs.json"
 # 2d 로", its frames are the site's flat magpie, side on (magpie3d.py --band --flat).
 HOME_MARK_BIRD = "assets/logo/magpie-home.json"
 HOME_MARK_FRAME = 0        # drawn first and kept with reduced motion: the wings up (1 for the dots)
+# Home with no art (since 2026-12-14 night, the user's ask: "홈화면 아트없이 프로젝트 바로 보여주는
+# 걸로 우선 수정해줘"): the work's grid right under the header, nothing over it, no mark, no
+# sentence. Over HOME_MARK, whose code and files are kept; False brings it back. The opening
+# still plays before it (OPENING).
+HOME_PLAIN = True
 
 
 def flight_src(rel=FLIGHT_DATA):
@@ -3678,11 +3683,11 @@ class Builder:
             views = self.ring_views()
             ring = (f'{self.ring()}    <script src="/assets/js/ring.js'
                     f'?v={file_version("assets/js/ring.js")}" defer></script>\n')
-        head = (("" if HOME_MARK else self.work_statement())
+        head = (("" if HOME_PLAIN or HOME_MARK else self.work_statement())
                 + (render("work-tabs.html", tabs=tabs) if WORK_FILTERS else "") + views)
         if head:
             head = f'    <div class="work-head wrap">\n{head}    </div>\n'
-        if HOME_MARK:
+        if HOME_MARK and not HOME_PLAIN:
             head = self.home_mark() + head
         content = render("work.html", cards=cards, lightbox=lightbox,
                          head=head, slider=slider, ring=ring, axes=self.axes("      "),

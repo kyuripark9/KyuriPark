@@ -53,10 +53,12 @@ if (mode === 'screen') {
   await p.close();
 } else if (mode === 'print' || mode === 'book' || mode === 'globe') {
   const [only] = rest;
-  const W = src === 'editorial' ? 1440 : 720;
+  const W = src === 'editorial' || src === 'pattern' ? 1440 : 720;
   const p = await openTab({ width: W, height: 1000 });
   await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: 1000, deviceScaleFactor: +scale, mobile: false });
-  await p.go(`${pathToFileURL(resolve(HERE, `${mode}.html`)).href}?setup=${src}&room=${encodeURIComponent(process.env.ROOM || '')}`, 2500);
+  // BOOK_PAGES: a folder of a book's pages, drawn from its PDF by make.py (book.html's ?pages=)
+  const pages = process.env.BOOK_PAGES ? `&pages=${encodeURIComponent(pathToFileURL(process.env.BOOK_PAGES).href)}` : '';
+  await p.go(`${pathToFileURL(resolve(HERE, `${mode}.html`)).href}?setup=${src}&room=${encodeURIComponent(process.env.ROOM || '')}${pages}`, 2500);
   const frames = (await p.ev('window.FRAMES')) || 180;  // a page may loop longer (globe.html)
   for (const n of only ? only.split(',').map(Number) : [...Array(frames).keys()]) {
     await p.ev(`at(${n / 30})`);

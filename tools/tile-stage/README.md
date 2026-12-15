@@ -328,7 +328,7 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   TILES.
 
 ```sh
-python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-book, all
+python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-book, editorial-pattern-book, all
 python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
 python3 tools/tile-stage/phone.py typelab          # TypeLab's phone, on its page (below)
 python3 tools/tile-stage/phone.py lightlife        # Light Life's app on the phone: routine, health, make (redrawn, tools/light-life/screens/)
@@ -361,6 +361,29 @@ AMNVWXYZ in two rows of four; all drawn from the book's PDF by `pdfpage.swift`:
 `page14.py` makes `pages/editorial-14.png` and `-15.png`, which `book.html` shows in their place,
 `swap`, the book's print files left as they are). `content/projects.json` points
 each tile's `"detail"` at the still and its `"motion"` at the loop.
+
+Editorial Collection's Pattern Book (not a tile: a work on its page, beside Mock & Proper,
+since 2026-12-14, the user's ask: "패턴북도 이 책처럼 넘어가는 연출로 해서 추가해줘") lies open on
+the same stage as the font book, `book.html`'s `pattern`, square every time (`turn: 0`, the
+user's ask: turned one way, then the other, the wide book read crooked): 42 landscape A4 pages,
+each spread an odd page and the next, a spread a second from all through it (17|18, the big
+stroke with its station's name, 37|38, the insert twice, 31|32, 27|28, the second big stroke
+29|30, the white lines on blue, 39|40; 23|24 and 21|22 swapped for 17|18 and 37|38 the same
+evening, the user's ask: "다른 더 퀄리티 있는 페이지로 대체"; then 31|32, 27|28 and 29|30 added and
+33|34 taken out: "이 세페이지 추가 해줘", "이 페이지는 지워줘"), and one of its short inserts (the
+user's asks: "속지도 넘기는 거 보여줘"; "속지는 두장이 아니라 한장이야. 양면이고, 그래서 넘기면 왼쪽에서 오른쪽으로 가야해"): one leaf
+printed on both sides, bound in the fold of 13|14, lying on the left, its face 15 (blank) up,
+then, the book where it lay, turned over to the right, its face 16 (信賴 憤怒 and its story) up;
+on the page under it from the fold out, bent with it, a soft shadow past its outer edge (a
+spread's third item in `spreads`, [left, right] with the other null; a fourth, 'hold', keeps
+the copy before it; `insert` its width of a page's). `make.py editorial-pattern-book` draws its pages from the PDF's vectors
+(`~/Documents/Portfolio/Sejong/Editorial/Pattern book/Pattern Book.pdf`, or `PATTERN_BOOK`;
+`pdfpage.swift` at 2 px a point, `2x`, so its narrow pages come out as large as the rest) into
+its temporary folder and hands them to `book.html` as `?pages=` (`BOOK_PAGES`, `render.mjs`);
+its frame 1440 × 1000, the shape of the page's wide cell, made at 2 (2880 × 2000, crf 18) for
+the pages' hairlines: `pieces/editorial-pattern-book.jpg` (the still, its first spread) and
+`.mp4` (10 s, 300 frames, 4.6 MB: `book.html` sets `window.FRAMES` from its `T`). Its smaller copy, `-small.jpg`, by
+`python3 build.py images`.
 
 | Tile | What's on the stage | Its one thing |
 |---|---|---|

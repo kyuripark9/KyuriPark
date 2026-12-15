@@ -30,6 +30,9 @@ NODE = os.environ.get("NODE", os.path.expanduser(
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PORT = int(os.environ.get("CDP_PORT", "9391"))
 N = 180  # frames in a loop: 6 s at 30 fps (a tile's "frames" may make it longer: NBCUniversal's)
+# Editorial Collection's Pattern Book, its print file (book.html's "pattern")
+PATTERN_BOOK = os.environ.get("PATTERN_BOOK", os.path.expanduser(
+    "~/Documents/Portfolio/Sejong/Editorial/Pattern book/Pattern Book.pdf"))
 
 # start: the loop's first frame, and the still (the moment that shows the work best);
 # crossfade: frames past N captured to fade into the first ones (Clack's print sinking back)
@@ -75,6 +78,18 @@ TILES = {
     # half that again, ran (the user's ask: "화질이 떨어져보이는 이유 분석", then "그렇게 해줘")
     "editorial-book": dict(book="editorial", start=0, halves=True, loop_scale=2, crf=18,
                            out="assets/images/pieces/editorial-book"),
+    # Not a tile: Editorial Collection's Pattern Book, a work on its page, beside Mock & Proper
+    # (since 2026-12-14, the user's ask: the pattern book too, its spreads turning as the font
+    # book's do), on the same stage (book.html's "pattern"), its frame 1440 x 1000, the shape of
+    # the page's wide cell, made at 2 (2880 x 2000) and kept finer, for its pages' hairlines, as
+    # the font book's. Its pages drawn from its PDF's vectors (pdf: its 42 pages, pdf_scale px a
+    # point, by pdfpage.swift: a page 1682 px wide, its narrow inserts 420) into the temporary
+    # folder, for book.html. frames: ten spreads, a second each (since the same evening, the
+    # user's asks: its insert too, one leaf, on the left, then turned over to the right; three
+    # more spreads, one less).
+    "editorial-pattern-book": dict(book="pattern", pdf=PATTERN_BOOK, pdf_pages=42, pdf_scale=2,
+                                   start=0, frames=300, loop_scale=2, crf=18,
+                                   out="assets/images/pieces/editorial-pattern-book"),
 }
 
 
@@ -129,6 +144,17 @@ def make(name, t, work, ff, out_dir):
         node(os.path.join(HERE, "render.mjs"), "screen", frames, still, str(t.get("still_scale", 2)),
              t["glow"], t["device"], str(start))
     else:
+        os.environ["BOOK_PAGES"] = ""  # render.mjs: a book's pages, drawn from its PDF here
+        if t.get("pdf"):
+            print("drawing its pages, ", end="", flush=True)
+            pages = os.path.join(tmp, "pages")
+            os.makedirs(pages)
+            draws = [subprocess.Popen(["swift", os.path.join(HERE, "pdfpage.swift"), t["pdf"],
+                                       str(n), f"{t['pdf_scale']}x", os.path.join(pages, f"{n}.png")])
+                     for n in range(1, t["pdf_pages"] + 1)]
+            if any(d.wait() for d in draws):
+                sys.exit(f"Couldn't draw the pages of {t['pdf']}.")
+            os.environ["BOOK_PAGES"] = pages
         print("staging, ", end="", flush=True)
         kind = next(k for k in ("book", "globe", "print") if t.get(k))
         node(os.path.join(HERE, "render.mjs"), kind, t[kind], staged, str(t.get("loop_scale", 1)))

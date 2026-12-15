@@ -496,6 +496,13 @@
         "motion": "editorial-mock-proper.mp4",
         "caption": "Mock & Proper",
         "alt": "Mock & Proper, its red wordmark and ribbon over five photos in turn: a smile over a glass, bottles on a long table, a couple in silver under the words Impeccably Improper, two glasses raised, and drinks among fruit"
+      },
+      {
+        "src": "editorial-pattern-book.jpg",
+        "motion": "editorial-pattern-book.mp4",
+        "wide": true,
+        "caption": "A pattern book",
+        "alt": "A landscape book lying open on black, a spread at a time: dense patterns of white line bundles on blue, a thick blue stroke across white pages, a short white leaf bound in the fold of a blue spread, lying on the left, then turned over to the right, the words for trust and anger in Chinese characters at its top and a short story in Korean under them, a small motif on white, a repeating pattern on blue, a thick blue stroke curving across white pages, white lines on blue, and a blue pattern on white"
       }
     ],
     "detail": [

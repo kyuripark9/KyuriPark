@@ -77,7 +77,12 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   turning with it: read whole from the front at the loop's start (its still), then carried round,
   seen backwards through the lattice behind, coming back from the left. Then (the user's pick, the
   same day, the front bare for about 8 s of the 24 with one word on a third of the equator) the
-  word twice, on opposite sides: one going, the other coming, every 12 s.
+  word twice, on opposite sides: one going, the other coming, every 12 s. Since 2026-12-14 its
+  loop is 1440 x 2000, the still's size (`loop_scale` 2, crf 26, about 7.8 MB): its page opens on
+  it a window wide, where the 720 x 1000 loop was stretched about 2.5 times and its steel and
+  letters went soft (the user's ask, with the page: "지구본 백터화로 화질 높여줘"). Drawn from the
+  globe's own geometry at twice the size, it is sharp as a vector would be; a picture traced to
+  vectors would have flattened its steel into a few flat grays.
 - **Light Life, the lamp itself** (`lamp.py`; since 2026-11-28, the user's asks: the product, not
   its app; in a sky, as the work is about sunlight; the moving shadow under it kept): its own
   2024 render (`Portfolio/Sejong/light life/linked_1.252.avi`), keyed off its studio and

@@ -5,8 +5,8 @@
     its posters on a stone wall, by posters.py.)
     python3 tools/tile-stage/make.py nbcu --out /some/folder   (somewhere else, to compare)
 
-Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent; TypeLab's
-and Clack's 1440 x 2000, their loop_scale) into the project's image folder. (typelab-page: not a
+Writes stage.jpg (1440 x 2000) and stage.mp4 (720 x 1000, 6 s, 30 fps, H.264, silent; TypeLab's,
+Clack's and NBCUniversal's 1440 x 2000, their loop_scale) into the project's image folder. (typelab-page: not a
 tile, TypeLab's page's opening iMac, stage-desktop.jpg and .mp4, 2160 x 2000.) (A wide tile, made as Editorial Collection's book was until
 2026-11-28, `halves`: its two halves, <out>-left.jpg and -right.jpg, and one loop for both,
 1440 x 1000.)
@@ -67,7 +67,12 @@ TILES = {
     # NBCUniversal's work is shown on request only (its page locked: README, Locked projects),
     # so its tile is a globe on the stage, not the work (globe.html), since 2026-11-28
     # (frames: its loop is a whole turn, 24 s, as the land comes round only once a turn)
-    "nbcu": dict(globe="nbcu", start=0, frames=720, out="assets/images/nbcuniversal/stage"),
+    # loop_scale 2 since 2026-12-14: its loop 1440 x 2000, the still's size, as its page opens on
+    # it a window wide, where the 720 x 1000 loop was stretched about 2.5 times and its steel and
+    # letters went soft (the user's ask, with the page: "지구본 백터화로 화질 높여줘"); crf 26, not
+    # 22: 7.8 MB, not 13.2, its picture the same (SSIM 0.989 against 22's, the difference its grain)
+    "nbcu": dict(globe="nbcu", start=0, frames=720, loop_scale=2, crf=26,
+                 out="assets/images/nbcuniversal/stage"),
     # Editorial Collection's is its posters on a stone wall since 2026-11-28 (the user's ask):
     # posters.py. Its book (book.html) was, until then:
     # "editorial": dict(book="editorial", start=0, halves=True,

@@ -464,72 +464,74 @@
     }, { threshold: 0.25 }).observe(video);
   });
 
-  if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
-
-  // Project pages (a row's image too, since 2026-11-26), and Archive's images (since 2026-11-24, its sequence's stations or its map's
-  // images): images below the fold fade up as they come on screen. On About (since 2026-11-26,
-  // the user's go-ahead: nothing happened as the page scrolled) the globe key's parts and the
-  // Q&A's questions too, the ones that come on screen together one after another, 90 ms apart.
-  const STAGGER = ".globe-key-part, .qa-item";
-  const revealer = new IntersectionObserver((entries) => {
-    let n = 0;
-    entries.forEach(({ target, isIntersecting }) => {
-      if (!isIntersecting) return;
-      if (target.matches(STAGGER)) target.style.setProperty("--reveal-delay", `${90 * n++}ms`);
-      target.classList.add("is-visible");
-      revealer.unobserve(target);
+  // The motion below (images fading up, numbers counting, loops playing), never with reduced
+  // motion or without IntersectionObserver. (Until 2026-12-14 a return here, which skipped all
+  // the rest of this file too: with reduced motion a project page's header kept its black from
+  // before this script, over the paper all the way down, its tone never read, below.)
+  if (!reduceMotion.matches && "IntersectionObserver" in window) {
+    // Project pages (a row's image too, since 2026-11-26), and Archive's images (since 2026-11-24, its sequence's stations or its map's
+    // images): images below the fold fade up as they come on screen. On About (since 2026-11-26,
+    // the user's go-ahead: nothing happened as the page scrolled) the globe key's parts and the
+    // Q&A's questions too, the ones that come on screen together one after another, 90 ms apart.
+    const STAGGER = ".globe-key-part, .qa-item";
+    const revealer = new IntersectionObserver((entries) => {
+      let n = 0;
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        if (target.matches(STAGGER)) target.style.setProperty("--reveal-delay", `${90 * n++}ms`);
+        target.classList.add("is-visible");
+        revealer.unobserve(target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll(`.project-blocks .media, .row-media, .seq-figure, .map-fig, ${STAGGER}`).forEach((figure) => {
+      if (figure.getBoundingClientRect().top < window.innerHeight) return;  // already on screen
+      // a project page's sheets, bands from edge to edge, come as they are (until 2026-12-13 each
+      // came over the one under it, opaque)
+      if (figure.matches(".is-sheets > .project-blocks > *")) return;
+      figure.classList.add("reveal");
+      revealer.observe(figure);
     });
-  }, { rootMargin: "0px 0px -10% 0px" });
-  document.querySelectorAll(`.project-blocks .media, .row-media, .seq-figure, .map-fig, ${STAGGER}`).forEach((figure) => {
-    if (figure.getBoundingClientRect().top < window.innerHeight) return;  // already on screen
-    // a project page's sheets, bands from edge to edge, come as they are (until 2026-12-13 each
-    // came over the one under it, opaque)
-    if (figure.matches(".is-sheets > .project-blocks > *")) return;
-    figure.classList.add("reveal");
-    revealer.observe(figure);
-  });
 
-  // Impact numbers count up once, when they come on screen.
-  const formatCount = (el, value) => {
-    const digits = Number(el.dataset.decimals);
-    return el.dataset.prefix
-      + value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })
-      + el.dataset.suffix;
-  };
-  const counter = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      if (!isIntersecting) return;
-      counter.unobserve(target);
-      const end = Number(target.dataset.value);
-      const t0 = performance.now();
-      const step = (now) => {
-        const t = Math.min((now - t0) / 1200, 1);
-        target.textContent = formatCount(target, end * (1 - (1 - t) ** 3));
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+    // Impact numbers count up once, when they come on screen.
+    const formatCount = (el, value) => {
+      const digits = Number(el.dataset.decimals);
+      return el.dataset.prefix
+        + value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })
+        + el.dataset.suffix;
+    };
+    const counter = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        counter.unobserve(target);
+        const end = Number(target.dataset.value);
+        const t0 = performance.now();
+        const step = (now) => {
+          const t = Math.min((now - t0) / 1200, 1);
+          target.textContent = formatCount(target, end * (1 - (1 - t) ** 3));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll(".impact-count").forEach((el) => {
+      el.textContent = formatCount(el, 0);
+      counter.observe(el);
     });
-  }, { threshold: 0.5 });
-  document.querySelectorAll(".impact-count").forEach((el) => {
-    el.textContent = formatCount(el, 0);
-    counter.observe(el);
-  });
 
-  // Videos marked "loop" play muted while on screen.
-  // With reduced motion they keep their controls and wait for a click.
-  const looper = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      if (isIntersecting) target.play().catch(() => {});
-      else target.pause();
+    // Videos marked "loop" play muted while on screen.
+    // With reduced motion they keep their controls and wait for a click.
+    const looper = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) target.play().catch(() => {});
+        else target.pause();
+      });
+    }, { threshold: 0.25 });
+    document.querySelectorAll("video[data-loop]").forEach((video) => {
+      video.controls = false;
+      looper.observe(video);
     });
-  }, { threshold: 0.25 });
-  document.querySelectorAll("video[data-loop]").forEach((video) => {
-    video.controls = false;
-    looper.observe(video);
-  });
-  // Work tiles' detail loops (build.py's tile_motion) too, but never with reduced motion:
-  // style.css then hides them, and the still detail under each shows.
-  if (!reduceMotion.matches) {
+    // Work tiles' detail loops (build.py's tile_motion) too (with reduced motion style.css hides
+    // them, and the still detail under each shows).
     document.querySelectorAll(".tile-motion").forEach((video) => looper.observe(video));
   }
 

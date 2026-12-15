@@ -219,7 +219,7 @@ Collection's (`templates/collection-cover.html`), opens on its work:
    pick, "A 가 낫다", of three drafts (a bar; labels over the titles; the next work's title large,
    as a cover's), after "특히 프로젝트 페이지에서 디자인 퀄리티가 떨어져보여" of the titles in the
    title style (36px) over the footer's email in the same face. The page's work ends a beat
-   (`--beat-gap`) over the bar, TypeLab's notes too. Before, the same day, after the user's mock
+   (`--beat-gap`) over the bar, on every project page since 2026-12-14. Before, the same day, after the user's mock
    ("이렇게 바꿔줘. 그리고 화살표를 어울리게 수정해줘"): those 36px titles with an arrow drawn from
    DM Serif Display's measures, under a line and over the footer's ("이렇게 긴 가로선 두줄이
    어색해"), over the footer's line only, on black with the footer ("차라리 footer를 검은 배경으로
@@ -240,7 +240,9 @@ window's foot, and rises into place 0.5 s after the first frame, over 0.8 s, a C
 (`paper-rise`; main.js's `.is-risen` stops it when the page opens at an anchor or scrolled down;
 none with reduced motion); the hero there at once, with no fade or settle, its still a
 progressive JPEG (tools/tile-stage/make.py), and the header over it black with its words white
-from the first paint, as main.js sets it, until main.js has (style.css, `:not(.can-tone)`; "상단헤더가
+from the first paint, as main.js sets it, until main.js has (style.css, `:not(.can-tone)`; with
+reduced motion too since 2026-12-14: until then main.js stopped before its header part there, so
+the header kept that black over the paper all the way down; "상단헤더가
 검은색으로 안나오고 흰색으로 나오는 거 수정해줘"); the user's asks of 2026-12-13, "처음 프로젝트
 페이지에 접속했을때 히어로 이미지가 화면 전체를 채운 상태이고, 하단에서 흰 부분이 아래에서 위로
 올라오는 연출로", then "렉 걸리는 거 없이 이미지도 바로 나오게"); under the bar, as on the other covers but with no statement, a line from the
@@ -339,6 +341,17 @@ their own, the page's white between parts over them as under them (`--section-ga
 1440 x 900, 291 at 1106 x 749, 176 on a phone; it was about half, 182, 144 and 120), and over
 Editorial Collection's works the same. The work on the first screen about 3% smaller at 1440 x
 900, the bar 24px taller. Without JavaScript, the bar under the hero on the paper as before.
+
+Two whites on every project page since 2026-12-14 (the user's yes, "응 그렇게 해줘", to a review
+of the five pages' white at five window sizes): between parts `--section-gap` (384px at 1440 x
+900, 270 at 1108 x 628, 205 on a tablet upright, 176 on a phone), and at the page's two ends the
+smaller `--beat-gap` (158, 122, 96 and 96): under the hero over the first words (the intro and
+the facts, or Editorial Collection's first words over its works) and under the page's last part
+over Previous / Next, whatever that part is (notes, a picture, Editorial's last works; NBCU's On
+request too, with its scripts after it, its line kept for a word on a wrong password inside that
+white). Until then the white under the hero was `--section-gap` on four pages (the window after
+the hero held the intro alone, 85% of it white at 1440 x 900) and 159px on Editorial's, and under
+the last part 161px on three pages, 384 on Editorial's and 408 on NBCU's.
 
 Every project's page is laid out as TypeLab's since 2026-12-13 (the user's ask, once TypeLab's
 was done: "Typelab처럼 다른 프로젝트 페이지들도 페이지 형식, 레이아웃, 디자인을 따라 적용해줘"):

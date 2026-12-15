@@ -7393,9 +7393,18 @@ main.is-cover + .site-footer {
   margin-top: 0;
 }
 
-/* (TypeLab's notes, the page's last part: under them the same white as on the other pages) */
-.is-sheets > .project-blocks > .project-notes:last-child {
+/* (the page's last part, notes as TypeLab's are: under them the page's smaller white, --beat-gap,
+   as under its hero, Previous / Next adding none of its own; since 2026-12-14 its last part even
+   with a script after it, as NBCUniversal's On request has (lock.js), whose white under it was
+   the white between parts, 408px at 1440 x 900 where the others had 161) */
+.is-sheets > .project-blocks > .project-notes:is(:last-child, :not(:has(~ :not(script)))) {
   padding-bottom: var(--beat-gap);
+}
+
+/* (On request's line kept for a word on a wrong password (.lock-status) inside that white, so
+   the white under its field is the other pages' under their words) */
+.is-sheets > .project-blocks > .project-notes.lock:is(:last-child, :not(:has(~ :not(script)))) {
+  padding-bottom: max(0px, calc(var(--beat-gap) - var(--step-1) - var(--leading-label) * var(--size-label)));
 }
 
 .is-cover .project-nav a {
@@ -7880,13 +7889,15 @@ main.is-cover + .site-footer {
   padding-top: clamp(6rem, min(17.5svh, 11vw), 158px);
 }
 
-/* (since 2026-12-14, the title off the paper, on the hero: the words and the facts a part of the
-   page's own, the page's white between parts over them as under them, --section-gap, 384px at
-   1440 x 900, 291 at 1106 x 749, 176 on a phone; the white just over them was half that, 182,
-   144 and 120, when it lay between them and the title over them on the paper, so they read as
-   the title's: the user's ask, "다음 섹션의 여백들 등을 새로 바뀐 스타일에 맞게 다시 조정해줘") */
+/* (since 2026-12-14, the title off the paper, on the hero: the words and the facts under the
+   hero's foot with the page's smaller white over them, --beat-gap, 158px at 1440 wide, 122 at
+   1108, 96 on a phone, the white under every page's last part too; between the parts the
+   larger --section-gap. For an hour that evening --section-gap over them as under them (the
+   user's ask, "다음 섹션의 여백들 등을 새로 바뀐 스타일에 맞게 다시 조정해줘"), and the window
+   after the hero held them alone in white, 85% of it white at 1440 x 900; then the user's yes,
+   "응 그렇게 해줘", after a review of the pages' white: the hero's own edge parts them from it) */
 .js .is-sheets .cover-sheet .project-intro {
-  padding-top: var(--section-gap);
+  padding-top: var(--beat-gap);
 }
 
 .js .is-sheets .cover-sheet .project-intro > .project-about {
@@ -7987,10 +7998,11 @@ main.is-cover + .site-footer {
 }
 
 /* The page's last part since 2026-12-13 (How I built it taken off under it, the user's ask:
-   "이 섹션 없애줘"): the page's white between parts under it, then Previous / Next, which
-   adds none of its own after a page of sheets (below). */
+   "이 섹션 없애줘"): the page's smaller white under it (--beat-gap, since 2026-12-14, as under
+   every page's last part), then Previous / Next, which adds none of its own after a page of
+   sheets (below). */
 .is-sheets > .project-blocks > .media:not(.is-dark):has(> video[data-autoplay]):last-child {
-  padding-bottom: var(--section-gap);
+  padding-bottom: var(--beat-gap);
 }
 
 /* (a "wide" one; TypeLab's since 2026-12-13 runs from the window's edge to its edge, its "size"
@@ -8274,14 +8286,15 @@ main.is-cover + .site-footer {
   padding-block: 0;
 }
 
-/* (the page's first part: the paper's white over it is the gap; its last: the gap under it,
-   Previous / Next adding none of its own) */
+/* (the page's first part: the paper's white over it is the gap; its last: the page's smaller
+   white under it, --beat-gap, as under the hero (since 2026-12-14), Previous / Next adding none
+   of its own) */
 .is-sheets > .project-blocks > .project-notes:first-child {
   padding-top: 0;
 }
 
 .is-sheets > .project-blocks > .media:last-child {
-  padding-bottom: var(--section-gap);
+  padding-bottom: var(--beat-gap);
 }
 
 /* A cells block in its own shape ("ratio"; Clack's three steps in the browser, 35 / 33) */
@@ -8455,6 +8468,22 @@ main.is-cover + .site-footer {
    between parts under it) */
 .collection.is-sheets > .cover-layer + .project-notes {
   padding-top: clamp(var(--step-4), 17.5svh, 158px);
+}
+
+/* (the title on the hero: the page's smaller white under the hero, --beat-gap, as over the other
+   pages' first words (until 2026-12-14 the clamp above, 159px at 1440 x 900 where they had 386);
+   the works the same when no words come first) */
+.js .collection.is-sheets > .cover-layer + .project-notes {
+  padding-top: var(--beat-gap);
+}
+
+.js .collection.is-sheets > .cover-layer + .archive-grid {
+  margin-top: var(--beat-gap);
+}
+
+/* (under the last works the white under every page's last part, then Previous / Next) */
+.collection.is-sheets > .archive-grid:last-child {
+  margin-bottom: var(--beat-gap);
 }
 
 .collection.is-sheets .archive-grid.is-flow > li:nth-child(n) {

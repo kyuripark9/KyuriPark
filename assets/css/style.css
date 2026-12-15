@@ -188,7 +188,6 @@
   --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8.45 8.45' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M.425 8.025 7.85.6M1.84.6h6.01v6.01'/%3E%3C/svg%3E");
   /* → and +, the marks on Work's cards (2026-11-24 to 2026-11-25; none now): a project's page,
      an item the lightbox opens. */
-  --icon-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M5 .75v8M1.75 5.5 5 8.75 8.25 5.5'/%3E%3C/svg%3E");
   --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0.5 6h10.5M6.75 1.75 11 6l-4.25 4.25'/%3E%3C/svg%3E");
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M6 0.5v11M0.5 6h11'/%3E%3C/svg%3E");
   /* The pointer over the lightbox's paper (since 2026-12-14): a click there closes it. A thin ×
@@ -2445,6 +2444,187 @@ mark.placeholder {
 body:has(.home-mark) .site-header .identity {
   visibility: hidden;
 }
+
+/* Home's name (since 2026-12-14, build.py's HOME_NAME, home-name.js; the user's pick of four
+   drafts, B, without the role's bar under it): the site's name, one line, in the display face,
+   as wide as the header's gutters leave (its width is 4.618 of its size, so its size is the
+   room over 4.625), under the header, which has its logo here as on every page; its y's tail
+   inside the box, a gutter under it, then the grid, no line between. Rising in once (the
+   covers' titles' rise, longer), from under the box's foot. Over it, the canvas home-name.js
+   draws the magpie on, and another the letters bent round it (none without JavaScript). */
+.home-name {
+  position: relative;
+  container-type: inline-size;
+}
+
+.home-name-text {
+  margin: 0;
+  padding: 0 var(--gutter) calc(0.09em + var(--gutter));
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc((100cqw - 2 * var(--gutter)) / 4.625);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.home-name-text > span {
+  display: inline-block;
+}
+
+.js .home-name:not(.is-risen) .home-name-text > span {
+  transform: translateY(125%);
+}
+
+.home-name.is-risen .home-name-text > span {
+  transition: transform 1100ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .home-name .home-name-text > span {
+    transform: none;
+    transition: none;
+  }
+}
+
+.home-name-dots {
+  display: none;
+}
+
+/* The canvas reaches up over the header (clear over Home's paper), so the magpie flies out of
+   the logo and has the header's height over the name to fly in; under the header's words, and
+   never read for their tone (main.js reads what takes the pointer). */
+.js .home-name-dots {
+  position: absolute;
+  top: calc(-1 * var(--header-h));
+  left: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% + var(--header-h));
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+/* The logo, while its magpie is out over the name (home-name.js sets --name-logo, 1 to 0) */
+body:has(.home-name) .site-header .identity .site-logo {
+  opacity: var(--name-logo, 1);
+}
+
+/* The name, bent (home-name.js, since 2026-12-14): once it has risen, home-name.js draws it on
+   this canvas, over the page's own letters, which it clears (.is-warped); the same letters where
+   they stand, until the magpie flies through them and they bend aside. Without WebGL, or with
+   reduced motion, none of it: the page's letters as they are. */
+.home-name-warp {
+  display: none;
+}
+
+.js .home-name.is-warped .home-name-warp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.js .home-name.is-warped .home-name-text {
+  color: transparent;
+}
+
+/* Home's stage (since 2026-12-14 night, build.py's HOME_STAGE, home-stage.js): Home's first
+   screen a white stage a window tall, under the clear header, the opening film's magpie flying
+   on it where the film had it; an arrow down to the work at its foot, as About's film's. On trial,
+   five looks for its game (html[data-look], the switch at the top). */
+.home-stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  margin-top: calc(var(--header-h) * -1);
+  overflow: hidden;
+  background: var(--color-bg);
+  touch-action: pan-y;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* (the page draws a persimmon in the cursor's place over it) */
+html.site-cursor .stage-canvas {
+  cursor: none;
+}
+
+.stage-down {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: block;
+  padding: 6px;
+  transform: translateX(-50%);
+  color: var(--color-text);
+  opacity: 0.32;
+  transition: opacity 200ms;
+}
+
+.stage-down svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.stage-down:hover,
+.stage-down:focus-visible {
+  opacity: 1;
+}
+
+.stage-switch {
+  position: fixed;
+  top: calc(var(--header-h) + 8px);
+  left: 50%;
+  z-index: 30;   /* (over the header, under the opening's cover) */
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  transform: translateX(-50%);
+  border: 1px solid #161616;
+  border-radius: 999px;
+  background: #fff;
+  font: 400 13px/1 var(--font);
+  color: #161616;
+  white-space: nowrap;
+}
+
+.stage-switch button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stage-switch button[aria-pressed="true"] {
+  background: #161616;
+  color: #fff;
+}
+
+/* With reduced motion the name doesn't rise; hidden till it is drawn (two-toned where it lies
+   over the tiles), at once */
+@media (prefers-reduced-motion: reduce) {
+  .js .home-name:not(.is-warped, .is-flat) .home-name-text {
+    color: transparent;
+  }
+}
+
 
 .work-tabs {
   display: none;
@@ -11201,34 +11381,6 @@ html:has(.page-about.is-story) {
   }
 }
 
-/* Motion ---------------------------------------------------------------- */
-
-/* Pages fade into each other (browsers that support it; others just switch). A link to a spot
-   on a page (/about/#contact, the skip link) scrolls there smoothly; with reduced motion it
-   jumps. */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  @view-transition {
-    navigation: auto;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 300ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
 /* About as a film (since 2026-12-13, the user's ask: "About 페이지를 오프닝 에니메이션처럼 영화처럼
    에니메이션을 보여주는 방식으로 바꿔줘", and their pick: it plays by itself, as a film; build.py
    ABOUT_FILM, assets/js/about-film.js, tools/about/film.py): at the page's top a black screen a
@@ -11470,3 +11622,31 @@ html.js:has(.page-about.is-film) {
   from { opacity: 0; }
 }
 
+/* Motion ---------------------------------------------------------------- */
+
+/* Pages fade into each other (browsers that support it; others just switch). A link to a spot
+   on a page (/about/#contact, the skip link) scrolls there smoothly; with reduced motion it
+   jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

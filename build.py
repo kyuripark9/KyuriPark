@@ -493,31 +493,6 @@ ABOUT_FIGURES = {
     "persimmon": "assets/about/persimmon-dots.json",   # tools/about/figures.py
     "pop": "assets/about/pop-dots.json",               # tools/about/figures.py
 }
-LOADING_ATTRS = {"lazy": 'loading="lazy"', "eager": "", "high": 'fetchpriority="high"'}
-# Old addresses that now live elsewhere: /contact/ was a menu item and is now About's Contact
-# label, with the footer's links under it.
-# Each becomes <old>/index.html, which sends the visitor on (build_redirects).
-REDIRECTS = {"contact": ("/about/#contact", "Contact")}
-if not HOME_TRACK:
-    REDIRECTS["work"] = ("/", "Work")  # Work is the first page (HOME_TRACK)
-
-# Locked projects (since 2026-11-28, the user's ask: NBCUniversal's work is a large company's,
-# so it's shown to the recruiters who ask for it, with a password, and kept from everyone
-# else). A project with "locked": true in content/projects.json keeps its title, statement, and
-# facts on its page, and in place of its hero and sections has a password field
-# (lock_section, assets/js/lock.js). Its hero and sections, and their images, are kept out of
-# the site and its repo, in PRIVATE_DIR/<slug>/ (page.json: {"hero": ..., "blocks": [...]},
-# as they'd be in projects.json, and the images beside it); `python3 build.py lock <slug>`
-# renders them as the page would and seals them with the password into LOCK_FOLDER/<slug>/,
-# which is all the site serves: lock.json (the salt and the count), page.bin (the hero and
-# sections), and 01.bin, 02.bin... (the images). Sealed: AES-256-CTR, then HMAC-SHA256 over
-# it (encrypt-then-MAC), with two keys from the password by PBKDF2-SHA256, LOCK_ITERATIONS
-# rounds; openssl (macOS's own) and the standard library here, the browser's Web Crypto there.
-# Without the password the files say nothing, so they can be public. Run it again with
-# another password to change it.
-LOCK_FOLDER = "assets/locked"
-PRIVATE_DIR = (os.environ.get("PORTFOLIO_PRIVATE")
-               or os.path.join(os.path.dirname(ROOT), "Private"))
 # About as a film (since 2026-12-13, the user's ask: "About 페이지를 오프닝 에니메이션처럼 영화처럼
 # 에니메이션을 보여주는 방식으로 바꿔줘", and their pick: it plays by itself, as a film): the story
 # above told as Home's opening is, on a black screen a window tall at the page's top, under the
@@ -563,6 +538,31 @@ FILM_ICONS = {
             '<path d="M6 .5V11M1.75 6.75 6 11l4.25-4.25" fill="none" stroke="currentColor" '
             'stroke-width="1.2"/></svg>',
 }
+LOADING_ATTRS = {"lazy": 'loading="lazy"', "eager": "", "high": 'fetchpriority="high"'}
+# Old addresses that now live elsewhere: /contact/ was a menu item and is now About's Contact
+# label, with the footer's links under it.
+# Each becomes <old>/index.html, which sends the visitor on (build_redirects).
+REDIRECTS = {"contact": ("/about/#contact", "Contact")}
+if not HOME_TRACK:
+    REDIRECTS["work"] = ("/", "Work")  # Work is the first page (HOME_TRACK)
+
+# Locked projects (since 2026-11-28, the user's ask: NBCUniversal's work is a large company's,
+# so it's shown to the recruiters who ask for it, with a password, and kept from everyone
+# else). A project with "locked": true in content/projects.json keeps its title, statement, and
+# facts on its page, and in place of its hero and sections has a password field
+# (lock_section, assets/js/lock.js). Its hero and sections, and their images, are kept out of
+# the site and its repo, in PRIVATE_DIR/<slug>/ (page.json: {"hero": ..., "blocks": [...]},
+# as they'd be in projects.json, and the images beside it); `python3 build.py lock <slug>`
+# renders them as the page would and seals them with the password into LOCK_FOLDER/<slug>/,
+# which is all the site serves: lock.json (the salt and the count), page.bin (the hero and
+# sections), and 01.bin, 02.bin... (the images). Sealed: AES-256-CTR, then HMAC-SHA256 over
+# it (encrypt-then-MAC), with two keys from the password by PBKDF2-SHA256, LOCK_ITERATIONS
+# rounds; openssl (macOS's own) and the standard library here, the browser's Web Crypto there.
+# Without the password the files say nothing, so they can be public. Run it again with
+# another password to change it.
+LOCK_FOLDER = "assets/locked"
+PRIVATE_DIR = (os.environ.get("PORTFOLIO_PRIVATE")
+               or os.path.join(os.path.dirname(ROOT), "Private"))
 LOCK_ITERATIONS = 600_000
 LOCK_MIN_PASSWORD = 10
 LOCK_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -770,11 +770,80 @@ HOME_MARK_GLYPHS = "assets/logo/magpie-glyphs.json"
 # 2d 로", its frames are the site's flat magpie, side on (magpie3d.py --band --flat).
 HOME_MARK_BIRD = "assets/logo/magpie-home.json"
 HOME_MARK_FRAME = 0        # drawn first and kept with reduced motion: the wings up (1 for the dots)
+# Home's name (since 2026-12-14, in place of Home's mark; the user's pick of four drafts, B,
+# "B로 하되, [the role's bar] 이 부분은 없애줘. 그리고 이름에 까치와 픽셀 연관된 인터렉션을
+# 넣어줘"): the site's name in the display face, gutter to gutter, the grid right under it, the
+# header's logo back as on every page. Rising in once. Its interaction (the user's pick of three
+# drafts, "3번째꺼 마음에 들어", after the push in dots looked rough: "그저 안이쁠뿐"): under the
+# pointer the logo's dot magpie (HOME_NAME_BIRD, the logo's drawing on 28 columns, its wingbeat)
+# flies out of the logo, big, and with the pointer, over the name and up through the header, and
+# the letters, whole, bend aside round it and spring back behind it. Once a tab it flies across
+# by itself, so the name shows what it does; a tap does so on a touch screen. home_name, assets/js/home-name.js, style.css "Home's name".
+# Over HOME_MARK; False: Home's mark, or the sentence.
+# Off since 2026-12-14 night (the user: "차라리 오프닝 에니메이션이랑 이어지게 하는 건 어때? 이전의
+# 내용들은 지우고", and of the big name, "없애기"); the code kept, True brings it back.
+HOME_NAME = False
+HOME_NAME_BIRD = "assets/logo/magpie-dots-flap.json"
+# Home's stage (since 2026-12-14 night, the user's ask: "팝! 터지고나서 흰색화면으로 전환된 다음,
+# 오프닝에 있던 까치가 흰 화면 위에서 똑같이 나는 걸로, 대신 유저가 흰 화면에서 마우스를 움직이면 까치가
+# 그쪽 방향으로 살짝 당겨지는 느낌으로. 뭔가 아주 간단한 게임 인터렉션처럼 재미있는 요소를 넣을 수
+# 있을거같아. 여러 아이디어로 시안 보여줘"): Home's first screen a white stage a window tall, under
+# the clear header, where the opening film's magpie (HOME_STAGE: its dots, tools/opening/stage.py)
+# flies on as it did in the film, where the film had it, its wingbeat the film's; the pointer
+# pulls it a little toward itself. The film's white so gives way to the same bird on the page.
+# And it eats: the pointer holds a little persimmon, a click sets it down, the magpie pecks it and
+# it bursts, "Pop!" (the user's pick of four games, "2번이 좋다!"). An arrow down to the work at
+# its foot. home_stage, assets/js/home-stage.js, style.css "Home's stage". A TRIAL of five looks
+# for it ("비주얼적으로 예쁘고 트랜디하게 해줘. 시안들을 먼저 보여줘"), flipped by a switch at the top
+# of the window (or the keys 1 to 5, or ?look=1 to 5; kept for the tab): html[data-look].
+# 1 Sticker, 2 Halftone, 3 Big type, 4 Floor, 5 Flash (home-stage.js says what each does); the
+# bar down to 2, 4 and 5 since the user's "2,4,5 번 보여줘".
+# None: Home's top as before.
+HOME_STAGE = "assets/images/opening/stage.json"
 # Home with no art (since 2026-12-14 night, the user's ask: "홈화면 아트없이 프로젝트 바로 보여주는
-# 걸로 우선 수정해줘"): the work's grid right under the header, nothing over it, no mark, no
-# sentence. Over HOME_MARK, whose code and files are kept; False brings it back. The opening
-# still plays before it (OPENING).
+# 걸로 우선 수정해줘"): the work's grid right under the header, nothing over it, no stage, no
+# mark, no name, no sentence. Over HOME_NAME, HOME_STAGE and HOME_MARK, whose code and files are
+# kept; False brings back whichever of them is on. The opening still plays before it (OPENING).
 HOME_PLAIN = True
+HOME_STAGE_SWITCH = """<script>
+(() => {
+  // (down to three since the user's "2,4,5 번 보여줘": 1 Sticker and 3 Big type out of the bar)
+  const names = ["Halftone", "Floor", "Flash"];
+  const keys = ["2", "4", "5"];
+  const root = document.documentElement;
+  let v = new URLSearchParams(location.search).get("look");
+  try { if (v === null) v = sessionStorage.getItem("home-look"); } catch {}
+  if (!keys.includes(v)) v = "2";
+  let bar = null;
+  const set = (k) => {
+    v = k;
+    root.dataset.look = k;
+    try { sessionStorage.setItem("home-look", k); } catch {}
+    if (bar) bar.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(keys[i] === k)));
+  };
+  set(v);
+  addEventListener("DOMContentLoaded", () => {
+    bar = document.createElement("div");
+    bar.className = "stage-switch";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Home stage trial");
+    names.forEach((n, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = keys[i] + " " + n;
+      b.addEventListener("click", (e) => { e.stopPropagation(); set(keys[i]); });
+      bar.append(b);
+    });
+    document.body.append(bar);
+    set(v);
+  });
+  addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+    if (keys.includes(e.key)) set(e.key);
+  });
+})();
+</script>
+"""
 
 
 def flight_src(rel=FLIGHT_DATA):
@@ -3651,6 +3720,40 @@ class Builder:
                 f'    <script src="/assets/js/home-mark.js?v={file_version("assets/js/home-mark.js")}" '
                 'defer></script>\n')
 
+    def home_name(self):
+        """Home's name (HOME_NAME): the site's name, one line, in a box that home-name.js
+        draws over (a canvas, data-bird: the magpie's wingbeat, HOME_NAME_BIRD's address and its
+        frames a second; it draws the letters bent round the magpie on another), and work's
+        sentence for screen readers."""
+        with open(os.path.join(ROOT, HOME_NAME_BIRD)) as f:
+            flap = json.load(f)
+        dots = json.dumps({"flap": flight_src(HOME_NAME_BIRD), "fps": flap["fps"]},
+                          separators=(",", ":"))
+        text = (self.site.get("work") or {}).get("statement") or ""
+        words = " ".join(inline(line) for line in text.replace("*", "").split("\n"))
+        return ('    <div class="home-name">\n'
+                f'      <p class="home-name-text"><span>{inline(self.site["name"])}'
+                '</span></p>\n'
+                f'      <canvas class="home-name-dots" data-bird="{esc(dots)}" aria-hidden="true"></canvas>\n'
+                + (f'      <p class="visually-hidden">{words}</p>\n' if words else "") +
+                '    </div>\n'
+                f'    <script src="/assets/js/home-name.js?v={file_version("assets/js/home-name.js")}" '
+                'defer></script>\n')
+
+    def home_stage(self):
+        """Home's stage (HOME_STAGE): a white screen a window tall at Home's top, its canvas
+        (data-bird: the film's magpie's dots, home-stage.js draws them), an arrow down to the
+        work, and the trial's switch (HOME_STAGE_SWITCH, before it, so its pick is set first)."""
+        if not os.path.exists(os.path.join(ROOT, HOME_STAGE)):
+            raise BuildError(f"{HOME_STAGE} is missing: run python3 tools/opening/stage.py.")
+        src = f"{url_for(HOME_STAGE)}?v={file_version(HOME_STAGE)}"
+        return (HOME_STAGE_SWITCH +
+                '    <section class="home-stage" aria-label="A magpie">\n'
+                f'      <canvas class="stage-canvas" data-bird="{esc(src)}" aria-hidden="true"></canvas>\n'
+                f'      <a class="stage-down" href="#work-panel" aria-label="Work">{FILM_ICONS["down"]}</a>\n'
+                '    </section>\n'
+                f'    <script src="/assets/js/home-stage.js?v={file_version("assets/js/home-stage.js")}" defer></script>\n')
+
     def build_work(self):
         """The sentence (work_statement), then one grid of tiles, edge to edge (since
         2026-11-13, after gougoucore.com's Work), under the All / Digital / Brand / Physical
@@ -3683,11 +3786,18 @@ class Builder:
             views = self.ring_views()
             ring = (f'{self.ring()}    <script src="/assets/js/ring.js'
                     f'?v={file_version("assets/js/ring.js")}" defer></script>\n')
-        head = (("" if HOME_PLAIN or HOME_MARK else self.work_statement())
+        head = (("" if HOME_PLAIN or HOME_MARK or HOME_NAME or HOME_STAGE
+                 else self.work_statement())
                 + (render("work-tabs.html", tabs=tabs) if WORK_FILTERS else "") + views)
         if head:
             head = f'    <div class="work-head wrap">\n{head}    </div>\n'
-        if HOME_MARK and not HOME_PLAIN:
+        if HOME_PLAIN:
+            pass
+        elif HOME_NAME:
+            head = self.home_name() + head
+        elif HOME_STAGE:
+            head = self.home_stage() + head
+        elif HOME_MARK:
             head = self.home_mark() + head
         content = render("work.html", cards=cards, lightbox=lightbox,
                          head=head, slider=slider, ring=ring, axes=self.axes("      "),
@@ -6738,15 +6848,32 @@ def serve(port):
     sys.stdout.reconfigure(line_buffering=True)  # print build reports right away, even when logged
     lock = threading.Lock()
     state = {"signature": None, "error": None, "url": None}
+    # This server runs the build.py it started with. Once the file is edited, it builds in a
+    # fresh Python with the file as it is now, so an old server never puts old pages back in
+    # the shared dist/ (2026-12-10: 8002, up since before the new opening, kept rebuilding the
+    # old opening's markup on refresh and Home showed its portrait sitting under the statement).
+    code = os.path.abspath(__file__)
+    loaded = os.stat(code).st_mtime_ns
+
+    def build_fresh():
+        run = subprocess.run([sys.executable, code, "build", "--local-url", state["url"]],
+                             capture_output=True, text=True)
+        print(run.stdout, end="")
+        if run.returncode:
+            raise BuildError((run.stderr.strip() or run.stdout.strip()).removeprefix("Build failed: "))
 
     def refresh():
-        signature = source_signature()
+        edited = os.stat(code).st_mtime_ns
+        signature = source_signature() + [(code, edited)]
         with lock:
             if signature == state["signature"]:
                 return
             state["signature"] = signature
             try:
-                build(state["url"])
+                if edited == loaded:
+                    build(state["url"])
+                else:
+                    build_fresh()
                 state["error"] = None
             except Exception as e:  # show the problem in the browser instead of stopping
                 state["error"] = str(e) if isinstance(e, BuildError) else f"{type(e).__name__}: {e}"
@@ -6860,6 +6987,7 @@ def main():
                         default="build")
     parser.add_argument("slug", nargs="?", help="lock: the project to seal")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--local-url", help=argparse.SUPPRESS)  # serve: a build in a fresh Python
     args = parser.parse_args()
     if args.command == "serve":
         serve(args.port)
@@ -6873,7 +7001,7 @@ def main():
         lock_project(args.slug)
         return
     try:
-        build()
+        build(args.local_url)
     except BuildError as e:
         sys.exit(f"Build failed: {e}")
 

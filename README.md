@@ -11,6 +11,7 @@ python3 build.py serve
 
 Open the address it prints (usually http://localhost:8000; if that port is busy it picks the next free one).
 Edit any file in `content/`, `templates/`, or `assets/`, save, and refresh the browser.
+Edits to `build.py` show on refresh too: once the file has changed, the server builds with it in a fresh Python, never with the copy it started with.
 If something in the JSON is broken, the browser shows what and where. Ctrl+C stops the server.
 
 `python3 build.py` (without `serve`) just builds the site into `dist/`.
@@ -2229,6 +2230,59 @@ one place (magpie3d.py's `HOLD`, its body's middle and size; None brings the pat
 the size of the user's frame, its whole beat in the band's middle both ways (615 to 825px
 across and 15 to 210px down at 1440). The frames hold 64 columns (11 spare each side), so on a
 phone it is about as big as before.
+
+Home's name (since 2026-12-14, `HOME_NAME` in build.py over `HOME_MARK`, `assets/js/home-name.js`,
+style.css's "Home's name"; the user's pick of four drafts tried side by side on Home, B (A: no
+band, the work first; C: the band a dot board flipping to the hovered tile's title; D: the
+magpie big, shrinking into the header's logo on scroll), without the role's bar under it, then:
+"이름에 까치와 픽셀 연관된 인터렉션을 넣어줘"): "Kyuri Park" in DM Serif Display, one line,
+gutter to gutter (its size the room over 4.625), the grid a gutter under its y's tail, the
+header's logo back as on every page; it rises in once, after the opening when that plays.
+Its magpie (after the push in dots looked rough, "그래도 까치로 인터렉션 하는 아이디어는
+귀여운거같은데,,, 그저 안이쁠뿐", the user's pick of three drafts drawn over the page, "3번째꺼
+마음에 들어"): the header's logo is where it lives. When the pointer comes over the name, the
+logo's dot magpie (`assets/logo/magpie-dots-flap.json`, the logo's drawing on 28 columns, its
+wingbeat; build.py's `HOME_NAME_BIRD`) flies out of the logo, growing to 0.041 of the name's size
+a column (12px at 1440), and flies with the pointer, over the name and up through the header
+(`home-name.js`'s canvas reaches over the header, clear on Home's paper), beating its wings
+faster as it goes faster. The letters stay whole and bend aside round it: in the rows it spans
+each slides away from its body, a gap 0.4 of its width at the middle closing to nothing 2.6
+gaps off, falling off above and below in a bell; the gap opens and closes on a spring a little
+under critical, so the letters give a little as they close behind it. Drawn on the GPU
+(WebGL): once the name has risen, `home-name.js` draws its letters on a canvas, each where the
+page sets it (measured by range), and clears the page's (`.is-warped`); at rest the two match
+to within edge antialiasing (checked: no shift, 0.6/255 mean). When the pointer leaves, the
+magpie flies back, shrinking, and fades into the logo (`--name-logo` hides the logo while it is
+out). Once a tab (`?demo` again) it flies out across the name and back by itself after the name
+rises, so the name shows what it does; on a touch screen a tap does the same. None of it with
+reduced motion: the letters drawn as at rest, no rise, no magpie; without WebGL: the page's
+letters as they are, the tiles put back under the name (`.is-flat`).
+
+The name is off since 2026-12-14 night (`HOME_NAME = False`; the user: "차라리 오프닝 에니메이션이랑
+이어지게 하는 건 어때? 이전의 내용들은 지우고", and of the name, "없애기"); its code stays.
+
+Home's stage (since 2026-12-14 night, `HOME_STAGE` in build.py, `assets/js/home-stage.js`,
+style.css's "Home's stage"; the user: "팝! 터지고나서 흰색화면으로 전환된 다음, 오프닝에 있던 까치가
+흰 화면 위에서 똑같이 나는 걸로, 대신 유저가 흰 화면에서 마우스를 움직이면 까치가 그쪽 방향으로 살짝
+당겨지는 느낌으로"): Home's first screen is white, a window tall under the clear header, and the
+opening film's magpie flies on it, the same bird: its dots, its 20 wingbeat phases and the
+film's persimmon written by `tools/opening/stage.py` to `assets/images/opening/stage.json`
+from the film's own drawing (`spin.bird_cells`), set where the film had it and as big (cover),
+its black feathers ink and its white ones light grey. Once the page has come out of the film's
+white its dots light up, each at its own moment, as the film's did. The pointer pulls it a
+little toward itself on a soft spring; it turns to face the pointer, leans as it moves and
+beats faster. An arrow at its foot goes down to the work. And it eats (the user's pick of four
+games, "2번이 좋다!"): the pointer over the stage holds a little persimmon in the cursor's place
+(the film's, on the bird's dot grid, `"held"`), a click sets it down (`"persimmon"`), the
+magpie flies to it and pecks, and it swells and bursts, "Pop!"; up to three wait their turn; a
+tap on a touch screen. On trial, five looks for it ("비주얼적으로 예쁘고 트랜디하게 해줘"),
+switched by the bar under the header (keys 1 to 5, `?look=`): 1 Sticker, "Pop!" on an orange
+scalloped sticker; 2 Halftone, a ring of orange dots running out; 3 Big type, a huge "Pop!" in
+orange dots behind the bird; 4 Floor, the persimmon drops to a floor and bounces, shadows, and
+its dots fall and heap up there, one heap growing with each eaten; 5 Flash, the stage flashes
+orange, the bird and "Pop!" white on it. With reduced motion the bird is drawn once, still, no
+game. Re-run `tools/opening/stage.py` if the film's
+magpie changes.
 
 Home intro (`OPENING` in build.py, `assets/js/opening.js`, style.css's "Home's opening"):
 since 2026-12-13 a film, the first time Home opens in a browser tab (the user's scene, made as

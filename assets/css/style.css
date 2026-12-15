@@ -8437,6 +8437,26 @@ main.is-cover + .site-footer {
   margin-top: 0;
 }
 
+/* Words between the rows of works (a work's "after", build.py's build_collection, since
+   2026-12-14, the user's ask: the rows one under another with no white between read cramped,
+   "줄 사이사이 내 브랜딩에 대한 철학을 설명하는 섹션을 넣어서 좀 더 여유롭게 해줘"): as TypeLab's
+   Design decisions, the label in the first quarter, the words in the last two, the page's white
+   between parts over them (the row's own, above) and under them, to the next row. */
+.collection.is-sheets > .project-notes {
+  padding-bottom: var(--section-gap);
+}
+
+.collection.is-sheets > .project-notes + .archive-grid {
+  margin-top: 0;
+}
+
+/* (the item's "intro", over the first row, the same day: "이 부분에도 추가해줘", of the white
+   between the title's bar and the works: as far under the bar as the works were, the white
+   between parts under it) */
+.collection.is-sheets > .cover-layer + .project-notes {
+  padding-top: clamp(var(--step-4), 17.5svh, 158px);
+}
+
 .collection.is-sheets .archive-grid.is-flow > li:nth-child(n) {
   border: 0;
 }

@@ -979,6 +979,33 @@ and broke and their colors ran), while Work's tile shows its posters on their wa
 페이지에서 보여줘. 지금의 대표이미지는 유지"; from later on 2026-11-28 until then the page opened
 on the posters too). An item with neither has none.
 
+**Words between the rows** (since 2026-12-14, the user's ask: the rows one under another with no
+white between read cramped, "줄 사이사이 내 브랜딩에 대한 철학을 설명하는 섹션을 넣어서 좀 더
+여유롭게 해줘"): a work's `"after"`, a `"label"` and its `"body"` (a line or a list of lines; or a
+list of such), goes under its row, set as a project's notes (TypeLab's Design decisions: the
+label in the first quarter, the words in the last two), the page's white between parts over and
+under them. The works after it start a grid of their own, so put it on the last work of a row
+at 3 across. The lightbox still steps through every work on the page. On Editorial Collection,
+after the yellow festival poster and after the museum-of-scale loop, both `[PLACEHOLDER]`s until
+the user writes them. On phones (2 across) a row of three ends on one cell; a `"wide"` work that
+finds one cell left starts the next row, whole (`COLLECTION_WIDE_WRAPS`), so the Pattern Book
+keeps a row of its own there. The item's `"intro"`, the same, goes over the first row, in the
+white under the title's bar (the same day: "이 부분에도 추가해줘"), as far under the bar as the
+works were; on Editorial Collection a `[PLACEHOLDER]` too.
+
+**The museum of scale picture** (`pieces/editorial-scale.jpg`, 3000 × 2000 since 2026-12-14,
+the user's ask: "이 이미지 화질을 높여줘. 글자부분은 너가 좀 변형해도 돼") is made by
+`tools/editorial/scale.py` from `~/Documents/Portfolio/Archive/bcd_jpg-02.jpg`, itself a 2048px
+picture blown up (no larger original or poster file exists): the posters' edges redrawn sharp
+(as `dots.py`'s), the wall only lightly sharpened, and the small words set again in type, the
+right poster's two blocks as read from the blur, its unreadable third block left out, "museum of
+/ scale" in Open Sans fitted to the old letters. Its docstring has the details.
+
+```json
+{ "src": "editorial-3-still.jpg", "caption": "...", "alt": "...",
+  "after": { "label": "A short name", "body": "Two or three sentences." } }
+```
+
 ## Archive
 
 `/archive/` is built from `content/archive.json`, separate from the projects. Each entry is one

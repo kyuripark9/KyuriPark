@@ -458,6 +458,10 @@
     "year": "2020–2022",
     "page": "editorial",
     "sheets": true,
+    "intro": {
+      "label": "[PLACEHOLDER: a short name for the idea your branding starts from]",
+      "body": "[PLACEHOLDER: two or three sentences, in your words, on how you think about branding]"
+    },
     "gallery": [
       {
         "src": "editorial-1-still.jpg",
@@ -475,7 +479,11 @@
         "src": "editorial-3-still.jpg",
         "motion": "editorial-3-still.mp4",
         "caption": "The dance festival's poster in yellow",
-        "alt": "The festival's yellow poster, whole, on black, its name, Just Jerk, in large blue letters drawn back in layers"
+        "alt": "The festival's yellow poster, whole, on black, its name, Just Jerk, in large blue letters drawn back in layers",
+        "after": {
+          "label": "[PLACEHOLDER: a short name for your first branding idea]",
+          "body": "[PLACEHOLDER: two or three sentences, in your words, on what you hold to when you brand something]"
+        }
       },
       {
         "src": "editorial-scale.jpg",
@@ -489,7 +497,11 @@
         "cell": "editorial-dots-cell.jpg",
         "cellMotion": "editorial-dots-cell.mp4",
         "caption": "Museum of scale, in motion",
-        "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching"
+        "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching",
+        "after": {
+          "label": "[PLACEHOLDER: a short name for your second branding idea]",
+          "body": "[PLACEHOLDER: two or three sentences, in your words, on a second thing you hold to]"
+        }
       },
       {
         "src": "editorial-mock-proper.jpg",

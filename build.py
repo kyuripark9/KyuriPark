@@ -342,6 +342,12 @@ COLLECTION_GRID_COLS = (2, 3)
 # came last on the Editorial page (the user's ask: "Editorial 페이지에 ... Mock&Proper.mp4 이
 # 영상도 추가해줘") and, spanning two columns on the last row, lost its wordmark to the crop.
 COLLECTION_FILL_LAST_ROW = False
+# On that page, a wide work that finds one cell left in its row (on phones, two across) starts
+# the next row, whole, the row before closing on an empty cell (placed_rows' wrap_wide), rather
+# than shrinking to the one cell: True since 2026-12-14, when words came between the rows
+# (a work's "after") and the Pattern Book (36:25), after Mock & Proper on phones, shrank to a
+# cell its spread didn't fit; it had a row of its own there before.
+COLLECTION_WIDE_WRAPS = True
 # The shapes a row of Archive's grid can take, a cell's width over its height, each row taking
 # the one that crops its images least. One since later on 2026-11-26 (the user's ask: every cell
 # one height): Work's tiles' 18:25, so the two pages share one rhythm (18:25 to 5:4 crop about
@@ -1380,6 +1386,13 @@ def validate(site, items):
                 if page in seen:
                     raise BuildError(f'{where}: "{page}" is used twice.')
                 seen.add(page)
+                if "intro" in p:  # words over the works (build_collection)
+                    intro = p["intro"] if isinstance(p["intro"], list) else [p["intro"]]
+                    if not intro or not all(isinstance(a, dict) and a.get("label")
+                                            and a.get("body") for a in intro):
+                        raise BuildError(f'{where}: "intro" should be the words to put over the '
+                                         'works, like {"label": "On branding", '
+                                         '"body": "A sentence or two."}.')
                 gallery = need(p, "gallery", where)
                 if (not isinstance(gallery, list) or not gallery
                         or not all(isinstance(g, dict) and g.get("src") for g in gallery)):
@@ -1398,6 +1411,13 @@ def validate(site, items):
                                          f'the work, in quotes, like "editorial-dots-cell.jpg".')
                     if "cellMotion" in g and not (g.get("cell") and g.get("motion")):
                         raise BuildError(f'{at}: "cellMotion" goes with a "cell" and a "motion".')
+                    if "after" in g:  # words between the rows (build_collection)
+                        after = g["after"] if isinstance(g["after"], list) else [g["after"]]
+                        if not after or not all(isinstance(a, dict) and a.get("label")
+                                                and a.get("body") for a in after):
+                            raise BuildError(f'{at}: "after" should be the words to put under '
+                                             'its row, like {"label": "On branding", '
+                                             '"body": "A sentence or two."}.')
                 continue
             images = need(p, "images", where)
             if not isinstance(images, list) or not images:
@@ -4429,7 +4449,7 @@ class Builder:
         return flags, ends, [shapes[i] for i in range(n)], 0 if best else (-n) % cols
 
     @staticmethod
-    def placed_rows(sizes, wide, cols, fill_last=True):
+    def placed_rows(sizes, wide, cols, fill_last=True, wrap_wide=False):
         """flow_rows' answer for wide images chosen in archive.json ("wide": true, with
         ARCHIVE_FILE_ORDER): the images placed as the browser places them, in order, left to
         right and down, a wide one spanning two columns, so on phones a row to itself. One
@@ -4437,7 +4457,9 @@ class Builder:
         user's rows of three, wide ones in the middle of a row, left holes on phones), and
         with fill_last, where the last row would end one cell short, its last image spans two
         if it's wide enough (WIDE_MIN_PX). Each row the shape of ARCHIVE_ROW_RATIOS that crops
-        its images least."""
+        its images least. With wrap_wide, a wide one that finds a single cell left starts the
+        next row instead, whole, the row before it closing on an empty cell, as the browser
+        places it (COLLECTION_WIDE_WRAPS)."""
         def loss(ratio, cell):
             return 1 - min(ratio, cell) / max(ratio, cell)
 
@@ -4445,7 +4467,11 @@ class Builder:
         wide = [bool(w) for w in wide]
         for i in range(n):
             if wide[i] and (cols < 2 or col + 2 > cols):
-                wide[i] = False
+                if wrap_wide and cols >= 2 and row:
+                    rows.append(row)
+                    row, col = [], 0
+                else:
+                    wide[i] = False
             row.append(i)
             col += 2 if wide[i] else 1
             if col == cols:
@@ -4997,7 +5023,17 @@ class Builder:
         are as an Archive image's (grid_cell): its loop plays in its cell while on screen, the
         still alone with reduced motion; "cell", a detail of the work in the cell's shape, and
         "cellMotion", the same detail of its loop, show in the cell, and the lightbox opens the
-        whole loop."""
+        whole loop.
+        A work's "after" (since 2026-12-14, the user's ask, with a screenshot of the page's rows
+        of works one under another: "에디토리얼 페이지 세줄의 이미지 섹션이 여백없이 나란히 나와
+        답답해보여. 줄 사이사이 내 브랜딩에 대한 철학을 설명하는 섹션을 넣어서 좀 더
+        여유롭게 해줘"): words under its row, a "label" and its "body" (or a list of them), as a
+        project's notes (notes_block, TypeLab's Design decisions), with the page's white between
+        parts over and under them; the works after it start a grid of their own, its rows placed
+        afresh, so a row is never cut by the words. The lightbox still steps through every work
+        on the page, in order. The item's "intro" (the same day, the user's ask, with a
+        screenshot of the white between the title's bar and the first row: "이 부분에도
+        추가해줘"), the same, over the first row."""
         gallery = p["gallery"]
         def detail(g, key):
             """The file a work's "cell" or "cellMotion" names, if it's there."""
@@ -5010,10 +5046,23 @@ class Builder:
             return None
         rels = [media_path(g["src"], PIECE_FOLDER) for g in gallery]
         boxes = [(exists(rel) and media_size(rel)) or PLACEHOLDER_SIZES["piece"] for rel in rels]
-        (p_wide, p_ends, p_cell, p_rest), (d_wide, d_ends, d_cell, d_rest) = (
-            self.placed_rows(boxes, [g.get("wide") for g in gallery], cols,
-                             COLLECTION_FILL_LAST_ROW)
-            for cols in COLLECTION_GRID_COLS)
+        # the works in runs, each run ending on a work with words "after" it (or the last one),
+        # each run its own grid, its rows placed from its first work
+        runs, start = [], 0
+        for k, g in enumerate(gallery):
+            if g.get("after") or k == len(gallery) - 1:
+                runs.append(range(start, k + 1))
+                start = k + 1
+        p_wide, p_ends, p_cell, d_wide, d_ends, d_cell, rests = [], [], [], [], [], [], []
+        for run in runs:
+            (pw, pe, pc, pr), (dw, de, dc, dr) = (
+                self.placed_rows([boxes[k] for k in run], [gallery[k].get("wide") for k in run],
+                                 cols, COLLECTION_FILL_LAST_ROW, COLLECTION_WIDE_WRAPS)
+                for cols in COLLECTION_GRID_COLS)
+            for whole, part in ((p_wide, pw), (p_ends, pe), (p_cell, pc),
+                                (d_wide, dw), (d_ends, de), (d_cell, dc)):
+                whole.extend(part)
+            rests.append((pr, dr))
         meta, title = self.piece_meta(p), p["title"]
         cells = []
         for n, (g, rel) in enumerate(zip(gallery, rels)):
@@ -5068,11 +5117,22 @@ class Builder:
                 f'{caption}</span> <span class="archive-date" data-lightbox-meta>{meta}</span></p>\n'
                 f'{large}'
                 f'        </li>')
-        rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
-                                                           ("desktop", d_rest)) if k)
-        grid = (f'      <ol class="archive-grid is-flow is-collection{rest}" '
-                f'style="{grid_cols(COLLECTION_GRID_COLS)}">\n'
-                + "\n".join(cells) + "\n      </ol>\n")
+        grid = ""
+        if p.get("intro"):
+            intro = p["intro"] if isinstance(p["intro"], list) else [p["intro"]]
+            grid += "      " + self.notes_block(
+                {"items": intro}, f'content/projects.json ({p["title"]}), "intro"') + "\n"
+        for run, (p_rest, d_rest) in zip(runs, rests):
+            rest = "".join(f" rest-{name}-{k}" for name, k in (("phone", p_rest),
+                                                               ("desktop", d_rest)) if k)
+            grid += (f'      <ol class="archive-grid is-flow is-collection{rest}" '
+                     f'style="{grid_cols(COLLECTION_GRID_COLS)}">\n'
+                     + "\n".join(cells[k] for k in run) + "\n      </ol>\n")
+            after = gallery[run[-1]].get("after")
+            if after:
+                where = f'content/projects.json ({p["title"]}), "after" its work "{gallery[run[-1]]["src"]}"'
+                grid += ("      " + self.notes_block(
+                    {"items": after if isinstance(after, list) else [after]}, where) + "\n")
         # with PROJECT_COVER (since 2026-12-10) its first screen as a project page's: its opener
         # over the title's bar (title large, type over year), the bar under the grid gone; with
         # "sheets": true (since 2026-12-13, every project's page as TypeLab's) as TypeLab's: the

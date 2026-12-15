@@ -55,8 +55,9 @@ of the header's links:
   persimmon, then alone ("감 없이 까치만 넣어줘"). One picture, `assets/logo/magpie-footer.svg`,
   29 by 17 dots, made by `python3 tools/logo/pair.py --magpie` from `assets/about/*.json`
   (without `--magpie`, the two, `assets/logo/magpie-persimmon.svg`, kept); `FOOTER_PAIR` in
-  build.py, None for the logo again; skipped by screen readers, 72px tall on phones,
-  102px from 768px, 127.5px from 1200px (its dots 7.5px apart), 24px over and under it from
+  build.py, None for the logo again; skipped by screen readers, its dots twice the header
+  logo's (style.css's `--logo-dot`, since 2026-12-15; 72px, 102px and 127.5px tall before):
+  91px tall on phones, 113px from 768px (its dots 6.67px apart), 24px over and under it from
   768px. Since 2026-12-14 it flies in place while the pointer is anywhere on the footer (the
   user's ask): About's twelve wing frames on the same grid, at 15 fps, the body heaving up 6
   rows on the downstroke so the lowered wing stays clear of the window's foot; let go, it ends
@@ -2118,7 +2119,8 @@ a canvas by `assets/js/flight.js` from `assets/logo/magpie-flight.json` (written
 writes it as MP4 and GIF, and `--pied` the black-and-white one). Two places:
 - **While a locked page opens** (`lock.js`): if opening takes more than a quarter second (a
   phone working out the password, a slow connection), the window goes black and the magpie
-  flies in its middle, small (240px, in the fine dots it was first made in: for an hour that
+  flies in its middle, small (62 of the header logo's dots wide, `--logo-dot`: 207px from
+  768px, since 2026-12-15, 240px before; in the fine dots it was first made in: for an hour that
   evening in fewer, bigger ones, `flap.py --unit 1.6`, until the user's ask, "처음 보여준 픽셀
   아트는 좀 더 디테일한데"), and under it what says it's loading (since later on 2026-12-12, the
   user's ask: smaller, and plainly a loading screen, not a strange one): a row of dots on the

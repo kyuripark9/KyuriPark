@@ -4,23 +4,23 @@
 
 html.site-cursor,
 html.site-cursor body {
-  cursor: url("/assets/cursors/default-light.png") 12 12, auto;
-  cursor: -webkit-image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 12 12, auto;
-  cursor: image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 12 12, auto;
+  cursor: url("/assets/cursors/default-light.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 15 15, auto;
 }
 
 html.site-cursor .lightbox,
 html.site-cursor .lightbox-close {
-  cursor: url("/assets/cursors/close-light.png") 9 9, auto;
-  cursor: -webkit-image-set(url("/assets/cursors/close-light.png") 1x, url("/assets/cursors/close-light@2x.png") 2x) 9 9, auto;
-  cursor: image-set(url("/assets/cursors/close-light.png") 1x, url("/assets/cursors/close-light@2x.png") 2x) 9 9, auto;
+  cursor: url("/assets/cursors/close-light.png") 12 12, auto;
+  cursor: -webkit-image-set(url("/assets/cursors/close-light.png") 1x, url("/assets/cursors/close-light@2x.png") 2x) 12 12, auto;
+  cursor: image-set(url("/assets/cursors/close-light.png") 1x, url("/assets/cursors/close-light@2x.png") 2x) 12 12, auto;
 }
 
 html.site-cursor .lightbox .lightbox-arrow,
 html.site-cursor .lightbox a {
-  cursor: url("/assets/cursors/link-light.png") 12 12, pointer;
-  cursor: -webkit-image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 12 12, pointer;
-  cursor: image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 12 12, pointer;
+  cursor: url("/assets/cursors/link-light.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[href],
@@ -39,9 +39,9 @@ html.site-cursor input[type="checkbox"],
 html.site-cursor input[type="radio"],
 html.site-cursor input[type="submit"],
 html.site-cursor input[type="button"] {
-  cursor: url("/assets/cursors/link-light.png") 12 12, pointer;
-  cursor: -webkit-image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 12 12, pointer;
-  cursor: image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 12 12, pointer;
+  cursor: url("/assets/cursors/link-light.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/assets/cursors/link-light.png") 1x, url("/assets/cursors/link-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor .work-tab[aria-pressed="true"],
@@ -51,38 +51,38 @@ html.site-cursor .lightbox img,
 html.site-cursor .lightbox video,
 html.site-cursor .lightbox .lightbox-caption,
 html.site-cursor .lightbox .lightbox-story {
-  cursor: url("/assets/cursors/default-light.png") 12 12, auto;
-  cursor: -webkit-image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 12 12, auto;
-  cursor: image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 12 12, auto;
+  cursor: url("/assets/cursors/default-light.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/assets/cursors/default-light.png") 1x, url("/assets/cursors/default-light@2x.png") 2x) 15 15, auto;
 }
 
 html.site-cursor input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
 html.site-cursor textarea,
 html.site-cursor .cursor-text {
-  cursor: url("/assets/cursors/text-light.png") 12 12, text !important;
-  cursor: -webkit-image-set(url("/assets/cursors/text-light.png") 1x, url("/assets/cursors/text-light@2x.png") 2x) 12 12, text !important;
-  cursor: image-set(url("/assets/cursors/text-light.png") 1x, url("/assets/cursors/text-light@2x.png") 2x) 12 12, text !important;
+  cursor: url("/assets/cursors/text-light.png") 15 15, text !important;
+  cursor: -webkit-image-set(url("/assets/cursors/text-light.png") 1x, url("/assets/cursors/text-light@2x.png") 2x) 15 15, text !important;
+  cursor: image-set(url("/assets/cursors/text-light.png") 1x, url("/assets/cursors/text-light@2x.png") 2x) 15 15, text !important;
 }
 
 html.site-cursor.cursor-dark,
 html.site-cursor.cursor-dark body {
-  cursor: url("/assets/cursors/default-dark.png") 12 12, auto;
-  cursor: -webkit-image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 12 12, auto;
-  cursor: image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 12 12, auto;
+  cursor: url("/assets/cursors/default-dark.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 15 15, auto;
 }
 
 html.site-cursor.cursor-dark .lightbox,
 html.site-cursor.cursor-dark .lightbox-close {
-  cursor: url("/assets/cursors/close-dark.png") 9 9, auto;
-  cursor: -webkit-image-set(url("/assets/cursors/close-dark.png") 1x, url("/assets/cursors/close-dark@2x.png") 2x) 9 9, auto;
-  cursor: image-set(url("/assets/cursors/close-dark.png") 1x, url("/assets/cursors/close-dark@2x.png") 2x) 9 9, auto;
+  cursor: url("/assets/cursors/close-dark.png") 12 12, auto;
+  cursor: -webkit-image-set(url("/assets/cursors/close-dark.png") 1x, url("/assets/cursors/close-dark@2x.png") 2x) 12 12, auto;
+  cursor: image-set(url("/assets/cursors/close-dark.png") 1x, url("/assets/cursors/close-dark@2x.png") 2x) 12 12, auto;
 }
 
 html.site-cursor.cursor-dark .lightbox .lightbox-arrow,
 html.site-cursor.cursor-dark .lightbox a {
-  cursor: url("/assets/cursors/link-dark.png") 12 12, pointer;
-  cursor: -webkit-image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 12 12, pointer;
-  cursor: image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 12 12, pointer;
+  cursor: url("/assets/cursors/link-dark.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor.cursor-dark a[href],
@@ -101,9 +101,9 @@ html.site-cursor.cursor-dark input[type="checkbox"],
 html.site-cursor.cursor-dark input[type="radio"],
 html.site-cursor.cursor-dark input[type="submit"],
 html.site-cursor.cursor-dark input[type="button"] {
-  cursor: url("/assets/cursors/link-dark.png") 12 12, pointer;
-  cursor: -webkit-image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 12 12, pointer;
-  cursor: image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 12 12, pointer;
+  cursor: url("/assets/cursors/link-dark.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/assets/cursors/link-dark.png") 1x, url("/assets/cursors/link-dark@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor.cursor-dark .work-tab[aria-pressed="true"],
@@ -113,15 +113,15 @@ html.site-cursor.cursor-dark .lightbox img,
 html.site-cursor.cursor-dark .lightbox video,
 html.site-cursor.cursor-dark .lightbox .lightbox-caption,
 html.site-cursor.cursor-dark .lightbox .lightbox-story {
-  cursor: url("/assets/cursors/default-dark.png") 12 12, auto;
-  cursor: -webkit-image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 12 12, auto;
-  cursor: image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 12 12, auto;
+  cursor: url("/assets/cursors/default-dark.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/assets/cursors/default-dark.png") 1x, url("/assets/cursors/default-dark@2x.png") 2x) 15 15, auto;
 }
 
 html.site-cursor.cursor-dark input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
 html.site-cursor.cursor-dark textarea,
 html.site-cursor.cursor-dark .cursor-text {
-  cursor: url("/assets/cursors/text-dark.png") 12 12, text !important;
-  cursor: -webkit-image-set(url("/assets/cursors/text-dark.png") 1x, url("/assets/cursors/text-dark@2x.png") 2x) 12 12, text !important;
-  cursor: image-set(url("/assets/cursors/text-dark.png") 1x, url("/assets/cursors/text-dark@2x.png") 2x) 12 12, text !important;
+  cursor: url("/assets/cursors/text-dark.png") 15 15, text !important;
+  cursor: -webkit-image-set(url("/assets/cursors/text-dark.png") 1x, url("/assets/cursors/text-dark@2x.png") 2x) 15 15, text !important;
+  cursor: image-set(url("/assets/cursors/text-dark.png") 1x, url("/assets/cursors/text-dark@2x.png") 2x) 15 15, text !important;
 }

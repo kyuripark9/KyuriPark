@@ -1,11 +1,16 @@
 """The site's pointer: the site's own marks drawn in the logo's dots, each a line one dot wide, in
 ink, or in white where white stands out more (html.cursor-dark, which cursor.js sets):
 
-  default  a +, 9 dots (23px) across
+  default  a +, 9 dots (30px, the logo's height) across
   link     a square's corners round a dot, 9 dots across, each corner's arms 3 dots long, over every
            link, into the site and out of it
   text     an I, 9 dots tall, over words (over a letter's own box only, .cursor-text, cursor.js)
   close    an x, 7 dots across, over the lightbox's paper
+
+Its dots are the logo's (since 2026-12-15, the user's ask: "커서의 픽셀 크기를 로고의 픽셀 크기와
+같게 해줘"): the header's magpie, 9 rows in 30px from 768px (style.css, .is-magpie-dots-small), so
+3.33px apart, each 0.88 of that wide (magpie-dots-small.svg's dots, r .44 a row). Before, 2.6px
+apart and r 1.12 (a + 23px across).
 
 Picked on 2026-12-14 from a trial (in git history, 7923ff3): drafts A (a dot), B (the pointer's own
 shapes in dots), C (the site's marks in lines), then B+C (C's marks in B's dots: "b 와 같은 픽셀
@@ -21,6 +26,7 @@ the rules that put them on the page while html.site-cursor says it's on (cursor.
 
     python3 tools/cursor/make.py
 """
+import math
 import os
 from PIL import Image, ImageDraw
 
@@ -30,7 +36,10 @@ OUT = os.path.join(ROOT, "assets", "cursors")
 CSS = os.path.join(ROOT, "assets", "css", "cursor.css")
 TONES = {"light": (22, 22, 22), "dark": (255, 255, 255)}  # the ink, or white on dark
 SS = 8  # supersampling
-P, R = 2.6, 1.12  # the dots' pitch and radius, CSS px
+LOGO_H, LOGO_ROWS, LOGO_R = 30, 9, 0.44  # the header's magpie from 768px: px tall, its rows,
+                                         # its dots' radius in rows
+P = LOGO_H / LOGO_ROWS  # the dots' pitch, CSS px: the logo's
+R = LOGO_R * P          # and their radius
 
 
 def marked(n, points):  # an n-by-n grid of dots, "#" at the points (x, y)
@@ -48,20 +57,23 @@ def corners(n, arm):  # a square's corners, n dots across, each corner's arms ar
 
 M = 9
 CROSS = ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"]
-STATES = {  # state -> (rows, hotspot in CSS px: the middle dot)
-    "default": (marked(M, [(4, i) for i in range(M)] + [(i, 4) for i in range(M)]), (12, 12)),
-    "link": (marked(M, corners(M, 2) + [(4, 4)]), (12, 12)),
-    "text": (marked(M, [(4, i) for i in range(M)] + [(x, y) for x in (2, 3, 5, 6) for y in (0, M - 1)]),
-             (12, 12)),
-    "close": (CROSS, (9, 9)),
+STATES = {  # state -> its rows (its hotspot the middle dot's middle, hotspot())
+    "default": marked(M, [(4, i) for i in range(M)] + [(i, 4) for i in range(M)]),
+    "link": marked(M, corners(M, 2) + [(4, 4)]),
+    "text": marked(M, [(4, i) for i in range(M)] + [(x, y) for x in (2, 3, 5, 6) for y in (0, M - 1)]),
+    "close": CROSS,
 }
+
+
+def hotspot(rows):  # the middle dot's middle, CSS px, to the nearest (a hotspot is whole)
+    return round((len(rows[0]) // 2 + .5) * P), round((len(rows) // 2 + .5) * P)
 
 
 def render(name, rows, color):
     w, h = max(len(r) for r in rows) * P, len(rows) * P
     for scale, suffix in ((1, ""), (2, "@2x")):
         k = scale * SS
-        W, H = int(-(-w * scale // 1)), int(-(-h * scale // 1))
+        W, H = math.ceil(w * scale - 1e-6), math.ceil(h * scale - 1e-6)  # (9 x 10/3 is 30.000…04)
         big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
         d = ImageDraw.Draw(big)
         for y, row in enumerate(rows):
@@ -73,7 +85,7 @@ def render(name, rows, color):
 
 
 def value(state, tone):
-    _, (x, y) = STATES[state]
+    x, y = hotspot(STATES[state])
     u = f"/assets/cursors/{state}-{tone}"
     fallback = "pointer" if state == "link" else "text" if state == "text" else "auto"
     return (f'cursor: url("{u}.png") {x} {y}, {fallback};\n'
@@ -97,7 +109,7 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith(".png"):
             os.remove(os.path.join(OUT, f))
-    for state, (rows, _) in STATES.items():
+    for state, rows in STATES.items():
         for tone, color in TONES.items():
             render(f"{state}-{tone}", rows, color)
 

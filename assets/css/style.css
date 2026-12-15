@@ -1358,23 +1358,33 @@ mark.placeholder {
    preview: "로고 이렇게"): smaller than the header's box (--logo-h), 24px tall, 30px from 768px,
    20px under 360px (53px wide at 24, only 8px clear of ABOUT on a 320px phone), in its middle,
    so the header keeps its height. Its raised wing sticks a row out over it, its lowered one a
-   row out under it, inside the header's lines. */
-.site-logo.is-magpie-dots-small {
-  --dots-h: 24px;
-  height: var(--dots-h);
-  margin-block: calc((var(--logo-h) - var(--dots-h)) / 2);
+   row out under it, inside the header's lines.
+   Its dots are the site's dot (--logo-dot, since 2026-12-15, the user's ask: "커서의 픽셀 크기를
+   로고의 픽셀 크기와 같게 해줘", then my picks for the rest, "너무 다 다른 느낌이라"): the logo's 9 rows
+   apart, 2.67px, 3.33px from 768px, 2.22px under 360px. The cursor's dots (tools/cursor/make.py,
+   at 3.33px) and the magpie flying while a page opens and on the 404 (--flight-w) are this dot,
+   the footer's magpie twice it (.footer-logo.is-pair); every one of them 0.88 of its square
+   wide, as this logo's. The films (opening, About) are their own scale. */
+:root {
+  --logo-dot: calc(24px / 9);
 }
 
 @media (min-width: 768px) {
-  .site-logo.is-magpie-dots-small {
-    --dots-h: 30px;
+  :root {
+    --logo-dot: calc(30px / 9);
   }
 }
 
 @media (max-width: 359px) {
-  .site-logo.is-magpie-dots-small {
-    --dots-h: 20px;
+  :root {
+    --logo-dot: calc(20px / 9);
   }
+}
+
+.site-logo.is-magpie-dots-small {
+  --dots-h: calc(9 * var(--logo-dot));
+  height: var(--dots-h);
+  margin-block: calc((var(--logo-h) - var(--dots-h)) / 2);
 }
 
 /* The logo Kr (for an afternoon on 2026-12-11, build.py's LOGO_MARK; the user's ask, of the opening's Krrrrrr
@@ -10617,7 +10627,9 @@ main:has(> .qp:last-child) + .site-footer {
 }
 
 :root {
-  --flight-w: 240px;  /* the small magpie's width: the waiting screen's and the 404's */
+  /* the small magpie's width, the waiting screen's and the 404's: its 58 columns and flight.js's
+     MARGIN of 2 at each side, on the logo's dot (since 2026-12-15; 240px before, 3.87px a dot) */
+  --flight-w: calc(62 * var(--logo-dot));
 }
 
 /* The waiting screen while a locked page opens (lock.js, since 2026-12-12): the window black,
@@ -10663,7 +10675,7 @@ main:has(> .qp:last-child) + .site-footer {
 
 .flight-progress > span {
   position: relative;
-  width: 74%;  /* flight.js's dot: 0.74 of its cell */
+  width: 88%;  /* flight.js's dot: 0.88 of its cell, the logo's */
   aspect-ratio: 1;
   margin-inline: auto;
   border-radius: 50%;
@@ -10839,23 +10851,17 @@ main:has(> .qp:last-child) + .site-footer {
 /* About's magpie in the logo's place since 2026-12-13 (the user's pick, of drafts: the footer as
    it was, with About's magpie flying at its persimmon, then, of cleaner drafts, the two in even
    dots on a coarse grid, then the magpie alone; build.py's FOOTER_PAIR, tools/logo/pair.py
-   --magpie): 17 dots tall, their pitch as in the pair: 72px on a phone (its dots 4.2px apart),
-   102px from 768px (6px), 127.5px from 1200px (7.5px), --step-3 over and under it from 768px. */
+   --magpie): 17 dots tall, each twice the logo's (--logo-dot, since 2026-12-15): 6.67px apart
+   from 768px (113px tall), 5.33px on a phone (91px); --step-3 over and under it from 768px.
+   (Until then 72px on a phone, 102px from 768px, 127.5px from 1200px: 4.2, 6 and 7.5px a dot.) */
 .footer-logo.is-pair {
-  height: var(--footer-pair-h, 72px);
+  height: calc(17 * 2 * var(--logo-dot));
   margin-block: var(--step-1);
 }
 
 @media (min-width: 768px) {
   .footer-logo.is-pair {
-    --footer-pair-h: 102px;
     margin-block: var(--step-3);
-  }
-}
-
-@media (min-width: 1200px) {
-  .footer-logo.is-pair {
-    --footer-pair-h: 127.5px;
   }
 }
 

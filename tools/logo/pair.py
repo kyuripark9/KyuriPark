@@ -47,7 +47,8 @@ OUT_FLAP = os.path.join(ROOT, "assets/logo/magpie-footer-flap.json")
 FRAME = 1        # the magpie's wings up, as About shows it still
 K = 2            # the grid this many times coarser than About's
 NEED = {"magpie": 0.45, "persimmon": 0.5}   # how much of a square a figure covers for a dot
-DOT = 0.8        # every dot this much of a square wide (the logo's)
+DOT = 0.88       # every dot this much of a square wide: the header logo's (0.8 until 2026-12-15,
+                 # the big logo cut's; since then the site's one dot, style.css's --logo-dot)
 GAP = 5          # squares between the magpie's beak and the persimmon
 INK, LIGHT = "#161616", "#bdbcb7"   # the magpie's black and white feathers (About's)
 HEAVE = 6        # rows the body rises at the bottom of the wingbeat (the flap file's)

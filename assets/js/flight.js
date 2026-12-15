@@ -27,6 +27,9 @@
   const GLOW = [[0.6, 0.3], [3, 0.14], [8, 0.2]];               // [blur, dots; strength]
   const STREAK = [[4, 0.12], [8, 0.16], [16, 0.18], [28, 0.12]]; // [reach, dots; strength]
   const STILL = 1;       // the frame shown still: the wings up, the fingers spread
+  const DOT = 0.88;      // a whole dot's width, of its cell: the logo's (since 2026-12-15, with
+                         // style.css's --flight-w on the logo's dot; the data's own "dot", 0.74,
+                         // is the films' and stays theirs)
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const loads = new Map();
   const load = (src) => {
@@ -94,7 +97,7 @@
     };
 
     const draw = (i) => {
-      const { cols, rows, dot } = data;
+      const { cols, rows } = data, dot = DOT;
       const cells = data.frames[i];
       const W = canvas.width, H = canvas.height;
       const pitch = Math.min(W / (cols + 2 * (MARGIN + ROOM_X)), H / (rows + 2 * (MARGIN + ROOM_Y)));

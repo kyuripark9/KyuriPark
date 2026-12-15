@@ -359,10 +359,6 @@
       }
       stage.scrollTop = 0;
       fit();
-      // A deck's strip follows, its slide at the left, so the ones near it open (lock.js) and
-      // closing finds it there.
-      const strip = item.closest(".chapter-track");
-      if (strip) moveTo(strip, [...strip.children].indexOf(item), true);
     };
     const setPageInert = (inert) => {
       for (const el of document.body.children) if (el !== lightbox) el.inert = inert;
@@ -399,8 +395,9 @@
       e.preventDefault();
       // On screen: not under a filter that's off, nor in the view that's not showing (Work's
       // grid and slider each have a button per item with no page).
-      // A deck's slide steps through its own chapter only.
-      const scope = thumb.closest(".chapter") || document;
+      // A deck's page steps through its own chapter only (build.py's chapters_block): the
+      // pages of it that show, its research too once that's open.
+      const scope = thumb.closest(".deck-chapter") || document;
       entries = stopsOf([...scope.querySelectorAll("[data-item]")]  // one per item, in order
         .filter((other) => other.getClientRects().length > 0));
       // A cell whose images take turns opens on the one showing (the cell's own, when still).
@@ -438,64 +435,6 @@
       if (current >= 0) fit();
     });
   }
-
-  // A deck's chapters (build.py's chapters_block; on a locked page they come in once it's
-  // open, so this listens on the document, and lock.js says when with "lock:opened"): each a
-  // strip of slides, two and a half across (since 2026-11-30). Its arrows move it on or back by
-  // as many slides as show whole; a tick in its bar brings that slide to the left; it also
-  // scrolls or swipes sideways, snapping to a slide's edge. The left and right keys go from one
-  // slide to the next (each a button, opening it in the lightbox), the strip following.
-  // Wherever it comes to rest, the bar's count ("1–2 / 17"), its dark ticks, and which arrow
-  // is off (none back at the start, none on at the end) follow.
-  const chapterOf = (el) => el instanceof Element && el.closest(".chapter");
-  const slideWidth = (track) => track.firstElementChild.getBoundingClientRect().width;
-  const firstShown = (track) => Math.round(track.scrollLeft / slideWidth(track));
-  const wholeShown = (track) =>
-    Math.max(1, Math.floor((track.clientWidth + 1) / slideWidth(track)));
-  const moveTo = (track, i, now = reduceMotion.matches) => {
-    track.scrollTo({ left: Math.max(0, i) * slideWidth(track), behavior: now ? "instant" : "smooth" });
-  };
-  const follow = (chapter) => {
-    const track = chapter.querySelector(".chapter-track");
-    const first = firstShown(track);
-    const last = Math.min(track.children.length, first + wholeShown(track));
-    chapter.querySelector("[data-at]").textContent =
-      last - first > 1 ? `${first + 1}–${last}` : `${first + 1}`;
-    chapter.querySelectorAll(".chapter-tick").forEach((tick, j) => {
-      tick.classList.toggle("is-shown", j >= first && j < last);
-    });
-    const [back, on] = chapter.querySelectorAll(".chapter-arrow");
-    back.disabled = track.scrollLeft < 1;
-    on.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 1;
-  };
-  const followAll = () => document.querySelectorAll(".chapter").forEach(follow);
-  document.addEventListener("click", (e) => {
-    const chapter = chapterOf(e.target);
-    if (!chapter) return;
-    const track = chapter.querySelector(".chapter-track");
-    const arrow = e.target.closest(".chapter-arrow");
-    const tick = e.target.closest(".chapter-tick");
-    if (arrow) moveTo(track, firstShown(track) + Number(arrow.dataset.step) * wholeShown(track));
-    else if (tick) moveTo(track, [...tick.parentElement.children].indexOf(tick));
-  });
-  document.addEventListener("keydown", (e) => {
-    const slide = e.target instanceof Element && e.target.closest(".chapter-open");
-    if (!slide || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const item = slide.parentElement;
-    const to = e.key === "ArrowLeft" ? item.previousElementSibling : item.nextElementSibling;
-    if (!to) return;
-    e.preventDefault();
-    to.querySelector(".chapter-open").focus();  // the strip scrolls to it
-  });
-  document.addEventListener("scroll", (e) => {
-    if (e.target instanceof Element && e.target.matches(".chapter-track")) {
-      follow(chapterOf(e.target));
-    }
-  }, true);  // scroll doesn't bubble
-  window.addEventListener("resize", followAll);
-  document.addEventListener("lock:opened", followAll);
-  followAll();
 
   // Videos marked "autoplay" (TypeLab's page video since 2026-11-29) play muted, with their
   // controls, as they come on screen, from the end back to the start again (since 2026-11-30),

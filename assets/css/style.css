@@ -5740,132 +5740,29 @@ section.project-section.is-row {
   }
 }
 
-/* A deck in chapters (build.py's chapters_block, since 2026-11-29, the user's ask for
-   NBCUniversal: its trend reports' covers standing for the work, the deck's pages with each).
-   Since 2026-11-30 (the user's asks: a cover that opened its pages under it said nothing of
-   them; a row of small pages under it looked cluttered; one slide at a time, few would go
-   through), each chapter is one strip of slides from the window's edge to its edge, a 1px line
-   over it as between Work's tiles: two and a half across from 768px, the third cut at the
-   window's edge to say there are more (a little over one on phones), a 1px line between
-   them, each 16:9, the cover the first, opening large in the lightbox. A research slide wears
-   "Research" in its top left corner, on paper in a 1px line. A square of paper with a 1px line
-   and the lightbox's arrow at either side, halfway up (none back at the start, none on at the
-   end), filled dark when pointed at with a mouse (a tap would leave it dark). Under it a bar as
-   under Work's tiles, in the label style: the number and name at the left, and at the right,
-   from 768px, a tick for each slide, like a ruler's, those showing dark and twice as tall,
-   research's lighter and 8px apart, then which slides show (dark) of how many (gray). */
-.chapters {
+/* A deck in chapters, as a list (build.py's chapters_block; since 2026-12-14, NBCUniversal's,
+   the user's pick, C, of three drafts asked for as "좀 더 웹과 어울리면서 효율적인 UI"; a strip of
+   slides a chapter, two and a half across, moved by arrows, from 2026-11-30, most of the deck
+   behind clicks): under a bar as under Work's tiles, "All pages" and the counts, a row for each
+   chapter between 1px lines, in the label style: its cover small, its number, name, what it is,
+   its counts, and "View +" ("Close −" once open), at the right. A click opens the row in place
+   onto its own pages, three across from 768px, one under another on phones, each 16:9, 1px
+   lines between them, opening large in the lightbox; and, when it has research, under them a
+   bar to show that too ("Show +", "Hide −"). On phones a row is its cover, number, name and
+   "View +". */
+.deck {
   margin-inline: calc(50% - min(50cqw, 960px));
 }
 
-.chapter {
-  border-top: var(--rule);
-}
-
-.chapter:last-child {
-  border-bottom: var(--rule);
-}
-
-.chapter-stage {
-  position: relative;
-}
-
-.chapter-track {
+.deck-head,
+.deck-research > summary {
   display: flex;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.chapter-track::-webkit-scrollbar {
-  display: none;
-}
-
-.chapter-slide {
-  flex: 0 0 85%;
-  scroll-snap-align: start;
-}
-
-.chapter-slide + .chapter-slide {
-  border-left: var(--rule);
-}
-
-.chapter-open {
-  position: relative;
-  display: block;
-  width: 100%;
-  cursor: zoom-in;
-}
-
-.chapter-open:focus-visible {
-  outline-offset: -2px;
-}
-
-.chapter-open img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: var(--color-fill);
-}
-
-.chapter-tag {
-  position: absolute;
-  top: var(--step-1);
-  left: var(--step-1);
-  padding: 2px 6px;
-  border: var(--rule);
-  background: var(--color-bg);
-  font-size: var(--size-label);
-  line-height: var(--leading-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.chapter-arrow {
-  position: absolute;
-  top: 50%;
-  left: var(--gutter);
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-top: -1.125rem;
-  border: var(--rule);
-  background: var(--color-bg);
-  color: var(--color-text);
-  transition: opacity var(--fade), background-color var(--fade), color var(--fade);
-}
-
-.chapter-arrow[data-step="1"] {
-  right: var(--gutter);
-  left: auto;
-}
-
-.chapter-arrow svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;  /* the site's arrow (build.py's ARROW_BACK, ARROW_ON) */
-}
-
-@media (hover: hover) {
-  .chapter-arrow:hover {
-    background: var(--color-text);
-    color: var(--color-bg);
-  }
-}
-
-.chapter-arrow:disabled {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.chapter-bar {
-  display: flex;
-  align-items: center;
+  justify-content: space-between;
+  align-items: baseline;
   gap: var(--step-2);
   margin: 0;
   padding: 7px var(--gutter);
-  border-top: var(--trace-rule);
+  border-top: var(--rule);
   font-family: var(--font);
   font-size: var(--size-label);
   font-weight: 400;
@@ -5873,73 +5770,139 @@ section.project-section.is-row {
   letter-spacing: var(--tracking-label);
 }
 
-.chapter-name {
-  flex: 1;
-  min-width: 0;
+.deck-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule);
 }
 
-.chapter-ticks {
+.deck-chapter {
+  border-bottom: var(--rule);
+}
+
+.deck-row > summary {
+  display: grid;
+  grid-template-columns: 6rem 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--gutter);
+  padding: 12px var(--gutter);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  cursor: pointer;
+}
+
+.deck-row > summary,
+.deck-research > summary {
+  list-style: none;
+}
+
+.deck-row > summary::-webkit-details-marker,
+.deck-research > summary::-webkit-details-marker {
   display: none;
 }
 
-/* (the count's "/ 17" black and thin since 2026-12-14, the slide showing at the label's 400;
-   the count in the gray before, the slide showing in black) */
-.chapter-count {
+.deck-research > summary {
+  cursor: pointer;
+}
+
+.deck-row > summary:focus-visible,
+.deck-research > summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.deck-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-fill);
+}
+
+.deck-sub,
+.deck-row > summary > .deck-count {
+  display: none;
+}
+
+/* (the counts thin, as the lightbox's words after the name) */
+.deck-count {
   font-weight: var(--weight-label-small);
   font-variant-numeric: tabular-nums;
 }
 
-.chapter-count [data-at] {
-  font-weight: 400;
+.deck-go {
+  white-space: nowrap;
+}
+
+.deck-go > .is-close,
+details[open] > summary > .deck-go > .is-view {
+  display: none;
+}
+
+details[open] > summary > .deck-go > .is-close {
+  display: inline;
+}
+
+.deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-grid > li {
+  border-top: var(--rule);
+}
+
+.deck-open {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.deck-open:focus-visible {
+  outline-offset: -2px;
+}
+
+.deck-open img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-fill);
+}
+
+@media (hover: hover) {
+  .deck-row > summary:hover,
+  .deck-research > summary:hover {
+    background: rgb(22 22 22 / 0.04);
+  }
 }
 
 @media (min-width: 768px) {
-  .chapter-slide {
-    flex-basis: 40%;
+  .deck-row > summary {
+    grid-template-columns: 12rem 3rem minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) auto;
   }
 
-  .chapter-arrow {
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-top: -1.375rem;
+  .deck-sub,
+  .deck-row > summary > .deck-count {
+    display: block;
   }
 
-  .chapter-ticks {
-    display: flex;
-    align-items: center;
+  .deck-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .chapter-tick {
-    display: grid;
-    place-items: center;
-    width: 7px;
-    height: 1rem;
+  .deck-grid > li:not(:nth-child(3n)) {
+    border-right: var(--rule);
   }
+}
 
-  .chapter-tick::before {
-    content: "";
-    width: 1px;
-    height: 0.5rem;
-    background: var(--color-subtle);
-    transition: height var(--fade), background-color var(--fade);
-  }
-
-  .chapter-tick.is-research::before {
-    background: var(--color-trace);
-  }
-
-  .chapter-tick:not(.is-research) + .is-research {
-    margin-left: var(--step-1);
-  }
-
-  .chapter-tick:hover::before,
-  .chapter-tick.is-shown::before {
-    background: var(--color-text);
-  }
-
-  .chapter-tick.is-shown::before {
-    height: 1rem;
-  }
+/* What follows the deck: the page's white under it, as under a picture */
+.is-sheets > .project-blocks > .deck:last-child {
+  padding-bottom: var(--section-gap);
 }
 
 .media img,
@@ -6601,6 +6564,7 @@ section.project-section.is-row {
 }
 
 .is-cover .project-blocks > .media.media-cells > .cell-bar,
+.is-cover .project-blocks .pick > .cell-bar,
 .is-cover .project-blocks > .media > .media-bar {
   grid-column: auto;
   align-self: stretch;  /* (a row's bars as tall as its tallest, their lines level) */
@@ -6644,6 +6608,51 @@ section.project-section.is-row {
 @media (min-width: 768px) {
   .is-cover .project-blocks > .media.media-cells > .cell-bar + .cell-bar {
     border-left: 1px solid var(--color-text);
+  }
+}
+
+/* A few pictures whole, each at its own shape (build.py's picks_block; since 2026-12-14,
+   NBCUniversal's six slides, the user's asks: not cut, clearly apart, not too large, then six of
+   their picking, one a long band): in rows from the window's edge to its edge, a row's
+   pictures one height, as wide as their shapes make them (flex-grow by --r, the width over the
+   height), the page's white a gutter wide between them, since a 1px line goes unseen between
+   two dark pictures; under each its bar, as the cells', the bars of a row as tall as the
+   tallest. On phones one under another, each across the window. */
+.is-cover .project-blocks > .media.media-picks {
+  display: block;
+}
+
+.picks-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.is-cover .project-blocks .pick > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--r);
+}
+
+.is-cover .project-blocks .pick > .cell-bar {
+  flex: 1 0 auto;
+}
+
+@media (min-width: 768px) {
+  .picks-row {
+    flex-direction: row;
+    column-gap: var(--gutter);
+  }
+
+  .pick {
+    flex: var(--r) 1 0;
   }
 }
 
@@ -7580,7 +7589,8 @@ main.is-cover + .site-footer {
    선 하나를 추가해서 구분"), as thin as the hero's split line, 0.5px at 75%. Three across from
    768px, so the last three are the last row; on phones, one under another, the last one
    (since 2026-12-13, the user's ask, the library phone and Export swapped, a black cell). */
-.is-sheets > .project-blocks > .media.media-cells {
+.is-sheets > .project-blocks > .media.media-cells,
+.is-sheets > .project-blocks > .media.media-picks {
   padding-block: 0 var(--section-gap);  /* over it, the paper's own white (.cover-paper) */
 }
 
@@ -7996,7 +8006,7 @@ main.is-cover + .site-footer {
 /* (TypeLab's Design decisions, since 2026-12-13, between the features and the demo: the
    features' white under them is the gap over the notes, so the notes add none of their own
    there, and the one gap stays --section-gap) */
-.is-sheets > .project-blocks > .media-cells + .project-notes {
+.is-sheets > .project-blocks > :is(.media-cells, .media-picks) + .project-notes {
   padding-top: 0;
 }
 

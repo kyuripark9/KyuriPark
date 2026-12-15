@@ -159,22 +159,27 @@
     blocks.innerHTML = page.blocks;
     section.replaceWith(blocks.content);
     document.documentElement.classList.add("is-unlocked");
-    document.dispatchEvent(new Event("lock:opened"));  // main.js sets up a deck's strips
-    // A deck's pages, in a chapter's strip past its cover (build.py's chapters_block), each wait
-    // until they come within a window's width of the strip's slides showing (or the lightbox
-    // steps to them, moving the strip), so a reader downloads only what they look at, and the
-    // next few, so they're there when they do.
+    document.dispatchEvent(new Event("lock:opened"));
+    // A deck's pages (build.py's chapters_block), in a chapter's row that isn't open, or its
+    // research that isn't shown, each wait until it is (since 2026-12-14; until they came near in
+    // the chapter's strip before), so a reader downloads only what they open. A row's cover,
+    // in its summary, shows while it's closed.
     const types = page.images || {};
     const images = [...document.querySelectorAll("img[data-lock]")];
     images.forEach((img) => img.classList.add("is-opening"));
-    const waiting = images.filter((img) => img.closest(".chapter-slide:not(:first-child)"));
-    document.querySelectorAll(".chapter-track").forEach((track) => {
-      const near = new IntersectionObserver((entries) => {
-        const come = entries.filter((e) => e.isIntersecting).map((e) => e.target);
-        come.forEach((img) => near.unobserve(img));
+    const closed = (img) => {
+      for (let d = img.closest("details"); d; d = d.parentElement.closest("details")) {
+        if (!d.open && !d.querySelector(":scope > summary").contains(img)) return true;
+      }
+      return false;
+    };
+    const waiting = images.filter(closed);
+    document.querySelectorAll(".project-blocks details").forEach((d) => {
+      d.addEventListener("toggle", () => {
+        if (!d.open) return;
+        const come = waiting.filter((img) => img.dataset.lock && !closed(img));
         if (come.length) openImages(keys, types, come);
-      }, { root: track, rootMargin: "0px 100%" });
-      waiting.filter((img) => track.contains(img)).forEach((img) => near.observe(img));
+      });
     });
     const now = images.filter((img) => !waiting.includes(img));
     progress.images(Math.min(3, now.length));

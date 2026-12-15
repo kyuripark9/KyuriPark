@@ -117,9 +117,9 @@ COVER_ROW_SIZES = "(min-width: 768px) 75vw, 100vw"  # a row's image on a page op
 INSET_SIZES = "(min-width: 768px) 67vw, 100vw"      # an image set in from the edges ("size": "inset")
 GRID_SIZES = PAIR_SIZES
 GRID3_SIZES = "(min-width: 768px) 33vw, 100vw"   # a grid three across ("columns": 3)
-# A deck's slides in a "chapters" block: two and a half across from 768px, a little over one
-# on phones (since 2026-11-30); and its arrows (the site's one arrow, as the lightbox's).
-CHAPTER_SIZES = "(min-width: 768px) 40vw, 85vw"
+# A deck's pages in a "chapters" block: three across from 768px, one under another on phones
+# (since 2026-12-14; two and a half across in a strip, moved by these arrows, from 2026-11-30).
+CHAPTER_SIZES = "(min-width: 768px) 33vw, 100vw"
 # Since 2026-12-14 the site's arrow (style.css's --icon-arrow-right, Previous / Next's) at 12px,
 # its line 1.2px (the user's ask: "화살표가 여기저기 많이 쓰이는데 화살표의 형태가 통일이 되지 않은
 # 부분들이 있어. 고쳐줘"; a shorter head on a 16px square before).
@@ -2020,6 +2020,8 @@ class Builder:
             return self.cells_block(b, folder, where)
         if kind == "chapters":
             return self.chapters_block(b, p, folder, where)
+        if kind == "picks":
+            return self.picks_block(b, folder, where)
         if kind == "play":
             return self.play_block(b, where)
         if kind == "set":
@@ -2031,7 +2033,7 @@ class Builder:
         if kind == "chapter":
             return self.chapter_block(b, where)
         raise BuildError(f'{where}: unknown block type "{kind}". Use text, row, image, '
-                         'imagePair, set, names, notes, chapter, grid, cells, chapters, video, stage, '
+                         'imagePair, set, names, notes, chapter, grid, cells, picks, chapters, video, stage, '
                          'impact, play or prototype.')
 
     BEAT_SIZES = ("full", "wide", "inset")
@@ -2543,76 +2545,103 @@ class Builder:
         style = f' style="--cell-ratio: {ratio}"' if ratio else ""
         return f'<div class="media media-cells{cls}"{style}>{"".join(cells)}</div>'
 
+    def picks_block(self, b, folder, where):
+        """A few pictures whole, each at its own shape, in rows from the window's edge to its
+        edge (a "picks" block, since 2026-12-14, NBCUniversal's six slides, the user's asks:
+        "이미지가 잘리지 않는 것이 더 나으면 잘리지 않게, 이미지간 구분이 확실히 되게"; then, two
+        across, "넘 크게 보니까 목업 퀄리티가 떨어져 보이는 게 있어"; then six of their own picking,
+        one a long band that a 16:9 cell would have cut or set between black bars). Its
+        "items", each a "src", "alt" and "name", "across" to a row (3 by default): a row's
+        pictures one height and as wide as their shapes make them, together the row's width, the
+        page's white a gutter wide between them (a 1px line goes unseen between two dark
+        pictures); under each its "name" in a bar, as under Work's tiles, the bars of a row as
+        tall as the tallest. On phones one under another, each whole across the window."""
+        items = b.get("items") or []
+        if not items:
+            raise BuildError(f'{where}: a "picks" block needs a list of "items".')
+        across = int(b.get("across", 3))
+        figures = []
+        for i in items:
+            rel = media_path(need(i, "src", where), folder)
+            if not exists(rel):
+                self.missing_media.add(rel)
+                continue
+            w, h = media_size(rel) or PLACEHOLDER_SIZES["wide"]
+            if not i.get("alt"):
+                self.warnings.append(f'{where}: a pick has no "alt".')
+            figures.append(
+                f'<figure class="pick" style="--r: {w / h:.4f}">'
+                f'<img src="{url_for(rel)}" width="{w}" height="{h}" alt="{esc(i.get("alt") or "")}" '
+                'loading="lazy" decoding="async">'
+                f'<figcaption class="cell-bar"><span class="cell-name">{inline(need(i, "name", where))}'
+                '</span></figcaption></figure>')
+        rows = "".join(f'<div class="picks-row">{"".join(figures[r:r + across])}</div>'
+                       for r in range(0, len(figures), across))
+        return f'<div class="media media-picks">{rows}</div>'
+
     def chapters_block(self, b, p, folder, where):
         """A deck in chapters (a "chapters" block, since 2026-11-29, the user's ask for
         NBCUniversal: its trend reports' covers, Beauty, Food, Living, Fashion, and Events,
-        standing for the work, and the deck's pages after each cover with it). One chapter under
-        another, from the window's edge to its edge, each one strip of its slides side by side,
-        its "cover" first, then its "pages", then its "research", if any (since 2026-11-30, the
-        user's asks: a cover over a bar that opened its pages under it didn't say there were
-        pages in it, or where to click; a row of its first pages under the bar looked
-        cluttered; one slide at a time, few would turn it through; and the deck's own order put
-        trend and brand research, other brands' products, before the user's work, which in
-        Living was its last three of 37). Two and a half slides across from 768px, the third cut
-        at the window's edge (a little over one on phones), a 1px line between them; arrows at
-        either side and a sideways scroll or swipe move it (main.js). A research slide wears
-        "Research" in its corner. A slide opens large in the lightbox, whose arrows step
-        through the chapter. Under the strip a bar in the label style as under Work's tiles:
-        its number and "name" at the left, and at the right a tick for each slide, those
-        showing dark (a click brings that one to the left), research's lighter and apart, and
-        which of how many show ("1–2 / 17", the cover the first). On a locked page a slide's
-        image opens as it comes near (lock.js)."""
+        standing for the work, and the deck's pages after each cover with it). Since 2026-12-14
+        a list (the user's pick, C, of three drafts asked for as "좀 더 웹과 어울리면서 효율적인
+        UI": until then each chapter was a strip of its slides, two and a half across, moved on
+        by arrows, so most of the deck sat behind clicks and read as a PDF): under a bar, "All
+        pages" and the counts at the right, a row for each chapter between 1px lines, its
+        "cover" small, its number, "name" and "subtitle", how many "pages" and "research", and
+        "View +"; a click opens the row in place (a <details>, so it opens without JavaScript
+        too) onto its own pages, three across from 768px, 16:9, 1px lines between them, and,
+        when it has "research", a bar under them that shows those too. A page opens large in
+        the lightbox, whose arrows step through what shows of its chapter. On a locked page a
+        chapter's images are only opened once its row is (lock.js)."""
         items = b.get("items") or []
         if not items:
             raise BuildError(f'{where}: a "chapters" block needs a list of "items".')
-        chapters = []
+
+        def tiles(pages, name, research=False):
+            out = []
+            for i, pg in enumerate(pages, 1):
+                img = self.img(media_path(need(pg, "src", where), folder), pg.get("alt"), "wide",
+                               p["title"], "lazy", sizes=CHAPTER_SIZES)
+                out.append(
+                    '<li><button class="deck-open" type="button" data-item '
+                    f'aria-haspopup="dialog">{img}</button>'
+                    f'<span hidden data-lightbox-name>{inline(name)}</span>'
+                    f'<span hidden data-lightbox-meta>{"Research · " if research else ""}'
+                    f'{i:02d} / {len(pages):02d}</span></li>')
+            return f'<ul class="deck-grid">{"".join(out)}</ul>'
+
+        rows, own_all, research_all = [], 0, 0
         for no, c in enumerate(items, 1):
             name = need(c, "name", where)
             pages = c.get("pages") or []
             if not pages:
                 raise BuildError(f'{where}: the chapter "{name}" needs a list of "pages".')
             research = c.get("research") or []
-            # the cover's words are in its image: its alt is the chapter's name
-            images = [self.img(media_path(need(c, "cover", where), folder), name, "wide",
-                               p["title"], "lazy", sizes=CHAPTER_SIZES)]
-            images += [self.img(media_path(need(pg, "src", where), folder), pg.get("alt"),
-                                "wide", p["title"], "lazy", sizes=CHAPTER_SIZES)
-                       for pg in pages + research]
-            total = len(images)
-            first_research = total - len(research)  # the index of the first, or past the end
-            slides, ticks = [], []
-            for i, img in enumerate(images):
-                is_research = i >= first_research
-                count = f"{i + 1:02d} / {total:02d}"
-                slides.append(
-                    f'<li class="chapter-slide{" is-research" if is_research else ""}">'
-                    '<button class="chapter-open" type="button" data-item aria-haspopup="dialog">'
-                    + img
-                    + ('<span class="chapter-tag">Research</span>' if is_research else "")
-                    + f'</button><span hidden data-lightbox-name>{inline(name)}</span>'
-                    f'<span hidden data-lightbox-meta>'
-                    f'{"Research · " if is_research else ""}{count}</span></li>')
-                # mouse only: Tab goes through the slides themselves
-                ticks.append(
-                    f'<button class="chapter-tick{" is-research" if is_research else ""}" '
-                    f'type="button" tabindex="-1" aria-label="Slide {i + 1} of {total}'
-                    f'{", research" if is_research else ""}"></button>')
-            label = esc(name)
-            chapters.append(
-                f'<div class="chapter" role="region" aria-roledescription="carousel" '
-                f'aria-label="{label}"><div class="chapter-stage">'
-                f'<ol class="chapter-track" aria-label="{label}, {total} slides">'
-                f'{"".join(slides)}</ol>'
-                f'<button class="chapter-arrow" type="button" data-step="-1" '
-                f'aria-label="Previous slides" disabled>{ARROW_BACK}</button>'
-                f'<button class="chapter-arrow" type="button" data-step="1" '
-                f'aria-label="Next slides">{ARROW_ON}</button></div>'
-                f'<p class="chapter-bar"><span class="chapter-no">{no:02d}</span> '
-                f'<span class="chapter-name">{inline(name)}</span> '
-                f'<span class="chapter-ticks">{"".join(ticks)}</span> '
-                f'<span class="chapter-count" aria-live="polite"><span data-at>1</span> / '
-                f'{total}</span></p></div>')
-        return f'<div class="chapters">{"".join(chapters)}</div>'
+            own_all, research_all = own_all + len(pages), research_all + len(research)
+            count = f"{len(pages)} pages" + (f" · {len(research)} research" if research else "")
+            # the cover's words are in its image (BEAUTY ...), and the row says the name
+            cover = self.img(media_path(need(c, "cover", where), folder), "", "wide",
+                             p["title"], "lazy", sizes="12rem")
+            more = (f'<details class="deck-research"><summary><span>Research'
+                    f'<span class="deck-count"> {len(research)} pages</span></span>'
+                    '<span class="deck-go"><span class="is-view">Show +</span>'
+                    '<span class="is-close">Hide −</span></span></summary>'
+                    f'{tiles(research, name, True)}</details>' if research else "")
+            rows.append(
+                f'<li class="deck-chapter"><details class="deck-row"><summary>'
+                f'<span class="deck-cover">{cover}</span>'
+                f'<span class="deck-no">{no:02d}</span>'
+                f'<span class="deck-name">{inline(name)}</span>'
+                f'<span class="deck-sub">{inline(c.get("subtitle") or "")}</span>'
+                f'<span class="deck-count">{count}</span>'
+                '<span class="deck-go"><span class="is-view">View +</span>'
+                '<span class="is-close">Close −</span></span></summary>'
+                f'{tiles(pages, name)}{more}</details></li>')
+        total = f"{own_all} pages" + (f" · {research_all} research" if research_all else "")
+        return (f'<section class="deck" aria-labelledby="deck-heading">'
+                f'<p class="deck-head"><span id="deck-heading">{inline(b.get("title") or "All pages")}'
+                f'</span><span class="deck-count">{total}</span></p>'
+                f'<ol class="deck-list">{"".join(rows)}</ol></section>')
 
     def prototype(self, b, where):
         """A working prototype: a folder in assets/prototypes/ with its own index.html, shown in
@@ -6527,6 +6556,12 @@ def lock_project(slug):
     folder = os.path.relpath(src_dir, ROOT).replace(os.sep, "/")
     sheet = SHEET_PROJECTS is True or slug in (SHEET_PROJECTS or ())
     builder.sheet = f"{items.index(p) + 1:03d}" if sheet else None
+    if p.get("sheets") is True:
+        # laid out as TypeLab's, as the page around it is (project_cover): the blocks one after
+        # another, each as its kind asks (since 2026-12-14; sealed in the older sections until
+        # then, restyled by style.css)
+        builder.cover_page = builder.sheets_page = True
+        builder.sheet = None
     try:
         hero = (builder.block(private["hero"], full, folder, hero=True)
                 if private.get("hero") else "")

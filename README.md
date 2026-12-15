@@ -534,7 +534,7 @@ and so do a `row` and `chapters`.
 { "type": "grid", "columns": 3, "frame": true, "items": [ ... ] }
 
 { "type": "chapters", "items": [
-    { "name": "Beauty", "cover": "trend-beauty.webp", "pages": [
+    { "name": "Beauty", "subtitle": "A client's pitch", "cover": "trend-beauty.webp", "pages": [
         { "src": "deck-09.jpg", "alt": "..." }, { "src": "deck-10.jpg", "alt": "..." }
       ], "research": [
         { "src": "deck-02.jpg", "alt": "..." }
@@ -584,26 +584,33 @@ and so do a `row` and `chapters`.
   보이게 해줘"), a real-time screencast with
   macOS's own cursor laid on. A `"video"` block with `"loop": true` on a dark band is a little
   over half the page wide on a sheet page.
+- **Picks** (`"type": "picks"`, since 2026-12-14, NBCUniversal's six slides, the user's asks:
+  "이미지가 잘리지 않는 것이 더 나으면 잘리지 않게, 이미지간 구분이 확실히 되게", then, two
+  across, "넘 크게 보니까 목업 퀄리티가 떨어져 보이는 게 있어", then six of their picking, one
+  a long band): a few pictures whole, each at its own shape, in rows from the window's edge to its
+  edge, `across` to a row (3 by default): a row's pictures one height, as wide as their shapes
+  make them, together the row's width, the page's white a gutter wide between them (a 1px line
+  goes unseen between two dark pictures), under each its `name` in a bar as the cells' have, a
+  row's bars as tall as the tallest; one under another on phones. Each item: `src`, `alt`,
+  `name`.
 - **Chapters** (since 2026-11-29, the user's ask for NBCUniversal: the trend reports' covers
-  stand for the work, and each one's pages of the deck are with it): a section of its own,
-  edge to edge, one chapter under another, each one strip of slides side by side (since
-  2026-11-30, the user's asks: a cover that opened its pages under it didn't say there were
-  pages in it, or where to click; a row of small pages under it looked cluttered; one slide at
-  a time, few would go through): its `cover` first, then its `pages`, then its `research`, if
-  any (the deck put its trend and brand research, other brands' products, before the user's own
-  work). Two and a half 16:9 slides across from 768px, the third cut at the window's edge to say
-  there are more, a little over one on phones, a 1px line between them; a square paper arrow at
-  either side moves it by as many as show whole, as does a sideways scroll or swipe (snapping
-  to a slide's edge). A research slide wears "Research" in its corner. A slide opens large in
-  the lightbox, whose arrows step through that chapter only ("Research · 12 / 17" under a
-  research one). Under the strip a bar as under Work's tiles: 01 Beauty at the left, and at the
-  right a tick for each slide like a ruler's (from 768px; those showing dark and taller,
-  research's lighter and a little apart, a click brings that one to the left) and 1–2 / 17, the
-  cover counted first. On a locked page a slide's image is only downloaded as it comes within a
-  window's width of those showing (lock.js). A locked page's sealed HTML holds its chapters, so
-  after a change to them (here or in its page.json) it's sealed again. How NBCUniversal's were
-  made from its deck, and which pages are research (the user's own split), is in `NOTES.md` in
-  its private folder, out of this public repository.
+  stand for the work, and each one's pages of the deck are with it): since 2026-12-14 a list
+  (the user's pick, C, of three drafts asked for as "좀 더 웹과 어울리면서 효율적인 UI"; from
+  2026-11-30 each chapter was a strip of its slides, two and a half across, moved by arrows, so
+  most of the deck sat behind clicks and read as a PDF). Under a bar as under Work's tiles, "All
+  pages" (or the block's `title`) and the counts at the right, a row for each chapter between 1px
+  lines, in the label style: its `cover` small, its number, `name` and `subtitle`, how many
+  `pages` and `research`, and "View +" ("Close −" once open). A click opens the row in place (a
+  `<details>`, so it opens without JavaScript too) onto its own pages, three across from 768px,
+  one under another on phones, 16:9, 1px lines between them; under them, when it has `research`
+  (the deck's trend and brand research, other brands' products), a bar that shows those too
+  ("Show +", "Hide −"). A page opens large in the lightbox, whose arrows step through what shows
+  of its chapter ("Research · 06 / 07" under a research one). On a locked page a chapter's images
+  are only downloaded once its row is opened (lock.js). A locked page's sealed HTML holds its
+  chapters, so after a change to them (here or in its page.json) it's sealed again; a locked
+  page laid out as TypeLab's (`"sheets": true`) is sealed in that layout too. How NBCUniversal's
+  were made from its deck, and which pages are research (the user's own split), is in `NOTES.md`
+  in its private folder, out of this public repository.
 
 - **Row** (since 2026-11-26, the user's ask: a recruiter won't read a page through, and nothing
   explained the work part by part; TypeLab is told this way): a section in one row of Work's

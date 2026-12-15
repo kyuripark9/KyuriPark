@@ -72,7 +72,7 @@ if (mode === 'screen') {
   const device = rest[0] === 'tablet' ? 'tablet' : 'phone', W = device === 'tablet' ? 1600 : 720;
   const p = await openTab({ width: W, height: 1000 });
   await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: 1000, deviceScaleFactor: +scale, mobile: false });
-  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?device=${device}`, 800);
+  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?device=${device}${process.env.STAGE_QUERY || ''}`, 800);  // STAGE_QUERY: more of stage.html's options, "&tw=960&th=631"
   const box = await p.box('.display');
   writeFileSync(`${out}/screen.json`, JSON.stringify(Object.fromEntries(
     Object.entries(box).map(([k, v]) => [k, Math.round(v * scale)]))));

@@ -30,6 +30,15 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* The big type, the portfolio's own display face (2026-12-14, the user: the app "더 트랜디하고 ai 같지
+   않게"; a neutral grotesk everywhere read as any generated app): the light's name and the two lights'
+   numbers, the sheets' titles. Switzer stays for everything small. */
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("../../fonts/dm-serif-display-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 
 /* The light showing, set on the screen by app.js and eased from one to the next: --sv and
    --cv the two lights' strengths (0-1), --g the color and --cs how strongly it shows. */
@@ -71,6 +80,7 @@
   --lamp-sky: #3f7cff;
   --lamp-blossom: #ff5fb4;
   --font: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: "DM Serif Display", Georgia, serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }
@@ -464,10 +474,11 @@ html.is-fill .app {
 
 .title {
   min-width: 0;
-  font-size: 30px;
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
 .title-button {
@@ -553,7 +564,7 @@ html.is-fill .app {
 }
 
 .scale line {
-  stroke-width: calc(var(--d) * 0.0068);
+  stroke-width: calc(var(--d) * 0.005);
   vector-effect: non-scaling-stroke;
 }
 
@@ -687,10 +698,14 @@ html.is-fill .app {
 .dial .readout {
   inset: 0;
   display: grid;
-  place-items: center;
-  font-size: calc(var(--d) * 0.2);
+  place-content: center;
+  justify-items: center;
+  font-family: var(--display);
+  font-size: calc(var(--d) * 0.23);
   font-weight: 400;
+  letter-spacing: -0.02em;
 }
+
 
 /* The base: the color all over while it's on (--cs is 0.42 or more then), gray when it's
    off (a shade deeper than the screen, so the pill still reads), fading from one to the
@@ -769,11 +784,15 @@ html.is-fill .app {
 .base .readout {
   left: 0;
   right: 0;
-  top: calc(var(--d) * 0.062);
+  top: calc(var(--d) * 0.05);
   text-align: center;
-  font-size: calc(var(--d) * 0.09);
+  font-family: var(--display);
+  font-size: calc(var(--d) * 0.1);
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: var(--on-color);
 }
+
 
 /* Your day: the graph ---------------------------------------------------------- */
 
@@ -942,14 +961,38 @@ html.is-fill .app {
   margin-top: 14px;
 }
 
-.step-part {
+/* The parts before and after, by name (2026-12-14, the user: easy to use; arrows alone didn't say
+   where they go), quiet beside Play (then, of white pills there: "좀 더 자연스럽게"): words in gray
+   with a small chevron, no fill until hovered, so Play stays the one button. */
+.transport .step-part {
   justify-self: start;
-  width: 50px;
-  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: auto;
+  height: 40px;
+  padding: 0 12px 0 6px;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.step-next {
+.transport .step-part:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.transport .step-next {
   justify-self: end;
+  padding: 0 6px 0 12px;
+}
+
+.step-part .icon {
+  width: 14px;
+  height: 14px;
 }
 
 .step-part:disabled {
@@ -1019,10 +1062,11 @@ html.is-fill .app {
 }
 
 .sheet-title {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
 .sheet-title:focus,

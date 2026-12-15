@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light Life — sunlight health (2024's "Sunlight Health Analysis", redrawn for the phone)</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* The 2024 tablet's Sunlight Health Analysis, its figures as there (daily light goal 82, +40%; weekly light
+     goal 75; time in bed 7h 39m, Sep 23-30; its tip), in the app's parts: the day's light as the app's own
+     day graph, the hours to come quieter, the time now in its black pill; the week and the nights as the
+     same close bars; big figures in the display face; no cards, the parts parted by space and one hairline.
+     What can be used looks it (2026-12-14, the user: easy to use): the week a chip to change it, the tip's
+     scene a button. */
+  .title { margin-top: 22px; }
+  .goal { margin-top: 22px; }
+  .goal-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; }
+  .goal .figure { font-size: 84px; }
+  .goal .delta { margin-top: 8px; padding: 0 9px; border-radius: 11px; background: var(--soft); font-size: 13px; font-weight: 600; line-height: 24px; }
+
+  .graph { position: relative; height: 92px; margin-top: 8px; }
+  #graph { position: absolute; left: 0; bottom: 0; width: 100%; height: 64px; }
+  .playhead { position: absolute; bottom: -6px; width: 2px; height: 72px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+  .playhead span {
+    position: absolute; left: 50%; bottom: 100%; translate: -50% -4px;
+    height: 22px; padding: 0 8px; border-radius: 11px; background: var(--ink); color: var(--bg);
+    font-size: 12px; font-weight: 600; line-height: 22px; white-space: nowrap;
+  }
+  .ends { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; font-weight: 600; }
+  .ends span { display: inline-flex; align-items: center; gap: 5px; }
+  .ends .icon { width: 14px; height: 14px; color: var(--ink-3); }
+
+  .rule { margin-top: 22px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; }
+  .pair .figure { display: block; margin-top: 10px; font-size: 46px; }
+  .small-bars { position: relative; height: 54px; margin-top: 16px; }
+  .small-bars i { position: absolute; bottom: 0; width: 4px; border-radius: 2px; background: rgb(14 14 15 / 0.16); }
+  .small-bars i.on { background: var(--ink); }
+  .axis { display: flex; justify-content: space-between; margin-top: 8px; color: var(--ink-3); font-size: 11px; font-weight: 600; }
+  .axis .on { color: var(--ink); }
+
+  .tip { margin-top: 20px; }
+  .tip p { max-width: 17em; margin-top: 8px; font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; }
+  .tip .pill { margin-top: 12px; }
+</style>
+</head>
+<body>
+<main class="screen">
+  <div class="top">
+    <span class="round"><svg class="icon"><use href="#i-back"/></svg></span>
+    <span class="chip">Sep 23–30<svg class="icon"><use href="#i-down"/></svg></span>
+  </div>
+  <h1 class="title">Sunlight health</h1>
+
+  <section class="goal">
+    <h2 class="label">Daily light goal</h2>
+    <div class="goal-row">
+      <span class="figure">82</span>
+      <span class="delta">+40%</span>
+    </div>
+    <div class="graph"><div id="graph"></div><div class="playhead" id="now"><span>6:12 PM</span></div></div>
+    <div class="ends">
+      <span><svg class="icon"><use href="#i-sun"/></svg>7:00 AM</span>
+      <span><svg class="icon"><use href="#i-moon"/></svg>11:00 PM</span>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="pair">
+    <div>
+      <h2 class="label">Weekly light goal</h2>
+      <span class="figure">75</span>
+      <div class="small-bars" id="week"></div>
+      <div class="axis"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span class="on">S</span></div>
+    </div>
+    <div>
+      <h2 class="label">Time in bed</h2>
+      <span class="figure">7<span class="unit">h</span> 39<span class="unit">m</span></span>
+      <div class="small-bars" id="nights"></div>
+      <div class="axis"><span>11 PM</span><span>9 AM</span></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="tip">
+    <h2 class="label">Improvement tip</h2>
+    <p>Strong light before bedtime can disrupt your sleep.</p>
+    <span class="pill pill-ink">Try a Wind down scene</span>
+  </section>
+</main>
+<script src="light.js"></script>
+<script>
+  // Today's light, the work day's; the hours after now (6:12 PM) quieter, as the app shows the parts not showing.
+  const T0 = 7 * 60, T1 = 23 * 60, NOW = 18 * 60 + 12, W = 342, N = 64, PITCH = (W - 3) / (N - 1);
+  bars(document.getElementById("graph"), { light: day(WORKDAY), t0: T0, t1: T1, n: N, axis: "x", per: 28, pitch: PITCH, sunInk: 0.3, dim: (t) => t > NOW });
+  document.getElementById("now").style.left = `${(NOW - T0) / (T1 - T0) * (W - 3) + 1.5}px`;
+  // The week, Sunday to Saturday, as the 2024 bars stood; today, Saturday, in ink.
+  const step = (159 - 4) / 6;
+  document.getElementById("week").innerHTML = [0.78, 0.42, 0.92, 0.88, 0.6, 0.86, 0.96].map((h, i) =>
+    `<i class="${i === 6 ? "on" : ""}" style="left:${i * step}px; height:${h * 100}%"></i>`).join("");
+  // Seven nights between 11 PM and 9 AM, in bed from and to (hours after 11 PM); last night in ink.
+  document.getElementById("nights").innerHTML = [[1.2, 8.4], [0.6, 8.0], [1.8, 9.2], [0.9, 8.6], [2.1, 9.6], [0.4, 7.6], [1.5, 9.1]]
+    .map(([a, b], i) => `<i class="${i === 6 ? "on" : ""}" style="left:${i * step}px; bottom:auto; top:${a * 10}%; height:${(b - a) * 10}%"></i>`).join("");
+</script>
+</body>
+</html>

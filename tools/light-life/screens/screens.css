@@ -1,0 +1,201 @@
+/* Light Life's 2024 tablet screens, redrawn for the phone in the 2026 app's own system (since 2026-12-14, the
+   user's asks, of the 2024 app's "Work days at home" and "Sunlight Health Analysis" on Light Life's page: "이
+   예전버전 UI는 2027 트랜드에 맞게, 그리고 모바일 디자인에 맞게 리디자인해줘"; then, of the first redraw's
+   white cards, gradient squares and round day chips: "촌스럽고 Ai 스러워. 더 퀄리티 있고 감각적인 디자인으로";
+   with them its "Customize your sunlight", in place of the prototype's Where you live).
+   Not pages of the app: stills for the page's black tiles (capture.mjs light-life-screens shoots them at
+   390 x 844, 3x; phone.py lightlife lays them into the stage's phone). Built only of the app's own parts
+   (assets/prototypes/light-life/app.css): the lamp's head (a dark squircle round its glass, a ring of close
+   ticks, its number) and base (a pill of its color, ticks along it), the day as close bars of its two lights
+   stacked, the sunlight gray and the color in its color; big light figures, bold two-tone labels, flat white
+   round buttons and black pills; no cards, the lamp's light the only color. */
+@font-face {
+  font-family: "Switzer";
+  src: url("../../../assets/fonts/switzer-var.woff2") format("woff2");
+  font-weight: 100 900;
+}
+/* The big type in the portfolio's display face, as the app's since 2026-12-14 (app.css). */
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("../../../assets/fonts/dm-serif-display-400.woff2") format("woff2");
+  font-weight: 400;
+}
+
+:root {
+  --bg: #f4f2ec;
+  --surface: #e4e4e1;
+  --glass: #d6d6d1;
+  --soft: #ffffff;
+  --ink: #0e0e0f;
+  --ink-2: rgb(14 14 15 / 0.56);
+  --ink-3: #a2a19d;
+  --line: rgb(14 14 15 / 0.08);
+  --tick: rgb(14 14 15 / 0.1);
+  --display: "DM Serif Display", Georgia, serif;
+  --lamp-rose: #ff6079;
+  --lamp-amber: #ff9d1f;
+  --lamp-orange: #ff6a1f;
+  --lamp-red: #f2392c;
+  --lamp-sand: #f6b878;
+  --lamp-yellow: #ffcf26;
+  --lamp-mint: #2fdca0;
+  --lamp-sky: #3f7cff;
+  --lamp-blossom: #ff5fb4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Switzer", -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen { position: relative; height: 844px; padding: 58px 24px 0; }
+
+.icon { width: 18px; height: 18px; flex: none; }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+
+.round-ink { width: 56px; height: 56px; background: var(--ink); color: var(--bg); }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 17px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pill-ink { background: var(--ink); color: var(--bg); }
+
+.title { font-family: var(--display); font-size: 36px; font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; }
+
+.label { color: var(--ink-2); font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+
+.figure { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; line-height: 0.9; }
+
+.figure .unit { margin: 0 0.12em 0 0.06em; color: var(--ink-3); font-family: "Switzer", sans-serif; font-size: 0.4em; font-weight: 600; letter-spacing: 0; }
+
+.rule { height: 1px; background: var(--line); }
+
+/* Something to change, as the app marks one: white, round-ended, with a chevron where it opens a list. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--soft);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip .icon { width: 13px; height: 13px; color: var(--ink-3); }
+
+/* The lamp's glow, as the app eases it (full to --from, then out to --edge by --to, a cosine in ten steps). */
+.glow {
+  background: radial-gradient(var(--shape) at var(--at, 50% 50%),
+    var(--core) 0, var(--core) var(--from),
+    color-mix(in oklab, var(--edge) 2.4%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.1),
+    color-mix(in oklab, var(--edge) 9.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.2),
+    color-mix(in oklab, var(--edge) 20.6%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.3),
+    color-mix(in oklab, var(--edge) 34.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.4),
+    color-mix(in oklab, var(--edge) 50%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.5),
+    color-mix(in oklab, var(--edge) 65.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.6),
+    color-mix(in oklab, var(--edge) 79.4%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.7),
+    color-mix(in oklab, var(--edge) 90.5%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.8),
+    color-mix(in oklab, var(--edge) 97.6%, var(--core)) calc(var(--from) + (var(--to) - var(--from)) * 0.9),
+    var(--edge) var(--to));
+}
+
+/* The lamp (light.js): its head over its base, --d wide. */
+.lamp { display: grid; justify-items: center; gap: calc(var(--d) * 0.03); }
+
+.dial { position: relative; width: var(--d); height: var(--d); border-radius: 22%; }
+
+.dial-glass {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  --core: color-mix(in oklab, #fff calc(min(1, var(--sv) * 12) * 100%), var(--glass));
+  --edge: var(--glass);
+  --from: calc(var(--sv) * 20%);
+  --to: calc(45% + var(--sv) * 125%);
+  --shape: 56% 56%;
+}
+
+.lamp svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.dial-read {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--d) * 0.02);
+  font-family: var(--display);
+  font-size: calc(var(--d) * 0.21);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.dial-read small {
+  font-family: "Switzer", sans-serif;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.base {
+  position: relative;
+  width: var(--d);
+  height: calc(var(--d) * 0.34);
+  border-radius: 999px;
+  --core: var(--lit);
+  --edge: color-mix(in oklab, var(--lit) 58%, #fff);
+  --from: calc(var(--cv) * 20%);
+  --to: calc(45% + var(--cv) * 125%);
+  --shape: ellipse 56% 115%;
+}
+
+.base-read {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--d) * 0.062);
+  color: #fff;
+  font-family: var(--display);
+  font-size: calc(var(--d) * 0.1);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-align: center;
+}
+
+/* The day's bars (light.js): each the two lights then, the sunlight gray, the color over it in its color. */
+.bars { position: relative; }
+.bars i { position: absolute; border-radius: 1.5px; }

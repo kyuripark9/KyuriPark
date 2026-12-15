@@ -125,36 +125,58 @@
   const OFF = 0.004;
   const asLight = (s) => ({ sun: s.sun, c: s.c, color: s.color, rgb: COLOR[s.color] });
   const blend = (a, b, x) => a.map((v, i) => v + (b[i] - v) * x);
-  // Two lights in a straight line. A color that is off takes the other's color, so a color
-  // fades in and out rather than through gray.
-  function mix(a, b, x) {
-    if (x <= 0) return a;
-    if (x >= 1) return b;
-    const aOn = a.c > OFF, bOn = b.c > OFF;
-    return {
-      sun: a.sun + (b.sun - a.sun) * x,
-      c: a.c + (b.c - a.c) * x,
-      rgb: !aOn ? b.rgb : !bOn ? a.rgb : blend(a.rgb, b.rgb, x),
-      color: !aOn ? b.color : !bOn ? a.color : x < 0.5 ? a.color : b.color,
-    };
-  }
-  // The light at time t, as a played day shows it. Each part fades in from the one before
-  // over its own fade; Sunrise rises over its whole length, to be full at wake-up; Night dims
-  // the last minutes before lights out, so the room is dark right at lights out.
-  function lightAt(t) {
-    const p = plan(), r = p.rel, d = mod(t - p.origin);
-    const fade = (id) => part(id).fade;
+  // The light at time t, as a played day shows it: never held, always on its way (the user's ask
+  // of 2026-12-14: "시간대별 변화를 좀 더 부드럽게 계속 변화하는 모습"; until then each part faded in
+  // and then held its scene flat to the next, a part set off stayed off for hours). Each part's
+  // scene is a mark at the middle of its part (Sunrise's at wake-up, full then; the night's dark
+  // at the day's first light and again at lights out), and the two lights run through the marks
+  // on one smooth curve, monotone, so it never overshoots a mark nor dips below off; a color gives
+  // way to the next across the middle of the way between their marks (an off one takes the
+  // other's, so a color fades in and out rather than through gray).
+  function dayMarks(p = plan()) {
+    const r = p.rel, mid = (a, b) => (a + b) / 2;
     const L = (id) => asLight(sceneOf(id));
     const night = L("night");
-    if (d < r.morning) return mix(night, L("sunrise"), ease(d / r.morning));
-    if (d < r.day) return mix(L("sunrise"), L("morning"), ease((d - r.morning) / fade("morning")));
-    if (d < r.golden) return mix(L("morning"), L("day"), ease((d - r.day) / fade("day")));
-    if (d < r.wind) return mix(L("day"), L("golden"), ease((d - r.golden) / fade("golden")));
-    if (d < r.night) {
-      const wind = mix(L("golden"), L("wind"), ease((d - r.wind) / fade("wind")));
-      return mix(wind, night, ease((d - (r.night - fade("night"))) / fade("night")));
+    return [
+      [0, night], [r.morning, L("sunrise")], [mid(r.morning, r.day), L("morning")],
+      [mid(r.day, r.golden), L("day")], [mid(r.golden, r.wind), L("golden")],
+      [mid(r.wind, r.night), L("wind")], [r.night, night],
+    ];
+  }
+  // A monotone cubic through (xs, ys), level at both ends (Fritsch and Carlson's slopes).
+  function smoothAt(xs, ys, x) {
+    const n = xs.length;
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    const h = [], dl = [];
+    for (let i = 0; i < n - 1; i++) { h[i] = Math.max(1e-6, xs[i + 1] - xs[i]); dl[i] = (ys[i + 1] - ys[i]) / h[i]; }
+    const m = [0];
+    for (let i = 1; i < n - 1; i++) {
+      const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
+      m[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i]);
     }
-    return night;
+    m[n - 1] = 0;
+    let i = 0;
+    while (i < n - 2 && x >= xs[i + 1]) i++;
+    const u = (x - xs[i]) / h[i], u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h[i] * m[i]
+      + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h[i] * m[i + 1];
+  }
+  function lightAt(t) {
+    const p = plan(), d = mod(t - p.origin), k = dayMarks(p), xs = k.map((x) => x[0]);
+    const sun = clamp(smoothAt(xs, k.map((x) => x[1].sun), d), 0, 1);
+    const c = clamp(smoothAt(xs, k.map((x) => x[1].c), d), 0, 1);
+    let i = 0;
+    while (i < k.length - 2 && d >= xs[i + 1]) i++;
+    const a = k[i][1], b = k[i + 1][1];
+    const u = clamp((d - xs[i]) / Math.max(1, xs[i + 1] - xs[i]), 0, 1);
+    const x = clamp((u - 0.3) / 0.4, 0, 1), xm = x * x * (3 - 2 * x);
+    const aOn = a.c > OFF, bOn = b.c > OFF;
+    return {
+      sun, c,
+      rgb: !aOn ? b.rgb : !bOn ? a.rgb : blend(a.rgb, b.rgb, xm),
+      color: !aOn ? b.color : !bOn ? a.color : xm < 0.5 ? a.color : b.color,
+    };
   }
 
   // How a light shows on the screen: the sunlight as it is (a little light still shows at 1%);

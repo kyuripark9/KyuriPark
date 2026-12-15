@@ -24,6 +24,10 @@
    light-life  the prototype in its phone frame (assets/prototypes/light-life): Play a day at
                twice its speed, transitions off (reduced motion), on a virtual clock. 180 frames,
                the .device element (390 x 844) at 2x.
+   light-life-screens  the prototype's screen as stills at 3x for Light Life's page: midday, then its
+               Where you live, Your times and Scenes sheets over it, then the evening; and the 2024 tablet's
+               routine, sunlight health and Customize your sunlight redrawn for the phone
+               (tools/light-life/screens/) (phone.py lightlife).
    Each seamless: the last frame runs on into the first. Frames are JPEGs (quality 95). */
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -335,7 +339,45 @@ if (which === 'typelab') {
     await save(p, n, d);
   }
   await p.close();
+} else if (which === 'light-life-screens') {
+  // The app's screens, one still each, for Light Life's page (since 2026-12-14, the user's ask: as many
+  // pictures as TypeLab's page, in an order that tells the story): the prototype's own screen (390 x 844)
+  // at 3x, its status bar, island and home bar hidden (phone.py's phone draws its own), no motion. The
+  // day set to midday by dragging its graph, then each sheet opened over it; then the evening.
+  // Writes OUT_DIR/<name>.png: midday, where, times, scenes, evening, routine, health, make.
+  const p = await tab(1200, 1100, 3);
+  await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await p.go(pathToFileURL(resolve(ROOT, 'assets/prototypes/light-life/index.html')).href, 5000);
+  await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.status,.island,.home-bar{visibility:hidden!important}'; document.head.append(s); return 1})()`);
+  await p.ev(`document.fonts.ready.then(()=>1)`);
+  await sleep(1500);
+  const box = await p.ev(`(()=>{const r=document.getElementById('screen').getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()`);
+  const shot = async name => {
+    await sleep(900);
+    const r = await p.send('Page.captureScreenshot', { format: 'png', clip: box });
+    writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64'));
+  };
+  const g = await p.box('#graph');
+  const at = f => [g.x + g.w * f, g.y + g.h / 2];
+  await p.drag(...at(0.5), ...at(0.33)); await shot('midday');
+  for (const [id, name] of [['place', 'where'], ['times', 'times'], ['scene-more', 'scenes']]) {
+    await p.clickSel('#' + id); await shot(name);
+    await p.key('Escape', 'Escape', 27); await sleep(600);
+  }
+  await p.drag(...at(0.33), ...at(0.9)); await shot('evening');
+  await p.close();
+  // The 2024 tablet's routine, sunlight health and Customize your sunlight, redrawn for the phone of
+  // the app's own parts (tools/light-life/screens/, since 2026-12-14): each page is the screen, 390 x 844, at 3x.
+  for (const name of ['routine', 'health', 'make']) {
+    const q = await tab(390, 844, 3);
+    await q.go(pathToFileURL(resolve(ROOT, `tools/light-life/screens/${name}.html`)).href, 1500);
+    await q.ev(`document.fonts.ready.then(()=>1)`);
+    await sleep(600);
+    const r = await q.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 390, height: 844, scale: 1 } });
+    writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64'));
+    await q.close();
+  }
 } else {
-  console.error('node capture.mjs typelab|typelab-phone|clack|light-life OUT_DIR'); process.exit(1);
+  console.error('node capture.mjs typelab|typelab-phone|clack|light-life|light-life-screens OUT_DIR'); process.exit(1);
 }
 process.exit(0);

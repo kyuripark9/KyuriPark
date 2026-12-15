@@ -355,32 +355,47 @@
     "sheets": true,
     "blocks": [
       {
-        "type": "image",
-        "src": "stack.webp",
-        "bar": "Flip it to stack the suns and expand the light",
-        "alt": "Light Life lamps flipped and stacked on a pale floor under a yellow glow: two laid on their sides, one on another, their bases glowing yellow and blue"
-      },
-      {
         "type": "cells",
         "ratio": "4 / 5",
         "items": [
           {
-            "src": "lamp-lit.webp",
-            "name": "Its sunlight faces you",
+            "src": "lamp-three.webp",
+            "name": "2024 · The lamp, in three of its lights",
             "fit": "whole",
-            "alt": "A Light Life lamp from the side: a brushed-silver rounded-square head round a white light, over a ribbed base glowing yellow"
+            "alt": "Three Light Life lamps side by side: a white light over a yellow base, a white light over a blue base, and one with its head tipped back over an orange base"
+          },
+          {
+            "src": "phone-routine.jpg",
+            "name": "2026 · Routines: a work day at home",
+            "ground": "dark",
+            "fit": "whole",
+            "alt": "The Light Life app on a phone on black: the routine Work days at home, Monday to Wednesday, the day from 7:00 AM to 11:00 PM drawn down the screen as close bars of its light, gray for the sunlight and the scene's color after it, each scene named where it begins: Harbor morning, Leaf light, Honey hour, Pink dusk and Deep sleep"
+          },
+          {
+            "src": "lamp-lit.webp",
+            "name": "2024 · The lamp, for the graduation show",
+            "fit": "whole",
+            "alt": "The 2024 Light Life lamp from the side: a brushed-silver rounded-square head round a white light, over a ribbed base glowing yellow"
+          },
+          {
+            "src": "phone-health.jpg",
+            "name": "2026 · Sunlight health: light goals and sleep",
+            "ground": "dark",
+            "fit": "whole",
+            "alt": "The Light Life app on a phone on black: Sunlight health for Sep 23 to 30, a daily light goal of 82, up 40%, over the day's light as close bars to 6:12 PM, a weekly light goal of 75, 7h 39m in bed, and the tip that strong light before bedtime can disrupt your sleep"
           },
           {
             "src": "lamp-stacked.webp",
-            "name": "Two lamps, stacked",
+            "name": "2024 · Stack the suns to expand the light",
             "fit": "whole",
             "alt": "Two Light Life lamps, one stacked on the other, one lit white and yellow, the other pale blue"
           },
           {
-            "src": "lamp-color.webp",
-            "name": "Its color light turns toward any wall",
+            "src": "phone-make.jpg",
+            "name": "2026 · Your own light, from a place and a time",
+            "ground": "dark",
             "fit": "whole",
-            "alt": "A Light Life lamp turned to the side, its ribbed glass base glowing warm"
+            "alt": "The Light Life app on a phone on black: Holiday in Hawaii, a light made from a sentence, the light of a sunny June afternoon in Honolulu from 2:05 to 8:05 PM, and the lamp it makes, its head at 6,000 lux and its base in Golden hour"
           }
         ]
       },
@@ -411,14 +426,24 @@
         "title": "Light Life app prototype",
         "lamp": "lamp.html",
         "lampTitle": "The Light Life lamp, lit as the app beside it sets it",
-        "bar": "The app, playing a day"
+        "bar": "The app, playing a day",
+        "open": false
       },
       {
         "type": "notes",
         "items": [
           {
+            "label": "Challenge",
+            "body": "Light Life started in 2023 as a team of three entering a business competition at Temple University. We won with a lamp that brings the rhythm of sunlight indoors and a tablet app to control it. The challenge was to take it past the pitch: a lamp and an app that someone could understand and use on their own."
+          },
+          {
             "label": "Process",
-            "body": "From an object to a screen, it has grown the way I have."
+            "body": [
+              "As the team's CDO, I led the design of the lamp and its app.",
+              "In 2024, I redesigned the lamp and its website for my graduation show at Sejong University.",
+              "In 2026, I redesigned the app for the phone: one screen that shows the light you need now and plays your day, drawn in the lamp's own shape, and the tablet's routines, sunlight health and custom lights redrawn in the same system.",
+              "From an object to a screen, it has grown the way I have."
+            ]
           }
         ]
       }

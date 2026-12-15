@@ -6,6 +6,7 @@
 <title>Light Life prototype</title>
 <meta name="robots" content="noindex">
 <link rel="preload" href="../../fonts/switzer-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/dm-serif-display-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -105,9 +106,9 @@
         <button class="graph-end" type="button" id="times-bed" aria-haspopup="dialog"><svg class="icon graph-end-name" aria-hidden="true"><use href="#i-moon"/></svg><span id="bed-text">11:00 PM</span></button>
       </div>
       <div class="transport">
-        <button class="round round-soft step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="visually-hidden" id="prev-name">Daytime</span></button>
+        <button class="round round-soft step-part" type="button" id="prev-part"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span class="step-name" id="prev-name">Daytime</span></button>
         <button class="round round-ink play" type="button" id="play"><svg class="icon" aria-hidden="true"><use id="play-icon" href="#i-play"/></svg><span class="visually-hidden" id="play-label">Play</span></button>
-        <button class="round round-soft step-part step-next" type="button" id="next-part"><span class="visually-hidden" id="next-name">Wind down</span><svg class="icon" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+        <button class="round round-soft step-part step-next" type="button" id="next-part"><span class="step-name" id="next-name">Wind down</span><svg class="icon" aria-hidden="true"><use href="#i-fwd"/></svg></button>
       </div>
     </section>
   </main>

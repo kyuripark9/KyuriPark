@@ -7,6 +7,7 @@
                                                             off the page since 2026-12-13: finder.py's
                                                             iPad took its cell)
     python3 tools/tile-stage/phone.py typelab --effects     its third: fills tapped (stage-phone-effects)
+    python3 tools/tile-stage/phone.py lightlife             Light Life's app on the phone, stills (light-life/phone-routine|health|make.jpg)
     python3 tools/tile-stage/phone.py typelab --library     My designs, a still (stage-phone-library.jpg;
                                                             DESIGNS: the list's JSON, as tall.py makes it)
 
@@ -180,10 +181,64 @@ def typelab(args):
         shutil.rmtree(work, ignore_errors=True)
 
 
+LIGHTLIFE_OUT = "assets/images/light-life"
+# (all five were on the page for an hour, 2026-12-14; then only Where you live, one black tile among the
+# lamp's light ones, the user: the lamp and app band already shows the app's screen; then with it the 2024
+# tablet's routine and sunlight health redrawn for the phone, the user: "이 예전버전 UI는 2027 트랜드에
+# 맞게, 그리고 모바일 디자인에 맞게 리디자인해줘"; then redrawn again of the app's own parts, the first
+# redraw's cards "촌스럽고 Ai 스러워", and Where you live gave way to its Customize your sunlight, "다른 더
+# 필요한 화면을 보여줘")
+LIGHTLIFE_SCREENS = ("routine", "health", "make")
+LIGHTLIFE_TILE = (1200, 1500)   # the page's cells' 4:5, the stage's black carried out to the sides
+
+
+def lightlife(args):
+    """Light Life's app on the phone, one still a screen, for its page (since 2026-12-14, the user's
+    ask: as many pictures as TypeLab's page, in an order that tells the story, the 2026 app after the
+    2024 tablet): capture.mjs light-life-screens, the prototype's own 390 x 844 screen at 3x, laid into
+    stage.html's phone on the black stage at its screen's size, as TypeLab's phones. Writes
+    assets/images/light-life/phone-<name>.jpg, 1200 x 1500, the cells' 4:5 (LIGHTLIFE_SCREENS)."""
+    folder = os.path.join(make.ROOT, LIGHTLIFE_OUT)
+    if "--out" in args:
+        folder = os.path.abspath(args[args.index("--out") + 1])
+        os.makedirs(folder, exist_ok=True)
+    from PIL import Image
+    work = tempfile.mkdtemp(prefix="tile-phone-")
+    frames = os.path.join(work, "frames")
+    chrome = make.start_chrome(work)
+    try:
+        print("phone, ", end="", flush=True)
+        make.node(os.path.join(make.HERE, "render.mjs"), "phone", "-", work, str(SCALE))
+        print("screens, ", end="", flush=True)
+        make.node(os.path.join(make.HERE, "capture.mjs"), "light-life-screens", frames)
+    finally:
+        chrome.kill()
+        chrome.wait()
+    try:
+        with open(os.path.join(work, "screen.json")) as f:
+            s = json.load(f)
+        body = Image.open(os.path.join(work, "body.png")).convert("RGB")
+        mask = Image.open(os.path.join(work, "mask.png")).convert("L")
+        for name in LIGHTLIFE_SCREENS:
+            shot = Image.open(os.path.join(frames, name + ".png")).convert("RGB")
+            screen = Image.new("RGB", body.size, (0, 0, 0))
+            screen.paste(shot.resize((s["w"], s["h"]), Image.LANCZOS), (s["x"], s["y"]))
+            out = Image.composite(screen, body, mask.crop((0, 0) + body.size) if mask.size != body.size else mask)
+            tile = Image.new("RGB", LIGHTLIFE_TILE, (0, 0, 0))
+            tile.paste(out, ((tile.width - out.width) // 2, (tile.height - out.height) // 2))
+            tile.save(os.path.join(folder, f"phone-{name}.jpg"), quality=90, progressive=True)
+            print(name, end=" ", flush=True)
+        print()
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["typelab"]:
         return typelab(args[1:])
+    if args[:1] == ["lightlife"]:
+        return lightlife(args[1:])
     base = os.path.join(make.ROOT, OUT)
     if "--out" in args:
         folder = os.path.abspath(args[args.index("--out") + 1])

@@ -2627,7 +2627,8 @@ class Builder:
         user's ask of 2026-12-11: the day changing as an animation rather than a thing to use),
         and tells the product's page what it shows, and &stage, the phone on a black stage as
         TypeLab's (app.js). Neither frame takes a touch or the keyboard; the link under them
-        opens the app alone, to use."""
+        opens the app alone, to use, unless "open" is false (since 2026-12-14, Light Life's, the
+        user's ask: "모바일을 굳이 사용해보게 할 필요 없어"), when the bar has its words only."""
         folder = need(b, "src", where).strip("/")
         if not exists(f"{folder}/index.html"):
             raise BuildError(f'{where}: a "prototype" block needs {folder}/index.html.')
@@ -2648,13 +2649,14 @@ class Builder:
                       '</iframe></div>')
         open_link = (f'<a class="text-link" href="{url}" target="_blank" '
                      'rel="noopener">Open in a new <span class="link-end">tab</span>'
-                     '<span class="visually-hidden"> (opens in a new tab)</span></a>')
+                     '<span class="visually-hidden"> (opens in a new tab)</span></a>'
+                     if b.get("open", True) is not False else "")
         if self.cover_page and b.get("bar"):
             # a bar under the two as the demo video's, its words at the left and the link at the
             # right (since 2026-12-13, every page laid out as TypeLab's: Light Life's lamp and app)
             return (frames + f'<p class="media-bar"><span>{inline(b["bar"])}</span>'
                     f'{open_link}</p>')
-        return frames + f'<p class="prototype-open">{open_link}</p>'
+        return frames + (f'<p class="prototype-open">{open_link}</p>' if open_link else "")
 
     def play_block(self, b, where):
         """The work itself, to play on the page (a "play" block, since 2026-12-11, Clack's: the

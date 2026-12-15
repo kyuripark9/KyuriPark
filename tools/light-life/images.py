@@ -10,12 +10,17 @@ on a 2x screen). The page's first screen is the Work tile's lamp in the sky (her
 
     python3 tools/light-life/images.py [SOURCE]           # SOURCE: the user's "light life" folder
     python3 tools/light-life/images.py --touch [SOURCE]   # also touch.webp (not on the page)
+    python3 tools/light-life/images.py --three [SOURCE]   # lamp-three.webp alone
+    python3 tools/light-life/images.py --lit [SOURCE]     # lamp-lit.webp and lamp-stacked.webp, cut wide
 
 Writes into assets/images/light-life/ (each over 1500 wide with a -small.jpg, 1200 wide, for phones):
   stack.webp        lamps flipped and stacked (Light Lfie/Artboard 9_4x.png, the slide's lamps
                     without its words), the last lamp running off the right edge as on the slide.
   lamp-lit.webp, lamp-stacked.webp, lamp-color.webp
                     three 4:5 cells from the 2000px renders (A-1.247, A-1.258, A-1.259).
+  lamp-three.webp   the page's first cell, three of the lamp in three lights (A-1.254; three()).
+  lamp-lit.webp and lamp-stacked.webp are cut wider by lit() and stacked() since 2026-12-14, whole at
+                    the phones' scale (lamps() still cuts the close ones; --lit makes the wide two alone).
   Each on the yellow of the 2024 pictures (hero.webp, lamps.webp, pair.webp here, the 2000px
   renders on a grainy yellow-to-blue gradient): the renders' own gray studio relit (relight),
   its light and shadow kept, through a soft field of cream with a yellow glow and a blue corner
@@ -157,9 +162,68 @@ def lamps():
         save(relight(im, g[:, i * 900:(i + 1) * 900], bg), name)
 
 
+def roomy(rel, x0, x1, up, down, bg):
+    """A render cut wider than its lamp, x0 to x1, its studio carried up (its wall's flat gray, bg) and its
+    floor down (each column as its last rows have it), so the lamp stands whole with room round it."""
+    a = np.asarray(Image.open(src(rel)).convert("RGB")).astype(np.float32)[:, x0:x1]
+    return np.concatenate([np.full((up, a.shape[1], 3), bg, np.float32), a,
+                           np.repeat(a[-24:].mean(axis=0, keepdims=True), down, axis=0)], axis=0)
+
+
+def lit():
+    """lamp-lit.webp, the page's third cell, the lit lamp from the side (A-1.247), whole and at about the
+    phones' scale beside it (2026-12-14, the user, of the same render cut close, filling its cell and cut
+    at the top: "너무 이쁜데 전체적인 조화를 봤을때 약간 안어울리나 싶어"): 1172 x 1465 round the lamp
+    (x 430-1160, y 110-945 in the render), made the cells' 900 x 1125 and relit on the yellow."""
+    a = roomy("Image/A-1.247.png", 210, 1382, 205, 135, 235)
+    im = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8)).resize((900, 1125), Image.LANCZOS)
+    g = field(900, 1125, [(0.78, 0.12, 0.30, YELLOW, 0.95), (0.80, 0.08, 0.12, DEEP, 0.6),
+                          (0.0, 1.0, 0.28, BLUE, 0.9)])
+    save(relight(im, g, 235), "lamp-lit")
+
+
+def stacked():
+    """lamp-stacked.webp, the page's fifth cell, two lamps stacked (A-1.258), whole as the lit one beside it is
+    since 2026-12-14 (cut close it filled its cell and ran off its foot): 1224 x 1530 round the stack (x 284-972,
+    y 48-1060 in the render), made 900 x 1125 and relit on the yellow."""
+    a = roomy("Image/A-1.258.jpg", 18, 1242, 211, 194, 215)
+    im = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8)).resize((900, 1125), Image.LANCZOS)
+    g = field(900, 1125, [(0.30, 0.12, 0.30, YELLOW, 0.95), (0.28, 0.08, 0.12, DEEP, 0.6),
+                          (1.0, 0.98, 0.26, BLUE, 0.7)])
+    save(relight(im, g, 215), "lamp-stacked")
+
+
+def three():
+    """lamp-three.webp: three of the lamp in three of its lights (Image/A-1.254.jpg, 1500 x 844: one
+    white over yellow, one white over blue, one with its head tipped over orange), the first of the
+    page's cells since 2026-12-14 (the user, of the 2023 competition lamp there: "이 이미지도 최종 버전
+    제품으로 해줘"). The three are wider than a 4:5 cut of the render is: its studio, a flat 215 gray,
+    carried up over them and its floor down under them (each column as its last rows have it), then
+    the cut, 1180 x 1475, made the cells' 900 x 1125 and relit on the yellow as the others are."""
+    a = np.asarray(Image.open(src("Image/A-1.254.jpg")).convert("RGB")).astype(np.float32)
+    a = a[:, 131:1311]                                  # the three, x 161-1281, and their shadows
+    up, down = 450, 181                                 # the lamps' foot at about 71% of the height
+    a = np.concatenate([np.full((up, a.shape[1], 3), 215, np.float32), a,
+                        np.repeat(a[-24:].mean(axis=0, keepdims=True), down, axis=0)], axis=0)
+    im = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8)).resize((900, 1125), Image.LANCZOS)
+    g = field(900, 1125, [(0.55, 0.16, 0.30, YELLOW, 0.95), (0.52, 0.10, 0.12, DEEP, 0.6),
+                          (0.0, 1.0, 0.28, BLUE, 0.9)])
+    save(relight(im, g, 215), "lamp-three")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    if "--three" in sys.argv[1:]:   # the first cell alone
+        three()
+        sys.exit()
+    if "--lit" in sys.argv[1:]:     # the third and fifth cells alone
+        lit()
+        stacked()
+        sys.exit()
     stack()
     lamps()
+    three()
+    lit()
+    stacked()
     if "--touch" in sys.argv[1:]:
         touch()

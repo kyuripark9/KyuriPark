@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light Life — your own light (2024's "Customize your sunlight", redrawn for the phone)</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* The 2024 tablet's Customize your sunlight (a title, a collection, a place, a season, the weather and the
+     hours, the light's lux and its color code, a cover photo) as one sentence to change word by word, and
+     under it the light it makes, on the app's own lamp: its head the sunlight, 6,000 lux, its base the color,
+     Golden hour, only its numbers in the lamp as in the app (no words there, the user's ask of 2026-12-14), the
+     color's name in a row under it. The light is the cover; no photo. Each word that can be changed a white chip, as the app
+     marks what can be tapped (2026-12-14, the user: easy to use; underlined words didn't say so). */
+  .eyebrow { margin-top: 22px; }
+  .title { margin-top: 6px; }
+  .recipe { margin-top: 16px; color: var(--ink-2); font-size: 21px; font-weight: 600; line-height: 44px; letter-spacing: -0.02em; }
+  .recipe b {
+    display: inline-block;
+    padding: 0 11px;
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--ink);
+    font-weight: inherit;
+    line-height: 36px;
+  }
+  #lamp { margin: 26px auto 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; height: 58px; margin-top: 24px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+  .row span:last-child { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-2); }
+  .row .icon { width: 14px; height: 14px; }
+  .row + .row { margin-top: 0; }
+</style>
+</head>
+<body>
+<main class="screen">
+  <div class="top">
+    <span class="round"><svg class="icon"><use href="#i-back"/></svg></span>
+    <span class="pill pill-ink">Save</span>
+  </div>
+  <p class="label eyebrow">Your light</p>
+  <h1 class="title">Holiday in Hawaii</h1>
+  <p class="recipe">The light of a <b>sunny</b> <b>June</b> afternoon in <b>Honolulu</b>, from <b>2:05</b> to <b>8:05 PM</b>.</p>
+  <div id="lamp"></div>
+  <div class="row"><span>Color</span><span>Golden hour<svg class="icon"><use href="#i-next"/></svg></span></div>
+  <div class="row"><span>Collection</span><span>Afternoon<svg class="icon"><use href="#i-next"/></svg></span></div>
+</main>
+<script src="light.js"></script>
+<script>
+  // A June afternoon's sky round the head, as the app tones it: near black with a trace of its hue, the sun's
+  // light coming in from the upper right.
+  lamp(document.getElementById("lamp"), {
+    d: 236, sv: 0.6, cv: 0.7, color: "amber",
+    head: "6,000", base: "70",
+    sky: "radial-gradient(circle at 88% 6%, rgb(255 226 178 / .42) 0, rgb(255 226 178 / .16) 30%, transparent 60%), linear-gradient(#3a3d45, #5c5a57)",
+  });
+</script>
+</body>
+</html>

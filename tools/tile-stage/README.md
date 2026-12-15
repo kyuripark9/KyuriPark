@@ -331,6 +331,8 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
 python3 tools/tile-stage/make.py typelab           # or clack, nbcu, editorial-book, all
 python3 tools/tile-stage/phone.py                  # Palette's phone on Archive (above)
 python3 tools/tile-stage/phone.py typelab          # TypeLab's phone, on its page (below)
+python3 tools/tile-stage/phone.py lightlife        # Light Life's app on the phone: routine, health, make (redrawn, tools/light-life/screens/)
+python3 tools/tile-stage/tablet.py lightlife       # the 2024 tablet app on the iPad, two frames of its walkthrough (off the page since 2026-12-14)
 python3 tools/tile-stage/tablet.py                 # TypeLab's Export on an iPad, on its page (above)
 python3 tools/tile-stage/lamp.py                   # Light Life's (below)
 python3 tools/tile-stage/lamp_layers.py            # Light Life's lamp in layers, front view, for its page (below)

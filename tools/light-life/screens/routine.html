@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light Life — a routine (2024's "Work days at home", redrawn for the phone)</title>
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* The 2024 tablet's routine (its days, and its scenes at 7:00, 15:00, 18:00, 21:30 and 23:00, there as
+     photos on a ruler) as the day itself, read down: the app's day graph turned on its side, a bar every
+     quarter hour, its sunlight gray from the left and its color after it, so the day's light is the picture.
+     What can be changed looks it (2026-12-14, the user: easy to use): the days as keys, each scene's time a
+     white chip, its name with a chevron, a scene added with the + at the top. */
+  .top-tools { display: flex; align-items: center; gap: 6px; }
+  .round .icon { width: 18px; height: 18px; }
+  .title { margin-top: 22px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 18px; }
+  .days span {
+    display: grid; place-items: center; height: 40px; border-radius: 12px;
+    background: var(--soft); color: var(--ink-2); font-size: 14px; font-weight: 600;
+  }
+  .days .on { background: var(--ink); color: var(--bg); }
+
+  .score { position: relative; height: 520px; margin-top: 34px; }
+  #score { position: absolute; left: 100px; top: 0; }
+  .mark { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 196px 1fr auto; align-items: center; height: 32px; }
+  .mark .scene { align-self: start; padding-top: 0; }
+  .mark b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 17px; }
+  .mark .scene small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 13px; font-weight: 500; line-height: 15px; }
+  .mark > .icon { width: 14px; height: 14px; color: var(--ink-3); align-self: start; margin-top: 2px; }
+  .mark .chip { justify-self: start; }
+</style>
+</head>
+<body>
+<main class="screen">
+  <div class="top">
+    <span class="round"><svg class="icon"><use href="#i-back"/></svg></span>
+    <span class="top-tools">
+      <span class="round" aria-label="Add a scene"><svg class="icon"><use href="#i-plus"/></svg></span>
+      <span class="pill pill-ink">Done</span>
+    </span>
+  </div>
+  <h1 class="title">Work days at home</h1>
+  <p class="days" aria-label="Repeats on Monday, Tuesday and Wednesday">
+    <span>S</span><span class="on">M</span><span class="on">T</span><span class="on">W</span><span>T</span><span>F</span><span>S</span>
+  </p>
+  <section class="score" id="day"><div id="score"></div></section>
+</main>
+<script src="light.js"></script>
+<script>
+  document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>`);
+  const T0 = 7 * 60, T1 = 23 * 60, H = 520;
+  bars(document.getElementById("score"), { light: day(WORKDAY), t0: T0, t1: T1, n: 66, axis: "y", per: 50, pitch: 8 });
+  const box = document.getElementById("day");
+  for (const p of WORKDAY) {
+    const y = (p.at - T0) / (T1 - T0) * H;
+    box.insertAdjacentHTML("beforeend", `<div class="mark" style="top:${(y - 14).toFixed(1)}px">
+      <span class="chip">${fmt(p.at)} ${ampm(p.at)}</span>
+      <span class="scene"><b>${p.name}</b><small>${p.part}</small></span>
+      <svg class="icon"><use href="#i-next"/></svg></div>`);
+  }
+</script>
+</body>
+</html>

@@ -342,16 +342,44 @@ but for the few bars that say what a picture shows, marked below):
 - **Light Life**: its first screen the Work tile's lamp in the sky, wide (`sky.mp4`, its still
   `sky.jpg`, made by `tools/light-life/hero.py`; since 2026-12-14, the user's ask), looping with
   no controls, 3200 x 1800, the lamp in it drawn as shapes, its edges sharp, not the render's
-  pixels enlarged (`tools/light-life/vector.py`, the user's ask later that day); then the lamps flipped and stacked, edge to edge, a bar "Flip it to stack the suns
-  and expand the light"; three of the 2024 renders three across ("Its sunlight faces you", "Two
-  lamps, stacked", "Its color light turns toward any wall"). All four are on the 2024 pictures'
-  yellow, made by `tools/light-life/images.py` from the user's own files (the user's ask, the
-  same day: they are sharper than the 2000px pictures there before). Then notes: Who it's for,
-  The lamp and The app (their words); then the lamp and its app, a bar "The app, playing a day"
-  with Open in a new tab at the right; then Process, "From an object to a screen, it has grown
-  the way I have." (the closing line, until then said large on its own). The earlier app on a
-  tablet is off the page (the user's ask, 2026-12-14: too unlike the app now, it would confuse a
-  recruiter).
+  pixels enlarged (`tools/light-life/vector.py`, the user's ask later that day). Then six cells,
+  4:5, three across, light and black by turns as TypeLab's (the
+  user's asks of 2026-12-14: as many pictures as TypeLab's page, none repeating, in an order that
+  tells the story; "검은 배경 이미지는 디지털 제품으로, 아닌 밝은 이미지는 제품이미지로"; then, of the
+  2023 lamp and the 2024 tablet screens there, "이 이미지도 최종 버전 제품으로 해줘", "이 예전버전 UI는
+  2027 트랜드에 맞게, 그리고 모바일 디자인에 맞게 리디자인해줘"): the final lamp on the light ones, the
+  app on the phone on the black ones, each with a dated bar. "2024 · The lamp, in three of its
+  lights" (`lamp-three.webp`: three lamps, white over yellow, white over blue, tipped over orange;
+  render A-1.254, `tools/light-life/images.py --three`); "2026 · Routines: a work day at home", "2026 · Sunlight health: light goals and sleep" and
+  "2026 · Your own light, from a place and a time" (`phone-routine.jpg`, `phone-health.jpg`,
+  `phone-make.jpg`: the 2024 tablet's Work days at home, Sunlight Health Analysis and Customize your
+  sunlight, their contents kept, redrawn as phone screens of the 2026 app's own parts, its head and
+  base, its day's close bars, titles and figures in the app's display face, two-tone bold labels,
+  no cards, the lamp's light the only color, and what can be changed marked as the app marks it
+  (white chips and keys, chevrons, black buttons): the routine as the day's light read down the
+  screen, its days as keys, each scene's time a chip and its name where it begins; the health's
+  day as the app's day graph to now, its week a chip to change, its tip's scene a button; the
+  custom light as one sentence whose words are chips, over the lamp it makes, only its numbers
+  in the lamp as in the app, its color's name, Golden hour, in a row under it; `tools/light-life/screens/`, stills, not pages of
+  the app; a first redraw of cards and gradient squares, the user: "촌스럽고 Ai 스러워"); "2024 · The lamp, for the graduation show" and "2024 · Stack the suns to expand the
+  light" (`lamp-lit.webp`, `lamp-stacked.webp`, on the 2024 pictures' yellow, `images.py`; since
+  2026-12-14 cut wider, their studio carried out, so each stands whole at about the phones'
+  scale, `images.py --lit`, the user of the close cut: "너무 이쁜데 전체적인 조화를 봤을때 약간
+  안어울리나 싶어"). The
+  phones are the black stage's (`tools/tile-stage/phone.py lightlife`; its `capture.mjs
+  light-life-screens` shoots the prototype and the three redrawn screens). Then notes: Who it's for,
+  The lamp and The app; then the lamp and its app, a bar "The app, playing a day", with no link
+  to open the app alone (`"open": false` on the prototype block; the user: no need to have a
+  visitor use it); then Challenge and Process, the project's story as the user asked for it
+  (2026-12-14): a team of three at a business competition at Temple University in 2023, won with
+  the lamp and a tablet app; the lamp and its website redesigned for the 2024 graduation show at
+  Sejong University; the app redesigned for the phone in 2026, the tablet's routines, sunlight
+  health and custom lights redrawn in the same system; Process ends on "From an object to a screen, it has grown
+  the way I have." Off the page, all on 2026-12-14 at the user's asks: the lamps flipped and
+  stacked (`stack.webp`), the wall lamp, the 2024 poster, the show booth, the tablet photo on
+  concrete, the 2023 competition lamp and the 2024 tablet's own screens (`story.py` and
+  `tablet.py lightlife` make them again), and the 2026 app's Where you live and four more of its screens (the lamp and
+  app band already shows the app).
 - **NBCUniversal**: its statement in the intro's place, Role and Team; On request a note
   (`lock_section`), the sentence and the field as its words. What the password opens is sealed
   in the earlier markup, so style.css lays its Context out as a note (no line, no number, the
@@ -642,7 +670,14 @@ and so do a `row` and `chapters`.
   from the middle out as they're stronger (the base's color, the head glass's white), the
   fade eased so it draws no edge. (The black round the head was taken off and the screen
   made black that day too, and both put back: the user found the light screen with the
-  black head the better design.) A light screen, the site's paper (#f4f2ec), in one face, Switzer (Indian Type Foundry,
+  black head the better design.) On 2026-12-14 (the user: "더 트랜디하고 ai 같지 않게", and easy to use)
+  its big type, the light's name, the two lights' numbers and the sheets' titles, is the
+  portfolio's own display face, DM Serif Display (`assets/fonts/dm-serif-display-400.woff2`),
+  (each light was named with its number that day, Sunlight and the color's name, and taken off
+  again at the user's ask: "이 글자들은 없애줘"), the parts before and after carry their names
+  ("‹ Morning", "Golden hour ›") where arrows alone were (white pills that day, quiet words
+  since), and the scales' ticks are a little
+  finer. A light screen, the site's paper (#f4f2ec), small type in Switzer (Indian Type Foundry,
   Fontshare's free license; the variable file, 100 to 900,
   `assets/fonts/switzer-var.woff2`), labels bold in two tones (black, and gray for the
   name), a one-line title, the lamp, flat (no hairlines, no shadows), the head a black
@@ -703,9 +738,14 @@ and so do a `row` and `chapters`.
   another time shows. The first time it's in view the playhead sweeps from the day's start
   to now, to show it moves. Your two times at its ends, the time in black after its name in
   gray, Wake and Lights out (they open the times sheet); under it the part before and the
-  part after, arrows in white rounds, either side of a big black Play (the whole day in 12
-  seconds, fading part to part as the lamp does; press again to stop there). The lamp
-  shows each part as set; a played day shows the fades between them. The first time the
+  part after by name, quiet gray words with a small chevron (white pills with arrows until
+  2026-12-14, the user: "좀 더 자연스럽게"), either side of a big black Play (the whole day in 12
+  seconds; press again to stop there). The lamp shows each part as set; a played day, and
+  the graph, show the light never held (since 2026-12-14, the user: "부드럽게 계속 변화하는
+  모습"; each part used to fade in and then hold flat): each part's scene a mark at the middle
+  of its part (Sunrise's at wake-up, the night's dark at first light and at lights out), the
+  two lights on one smooth monotone curve through the marks (`dayMarks`, `smoothAt` in
+  `app.js`), a color giving way to the next across the middle of the way between marks. The first time the
   screen is in view, the lamp's needles and light come up to where they are. No Save: every change keeps itself
   in this browser (`localStorage` `light-life`: the city once you choose it, your times,
   each part's scene by name and its strengths), Play is the preview,

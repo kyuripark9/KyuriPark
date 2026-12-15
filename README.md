@@ -389,7 +389,10 @@ but for the few bars that say what a picture shows, marked below):
   `--section-gap` under them; under each its `caption` in a bar, as TypeLab's features' (lines
   between a row's bars, none between the works); a short last row's room left as paper. The two
   works with no caption until then are named "Museum of scale, in motion" (the scale posters'
-  loop, one project with them) and "Mock & Proper". Last, beside Mock & Proper, two columns
+  loop, one project with them; since 2026-12-14 clean and sharp, the user's ask: "그래인 효과
+  없애줘. 화질 좋게": no grain, 1440 × 2000, its edges redrawn sharp from the GIF, the light
+  bleeding as before, `tools/editorial/dots.py`) and "Mock & Proper". Last, beside Mock &
+  Proper, two columns
   wide so the row is full, "A pattern book" (since 2026-12-14, the user's ask: the Pattern Book
   too, its spreads turning as the opener's book does): the Pattern Book lying open on the same
   black stage, square, a spread a second, among them one of its short inserts, a leaf on the

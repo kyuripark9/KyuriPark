@@ -11122,6 +11122,36 @@ html:has(.page-about.is-story) {
   font-size: clamp(1rem, 1.25vw, 1.125rem);
 }
 
+/* The list as tall as it is with its longest answer open (since 2026-12-15, the user's ask: the
+   footer stays put as answers open and close): the questions and, in the same place under them,
+   unseen, a copy of them shut with every answer laid over one another (.qa-room), as tall as
+   the longest (build.py's about_faq). And the browser doesn't scroll for it (overflow-anchor):
+   when an answer above the window shut as another opened (02, open as the page comes), Chrome
+   scrolled the page to hold the questions in view still, and the footer jumped on screen. */
+.faq-list {
+  display: grid;
+  grid-column: 2;
+  overflow-anchor: none;
+}
+
+.about-faq .faq-list > .qa {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.qa-ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.qa-room {
+  display: grid;
+}
+
+.qa-room > .qa-a {
+  grid-area: 1 / 1;
+}
+
 @media (max-width: 767px) {
   .about-story,
   .about-faq {
@@ -11154,7 +11184,7 @@ html:has(.page-about.is-story) {
   }
 
   .faq-heading,
-  .about-faq .qa {
+  .faq-list {
     grid-column: 1;
   }
 

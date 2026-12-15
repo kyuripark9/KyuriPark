@@ -473,7 +473,7 @@
     // images): images below the fold fade up as they come on screen. On About (since 2026-11-26,
     // the user's go-ahead: nothing happened as the page scrolled) the globe key's parts and the
     // Q&A's questions too, the ones that come on screen together one after another, 90 ms apart.
-    const STAGGER = ".globe-key-part, .qa-item";
+    const STAGGER = ".globe-key-part, details.qa-item";  // not the Q&A's unseen copy (.qa-ghost)
     const revealer = new IntersectionObserver((entries) => {
       let n = 0;
       entries.forEach(({ target, isIntersecting }) => {

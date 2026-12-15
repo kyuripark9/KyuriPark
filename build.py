@@ -5276,6 +5276,12 @@ class Builder:
         img = self.img(rel, about.get("portraitAlt") or "", "opening", "Portrait", loading="high")
         return f'      <figure class="about-portrait">{img}</figure>\n'
 
+    @staticmethod
+    def qa_answer(item):
+        """A Q&A item's answer: each of its lines a paragraph."""
+        lines = item["a"] if isinstance(item["a"], list) else [item["a"]]
+        return "".join(f"<p>{inline(t.strip())}</p>" for t in lines if t.strip())
+
     def about_qa(self, about):
         """About's Q&A, under the paragraph, in the row Experience had (since 2026-11-14, the
         user's ask: a few questions that make a visitor curious, the answers from the user's
@@ -5298,13 +5304,11 @@ class Builder:
                              'lines.')
         rows = []
         for item in items:
-            lines = item["a"] if isinstance(item["a"], list) else [item["a"]]
-            answer = "".join(f"<p>{inline(t.strip())}</p>" for t in lines if t.strip())
             opened = " open" if item.get("open") is True else ""
             rows.append(
                 f'        <details class="qa-item" name="qa"{opened}>\n'
                 f'          <summary class="qa-q">{inline(item["q"].strip())}</summary>\n'
-                f'          <div class="qa-a">{answer}</div>\n'
+                f'          <div class="qa-a">{self.qa_answer(item)}</div>\n'
                 '        </details>')
         if not rows:
             return ""
@@ -6353,14 +6357,32 @@ class Builder:
 
     def about_faq(self, about):
         """About's Q&A beside the story's columns (ABOUT_STORY): about_qa's items, each a
-        question that opens its answer, numbered as Work's tiles are, under a heading."""
+        question that opens its answer, numbered as Work's tiles are, under a heading.
+        The list keeps the height it has with its longest answer open (since 2026-12-15, the
+        user's ask: "펼쳤을때, 하단의 footer가 올라갔다 내려갔다 하지 않고, 고정된 위치에 있도록"),
+        so the footer stays put as answers open and close: under it, in the same place, lies an
+        unseen copy (.qa-ghost: hidden from screen readers, unreachable) of the questions, shut,
+        and all the answers laid over one another, as tall as the longest; the white under the
+        questions takes up the rest. Only one answer is open at a time, so the list is never
+        taller. Laid out by the browser as the list is, so it holds from the first frame, for
+        any width and once the fonts come in. (Set by main.js, measured, from earlier that day:
+        the footer still dropped once, a few frames after the page showed.)"""
         qa = self.about_qa(about)
         start, end = qa.find('      <div class="qa">'), qa.rfind('    </section>')
         if start < 0:
             return ""
+        items = about.get("qa") or []
+        ghost = ('        <div class="qa qa-ghost" aria-hidden="true" inert>\n'
+                 + "".join(f'          <div class="qa-item"><div class="qa-q">{inline(i["q"].strip())}'
+                           '</div></div>\n' for i in items)
+                 + '          <div class="qa-room">'
+                 + "".join(f'<div class="qa-a">{self.qa_answer(i)}</div>' for i in items)
+                 + '</div>\n        </div>\n')
         return ('\n    <section class="about-faq" aria-labelledby="qa-heading">\n'
                 '      <h2 id="qa-heading" class="faq-heading">Q&amp;A</h2>\n'
-                + qa[start:end] + '    </section>\n')
+                '      <div class="faq-list">\n'
+                + qa[start:end].replace("\n      ", "\n        ").replace('      <div class="qa">', '        <div class="qa">', 1)
+                + ghost + '      </div>\n    </section>\n')
 
     def build_about(self):
         s = self.site

@@ -49,7 +49,8 @@ of the header's links:
   with the first column's (the résumé here since late 2026-11-13, the user's ask; under ABOUT
   for a few hours before). No copyright since late 2026-11-13; `"copyright"` set again puts it
   under the links, in gray);
-- at the right, since 2026-12-13 (the user's pick, of drafts for a footer in the site's new
+- at the right, since 2026-12-15, a persimmon in dots, turning on its stem while the pointer is
+  on the footer (below). From 2026-12-13 (the user's pick, of drafts for a footer in the site's new
   look: the footer as it was, with About's figures in the logo's place), About's magpie in its
   black and white, wings up, flying right, in even dots on a grid twice as coarse as About's
   halftone, as the logo's (the halftone read as messy at this size): first beside its
@@ -67,6 +68,20 @@ of the header's links:
   with a mouse and with motion welcome); with that file the magpie is inline, without it an
   image as before (`footer_logo`, main.js's data-flap). An editable copy is in Figma (the
   project pages file, section "Site footer").
+  Since 2026-12-15 the persimmon in its place (the user's ask: "까치가 계속 화면에 반복적으로
+  나오니 푸터에 있는 까치를 감으로 바꾸면 어떻게 보일지 보여줘. 커서를 올리면 회전하는 에니메이션",
+  then, of the preview, "좋다"), the magpie being in the header, the cursor and every page's
+  opening already: the opening film's 3D persimmon (`tools/opening/solid.py`'s shape, round, its
+  four sepals a quarter turn apart, longer and narrower to hold on so few dots), seen 45° from
+  above so they read as a star, on the magpie's grid in the same dots, 18 by 17, flat: the fruit
+  orange, the calyx About's dark green. It rests with its sepals an eighth of a turn round from an
+  X (an X read as a smudge). While the pointer is anywhere on the footer it turns on its stem, a
+  quarter turn (the persimmon's whole period) in eight frames at 12 fps, round and round, only
+  the calyx moving; let go, it ends the quarter turn and is still again. `python3
+  tools/logo/kam.py` writes `assets/logo/persimmon-footer.svg` and its turn beside it,
+  `persimmon-footer-flap.json` (under 2 KB gzipped), played as the magpie's wingbeat was
+  (`FOOTER_PAIR`; `assets/logo/magpie-footer.svg`, kept, for the magpie again). Figma's copy is
+  still the magpie.
   Before, the logo, large: the magpie, `assets/logo/magpie.svg` (since 2026-12-11,
   `LOGO_MARK`; see Header; for an afternoon before, Kr, without the header's r's); until then
   `assets/logo/logo.svg`, the suns' cut with more rays; inline as the header's (`footer_logo` in `build.py`; left out,

@@ -1362,7 +1362,7 @@ mark.placeholder {
    로고의 픽셀 크기와 같게 해줘", then my picks for the rest, "너무 다 다른 느낌이라"): the logo's 9 rows
    apart, 2.67px, 3.33px from 768px, 2.22px under 360px. The cursor's dots (tools/cursor/make.py,
    at 3.33px) and the magpie flying while a page opens and on the 404 (--flight-w) are this dot,
-   the footer's magpie twice it (.footer-logo.is-pair); every one of them 0.88 of its square
+   the footer's persimmon twice it (.footer-logo.is-pair); every one of them 0.88 of its square
    wide, as this logo's. The films (opening, About) are their own scale. */
 :root {
   --logo-dot: calc(24px / 9);
@@ -11028,7 +11028,9 @@ main:has(> .qp:last-child) + .site-footer {
   margin-block: calc(var(--footer-logo-h) / 12);
 }
 
-/* About's magpie in the logo's place since 2026-12-13 (the user's pick, of drafts: the footer as
+/* The persimmon, turning on its stem, since 2026-12-15 (build.py's FOOTER_PAIR, tools/logo/kam.py),
+   in the magpie's place and its box: as tall, 18 dots wide (the magpie 29).
+   About's magpie in the logo's place since 2026-12-13 (the user's pick, of drafts: the footer as
    it was, with About's magpie flying at its persimmon, then, of cleaner drafts, the two in even
    dots on a coarse grid, then the magpie alone; build.py's FOOTER_PAIR, tools/logo/pair.py
    --magpie): 17 dots tall, each twice the logo's (--logo-dot, since 2026-12-15): 6.67px apart

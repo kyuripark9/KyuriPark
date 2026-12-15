@@ -1403,7 +1403,9 @@
   // The footer's magpie, About's in two colors (since 2026-12-14, the user's ask: "Footer 에
   // 있는 까치, Footer 섹션에 커서를 올리면 나는 에니메이션을 보여줘"; build.py's footer_logo,
   // tools/logo/pair.py's frames), flies in place while the pointer is anywhere on the footer:
-  // a frame there is a d for each of its paths, in their order.
+  // a frame there is a d for each of its paths, in their order. Since 2026-12-15 the footer's is
+  // a persimmon in its place, turning on its stem (tools/logo/kam.py's frames), played the same
+  // way: let go, it ends its quarter turn.
   const flapping = [...document.querySelectorAll("svg[data-flap]")]
     .filter((mark) => !mark.closest(".site-nav-light"));  // (the header's white copy follows)
   if (flapping.length && fineHover.matches && !reduceMotion.matches) {

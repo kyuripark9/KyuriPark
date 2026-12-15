@@ -84,7 +84,12 @@ FOOTER_LOGO = "assets/logo/logo.svg"  # the footer's, large, with more lines (fo
 # image (style.css's .footer-logo.is-pair). None: the logo (LOGO_MARK), large, as before.
 # Since the same evening the magpie alone ("감 없이 까치만 넣어줘"; pair.py --magpie);
 # assets/logo/magpie-persimmon.svg, the two, is kept.
-FOOTER_PAIR = "assets/logo/magpie-footer.svg"
+# Since 2026-12-15 the persimmon alone, turning on its stem while the pointer is on the footer
+# (the user's ask: "까치가 계속 화면에 반복적으로 나오니 푸터에 있는 까치를 감으로 바꾸면 어떻게
+# 보일지 보여줘. 커서를 올리면 회전하는 에니메이션"; tools/logo/kam.py), the magpie being in the
+# header, the cursor and every page's opening already. "assets/logo/magpie-footer.svg": the
+# magpie again, flying in place.
+FOOTER_PAIR = "assets/logo/persimmon-footer.svg"
 # The footer's links since 2026-12-13 (the user's pick, of drafts after "어떤 부분이 어떤 것인지
 # 구분이 잘 안가고 중요한 부분인지 잘 모르겠어": "c. 그리고 글자 contact는 빼줘"): the email,
 # large, in the display face, the way to reach the user, with LinkedIn, GitHub and the résumé in

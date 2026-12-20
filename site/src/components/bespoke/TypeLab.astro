@@ -1,0 +1,203 @@
+---
+// TypeLab's piece (brief, 5.4): "Words, not numbers.", shown, not said again. A live specimen:
+// the work's title set in a variable font, with sliders whose ends are words, as TypeLab's own
+// controls are, and TypeLab's construction lines (ascender, cap height, x-height, baseline,
+// descender) drawn across it while the pointer is on it or "Construction lines" is ticked.
+//
+// What the two fonts really have is in ./typelab/faces.ts: a weight axis each, and in Bodoni
+// Moda an optical size, named here for what it changes at one size (Contrast). Neither has a
+// width axis, so there is no Narrow to Wide and nothing is stretched to fake one.
+//
+// The word never moves the page: the band is as tall as the largest size makes it whatever is
+// typed (a line-height in the band's own width), and the size is fitted to the word at its
+// widest setting, so no slider resizes it. The lines hang from a box of no size that sits on
+// the text's baseline, so they are right in any font, the stand-in included.
+//
+// The fonts are this piece's alone: the script (src/scripts/bespoke/typelab/specimen.ts) hands
+// them to the document when the piece nears the window. Until then, and without scripts, the
+// word stands in the site's display face and the controls are not shown.
+//
+// The second half of the piece, the pinned walk-through, is the work's cells themselves:
+// ./typelab/Walk.astro, rendered by work/Cells.astro.
+import type { Project } from '@/lib/content';
+import { FACES, LINES, heightOf, valueOf, wordOf } from './typelab/faces';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const [face] = FACES;
+if (!face) throw new Error('TypeLab: no typeface for the specimen');
+const word = project.title;
+const weight = face.axes.find((axis) => axis.tag === 'wght')?.start ?? 0;
+const heights = LINES.map((_, index) => heightOf(face.lines[index] ?? 0, weight));
+const setting = face.axes.map((axis) => `--${axis.tag}:${valueOf(axis, axis.start)}`).join(';');
+
+// What is said once is said on the element: the stylesheet (budgeted for the whole site, and
+// shared by every case study) holds only what repeats, what has a state, and what the browser
+// keeps in pseudo-elements.
+const css = {
+  // The band: a container, so everything in it is sized by its width (cqw), and the box that
+  // holds (and clips) whatever is placed in it.
+  stage: 'container-type:inline-size;position:relative;overflow:clip;padding-block:var(--s5) var(--s7);border-block:1px solid var(--rule)',
+  // --f: the size in hundredths of the band's width, fitted to the word by the script. The
+  // line-height is a length, not a number: the band stays as tall whatever the size.
+  word: 'font-size:calc(var(--f,17)*1cqw);line-height:22cqw;white-space:nowrap;font-variation-settings:"wght" var(--wght),"opsz" var(--opsz)',
+  // A box of no size, standing on the baseline: the lines are measured from it (--m, in em).
+  base: 'display:inline-block;position:relative',
+  group: 'display:grid;gap:var(--s2);align-content:start',
+  field: 'padding:0 0 6px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;font-size:var(--fs-lead)',
+  ends: 'display:flex;justify-content:space-between',
+  // a taller place to press, with nothing moved
+  tap: 'padding-block:12px;margin-block:-12px',
+};
+---
+
+<section class="section wrap tl" aria-labelledby="tl-title" data-tl={word} style="accent-color:var(--accent)">
+  <div class="label-row">
+    <h2 id="tl-title">Try it</h2>
+    <label style={css.tap}><input type="checkbox" data-tl-lines /> Construction lines</label>
+  </div>
+  <div class="tl-stage" style={css.stage}>
+    <p class="tl-word" style={`${css.word};font-family:"${face.family}",var(${face.fallback});${setting}`}>
+      <span style={css.base} aria-hidden="true">
+        {
+          LINES.map((name, index) => (
+            <span
+              class="tl-line"
+              data-tl-line={index}
+              style={`--m:${heights[index]}${name === 'Baseline' ? ';border-color:var(--accent)' : ''}`}
+            />
+          ))
+        }
+        {
+          LINES.map((name, index) => (
+            <span class:list={['tl-name', name === 'Cap height' && 'tl-cap']} data-tl-line={index} style={`--m:${heights[index]}`}>
+              <span class="t-num mute" style={name === 'Cap height' ? 'margin-right:9em' : undefined}>
+                {name}
+              </span>
+            </span>
+          ))
+        }
+      </span><span data-tl-word style="position:relative">{word}</span>
+    </p>
+  </div>
+  <div class="tl-ctl cols" style="--lg:4;--md:2;margin-top:var(--s5)" role="group" aria-label="The specimen's settings">
+    <div role="radiogroup" aria-labelledby="tl-from" style={css.group}>
+      <p class="t-label mute" id="tl-from">Start from</p>
+      {
+        FACES.map((each, index) => (
+          <label>
+            <input type="radio" name="tl-face" value={each.id} checked={index === 0} /> {each.name}
+          </label>
+        ))
+      }
+    </div>
+    <div style={css.group}>
+      <label class="t-label mute" for="tl-text">Your word</label>
+      <input
+        type="text"
+        id="tl-text"
+        value={word}
+        maxlength="16"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="done"
+        style={css.field}
+      />
+    </div>
+    {
+      face.axes.map((axis) => (
+        <div data-tl-axis={axis.tag} style={css.group}>
+          <label class="t-label mute" for={`tl-${axis.tag}`}>
+            {axis.name}
+          </label>
+          <input
+            type="range"
+            id={`tl-${axis.tag}`}
+            name={axis.tag}
+            min="0"
+            max="100"
+            value={axis.start}
+            aria-valuetext={wordOf(axis, axis.start)}
+            aria-describedby={`tl-${axis.tag}-ends`}
+          />
+          <p class="tl-ends t-num" id={`tl-${axis.tag}-ends`} style={css.ends}>
+            <span>{axis.ends[0]}</span>
+            <span class="sr-only"> to </span>
+            <span>{axis.ends[1]}</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  {/* Without scripts the word is set, in the site's display face, and nothing pretends to work. */}
+  <noscript>
+    <style is:inline>
+      .tl-ctl,
+      .tl .label-row label {
+        display: none;
+      }
+    </style>
+  </noscript>
+</section>
+
+<script>
+  import '@/scripts/bespoke/typelab/specimen';
+</script>
+
+<style is:global>
+  @layer components {
+    /* Every line, then every name: a name stands on its own line at the band's right end and
+       interrupts whatever other line passes behind it. --v and --c: shown, and drawn from the
+       left, while the pointer is on the band, a slider has the keyboard's focus, or
+       "Construction lines" is ticked. */
+    .tl-line,
+    .tl-name {
+      position: absolute;
+      bottom: calc(var(--m) * 1em);
+      opacity: var(--v, 0);
+      transition: opacity 0.2s, clip-path var(--t-in) var(--ease);
+    }
+    .tl-line {
+      left: 0;
+      width: 100cqw;
+      border-top: 1px solid var(--rule);
+      clip-path: inset(0 var(--c, 100%) -1px 0);
+    }
+    .tl-name {
+      right: -100cqw;
+      display: flex;
+      align-items: center;
+      height: 0;
+    }
+    .tl-name span {
+      padding-inline: 0.5em;
+      background: var(--bg);
+    }
+    .tl:has(.tl-stage:hover, [data-tl-lines]:checked, [type="range"]:focus-visible) {
+      --v: 1;
+      --c: 0;
+    }
+    /* The slider: the site's rule, and a persimmon dot on it. */
+    .tl-ctl [type="range"] {
+      appearance: none;
+      height: 28px;
+      margin: 0;
+      background: linear-gradient(var(--rule) 0 0) 50% / 100% 1px no-repeat;
+    }
+    .tl-ctl ::-webkit-slider-thumb {
+      appearance: none;
+      width: 1em;
+      height: 1em;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tl-ctl ::-moz-range-thumb {
+      border: 0;
+      background: var(--accent);
+    }
+  }
+</style>

@@ -56,12 +56,65 @@ const person = {
 
 <Base>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  {/* The intro (brief 5.2; src/scripts/intro), decided before the first paint. It plays on a full
+      load of Home, once per session (sessionStorage "intro"; ?intro plays it again), never with
+      Save-Data. If it will play, <html> is told so, and a few lines of CSS at the end of this
+      file draw the night over the page from the first paint; the engine takes the night over
+      when it arrives. If nothing has taken over 1.2 s after the first frame (the scripts are
+      slow, or failed), the night is lifted here, so nobody waits on the intro. */}
+  <script slot="head" is:inline>
+    (function (root) {
+      if (document.readyState !== 'loading') return; // swapped in by the router: Home is already there
+      var seen = null;
+      var net = navigator.connection;
+      try {
+        seen = sessionStorage.getItem('intro');
+      } catch (e) {}
+      if (seen && !/[?&]intro\b/.test(location.search)) return;
+      if ((net && net.saveData) || matchMedia('(prefers-reduced-data: reduce)').matches) return;
+      try {
+        sessionStorage.setItem('intro', 'seen');
+      } catch (e) {}
+      root.dataset.intro = 'playing';
+      root.dataset.night = '';
+      var intro = (window.__intro = {
+        t0: 0, // the first frame
+        live: false, // the engine has the night
+        early: false, // a click, a key or the wheel came before the page's scripts: there will be no intro
+        at: {}, // when things happened, for the lab
+        lift: function () {
+          if (root.dataset.intro !== 'playing') return;
+          delete root.dataset.intro;
+          root.dataset.night = 'off'; // a fade of 200 ms (the CSS below), then gone
+          setTimeout(function () {
+            delete root.dataset.night;
+          }, 220);
+          document.dispatchEvent(new Event('intro:done'));
+        },
+      });
+      ['pointerdown', 'keydown', 'wheel'].forEach(function (type) {
+        addEventListener(
+          type,
+          function () {
+            intro.early = true;
+          },
+          { once: true, capture: true, passive: true },
+        );
+      });
+      requestAnimationFrame(function () {
+        intro.t0 = performance.now();
+        setTimeout(function () {
+          if (!intro.live) intro.lift();
+        }, 1200);
+      });
+    })(document.documentElement);
+  </script>
   <div class="home wrap">
     <section class="home-hero grid">
       <h1 class="home-statement t-hero">
-        <span>{hello}</span>
+        <span data-say>{hello}</span>
         <span>
-          {lead}{' '}
+          <span data-say>{lead}</span>{' '}
           {
             said && (
               <svg class="pop" viewBox={`0 0 ${pop.cols} ${pop.rows}`} role="img" aria-label={said} data-dot-target="pop">
@@ -224,11 +277,44 @@ const person = {
       transform-origin: center;
       animation: pop-in 900ms var(--ease) calc(var(--i) * 28ms + 250ms) both;
     }
-    /* for the intro: data-pop="held" keeps the dots away, data-pop="still" shows them with no pop */
+    /* data-pop="still": the dots as the intro left them, with no pop */
     .pop[data-pop] circle {
       animation: none;
     }
-    .pop[data-pop="held"] circle {
+
+    /* The intro (scripts/intro). Night lies over the page from the first paint, under the Dot
+       Field's canvas; the statement's words stand above both, and take their light from what is
+       under them (near paper on night, ink on paper); the logo and POP! wait for their dots. */
+    html[data-night]::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--z-dots) - 1);
+      background: var(--night);
+      transition: opacity 0.2s;
+    }
+    html[data-night="off"]::before {
+      opacity: 0;
+    }
+    html[data-intro] [data-say] {
+      position: relative;
+      z-index: calc(var(--z-dots) + 1);
+      opacity: 0;
+      color: var(--paper);
+      /* the difference between this and paper is ink: lit, the words are already their own colour */
+      color: color-mix(in srgb, var(--paper) 93%, var(--night));
+      mix-blend-mode: difference;
+    }
+    /* What the words blend with must be an element's own paint, not only the root's (WebKit). The
+       grain keeps the root's place, so nothing moves when this goes. */
+    html[data-intro] .home {
+      background: var(--bg) var(--bg-image) 0 calc(var(--header) * -1);
+    }
+    html[data-intro] [data-dot-target="logo"] {
+      opacity: 0;
+    }
+    html[data-intro] .pop:not([data-pop]) circle {
+      animation: none;
       transform: scale(0);
     }
     @keyframes pop-in {

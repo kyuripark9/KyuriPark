@@ -1,6 +1,7 @@
 ---
 // A film on its poster. The poster is a Pic, always there: it is the picture the page is measured
-// by (LCP) and the one with the alt text. The <video> gets its files only when first wanted.
+// by (LCP). A loop's poster carries the alt text; a player's <video> does (aria-label), and its
+// posters are alt="", so a screen reader hears it once. The <video> gets its files only when first wanted.
 //
 //   mode="loop"      muted, loops, plays while at least half in view; a small Pause button the
 //                    keyboard can reach. Never plays under reduced motion or Save-Data.
@@ -75,6 +76,8 @@ const length = film.duration
   : '';
 ---
 
+{/* A loop is described by its poster (the film is aria-hidden); a player by its film, which is
+    in the page from the start: its posters are then only its look. */}
 <div
   class:list={['frame', className]}
   data-vid={mode}
@@ -88,13 +91,13 @@ const length = film.duration
 >
   {
     auto && start && (
-      <Pic class="vid-start" src={start} alt={alt} sizes={sizes} widths={widths} loading={loading} fetchpriority={fetchpriority} />
+      <Pic class="vid-start" src={start} alt="" sizes={sizes} widths={widths} loading={loading} fetchpriority={fetchpriority} />
     )
   }
   <Pic
     class={auto && start ? 'vid-cover' : undefined}
     src={poster}
-    alt={alt}
+    alt={loop ? alt : ''}
     sizes={sizes}
     widths={widths}
     loading={loading}

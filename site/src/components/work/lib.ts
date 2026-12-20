@@ -205,7 +205,7 @@ export function stageOf(project: Project): Stage {
 
 /**
  * A page's description for search results and shares: the intro, in whole sentences, as many as
- * stay within about 230 characters; with no intro, the statement; with neither (a collection whose
+ * stay within about 160 characters (the first, however long); with no intro, the statement; with neither (a collection whose
  * intro is still to be written), its type, count and years.
  */
 export function describe(project: Project): string {
@@ -215,7 +215,7 @@ export function describe(project: Project): string {
     const sentences = written.match(/[^.!?]+[.!?]+(?:\s+|$)/g) ?? [written];
     let text = '';
     for (const sentence of sentences) {
-      if (text && (text + sentence).trim().length > 230) break;
+      if (text && (text + sentence).trim().length > 160) break; // search shows about 160
       text += sentence;
     }
     return text.trim();

@@ -1,0 +1,78 @@
+---
+// Lab: the Editorial Collection's wall and its viewer, alone on a page, with a frame meter.
+// Dev only (/lab/editorial/). The real thing is /work/editorial/.
+//
+//   /lab/editorial/              the wall; open a poster, flick through the pile
+//   /lab/editorial/#editorial-3  straight into the viewer at the third work
+//
+// The meter (top left, over the viewer too) shows the slowest and the median frame of the last
+// burst of motion, and counts frames over 20 ms. window.__frames holds every burst.
+import Wall from '@/components/work/Wall.astro';
+import Viewer from '@/components/archive/Viewer.astro';
+import Base from '@/layouts/Base.astro';
+import { getProject } from '@/lib/content';
+
+const project = await getProject('editorial');
+---
+
+<Base title="Lab: Editorial" ground={project.ground} noindex>
+  <div class="wrap">
+    <h1 class="t-title" style="padding-top:var(--s6)">Lab: the Editorial wall and its stack</h1>
+    <p class="t-small mute measure" style="margin-top:var(--s3)">
+      Open a poster. With a finger: drag the top one, flick it left to send it away, flick right to bring the last one
+      back. On a trackpad: two fingers sideways. With a mouse or the keyboard: the arrows and the buttons.
+    </p>
+  </div>
+  <Wall project={project} />
+  <Viewer />
+  <output id="lab-meter" style="position:fixed;left:8px;bottom:8px;z-index:200;padding:4px 6px;background:var(--night);color:var(--paper);font:10px/1.4 var(--font-mono);pointer-events:none">frames: none yet</output>
+</Base>
+
+<script>
+  import { onPage } from '@/scripts/lifecycle';
+
+  declare global {
+    interface Window {
+      __frames?: { frames: number; median: number; max: number; over20: number }[];
+    }
+  }
+
+  // A burst is the frames from the first card's move to its coming to rest: the meter watches
+  // the cards' transforms, and measures only while one of them changes.
+  onPage(() => {
+    const meter = document.getElementById('lab-meter');
+    const stage = document.querySelector<HTMLElement>('.vw-stage');
+    if (!meter || !stage) return;
+    const bursts: NonNullable<Window['__frames']> = (window.__frames = []);
+    let times: number[] = [];
+    let last = 0;
+    let before = '';
+    let quiet = 0;
+    let raf = 0;
+    const tick = (now: number): void => {
+      raf = requestAnimationFrame(tick);
+      let state = '';
+      for (const slide of stage.children) state += (slide as HTMLElement).style.transform;
+      const moving = state !== before;
+      before = state;
+      if (moving) {
+        if (last && quiet < 3) times.push(now - last);
+        quiet = 0;
+      } else if ((quiet += 1) === 12 && times.length > 3) {
+        const sorted = [...times].sort((a, b) => a - b);
+        const burst = {
+          frames: sorted.length,
+          median: Number((sorted[Math.floor(sorted.length / 2)] ?? 0).toFixed(1)),
+          max: Number((sorted[sorted.length - 1] ?? 0).toFixed(1)),
+          over20: sorted.filter((value) => value > 20).length,
+        };
+        bursts.push(burst);
+        meter.textContent = `frames ${burst.frames} · median ${burst.median} ms · slowest ${burst.max} ms · over 20 ms: ${burst.over20}`;
+        times = [];
+      }
+      last = now;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  });
+</script>

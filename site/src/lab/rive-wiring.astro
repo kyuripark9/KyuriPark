@@ -1,0 +1,83 @@
+---
+// Lab: the header's logo and the footer's scene exactly as the site mounts them (Header.astro and
+// its script, Footer.astro and src/scripts/site/footer.ts), in a shell that carries nothing else:
+// no intro, no Dot Field, no cursor. For looking at the two scenes without the rest of the site.
+//
+//   /lab/rive-wiring/           a short paper page
+//   /lab/rive-wiring-night/     a long night page (it renders this file with ground="dark" long)
+//   ?intro=3000                 stand in for the intro: <html data-intro="playing"> for that many
+//                               ms, then the attribute goes and the document gets "intro:done"
+// The two pages link to each other through the ClientRouter, so the kept logo can be watched
+// across a swap of grounds. window.__wiring.log lists every Rive request with its time in ms.
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import '@/styles/components.css';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import Menu from '@/components/Menu.astro';
+
+interface Props {
+  ground?: 'paper' | 'dark';
+  long?: boolean;
+}
+const { ground = 'paper', long = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-ground={ground}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <style is:inline>
+      @layer reset, tokens, base, layout, components, utilities;
+    </style>
+    <title>{`Lab: the logo and the footer scene, ${ground}`}</title>
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // The intro's stand-in, and a log of what Rive asks the network for.
+      (() => {
+        const ms = Number(new URLSearchParams(location.search).get('intro'));
+        if (ms > 0 && !window.__wiring) {
+          document.documentElement.dataset.intro = 'playing';
+          setTimeout(() => {
+            delete document.documentElement.dataset.intro;
+            document.dispatchEvent(new Event('intro:done'));
+          }, ms);
+        }
+        if (window.__wiring) return;
+        window.__wiring = { log: [] };
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (/rive|\.wasm|\.riv|mark|kkachibap|later/.test(entry.name)) window.__wiring.log.push([Math.round(entry.startTime), entry.name.replace(location.origin, '')]);
+          }
+        }).observe({ type: 'resource', buffered: true });
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <Menu />
+    <main id="main" tabindex="-1">
+      <div class="wrap">
+        <h1 class="t-display" style="margin-top: var(--s7)">{ground === 'dark' ? 'A long night page' : 'A short paper page'}</h1>
+        <p class="t-lead" style="margin-top: var(--s5)">
+          <a class="more" href="/lab/rive-wiring/">The paper page <span aria-hidden="true">→</span></a>
+          &nbsp;
+          <a class="more" href="/lab/rive-wiring-night/">The night page <span aria-hidden="true">→</span></a>
+        </p>
+        {long && <div style="height: 220vh" />}
+      </div>
+    </main>
+    <Footer />
+    <div class="toast t-label" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      import '@/scripts/site/nav';
+      import '@/scripts/site/menu';
+      import '@/scripts/site/footer';
+    </script>
+  </body>
+</html>

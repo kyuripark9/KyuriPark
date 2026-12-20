@@ -1,0 +1,212 @@
+---
+// Clack's piece (brief, 5.4): the idea in ten seconds. The real playable
+// (assets/prototypes/clack, as it is) in a frame, started by a click, and beside it what the
+// product sits beside: a chat, here only its status line, "Claude is writing…" (the count is the
+// playable's own: it shows how long the chat has been writing, so the card does not). Seven
+// seconds on, the answer is ready, and Clack lets go as the product does: the picture goes gray
+// and the sound stops on a clock, whether or not the visitor is still playing. "Your answer is
+// waiting."
+//
+// The layout is the product's: from 1000 px the chat's side is the four columns at the left
+// (what will happen at the top; at the foot the answer and, on its rule, the status) and Clack
+// has the eight at the right, as the side panel stands at the right of the chat. Under 1000 px
+// they stack: the words, the frame, the status under it as a plate's caption.
+//
+// At rest it is a still and one button. Nothing of the prototype is asked for before the click:
+// the still is a picture of its own (./clack/still-*.jpg, retaken by ./clack/still.mjs), the
+// playable's 02 Cyanotype with none of the product's marks on it, so nothing in it looks
+// pressable. The script is src/scripts/bespoke/clack; it works the card by these hooks:
+//
+//   [data-clack]         the section; its value is the playable's address. data-state is
+//                        rest | load | live | letgo | gone
+//   [data-ck="frame"]    where the iframe goes, over the still; [data-gray] once Clack lets go
+//   [data-ck="play"]     the button on the still
+//   [data-ck="say"]      the status line's words, one per state in its data-* (a live region)
+//   [data-ck="answer"]   the answer, from 1000 px: words of dots, no letters, so nothing is put
+//                        in Claude's mouth. Its two spans are what is written and what is not
+//                        yet: faint at rest, lit dot by dot as Claude writes, all lit at the end.
+//   [data-ck="mute"] [data-ck="stop"] [data-ck="again"]    the controls beside the status
+//   [data-ck-line]       the line under the status: how to play, then what happened
+//
+// The words are the content's own wherever it has them: what will happen is the names of the
+// two cells that show it, and what happened is the head of the design decision about it. The
+// rest is interface copy, written here.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { lead } from '@/components/work/lib';
+import { lines, type Project } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+import tall from './clack/still-tall.jpg';
+import wide from './clack/still-wide.jpg';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+// In a frame, ?agent=panel is Clack as the side panel holds it: it waits to be told when a chat
+// starts writing and when it is done, which is what the card tells it.
+const playable = `${assetUrl('assets/prototypes/clack')}/index.html?agent=panel`;
+
+const cells = project.blocks.flatMap((block) => (block.type === 'cells' ? block.items : []));
+const named = (file: string) => cells.find((cell) => cell.src === file)?.name;
+// "While AI writes, you play. When AI is done, it turns gray and lets you go."
+const will =
+  [named('cell-writing.jpg'), named('cell-ready.jpg')]
+    .filter((name) => name !== undefined)
+    .map((name) => `${name}.`)
+    .join(' ') || project.statement;
+// "It lets go, even if you keep playing."
+const went = project.blocks
+  .flatMap((block) => (block.type === 'notes' ? block.items : []))
+  .flatMap((note) => lines(note.body))
+  .map((text) => lead(text)[0])
+  .find((head) => /lets go/i.test(head));
+
+// The frame is eight columns of twelve from 1000 px, and the whole row under it.
+const SIZES = '(min-width: 1000px) 62vw, 94vw';
+const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  (await getImage({ src, widths, format })).srcSet.attribute;
+const WIDE = [600, 900, 1350, wide.width];
+const TALL = [480, 716, tall.width];
+const fallback = await getImage({ src: tall, width: 716, format: 'jpg' });
+---
+
+<section class="section wrap" aria-labelledby="ck-idea" data-clack={playable} data-state="rest">
+  <div class="grid ck">
+    <div>
+      <div class="label-row">
+        <h2 id="ck-idea">The idea in ten seconds</h2>
+      </div>
+      <p class="t-lead" id="ck-will">{will}</p>
+    </div>
+    <p class="ck-answer t-num" data-ck="answer" aria-hidden="true"><span></span><span class="mute"></span></p>
+    <div class="frame ck-frame" data-ck="frame">
+      <picture>
+        <source media="(min-width: 640px)" type="image/avif" srcset={await set(wide, WIDE, 'avif')} sizes={SIZES} />
+        <source media="(min-width: 640px)" type="image/webp" srcset={await set(wide, WIDE, 'webp')} sizes={SIZES} />
+        <source type="image/avif" srcset={await set(tall, TALL, 'avif')} sizes={SIZES} />
+        <img
+          src={fallback.src}
+          srcset={await set(tall, TALL, 'webp')}
+          sizes={SIZES}
+          width={tall.width}
+          height={tall.height}
+          alt="Clack's Cyanotype before a stroke: patches of white halftone dots on cobalt blue"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <button class="vid-btn ck-play" type="button" data-ck="play" data-cursor="play" aria-describedby="ck-say ck-will" hidden>
+        Play
+      </button>
+    </div>
+    <div class="plate-cap">
+      <p class="t-num t-small" id="ck-say" hidden>
+        <span
+          role="status"
+          data-ck="say"
+          data-rest="With sound."
+          data-load="Loading…"
+          data-live="Claude is writing…"
+          data-gone="Your answer is waiting.">With sound.</span
+        >
+      </p>
+      <p class="ck-ctl">
+        <button class="link t-label" type="button" data-ck="mute" data-alt="Unmute" hidden>Mute</button>
+        <button class="link t-label" type="button" data-ck="stop" hidden>Stop</button>
+        <button class="link t-label" type="button" data-ck="again" hidden>Play again</button>
+      </p>
+      <p class="plate-sub">
+        <span
+          data-ck-line="live"
+          data-touch="Drag a finger across it. The arrows change the material."
+          hidden>Move your cursor across it, or type. Esc stops.</span
+        >
+        {went && <span data-ck-line="gone" hidden>{went}</span>}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '@/scripts/bespoke/clack';
+</script>
+
+<style is:global>
+  /* Not layered: these re-place the page grid's children and the film player's button
+     (.vid-btn), whatever the order of the sheets. */
+  .ck-frame {
+    width: 100%;
+    max-height: max(320px, 100svh - var(--header) - 10rem);
+    margin-top: var(--s4);
+    transition: filter 0.2s;
+  }
+  @media (min-width: 640px) {
+    .ck-frame {
+      --ratio: 16 / 9;
+    }
+  }
+  /* The answer, in dots: only where the chat has a side of its own. It stands on the status,
+     and its type is cut to the column, so it is the same eight lines or so at every width. */
+  .ck-answer {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    .ck {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .ck > * {
+      grid-column: 1 / 5;
+    }
+    .ck > .ck-frame {
+      grid-area: 1 / 5 / 4 / -1;
+      margin: 0;
+    }
+    .ck > .ck-answer {
+      display: block;
+      align-self: end;
+      font-size: 1.05vw;
+      line-height: 1.8;
+    }
+  }
+  .ck-frame[data-keys]:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .ck-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+  /* Let go. The script slows this to the five seconds Clack itself takes; any other change (a
+     stop, playing again, a visitor who left before the five were up) is the quick one above. */
+  .ck-frame[data-gray] {
+    filter: grayscale(1);
+  }
+  .ck-play {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    padding: 17px 24px 16px;
+    font-size: var(--fs-small);
+    opacity: 1;
+  }
+  .ck-ctl {
+    display: flex;
+    gap: var(--s4);
+  }
+  .ck-ctl button {
+    --tap: 12px;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  /* room for its one line, so the status does not move when the line comes */
+  .ck .plate-sub {
+    min-height: 1lh;
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+// Lab: About's figure by itself (src/scripts/about/figure.ts), over its three stills, with the
+// playhead on a slider instead of the scroll. Dev only.
+//
+//   /lab/about/                    the figure at the start, idling
+//   /lab/about/?p=0.5              the playhead, 0 to 1
+//   /lab/about/?idle=0             no idling: the dots stand exactly where the playhead says
+//   /lab/about/?k=2                the figures' size (the page's --k): 2, 3 or 4
+//   /lab/about/?stills=1           the stills left showing under the dots (to compare them)
+//   add &hud for the engine's frame times
+//
+// In the console, and for shot.mjs --eval: __fig.at(p), __fig.idle(on), __fig.dots(),
+// __lab.sync and __lab.built (ms: the first task, and until the dots were ready), and
+// __lab.sweep() (the playhead down and back up over twenty-five stops: the furthest any dot
+// stands from where it stood on the way down).
+import DotFigure from '@/components/about/DotFigure.astro';
+import Base from '@/layouts/Base.astro';
+
+const figures = ['magpie', 'persimmon', 'pop'] as const;
+---
+
+<Base title="Lab: About's figure" noindex>
+  <div class="wrap lab-about">
+    <p class="label-row"><span>About's figure</span><output id="lab-p">0.000</output></p>
+    <input id="lab-range" type="range" min="0" max="1" step="0.001" value="0" aria-label="Playhead" />
+    <div class="story-stage" id="lab-stage">
+      {
+        figures.map((figure) => (
+          <div class:list={['chap', figure === 'pop' && 'is-loud']}>
+            <DotFigure figure={figure} label={figure === 'pop' ? 'POP!' : undefined} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { stageFigure } from '@/scripts/about/figure';
+  import { MARKS } from '@/scripts/about/story';
+  import { onPage } from '@/scripts/lifecycle';
+
+  onPage(() => {
+    const stage = document.getElementById('lab-stage');
+    const range = document.querySelector<HTMLInputElement>('#lab-range');
+    const out = document.getElementById('lab-p');
+    if (!stage || !range || !out) return;
+    const query = new URLSearchParams(location.search);
+    stage.style.setProperty('--k', query.get('k') ?? '3');
+    const stills = [...stage.querySelectorAll<SVGElement>('svg')];
+    if (!query.has('stills')) for (const still of stills) still.style.opacity = '0';
+    const began = performance.now();
+    const lab = { sync: 0, built: 0, set: (_p: number): void => undefined, sweep: undefined as unknown };
+    const figure = stageFigure(stills, MARKS, {
+      pointer: true,
+      change: () => {
+        if (!lab.built) lab.built = performance.now() - began;
+      },
+    });
+    lab.sync = performance.now() - began; // the one task that makes the field (if nobody has), the maps and the sprite
+    figure.show(true);
+    const set = (p: number): void => {
+      figure.at(p);
+      range.value = String(p);
+      out.textContent = p.toFixed(3);
+    };
+    figure.idle(query.get('idle') !== '0');
+    set(Number(query.get('p')) || 0);
+    range.addEventListener('input', () => set(Number(range.value)));
+
+    const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+    /** Down and back up: the furthest any dot stands from where it stood on the way down, in px. */
+    const sweep = async (stops = 25, settle = 900): Promise<{ worst: number; at: number; counts: number[] }> => {
+      figure.idle(false);
+      const down: Float32Array[] = [];
+      for (let i = 0; i < stops; i += 1) {
+        set(i / (stops - 1));
+        await wait(settle);
+        down.push(figure.dots());
+      }
+      let worst = 0;
+      let at = -1;
+      for (let i = stops - 1; i >= 0; i -= 1) {
+        set(i / (stops - 1));
+        await wait(settle);
+        const up = figure.dots();
+        const was = down[i] ?? up;
+        let far = up.length === was.length ? 0 : Infinity;
+        for (let j = 0; j < up.length && far < Infinity; j += 1) far = Math.max(far, Math.abs((up[j] ?? 0) - (was[j] ?? 0)));
+        if (far > worst) {
+          worst = far;
+          at = i / (stops - 1);
+        }
+      }
+      return { worst, at, counts: down.map((d) => d.length / 3) };
+    };
+    lab.set = set;
+    lab.sweep = sweep;
+    Object.assign(window, { __fig: figure, __lab: lab });
+    return () => figure.release();
+  });
+</script>
+
+<style is:global>
+  .lab-about #lab-range {
+    width: 100%;
+    margin-block: var(--s3);
+  }
+  .lab-about .story-stage {
+    position: relative;
+    height: 640px;
+  }
+  .lab-about .dotfig {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+  .lab-about .dotfig svg {
+    margin: 0;
+  }
+</style>

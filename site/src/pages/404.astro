@@ -1,7 +1,9 @@
 ---
-// The 404: "This page flew off." The dot magpie, still (next round the Dot Field scatters its
-// dots round the pointer: it finds them by data-dot-figure="magpie-404"), one line of help, and
-// the way home.
+// The 404: "This page flew off." The dot magpie, one line of help, and the way home.
+// The bird is the still SVG; where motion is welcome the Dot Field takes it over while the
+// pointer is near (scripts/dots/scatter.ts, found by data-dot-figure="magpie-404"): its dots
+// part round the pointer and close again, a tap does the same, and a press makes it beat its
+// wings once where it has the room.
 import Chapter from '@/components/about/Chapter.astro';
 import Base from '@/layouts/Base.astro';
 ---
@@ -18,3 +20,14 @@ import Base from '@/layouts/Base.astro';
     </Chapter>
   </div>
 </Base>
+
+<style is:global>
+  /* Beside the lines the bird keeps the whole grid its wings sweep (the still leaves rows empty
+     above and below it), so a wingbeat never crosses the header or the text. Stacked, on a
+     narrower window, it stays as close to the lines as About's. */
+  @media (min-width: 1000px) {
+    .dotfig[data-dot-figure='magpie-404'] svg {
+      margin-block: 0;
+    }
+  }
+</style>

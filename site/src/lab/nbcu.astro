@@ -1,0 +1,42 @@
+---
+// LAB: the NBCUniversal gate. Dev only.
+//
+// The page is the real case study's: the same components in the same order.
+//
+//   /lab/nbcu/            the gate on the real sealed files, as /work/nbcuniversal/ has it
+//   /lab/nbcu/?fixture    the gate on /locked/test/: a made-up page in the old site's markup,
+//                         sealed with the real one's scheme and parameters, so the whole path
+//                         (wrong password, right password, progress, the opened page) can be
+//                         walked without the real password. The fixture is not in the repo and
+//                         is not kept: public/locked/ is synced from ../assets, and a build would
+//                         ship anything left in it. It is made by a sealer that follows build.py's
+//                         lock_project (PBKDF2-SHA256, 600,000 rounds; AES-256-CTR; HMAC-SHA256
+//                         over the counter block and the ciphertext). Without the fixture the
+//                         form stays hidden: the sentence and the mailto, as when nothing is sealed.
+import Glance from '@/components/work/Glance.astro';
+import Hero from '@/components/work/Hero.astro';
+import Lede from '@/components/work/Lede.astro';
+import LockSlot from '@/components/work/LockSlot.astro';
+import Next from '@/components/work/Next.astro';
+import Base from '@/layouts/Base.astro';
+import { getNextProject, getProject, getProjects } from '@/lib/content';
+
+const project = await getProject('nbcuniversal');
+const next = await getNextProject(project.slug);
+const total = (await getProjects()).length;
+---
+
+<Base title="Lab: the gate" ground={project.ground} noindex>
+  <article class="cs" data-work={project.slug}>
+    <Hero project={project} />
+    <Glance project={project} />
+    <Lede project={project} />
+    <LockSlot project={project} />
+    {/* Before the gate's own script runs (this one is inline, that one a module), and again each
+        time the router brings the page back: the fixture's folder for ?fixture. */}
+    <script is:inline data-astro-rerun>
+      if (new URLSearchParams(location.search).has('fixture')) document.querySelector('.lock').dataset.lock = '/locked/test/';
+    </script>
+    <Next project={next} total={total} />
+  </article>
+</Base>

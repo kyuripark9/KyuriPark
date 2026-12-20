@@ -3,6 +3,7 @@
 //   [data-vid="loop"]                      plays, muted, while at least half of it is in view
 //   [data-vid="loop"][data-trigger="host"] plays while its [data-vid-host] (a plate) is hovered or
 //                                          focused; on touch, while the plate is mostly in view
+//   Every loop has its Pause button, the hovered plate's too: what the visitor pauses stays paused.
 //   [data-vid="controls"]                  waits for its Play button, then is a player with sound
 //   [data-vid="controls"][data-autoplay]   a player that starts by itself, muted, while half in view
 //
@@ -128,6 +129,7 @@ onPage(() => {
         attach(root, video);
         video.muted = false; // asked for with a click: with its sound
         video.controls = true;
+        root.removeAttribute('data-cursor'); // the browser's controls want the system's cursor
         root.classList.add('is-playing');
         if (button) button.hidden = true;
         video.focus({ preventScroll: true });
@@ -150,6 +152,10 @@ onPage(() => {
         () => {
           held.delete(root);
           video.controls = true;
+          root.removeAttribute('data-cursor');
+          // The keyboard may be on the button (tabbing to it scrolled the film into view): the
+          // focus goes to the film and its controls, as with a click, not back to the page's top.
+          if (button && document.activeElement === button) video.focus({ preventScroll: true });
           if (button) button.hidden = true;
         },
         { signal },
@@ -168,9 +174,29 @@ onPage(() => {
 
     if (still) continue;
 
+    if (button) {
+      button.hidden = false;
+      button.addEventListener(
+        'click',
+        () => {
+          const pausing = !held.has(root);
+          root.toggleAttribute('data-held', pausing);
+          if (pausing) {
+            held.add(root);
+            pause(root);
+          } else {
+            held.delete(root);
+            if (wanted.has(root)) play(root);
+          }
+          button.textContent = pausing ? 'Play' : 'Pause';
+        },
+        { signal },
+      );
+    }
+
     const host = root.dataset.trigger === 'host' ? root.closest<HTMLElement>('[data-vid-host]') : null;
     if (host && hover) {
-      // Leaving the plate is the pause: no button.
+      // Leaving the plate stops the loop and brings its still back; the button holds it.
       let over = false;
       let focused = false;
       const update = (): void => want(root, over || focused);
@@ -192,25 +218,6 @@ onPage(() => {
 
     root.dataset.share = host ? '0.6' : '0.5';
     seen.observe(root);
-    if (button) {
-      button.hidden = false;
-      button.addEventListener(
-        'click',
-        () => {
-          const pausing = !held.has(root);
-          root.toggleAttribute('data-held', pausing);
-          if (pausing) {
-            held.add(root);
-            pause(root);
-          } else {
-            held.delete(root);
-            if (wanted.has(root)) play(root);
-          }
-          button.textContent = pausing ? 'Play' : 'Pause';
-        },
-        { signal },
-      );
-    }
   }
 
   document.addEventListener(

@@ -1,5 +1,7 @@
 ---
-// Archive: fifteen pieces as plates, in the file's order, each opening in the viewer.
+// Archive: fifteen pieces as plates, in the file's order, each opening in the viewer. The first
+// row is there as the page loads; the rows under it resolve out of halftone as they scroll in,
+// and on a mouse any picture ripples into dots and back under the pointer.
 // The grid is calm on purpose: every plate the same shape, three across from 640 px (five full
 // rows), two across on a phone under one opening plate (so that grid ends on a full row too).
 import Plate from '@/components/Plate.astro';
@@ -153,7 +155,9 @@ const items = await Promise.all(
   .arc-story {
     margin-top: var(--s2);
   }
-  /* Each picture fades in as it loads (scripts/archive/fade.ts), until the halftone resolve. */
+  /* Each picture fades in as it loads (scripts/archive/fade.ts). Rows below the first screen come
+     as halftone and resolve instead, where motion is welcome (scripts/dots/halftone.ts, by the
+     plates' data-halftone); a picture that resolve lets go of mid-way finishes on this fade. */
   .arc-grid img {
     transition:
       transform var(--t-zoom) var(--ease),

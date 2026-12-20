@@ -1,0 +1,208 @@
+---
+// The intro's lab (dev only): Home in a frame, played again and again, with the times it kept.
+//
+//   /lab/intro/                      Home with ?intro, at 1440 x 900
+//   /lab/intro/?w=390&h=844          at a phone's size (the frame is not a touch screen: for
+//                                    that, shot.mjs --touch on "/?intro")
+//   &hud                             the engine's own frame times, in the frame
+//   &renderer=2d                     the Canvas2D fallback
+//   &late=600                        the engine held back 600 ms (the story plays faster)
+//   &block                           the engine never comes: the night lifts after 1.2 s
+//   &at=0.8                          a click 0.8 s after the first frame (&by=wheel, &by=key)
+//
+// The readout under the frame is window.__intro.at of the page inside, from its first frame:
+// engine (the engine's first frame), pop (the burst), landed (the last landed dot), done (the
+// last dot gone, "intro:done"), and the engine's frame times over the run. window.lab.result
+// holds the same for --eval. Reduced motion is the browser's setting: shot.mjs --reduced.
+import { unpack } from '@/dotfield/maps';
+import magpie from '@/dotfield/maps/magpie.json';
+
+const bird = unpack(magpie);
+const frames = bird.frames.map((frame) =>
+  Array.from({ length: frame.n }, (_, i) => ({
+    cx: (frame.col[i] ?? 0) + 0.5,
+    cy: (frame.row[i] ?? 0) + 0.5,
+    r: (((frame.size[i] ?? 0) * bird.dot) / 2).toFixed(3),
+    white: frame.pal[i] === 1,
+  })),
+);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <title>Lab: the intro</title>
+    <style is:inline>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 13px/1.5 ui-monospace, Menlo, monospace;
+        background: #1b1b1a;
+        color: #e8e7e5;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      input[type='number'],
+      select {
+        width: 5.5em;
+        font: inherit;
+      }
+      button {
+        padding: 4px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      iframe {
+        display: block;
+        border: 1px solid #555;
+        background: #fff;
+      }
+      pre {
+        margin: 12px 0 24px;
+        white-space: pre-wrap;
+      }
+      .frames {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        max-width: 1100px;
+      }
+      .frames figure {
+        margin: 0;
+        padding: 8px;
+        background: #050505;
+      }
+      .frames svg {
+        display: block;
+        width: 100%;
+        fill: #faf9f6;
+      }
+      .frames .w {
+        fill: #fff;
+      }
+      .frames figcaption {
+        color: #a5a29b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lab: the intro</h1>
+    <form id="controls">
+      <label>w <input name="w" type="number" value="1440" /></label>
+      <label>h <input name="h" type="number" value="900" /></label>
+      <label><input name="hud" type="checkbox" /> hud</label>
+      <label><input name="renderer" type="checkbox" value="2d" /> canvas 2d</label>
+      <label>late <input name="late" type="number" value="0" step="100" /> ms</label>
+      <label><input name="block" type="checkbox" /> engine blocked</label>
+      <label>input at <input name="at" type="number" value="" step="0.1" placeholder="s" /></label>
+      <label
+        >by
+        <select name="by">
+          <option>click</option>
+          <option>wheel</option>
+          <option>key</option>
+        </select></label
+      >
+      <button type="submit">Play</button>
+    </form>
+    <iframe id="stage" title="Home, with the intro" width="1440" height="900"></iframe>
+    <pre id="readout">Press Play.</pre>
+
+    <h1>The magpie's twelve frames (the intro plays them once, at 22 a second)</h1>
+    <div class="frames">
+      {
+        frames.map((dots, i) => (
+          <figure>
+            <svg viewBox={`-2 -8 ${bird.cols + 4} ${bird.rows + 10}`} aria-hidden="true">
+              {dots.map((dot) => <circle cx={dot.cx} cy={dot.cy} r={dot.r} class={dot.white ? 'w' : undefined} />)}
+            </svg>
+            <figcaption>{i}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <script>
+      // the page in the frame: its intro's marks (see src/scripts/intro/live.ts, Boot) and the engine
+      type Inside = Window & {
+        __dotfield?: { stats(): { renderer: string; held: number; frame: object; work: object; frames: number } };
+      };
+      const form = document.querySelector<HTMLFormElement>('#controls');
+      const stage = document.querySelector<HTMLIFrameElement>('#stage');
+      const readout = document.querySelector<HTMLElement>('#readout');
+      const lab = ((window as Window & { lab?: { result?: object } }).lab = {} as { result?: object });
+      const query = new URLSearchParams(location.search);
+      let watch = 0;
+
+      const run = (): void => {
+        if (!form || !stage || !readout) return;
+        const data = new FormData(form);
+        const params = new URLSearchParams('intro');
+        if (data.get('hud')) params.set('hud', '');
+        if (data.get('renderer')) params.set('renderer', '2d');
+        if (Number(data.get('late')) > 0) params.set('intro-late', String(data.get('late')));
+        if (data.get('block')) params.set('intro-block', '');
+        stage.width = String(data.get('w') || 1440);
+        stage.height = String(data.get('h') || 900);
+        const at = Number(data.get('at'));
+        const by = String(data.get('by'));
+        clearInterval(watch);
+        readout.textContent = 'Playing...';
+        stage.src = `/?${params.toString().replace(/=(&|$)/g, '$1')}`;
+        let acted = !(at > 0);
+        const began = performance.now();
+        watch = window.setInterval(() => {
+          const inside = stage.contentWindow as unknown as Inside | null;
+          const marks = inside?.__intro;
+          if (!inside || !marks) return;
+          const since = (name: string): number | null => (marks.at[name] && marks.t0 ? Math.round(marks.at[name] - marks.t0) : null);
+          if (!acted && marks.t0 && inside.performance.now() - marks.t0 >= at * 1000) {
+            acted = true;
+            const target = inside.document.documentElement;
+            if (by === 'wheel') target.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+            else if (by === 'key') target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+            else target.click();
+          }
+          const playing = inside.document.documentElement.dataset.intro === 'playing';
+          const result = {
+            ms_from_first_frame: { engine: since('engine'), pop: since('pop'), landed: since('landed'), done: since('done') },
+            rate: marks.at.rate ?? null,
+            playing,
+            night: inside.document.documentElement.dataset.night ?? null,
+            scrollY: inside.scrollY,
+            engine: inside.__dotfield?.stats() ?? null,
+          };
+          lab.result = result;
+          readout.textContent = JSON.stringify(result, null, 1);
+          if (!playing && performance.now() - began > 1500) clearInterval(watch);
+        }, 50);
+      };
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        run();
+      });
+      // the address fills the form, and plays at once: /lab/intro/?w=390&h=844&late=600
+      if (form) {
+        for (const [name, value] of query) {
+          const field = form.elements.namedItem(name);
+          if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = true;
+          else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value;
+        }
+        if (query.size) run();
+      }
+    </script>
+  </body>
+</html>

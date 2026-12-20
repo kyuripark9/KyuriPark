@@ -3,6 +3,16 @@
 // Each line is printed as the content has it. A line with no full stop is a place ("Kkachiul,
 // Korea") and stands above the lead as a label; a line that is only a link is where to go next.
 // The chapter with a word said in dots is the loud one: the page's one POP.
+//
+// Two forms of the same markup:
+//   still     three sections down the page, each with its figure as an inline SVG. This is the
+//             page with no script, with reduced motion, with Save-Data, in a window too low for
+//             the stage, and when the Dot Field cannot start. It is also what is read aloud in
+//             every case: the lines are these elements, in this order, once.
+//   scrubbed  html[data-story]: the three sections lie over each other in one stage that stays
+//             put for 2.75 screens of scroll, and the scroll is the playhead
+//             (src/scripts/about/story.ts). The gate under the markup decides, before the first
+//             paint, so the page never changes form under the visitor.
 import Chapter from './Chapter.astro';
 import { getSite, lines } from '@/lib/content';
 import { rich } from '@/lib/rich';
@@ -23,17 +33,113 @@ const chapters = about.story.map((chapter) => {
 });
 ---
 
-<div class="wrap">
-  {
-    chapters.map((chapter) => (
-      <Chapter figure={chapter.figure} label={chapter.said} data-chapter={chapter.figure}>
-        {chapter.labels.map((line) => <p class="chap-label t-label mute">{line}</p>)}
-        <p class:list={['chap-lead', chapter.said ? 't-display' : 't-title']}>{chapter.lead}</p>
-        <Fragment slot="after">
-          {chapter.sentences.map((line) => <p class="t-title" set:html={rich(line)} />)}
-          {chapter.links.map((line) => <p class="t-lead" set:html={rich(line).replace('<a ', '<a class="more" ')} />)}
-        </Fragment>
-      </Chapter>
-    ))
-  }
+<div class="story wrap">
+  <div class="story-stage">
+    {
+      chapters.map((chapter) => (
+        <Chapter figure={chapter.figure} label={chapter.said} data-chapter={chapter.figure}>
+          {chapter.labels.map((line) => <p class="chap-label t-label mute">{line}</p>)}
+          <p class:list={['chap-lead', chapter.said ? 't-display' : 't-title']}>{chapter.lead}</p>
+          <Fragment slot="after">
+            {chapter.sentences.map((line) => <p class="t-title" set:html={rich(line)} />)}
+            {chapter.links.map((line) => <p class="t-lead" set:html={rich(line).replace('<a ', '<a class="more" ')} />)}
+          </Fragment>
+        </Chapter>
+      ))
+    }
+  </div>
 </div>
+
+{
+  /* The gate: it chooses the story's form (html[data-story] is the scrubbed one) before anything
+     is painted. Scrubbed, unless the visitor asked for less motion or less data, the page said
+     never ([data-still]: the engine failed), or a line or a figure would not fit the stage:
+     outside it, or a line over its own figure.
+     It runs as the markup above is parsed, and again after every swap (data-astro-rerun). At
+     once it only asks what costs nothing; the measuring waits for the first frame, whose layout
+     is then the one that frame needs anyway. Nothing is painted in between. story.ts starts
+     after that, and asks again when the window changes.
+     Arriving by the router, the page was scrolled to its place before this ran: go there again. */
+}
+<script is:inline data-astro-rerun>
+  window.storyGate = (measure = true) => {
+    const root = document.documentElement;
+    const stage = document.querySelector('.story-stage:not([data-still])');
+    const less =
+      matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)').matches ||
+      (navigator.connection || {}).saveData;
+    let fits = !!stage && !less;
+    root.toggleAttribute('data-story', fits);
+    if (!fits || !measure) return fits;
+    const box = stage.getBoundingClientRect();
+    for (const chapter of stage.children) {
+      const figure = chapter.querySelector('svg').getBoundingClientRect();
+      if (figure.top < box.top - 1 || figure.bottom > box.bottom + 1) fits = false;
+      for (const line of chapter.querySelectorAll('p')) {
+        const r = line.getBoundingClientRect();
+        if (r.bottom > box.bottom + 1 || (r.bottom > figure.top && r.top < figure.bottom && r.right > figure.left && r.left < figure.right)) fits = false;
+      }
+    }
+    root.toggleAttribute('data-story', fits);
+    return fits;
+  };
+  {
+    const routed = document.readyState !== 'loading';
+    window.storyGate(false);
+    requestAnimationFrame(() => {
+      if (!window.storyGate() || !routed) return;
+      const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+      else if (history.state && history.state.scrollY) scrollTo(history.state.scrollX || 0, history.state.scrollY);
+    });
+  }
+</script>
+
+<script>
+  import '@/scripts/about/story';
+</script>
+
+<style is:global>
+  /* Scrubbed. The stage is one screen under the header, in the small viewport's units, so a
+     phone's address bar coming and going moves nothing; the story is 2.75 screens longer, and
+     that length is the playhead. Under 1000 px the figure stands above its lines, like subtitles,
+     the two centred in the stage as one; from 1000 px the chapter's own grid has them side by side. Every figure
+     keeps its whole box, on one centre. */
+  [data-story] .story {
+    height: calc(375svh - var(--header));
+  }
+  [data-story] .story-stage {
+    position: sticky;
+    top: var(--header);
+    display: grid;
+    height: calc(100svh - var(--header));
+  }
+  [data-story] .chap {
+    grid-area: 1 / 1;
+  }
+  /* until the script has the playhead: the first chapter */
+  [data-story] .chap ~ .chap > * {
+    opacity: 0;
+  }
+  [data-story] .dotfig svg {
+    margin: 0;
+  }
+  @media (max-width: 999px) {
+    /* --y: the figure and its lines (the tallest chapter's, 12rem on a phone) as one group, centred in the stage */
+    [data-story] .chap {
+      --y: max(0px, (100svh - var(--header) - var(--dot) * var(--k) * 56 - 12rem) / 2);
+      align-content: start;
+      padding-top: calc(var(--y) + var(--dot) * var(--k) * 56);
+    }
+    [data-story] .chap-after {
+      margin-top: var(--s4);
+    }
+    [data-story] .dotfig {
+      position: absolute;
+      top: calc(var(--y) + var(--dot) * var(--k) * 28);
+      left: 50%;
+      margin: 0;
+      translate: -50% -50%;
+    }
+  }
+</style>

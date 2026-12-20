@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies what the site serves as it is from ../assets into public/ (all of it git-ignored):
-// the fonts, the prototypes, NBCUniversal's sealed files, lock.js and its bird, the icons, the
+// the fonts, the prototypes, NBCUniversal's sealed files, lock.js, the icons, the
 // resume and the default share image. Incremental: a file whose size and modified time match is
 // left alone. A synced folder holds only what this script puts there: anything else in it is removed.
 //
@@ -38,10 +38,9 @@ const FILES = [
   ['fonts/LICENSE-ibm-plex-mono.txt', 'fonts/LICENSE-ibm-plex-mono.txt'],
   ['fonts/LICENSE-switzer.txt', 'fonts/LICENSE-switzer.txt'],
   ['fonts/LICENSE-bodoni-moda.txt', 'fonts/LICENSE-bodoni-moda.txt'],
-  // The lock, kept exactly as it works now.
+  // The lock, kept exactly as it works now. Its waiting screen's bird (window.siteFlight) is drawn by
+  // src/scripts/bespoke/nbcu/wait.ts, so the old flight.js and magpie-flight.json are not shipped.
   ['js/lock.js', 'legacy/lock.js'],
-  ['js/flight.js', 'legacy/flight.js'],
-  ['logo/magpie-flight.json', 'legacy/magpie-flight.json'],
   ['Kyuri-Park-Resume.pdf', 'Kyuri-Park-Resume.pdf'],
   ['images/og.png', 'og.png'],
 ];

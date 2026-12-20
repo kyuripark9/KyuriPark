@@ -8,9 +8,12 @@
 // Every work opens in the full-screen viewer (components/archive/Viewer.astro, which the page
 // mounts): the wall is its [data-viewer] group and each work an item, written by viewerItem().
 // The viewer shows the whole picture and plays its motion version; the plate itself may show a
-// closer crop (the gallery's "cell" and "cellMotion"). A plate is a link: its loop plays while it
-// is hovered or focused, and on touch while it is in view. Without scripts the link leads to the
-// whole picture.
+// closer crop (the gallery's "cell" and "cellMotion"), which data-unlike tells the viewer's zoom.
+// A plate is a link: its loop plays while it is hovered or focused, and on touch while it is in
+// view. Without scripts the link leads to the whole picture.
+//
+// In the viewer the works are a pile to flick through (data-viewer-mode="stack": the piece is
+// scripts/bespoke/editorial/stack.ts); with reduced motion, a plain swap from one to the next.
 import Plate from '@/components/Plate.astro';
 import { viewerItem } from '@/components/archive/item';
 import { isPlaceholder, mediaPath, type Project } from '@/lib/content';
@@ -38,6 +41,7 @@ const works = await Promise.all(
       still,
       film: loop && mediaPath(project, loop),
       wide: full.width > full.height,
+      crop: work.cell !== undefined,
       // a picture wider than its frame is shown wider than the frame
       over: Math.max(1, shown.width / shown.height / POSTER),
       // no alt here: the plate's own img carries it, and the viewer reads it from there
@@ -81,11 +85,16 @@ const sizes = (index: number, over: number) =>
     <h2 id="works">Works <span>({count})</span></h2>
     <span>{project.years}</span>
   </div>
-  <div class="cs-wall" data-viewer={project.slug} data-viewer-label={project.title}>
+  <div class="cs-wall" data-viewer={project.slug} data-viewer-label={project.title} data-viewer-mode="stack">
     {
-      works.map(({ work, still, film, wide, over, viewer, at }, index) => (
+      works.map(({ work, still, film, wide, crop, over, viewer, at }, index) => (
         <Fragment>
-          <div class:list={['cs-work', wide && 'cs-wide']} style={`--d:${desk[index]};--p:${phone[index]}`} {...viewer}>
+          <div
+            class:list={['cs-work', wide && 'cs-wide']}
+            style={`--d:${desk[index]};--p:${phone[index]}`}
+            data-unlike={crop ? '' : undefined}
+            {...viewer}
+          >
             <Plate
               image={still}
               video={film}

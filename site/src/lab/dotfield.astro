@@ -240,10 +240,8 @@ const thumbs = ['001', '002', '003', '004', '006', '007'];
         <section data-demo="curtain" hidden>
           <h2>Curtain</h2>
           <p>
-            Persimmon dots cover the window and uncover it, each way within 450 ms.
-            <button data-do="run" type="button">Cover, then uncover</button>
-            <button data-do="cover" type="button">Cover</button>
-            <button data-do="uncover" type="button">Uncover</button>
+            A band of dots sweeps the window in 420 ms (the site's clip under it is not drawn here).
+            <button data-do="run" type="button">From the bottom</button>
             <button data-do="point" type="button">From this button</button>
           </p>
           <p class="big">A page, before and after.</p>
@@ -816,27 +814,18 @@ const thumbs = ['001', '002', '003', '004', '006', '007'];
 
             curtain() {
               const curtain = field.curtain();
-              const result: Record<string, number> = {};
-              const timed = async (name: string, work: Promise<void>): Promise<void> => {
+              const run = (from: { x: number; y: number }): void => {
                 const began = performance.now();
-                await work;
-                result[name] = Math.round(performance.now() - began);
-                lab.result = result;
-                say(JSON.stringify(result));
+                const total = Math.hypot(field.w, field.h) + curtain.depth();
+                curtain.follow(from, () => {
+                  const t = (performance.now() - began) / 420;
+                  return t >= 1 ? null : (1 - (1 - t) ** 3) * total;
+                });
               };
-              on('run', async () => {
-                await timed('coverMs', curtain.cover());
-                await wait(250);
-                await timed('uncoverMs', curtain.uncover());
-              });
-              on('cover', () => void timed('coverMs', curtain.cover()));
-              on('uncover', () => void timed('uncoverMs', curtain.uncover()));
-              on('point', async (event) => {
+              on('run', () => run({ x: field.w / 2, y: field.h }));
+              on('point', (event) => {
                 const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-                const from = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-                await timed('coverMs', curtain.cover({ from }));
-                await wait(250);
-                await timed('uncoverMs', curtain.uncover({ from }));
+                run({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
               });
             },
 

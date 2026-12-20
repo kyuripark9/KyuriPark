@@ -1,9 +1,22 @@
 ---
 // Every page ends here: the welcome line, the big email (it copies itself; without a clipboard it
-// is a plain mailto link), the three links, the box where the kkachibap scene is mounted (for now
-// it holds the still persimmon), and a last line that says whose site this is: name and role.
-// The sound toggle is in the markup, hidden until there is a sound. Scripts: src/scripts/site/footer.ts.
-import persimmon from '../../../assets/logo/persimmon-footer.svg';
+// is a plain mailto link), the three links, the kkachibap scene (the branch and the last persimmon:
+// the magpie comes when the pointer does, and pecks when the email is copied), and a last line
+// that says whose site this is, with the sound toggle. Scripts: src/scripts/site/footer.ts.
+//
+// The scene's box holds its still, the scene's first frame (site/rive/kkachibap/still.svg, 40 x 26
+// dots of 6 px), at its bottom right; footer.ts mounts the Rive scene over it. The canvas reaches
+// 84 px to the left of the still and above it, 12 px to its right and 6 px under it, so:
+//   - from 800 px the box (240 x 160) stands right of the welcome line and the email, and the
+//     canvas goes up over the footer's rule into the room above it;
+//   - under 800 px the box is the persimmon's width and the 36 px its bits fly to the left of it
+//     (144 x 148; narrower on the narrowest phones, so the welcome line keeps to three lines),
+//     at the right of the welcome line, which stands under the branch, and the email has its
+//     own row below: the sitting magpie's head is 19 px under the footer's rule (a hop stays
+//     under it), and what flies goes over the rule;
+//   - the email and the links are stacked above the canvas, which takes no pointer events.
+// The rest of the footer's styles are in src/styles/components.css.
+import still from '../../rive/kkachibap/still.svg?raw';
 import { getSite } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
 
@@ -17,9 +30,7 @@ const site = await getSite();
       <span class="ft-addr">{site.email}</span>{' '}
       <span class="ft-copy t-label" data-copy-label hidden>Copy</span>
     </a>
-    <div class="ft-scene" data-scene="kkachibap">
-      <img src={persimmon.src} alt="" width="108" height="102" loading="lazy" decoding="async" />
-    </div>
+    <div class="ft-scene" data-scene="kkachibap" set:html={still.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')} />
     <ul class="ft-links" role="list">
       <li><a class="link" href={site.linkedin} rel="noopener">LinkedIn ↗</a></li>
       <li><a class="link" href={site.github} rel="noopener">GitHub ↗</a></li>
@@ -27,11 +38,51 @@ const site = await getSite();
     </ul>
     <div class="ft-end t-label">
       <p>{site.name} · {site.role}</p>
-      {/* Hidden until something on the site makes a sound (the intro's pop): a switch that
-          switches nothing is not shown. Take "hidden" off to bring it back; footer.ts runs it. */}
-      <button class="ft-sound" type="button" aria-pressed="false" data-sound hidden>
-        Sound <span aria-hidden="true" data-sound-state>off</span>
+      {/* Off until the visitor turns it on. The one sound is a soft pop (src/scripts/site/sound.ts).
+          Its name is "Sound" and aria-pressed says the rest; the word after it is for the eye, held
+          to the name by a no-break space so the label never breaks in two. */}
+      <button class="ft-sound t-label" type="button" aria-pressed="false" data-sound>
+        Sound<span aria-hidden="true">&nbsp;<span data-sound-state>off</span></span>
       </button>
     </div>
   </div>
 </footer>
+
+<style is:global>
+  /* the still: 40 x 26 dots of 6 px (twice --dot), whatever the box's width */
+  .ft-scene > svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 240px;
+    height: 156px;
+    max-width: none;
+    pointer-events: none;
+  }
+  /* what is read and pressed stands above the canvas */
+  .ft-mail,
+  .ft-links {
+    position: relative;
+    z-index: 1;
+  }
+  @media (max-width: 799px) {
+    .ft-in {
+      grid-template: "welcome scene" "mail mail" "links links" "end end" / minmax(0, 1fr) auto;
+    }
+    .ft-scene {
+      width: min(144px, 37vw);
+      height: 148px;
+    }
+  }
+  /* The last row runs under the scene, across both columns: the scene's column stays the scene's width. */
+  @media (min-width: 800px) {
+    .ft-links,
+    .ft-end {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .ft-end {
+      justify-self: end;
+    }
+  }
+</style>

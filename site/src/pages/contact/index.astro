@@ -21,6 +21,8 @@ const canonical = Astro.site ? new URL('/about/', Astro.site).href : undefined;
     <title>{`Contact — ${site.name}`}</title>
     <meta name="description" content={site.description} />
     <meta name="robots" content="noindex" />
+    {/* As on every page, or the browser asks for /favicon.ico, which there is not. */}
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta http-equiv="refresh" content={`0; url=${target}`} />
   </head>

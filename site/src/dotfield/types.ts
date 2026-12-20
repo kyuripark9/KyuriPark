@@ -232,6 +232,12 @@ export interface HomeTarget {
   onLanded?: () => void;
   /** ms the landed dots stay on top after onLanded, while the element paints under them (80). */
   hold?: number;
+  /**
+   * The landed dots' radius against the target's own (1). Small dots that nearly touch (the
+   * logo's, 2.6 px) come out heavier on the canvas than in the SVG, whose soft edges do not add
+   * up in the gaps: there a little under 1 makes the swap invisible (LOGO_WEIGHT in maps.ts).
+   */
+  weight?: number;
 }
 
 export interface BurstOptions {
@@ -270,12 +276,8 @@ export interface RevealOptions {
 }
 
 export interface CurtainOptions {
-  /** --persimmon by default. */
+  /** The leading dots' colour, --persimmon by default (behind the ring they are the ground's ink). */
   color?: ColorInput;
-  /** ms each way (380; 415 at most, so that from call to covered is inside 450). */
-  duration?: number;
-  /** Where the sweep starts: an edge, or a point of the window ('bottom'). */
-  from?: 'top' | 'right' | 'bottom' | 'left' | Point;
   z?: number;
   persist?: boolean;
 }

@@ -79,6 +79,7 @@
     .hd-menu {
       display: block;
       padding: var(--s3) 0 var(--s3) var(--s4);
+      -webkit-tap-highlight-color: transparent; /* the browser draws it over the curtain's dots */
     }
 
     /* ── menu: the whole window, on the ground ── */
@@ -95,6 +96,9 @@
       overscroll-behavior: contain;
       visibility: hidden;
       opacity: 0;
+    }
+    /* It opens as the dot curtain (menu.ts). The fade is for when there is none. */
+    .menu.is-fade {
       transition: opacity 200ms, visibility 0s 200ms;
     }
     [data-menu] .menu {
@@ -134,6 +138,26 @@
       display: flex;
       gap: var(--s5);
       font-size: var(--fs-small);
+    }
+  }
+  /* Without scripts the Menu button can open nothing: the header keeps its links instead, on a
+     second line under the magpie, and scrolls away with the page. */
+  @media (max-width: 639px) and (scripting: none) {
+    .hd {
+      position: relative;
+      flex-wrap: wrap;
+      height: auto;
+    }
+    .hd-logo {
+      order: -1;
+      flex: 100%;
+    }
+    .hd-nav {
+      display: flex;
+      padding-bottom: var(--s4);
+    }
+    .hd-menu {
+      display: none;
     }
   }
 
@@ -226,20 +250,13 @@
   .ft-sound:hover {
     color: var(--fg);
   }
-  /* where the footer scene is mounted: 240 × 136 (160 from 800 px), the still persimmon at twice
-     the dot. Under about 340 px the box gives way, so the footer never pushes the page wide. */
+  /* where the kkachibap scene is mounted, its still an inline svg (Footer.astro sizes both):
+     240 × 160 from 800 px, beside the welcome line under it. */
   .ft-scene {
     grid-area: scene;
     position: relative;
     max-width: 240px;
     height: 136px;
-  }
-  .ft-scene > img {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: calc(var(--dot) * 36);
-    height: calc(var(--dot) * 34);
   }
   @media (min-width: 800px) {
     .ft-in {
@@ -258,10 +275,6 @@
     .ft-scene {
       width: 240px;
       height: 160px;
-    }
-    .ft-scene > img {
-      left: auto;
-      right: 0;
     }
   }
 
@@ -328,11 +341,100 @@
     view-transition-name: dotfield;
   }
   /* It is one live layer through a page transition: never a snapshot of itself fading out. */
-  ::view-transition-old(dotfield) {
+  ::view-transition-old(dotfield),
+  ::view-transition-old(cursor) {
     display: none;
   }
-  ::view-transition-new(dotfield) {
+  ::view-transition-new(dotfield),
+  ::view-transition-new(cursor),
+  ::view-transition-group(cursor) {
     animation: none;
+  }
+
+  /* ── page transitions (transitions.ts): <html data-nav> says which kind is running ── */
+  /* a click during a transition goes to the page under it */
+  ::view-transition {
+    pointer-events: none;
+  }
+  /* Every kind crossfades the old page into the new in 300 ms. In a morph the work's frame also
+     travels from its plate to its stage (or back), on the site's curve: both pictures fill the
+     travelling box, and the old one hands over to the new within 90 ms, so one picture grows. */
+  ::view-transition-group(*) {
+    animation-duration: 300ms;
+  }
+  /* The curtain: the arriving page opens over the one being left (transitions.ts animates its
+     clip), the header with it. */
+  [data-nav="curtain"] .hd {
+    view-transition-name: none;
+  }
+  [data-nav="curtain"]::view-transition-old(root),
+  [data-nav="curtain"]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(morph) {
+    animation-duration: 560ms;
+    animation-timing-function: var(--ease);
+    overflow: clip;
+  }
+  ::view-transition-old(morph),
+  ::view-transition-new(morph) {
+    height: 100%; /* and the width, by default */
+    object-fit: cover;
+    animation-duration: 90ms;
+    animation-timing-function: ease-out;
+  }
+
+  /* ── the cursor (cursor.ts): a dot of two pitches, a ring on a link, a disc with a word ── */
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-dots); /* after the canvas in the page, so over it */
+    pointer-events: none;
+    view-transition-name: cursor;
+  }
+  .cursor,
+  .cursor b {
+    opacity: 0;
+    transition: opacity var(--t-fb);
+  }
+  .cursor.is-on,
+  .cursor[data-on="word"] b {
+    opacity: 1;
+  }
+  /* the disc at its full size, 24 dots across; the script scales it */
+  .cursor i {
+    position: absolute;
+    inset: calc(var(--dot) * -12);
+    border-radius: 50%;
+    background: var(--fg);
+  }
+  /* at rest, a hairline of the ground round the dot: it shows on a picture of its own colour */
+  .cursor[data-on=""] i {
+    outline: 12px solid var(--bg);
+  }
+  .cursor[data-on="link"] i {
+    background: none;
+    box-shadow: inset 0 0 0 4px var(--accent);
+  }
+  .cursor[data-on="word"] i {
+    background: var(--persimmon);
+  }
+  .cursor b {
+    position: absolute;
+    translate: -50% -50%;
+    color: var(--ink);
+  }
+  /* the disc stands in for the system's cursor while it shows a word (over a picture), and only then */
+  .has-cursor [data-cursor]:not([data-cursor="none"]),
+  .has-cursor [data-cursor]:not([data-cursor="none"]) a {
+    cursor: none;
+  }
+
+  /* ── smooth scroll (scroll.ts): Lenis hears of a scroll lock on <html> through this ── */
+  .lenis-autoToggle {
+    transition: overflow 1ms allow-discrete;
   }
 
   /* ── frame: a picture, or a picture and its film, in one box ── */

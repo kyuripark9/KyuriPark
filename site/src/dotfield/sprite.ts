@@ -1627,12 +1627,12 @@ export class Sprite implements Item {
       const circles = svg.querySelectorAll('circle');
       const tone = given ?? colorOf(circles[0] ?? svg.querySelector('path') ?? svg);
       if (circles.length) {
-        for (const circle of circles) pts.push(circle.cx.baseVal.value, circle.cy.baseVal.value, circle.r.baseVal.value);
+        for (const circle of circles) pts.push(circle.cx.baseVal.value, circle.cy.baseVal.value, circle.r.baseVal.value * (home.weight ?? 1));
       } else {
         for (const path of svg.querySelectorAll('path')) {
           for (const m of (path.getAttribute('d') ?? '').matchAll(ARC)) {
             const r = Number(m[3]);
-            pts.push(Number(m[1]) + r, Number(m[2]), r);
+            pts.push(Number(m[1]) + r, Number(m[2]), r * (home.weight ?? 1));
           }
         }
       }

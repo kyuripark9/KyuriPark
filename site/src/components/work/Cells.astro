@@ -18,6 +18,12 @@
 // On a phone there is one cell to a row, and each frame takes a shape of its own (--own): a
 // matted picture its own shape, with no mat; a stage picture as little stage as keeps its
 // subject whole.
+//
+// TypeLab's cells are also its walk-through (brief, 5.4): there the grid carries data-walk, the
+// count of its cells (--n) and each cell its index (--i), and bespoke/typelab/Walk.astro lays
+// the same cells out again as one pinned frame, from 1000 px with motion allowed. Every other
+// work's cells are written exactly as before.
+import Walk from '@/components/bespoke/typelab/Walk.astro';
 import Plate from '@/components/Plate.astro';
 import { mediaPath, type CellsBlock, type Project } from '@/lib/content';
 import { img } from '@/lib/media';
@@ -34,6 +40,7 @@ const { project, block, id } = Astro.props;
 const shape = block.ratio ?? '4 / 5';
 const frame = ratioOf(shape);
 const count = block.items.length;
+const walk = project.slug === 'typelab';
 const PAD = 0.05; // of the frame's width, all round a matted picture
 
 const looked = await Promise.all(
@@ -113,6 +120,7 @@ const cells = await Promise.all(
         `--own:${mat ? `${picture.width} / ${picture.height}` : staged ? tight.toFixed(3) : shape}`,
         staged && `--tight:${box.toFixed(3)}`,
         upright && `--rs:${row.toFixed(4)}`,
+        walk && `--i:${index}`,
       ]
         .filter(Boolean)
         .join(';'),
@@ -127,7 +135,7 @@ const cells = await Promise.all(
   <div class="label-row">
     <h2 id={id}>A closer look <span>({count})</span></h2>
   </div>
-  <div class="plates cs-cells" style={`--ratio:${shape}`}>
+  <div class="plates cs-cells" style={`--ratio:${shape}${walk ? `;--n:${count}` : ''}`} data-walk={walk ? '' : undefined}>
     {
       cells.map(({ cell, still, film, place, mat, staged, style, sizes, at }) => (
         <div class:list={['cs-cell', place === 'full' || place === 'half' ? place : `cs-${place}`, mat && 'cs-mat', staged && 'cs-stg']} style={style}>
@@ -144,6 +152,7 @@ const cells = await Promise.all(
       ))
     }
   </div>
+  {walk && <Walk />}
 </section>
 
 <style is:global>

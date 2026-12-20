@@ -1,0 +1,79 @@
+---
+// The second half of TypeLab's piece (brief, 5.4): its cells, told as a walk-through. One frame
+// stays pinned while the visitor scrolls; the step's picture or film changes in it, and beside
+// it the steps' names stand as a ruled list, the current one lit.
+//
+// It is the plates grid itself, laid out again: work/Cells.astro renders this component inside
+// a .cs-cells[data-walk] whose cells carry their index (--i) and their count (--n), and nothing
+// is written twice. Every name and every alt text is on the page once, in either layout.
+//
+// The layout is CSS alone, decided before the first paint (from 1000 px wide, with motion
+// allowed and scripts on), so nothing moves when the script arrives. Narrower, with reduced
+// motion or without scripts, the cells stay the grid.
+//
+//   .cs-cells        one grid area, as tall as the pinned frame and 48svh of scrolling a step
+//   .cs-cell         all six in that area, each sticky at one top: they pin and leave as one
+//   .frame           the right five columns, as tall as the window leaves; a later step's frame
+//                    lies over the earlier ones and fades in over them in 280 ms when its step
+//                    becomes the current one (and out again, going back): at rest a step is
+//                    always whole
+//   .plate-cap       the left seven columns: each cell's own caption, at its place in the list
+//
+// The script (src/scripts/bespoke/typelab/walk.ts) writes data-on on the current cell and
+// data-shown on it and every cell before it, from the scroll position alone (a step is current
+// while it is nearest the middle of its stretch). It also keeps the Pause buttons of the films
+// that are not showing out of the keyboard's way.
+---
+
+<script>
+  import '@/scripts/bespoke/typelab/walk';
+</script>
+
+<style is:global>
+  @layer components {
+    @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+      .cs-cells[data-walk] {
+        --pin: min(100svh - var(--header) - 4rem, 62vw);
+        grid-template: 100% / 100%;
+        height: calc(var(--pin) + var(--n) * 48svh);
+      }
+      .cs-cells[data-walk] > .cs-cell {
+        grid-area: 1 / 1;
+        align-self: start;
+        position: sticky;
+        top: calc((100svh + var(--header) - var(--pin)) / 2);
+      }
+      /* the cells lie one over another: only the current one takes the pointer */
+      [data-walk] > :not([data-on]) {
+        pointer-events: none;
+      }
+      [data-walk] .plate {
+        container-type: inline-size;
+        padding-left: calc((100% + var(--gutter)) * 7 / 12);
+      }
+      /* a step's frame fades in over the one before it, and out again going back */
+      .cs-cells[data-walk] .frame {
+        --fh: var(--pin);
+        transition: opacity 280ms var(--ease);
+      }
+      [data-walk] > :not(:first-child, [data-shown]) .frame {
+        opacity: 0;
+      }
+      [data-walk] .plate-cap {
+        position: absolute;
+        left: 0;
+        top: calc(var(--i) * var(--pin) / var(--n));
+        width: calc((700% - 5 * var(--gutter)) / 12);
+        margin: 0;
+        color: var(--fg-mute);
+        transition: color var(--t-fb);
+      }
+      [data-on] .plate-cap {
+        color: var(--fg);
+      }
+      [data-walk] .plate-title {
+        font: 400 var(--fs-head) / 1.1 var(--font-display);
+      }
+    }
+  }
+</style>

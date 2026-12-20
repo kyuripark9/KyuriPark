@@ -1,19 +1,10 @@
 ---
-// A "prototype" block (Light Life): the lamp and the app side by side, as two plates. Each shows
-// a still until the visitor asks for the prototype; only then are the two iframes made
-// (src/scripts/work/prototype.ts), so nothing is fetched or run before that. The app plays a day
-// by itself (?demo) on its black stage (&stage) and tells the lamp beside it what to show: the two
-// pages find each other as frames of one parent, so both must be on this page.
+// A "prototype" block. A work whose own piece shows its prototype takes the block over, and
+// nothing is written here for it, so the block's words stand on the page once:
 //
-// The block's "bar" line is the caption, on one rule under both. The stills are pictures of the
-// two frames, taken from the prototype itself (./stills); their words are the frames' titles.
+//   Light Life    components/bespoke/LightLife.astro (drag the sun: the lamp and the app)
 //
-// The two frames are cells of a cells grid (their sizing, and the window's cap on their height,
-// are Cells.astro's styles: a page with a prototype and no cells block would have to bring them).
-//
-// The Light Life piece (brief, 5.4: drag the sun) takes this block over.
-import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+// Any other prototype gets its line and a plain link to it, until it has a piece of its own.
 import type { PrototypeBlock } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
 
@@ -22,81 +13,18 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const base = assetUrl(block.src);
-const stills = import.meta.glob<{ default: ImageMetadata }>('./stills/*.{jpg,png,webp}', { eager: true });
-const still = (name: string) =>
-  Object.entries(stills).find(([file]) => file.includes(`/${name}.`))?.[1].default;
-// The lamp's still is a scene and fills its frame. The app's is a phone on the black stage: it is
-// shown whole, so a frame the window has made lower than 4 : 5 (Cells.astro) never cuts the phone.
-const frames = [
-  { src: `${base}/${block.lamp}`, title: block.lampTitle, still: still('light-life-lamp'), fit: 'cover' },
-  { src: `${base}/index.html?demo&stage`, title: block.title, still: still('light-life-app'), fit: 'contain' },
-];
+const TAKEN = ['assets/prototypes/light-life'];
 ---
 
-<section class="section wrap" data-proto>
-  <div class="plates cs-cells cs-proto" style="--ratio:4 / 5">
-    {
-      frames.map((frame) => (
-        <div class="cs-cell half" style="--own:4 / 5">
-          <div
-            class="frame"
-            data-ground="dark"
-            data-proto-src={frame.src}
-            data-proto-title={frame.title}
-            style={`--fit:${frame.fit}`}
-          >
-            {frame.still && (
-              <Picture
-                src={frame.still}
-                alt={frame.title}
-                formats={['avif', 'webp']}
-                widths={[480, 800, frame.still.width]}
-                sizes="(min-width: 640px) 47vw, 94vw"
-                loading="lazy"
-                decoding="async"
-              />
-            )}
-          </div>
-        </div>
-      ))
-    }
-  </div>
-  <div class="plate-cap cs-proto-cap">
-    <p class="plate-title">{block.bar}</p>
-    <button class="cs-btn t-label" type="button" data-proto-load data-stop="Stop the prototype" hidden>
-      Load the prototype
-    </button>
-  </div>
-</section>
-
-<script>
-  import '@/scripts/work/prototype';
-</script>
-
-<style is:global>
-  @layer components {
-    .cs-proto {
-      row-gap: var(--gutter);
-    }
-    .cs-proto iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      pointer-events: none;
-    }
-    [data-proto]:not([data-on]) .frame {
-      cursor: pointer;
-    }
-    .plate-cap.cs-proto-cap {
-      align-items: center;
-    }
-    .cs-btn {
-      padding: 11px 12px 10px;
-      background: var(--fg);
-      color: var(--bg);
-    }
-  }
-</style>
+{
+  !TAKEN.includes(block.src) && (
+    <section class="section wrap">
+      <div class="plate-cap">
+        <p class="plate-title">{block.bar}</p>
+        <a class="more t-label" href={`${assetUrl(block.src)}/index.html`}>
+          Open the prototype <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  )
+}

@@ -96,7 +96,15 @@ export function unpack(input: MapInput): DotMap {
   return map;
 }
 
-/** A plain grid of equal dots, cols by rows (the curtain's, and handy for tests). */
+/**
+ * The header logo's dots on the canvas, against the SVG's: its 2.6 px dots nearly touch, and the
+ * canvas's soft edges add up in the gaps where the SVG's do not, so the same radius reads about
+ * 8% heavier. Drawn at this share of it, the logo has the still's weight (the nod, the intro's
+ * landing): measured on the ink of the logo's box at 1x and 2x.
+ */
+export const LOGO_WEIGHT = 0.94;
+
+/** A plain grid of equal dots, cols by rows (handy for tests). */
 export function gridMap(cols: number, rows: number, dot = 1): DotMap {
   const frame = frameOf(cols * rows);
   for (let i = 0; i < frame.n; i += 1) {

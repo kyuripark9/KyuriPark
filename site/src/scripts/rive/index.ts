@@ -23,17 +23,22 @@
 //      when `wait` is given, for that long after the window's load event or for the visitor's
 //      first sign of intent (the pointer over `intent`, focus inside it, a press or a key
 //      anywhere), whichever comes first. Once the runtime is in memory nothing waits for it again.
+//      And always for the intro (src/scripts/intro): while <html data-intro="playing"> nothing
+//      is fetched and no canvas takes a still's place, so the intro's hand-off lands on the still.
 //   3. Brings in the runtime (a dynamic import: about 19 KB of JavaScript gzipped, and 392 KB of
 //      wasm from /rive/, both fetched once per visit) and the scene's .riv.
 //   4. Draws the first frame into a canvas placed exactly over the still, on the screen's own
 //      pixels, then shows the canvas and hides the still in the same frame. The still keeps its
 //      place in the layout, so nothing shifts.
-//   5. Draws a frame only when the picture has changed. A scene that is waiting (an idle that
-//      comes round every few seconds) is asked ten times a second instead of every frame, and one
-//      with nothing left to do is not asked at all. Nothing runs while the host is away from the
-//      viewport or the tab is hidden.
+//   5. Draws a frame only when the picture has changed. Every frame only while it answers the
+//      visitor; a scene moving by itself (its idle, a breeze: stepped dots) is asked about 24
+//      times a second and drawn only when a dot has changed; one that is waiting (for its idle to
+//      come round) four times a second, without drawing; one with nothing left to do not at all.
+//      Nothing runs while the host is away from the viewport or the tab is hidden.
 //   6. Takes itself away on astro:before-swap, unless the host (or an ancestor) is kept across
 //      pages with transition:persist. Mounting the same host again returns the same handle.
+// A scene speaks to the page through its view model too: `watch` names properties and is told
+// when the scene itself changes them (kkachibap's "pecked", fired as a peck begins and ends).
 // If anything fails, the still stays and nothing is logged; handle.state says 'failed', and
 // mounting that host again tries again. In a built site (not in astro dev) a file that carries
 // Rive's splash screen counts as failed: the still stays rather than a black rectangle.
@@ -44,7 +49,7 @@
 // One artboard unit is then (the still's width / box width) CSS px: with the scene's pitch of 10
 // units a grid unit, a 60 px wide logo of 20 grid units is drawn at 3 px a dot, as the still is.
 
-import type { AABB, Artboard, File as RiveFile, RiveCanvas, StateMachineInstance, ViewModelInstance, WrappedRenderer } from '@rive-app/canvas-advanced-lite';
+import type { AABB, Artboard, File as RiveFile, RiveCanvas, StateMachineInstance, ViewModelInstance, ViewModelInstanceValue, WrappedRenderer } from '@rive-app/canvas-advanced-lite';
 import { reducedMotion, saveData } from '@/scripts/lifecycle';
 
 /** The version of @rive-app/canvas-advanced-lite in package.json: its wasm is /rive/rive-<version>.wasm. */
@@ -54,9 +59,11 @@ const WASM = `${BASE}/rive/rive-${RUNTIME_VERSION}.wasm`;
 const WASM_FALLBACK = `${BASE}/rive/rive-${RUNTIME_VERSION}-fallback.wasm`;
 const SPLASH = 'RiveCLIBootUp'; // the global view model of the splash screen a Free plan's publish adds
 const MAX_STEP = 0.1; // seconds: a frame after a pause never jumps further than this
-const SLOW_STEP = 0.25; // seconds: the same, for a scene asked by the timer (a timer can be late)
+const SLOW_STEP = 0.4; // seconds: the same, for a scene asked by the timer (a timer can be late)
 const SLOW_AFTER = 30; // frames in a row with nothing changed, before a scene is asked by the timer
-const SLOW_EVERY = 100; // ms between the timer's questions
+const SLOW_EVERY = 250; // ms between the timer's questions while a scene only waits (its idle timers run on)
+const AMBIENT_EVERY = 42; // ms between questions while a scene moves by itself (an idle, a breeze): about 24 a second
+const AMBIENT_AFTER = 2500; // ms after the visitor's last input, from which the scene's motion counts as its own
 const MAX_CANVAS = 4096; // px a side: past this the scene is not drawn
 const SHARP_PIXELS = 700_000; // a canvas is drawn at twice the screen's pixels only if that stays below this many
 
@@ -104,12 +111,20 @@ export interface RiveOptions {
   /**
    * Hold the download back, so that it is no part of the page's first load: nothing is fetched
    * until this many ms after the window's load event, or until the visitor shows intent (see
-   * `intent`), whichever comes first. 'intent': only on intent. Default 0: as soon as the page is
+   * `intent`; a press or a key anywhere counts too), whichever comes first. 'intent': only on
+   * the pointer over `intent`, a press on it or the focus inside it. Default 0: as soon as the page is
    * quiet. Once the runtime is in memory (a later page of the same visit) there is no wait.
    */
   wait?: number | 'intent';
   /** The element whose hover or focus ends `wait` early (a press or a key anywhere on the page does too). Default: the host. */
   intent?: Element | null;
+  /**
+   * Properties of the view model to watch: each function is called in the frame its property
+   * changed, by the scene's own doing (a trigger the state machine fires, a value it sets) or
+   * the page's. This is how a page hears from a scene: the file's states carry no names once
+   * published, so the state machine cannot say where it is.
+   */
+  watch?: Record<string, () => void>;
 }
 
 export type RiveState = 'off' | 'waiting' | 'loading' | 'playing' | 'failed' | 'destroyed';
@@ -172,6 +187,14 @@ function loadFile(src: string): Promise<Uint8Array> {
   return bytes;
 }
 
+/**
+ * Give the page its turn: what follows runs in a task of its own. Starting a scene is the
+ * runtime waking, the file being read, the scene being built and its first frame drawn; in one
+ * piece that was a task of 114 ms on a phone four times slower than this Mac (one frame of
+ * 100 ms). Taken apart at these breaths, no piece is over 50 ms there.
+ */
+const breath = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
+
 /** After the first paint, when the page has a quiet moment. Never resolves in a hidden tab until it shows. */
 function quietMoment(): Promise<void> {
   return new Promise((resolve) => {
@@ -180,6 +203,28 @@ function quietMoment(): Promise<void> {
       else setTimeout(resolve, 200);
     };
     requestAnimationFrame(() => requestAnimationFrame(idle));
+  });
+}
+
+/**
+ * When the intro is not playing (at once, if it is not). The intro says so on <html>: data-intro
+ * is "playing" while it runs, and the attribute goes when it ends (the document then gets an
+ * "intro:done" event) or when a navigation swaps the page under it.
+ */
+function afterIntro(): Promise<void> {
+  const root = document.documentElement;
+  const playing = (): boolean => root.dataset.intro === 'playing';
+  if (!playing()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = (): void => {
+      if (playing()) return;
+      watcher.disconnect();
+      document.removeEventListener('intro:done', done);
+      resolve();
+    };
+    const watcher = new MutationObserver(done);
+    watcher.observe(root, { attributes: true, attributeFilter: ['data-intro'] });
+    document.addEventListener('intro:done', done);
   });
 }
 
@@ -219,8 +264,12 @@ function parseColour(value: string): Colour | null {
 // ---------------------------------------------------------------------------------------------
 // One clock for every scene: the runtime wants its queued drawing flushed once a frame.
 
-/** 'fast': asked every animation frame. 'slow': asked by the timer. 'rest': not asked at all. */
-type Pace = 'fast' | 'slow' | 'rest';
+/**
+ * 'fast': asked every animation frame (an answer to the visitor). 'paint': once in the next frame,
+ * to draw. 'ambient': by the timer at about 24 a second (the scene moving by itself: its stepped
+ * dots need no more). 'slow': by the timer, four times a second (waiting). 'rest': not asked.
+ */
+type Pace = 'fast' | 'paint' | 'ambient' | 'slow' | 'rest';
 type Value = boolean | number | Colour;
 
 interface Scene {
@@ -235,6 +284,7 @@ const scenes = new Set<Scene>();
 let rive: RiveCanvas | undefined;
 let request = 0;
 let timer = 0;
+let timerEvery = 0;
 
 function tick(now: number, painting: boolean): void {
   for (const scene of scenes) {
@@ -248,9 +298,11 @@ function tick(now: number, painting: boolean): void {
 function plan(): void {
   if (document.hidden) return; // visibilitychange starts it again
   let fast = false;
+  let ambient = false;
   let slow = false;
   for (const scene of scenes) {
-    if (scene.pace === 'fast') fast = true;
+    if (scene.pace === 'fast' || scene.pace === 'paint') fast = true;
+    else if (scene.pace === 'ambient') ambient = true;
     else if (scene.pace === 'slow') slow = true;
   }
   if (fast) {
@@ -262,12 +314,18 @@ function plan(): void {
       request = 0;
       tick(now, true);
     });
-  } else if (slow && !request && !timer) {
-    timer = window.setTimeout(() => {
-      timer = 0;
-      tick(performance.now(), false);
-    }, SLOW_EVERY);
+    return;
   }
+  if (request) return;
+  const every = ambient ? AMBIENT_EVERY : slow ? SLOW_EVERY : 0;
+  if (!every) return;
+  if (timer && timerEvery <= every) return;
+  clearTimeout(timer);
+  timerEvery = every;
+  timer = window.setTimeout(() => {
+    timer = 0;
+    tick(performance.now(), false);
+  }, every);
 }
 
 /** Something may have changed in this scene: ask it every frame again (if it is near the viewport). */
@@ -367,10 +425,14 @@ export function mountRive(host: HTMLElement, options: RiveOptions): RiveHandle {
     if (state !== 'waiting' || held || !near) return;
     state = 'loading';
     try {
+      await afterIntro();
+      if (state !== 'loading') return;
       const [runtimeModule, bytes] = await Promise.all([loadRuntime(), loadFile(options.src)]);
+      await breath();
       if (state !== 'loading') return;
       rive = runtimeModule;
       const file = await runtimeModule.load(bytes);
+      await breath();
       if (state !== 'loading') {
         file.unref();
         return;
@@ -382,7 +444,15 @@ export function mountRive(host: HTMLElement, options: RiveOptions): RiveHandle {
         file.unref();
         throw new Error('this file carries the splash screen');
       }
+      await afterIntro(); // one that began while the files were on their way (a replay)
+      if (state !== 'loading') {
+        file.unref();
+        return;
+      }
       scene = build(runtimeModule, file, host, still(), options, () => queueMicrotask(destroy));
+      await breath(); // the canvas is in the page, hidden and empty
+      if (state !== 'loading' || !scene) return; // destroyed meanwhile: release() has taken the scene away
+      scene.layout(); // the page may have moved in that breath
       scene.near = near;
       for (const [name, value] of values) scene.set(name, value);
       values.clear();
@@ -423,9 +493,13 @@ export function mountRive(host: HTMLElement, options: RiveOptions): RiveHandle {
     const intent = options.intent ?? host;
     intent.addEventListener('pointerover', go, on);
     intent.addEventListener('focusin', go, on);
-    window.addEventListener('pointerdown', go, on);
-    window.addEventListener('keydown', go, on);
+    // The wiring may arrive after the pointer has: over `intent` already, on a device that hovers.
+    if (matchMedia('(hover: hover)').matches && intent.matches(':hover')) go();
+    intent.addEventListener('pointerdown', go, on);
     if (options.wait !== 'intent') {
+      // a press or a key anywhere counts too, and so does the clock
+      window.addEventListener('pointerdown', go, on);
+      window.addEventListener('keydown', go, on);
       const after = options.wait;
       const later = (): void => void window.setTimeout(go, after);
       if (document.readyState === 'complete') later();
@@ -499,11 +573,24 @@ function build(runtimeModule: RiveCanvas, file: RiveFile, host: HTMLElement, sti
     }
   }
   machine.bind();
+  const watched: [ViewModelInstanceValue, () => void][] = [];
+  for (const [name, changed] of Object.entries(options.watch ?? {})) {
+    try {
+      const property = instance?.trigger(name) ?? instance?.boolean(name) ?? instance?.number(name) ?? instance?.color(name);
+      if (property) watched.push([property, changed]);
+    } catch {
+      // no such property: nothing to hear
+    }
+  }
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.dataset.rive = options.src;
-  Object.assign(canvas.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'none', visibility: 'hidden', maxWidth: 'none', maxHeight: 'none' });
+  // No size until layout() gives it one: a canvas is 300 x 150 by default, and for the moment
+  // between the append and the layout that box could reach past the window's right edge. A
+  // phone answers a page wider than its window by zooming out and clamping the scroll position
+  // (measured: the page jumped 381 px up as the footer's scene was mounted).
+  Object.assign(canvas.style, { position: 'absolute', left: '0', top: '0', width: '0', height: '0', pointerEvents: 'none', visibility: 'hidden', maxWidth: 'none', maxHeight: 'none' });
   const hostWasStatic = getComputedStyle(host).position === 'static';
   if (hostWasStatic) host.style.position = 'relative';
   host.append(canvas);
@@ -517,6 +604,7 @@ function build(runtimeModule: RiveCanvas, file: RiveFile, host: HTMLElement, sti
   let last = 0;
   let quiet = 0; // frames in a row in which the state machine had nothing more to do
   let same = 0; // frames in a row in which the picture did not change
+  let input = performance.now(); // the visitor's last change to the scene (and its mounting)
   let placed = '';
 
   // Where the canvas goes: the artboard's box on the still's box, counted in the screen's own
@@ -567,6 +655,7 @@ function build(runtimeModule: RiveCanvas, file: RiveFile, host: HTMLElement, sti
   const touched = (scene: Scene): void => {
     quiet = 0;
     same = 0;
+    input = performance.now();
     wake(scene);
   };
 
@@ -588,6 +677,13 @@ function build(runtimeModule: RiveCanvas, file: RiveFile, host: HTMLElement, sti
       const step = last ? Math.min(Math.max(0, (now - last) / 1000), same >= SLOW_AFTER ? SLOW_STEP : MAX_STEP) : 0;
       last = now;
       const moving = machine.advanceAndApply(step);
+      // What the scene itself changed in its view model (as the high-level runtime's observers
+      // are told: the flag is read and cleared once a frame).
+      for (const [property, changed] of watched) {
+        if (!property.hasChanged) continue;
+        property.clearChanges();
+        changed();
+      }
       if (artboard.didChange()) {
         stale = true;
         same = 0;
@@ -601,14 +697,15 @@ function build(runtimeModule: RiveCanvas, file: RiveFile, host: HTMLElement, sti
         renderer.flush();
         stale = false;
       }
-      if (stale && drawable) return 'fast'; // changed on the timer: draw it in the next frame
+      const own = now - input > AMBIENT_AFTER;
+      if (stale && drawable) return own ? 'paint' : 'fast'; // changed on the timer: draw it in the next frame
       // Nothing more to do for two frames running: asleep until a value changes.
       quiet = moving ? 0 : quiet + 1;
       if (quiet >= 2) {
         last = 0;
         return 'rest';
       }
-      return same >= SLOW_AFTER ? 'slow' : 'fast';
+      return same >= SLOW_AFTER ? 'slow' : own ? 'ambient' : 'fast';
     },
     set(name: string, value: Value): void {
       if (!instance) return;

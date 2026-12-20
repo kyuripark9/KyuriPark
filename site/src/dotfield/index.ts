@@ -140,10 +140,12 @@
 //
 // 10. THE CURTAIN                                  field.curtain(options) → Curtain
 //
-//   const curtain = field.curtain({ persist: true });         // persimmon, from the bottom, 380 ms
-//   await curtain.cover({ from: { x: event.clientX, y: event.clientY } });   // inside 450 ms, then solid
-//   ...swap the page, or show the menu...
-//   await curtain.uncover();                       // inside 450 ms; or curtain.clear() to drop it at once
+//   const curtain = field.curtain({ persist: true });
+//   const run = menu.animate({ clipPath: [...] }, 340);      // the caller owns the clock
+//   curtain.follow({ x, y }, () => run.playState === 'finished' ? null : frontInPx(run));
+//   A band of dots, curtain.depth() px deep, rides the front: persimmon dots grow into a solid
+//   ring (at RING of the depth, where the caller's clip edge goes), then the ground's ink shrinks
+//   away behind it. It never covers the window. curtain.clear() drops it at once.
 //
 // 11. ANCHORING                                    { at, align, offset, fit, glue }
 //
@@ -170,7 +172,7 @@
 //
 //   Nothing to do: with prefers-reduced-motion the same calls give still frames. Springs snap,
 //   morph() is a 180 ms crossfade, play() does nothing, burst() fades the dots where they are and
-//   calls onLanded at once, the flood and the curtain fade in under 200 ms, reveal() leaves the
+//   calls onLanded at once, the flood fades in under 200 ms (the site runs no curtain), reveal() leaves the
 //   picture alone, scrub() shows the nearest whole figure, the pointer pushes nothing.
 //   Read field.reduced where your own code should also hold still.
 //

@@ -5,6 +5,10 @@
 //           it and motion is wanted; otherwise the viewer fades in 200 ms.
 // Moving:   Previous and Next, the arrow keys, a swipe. The ends wrap round. Three slides are kept:
 //           the current one and its two neighbours, which is also what preloads them.
+// A stage of its own: a group marked data-viewer-mode="stack" (five pieces or more) is shown on a
+//           touch screen as a pile to flick through instead of a strip of slides. That stage is
+//           fetched when first wanted and takes the place of the strip. A mouse cannot flick, so
+//           with a fine pointer, and with reduced motion, the strip stays.
 // Closing:  Close, Esc, or Back. Focus returns to the plate of the piece that was showing.
 // Address:  #<id> while a piece is open, so it can be linked to. Opening adds one history entry
 //           (through the ClientRouter's own navigate(), so Back stays a move within the page);
@@ -12,7 +16,13 @@
 //
 // On document: "viewer:change" ({ id, index, item }) when a piece shows, "viewer:close" after.
 import { navigate } from 'astro:transitions/client';
-import { onPage, reducedMotion, saveData } from '@/scripts/lifecycle';
+import { finePointer, onPage, reducedMotion, saveData } from '@/scripts/lifecycle';
+import type { Deck, DeckHost } from '@/scripts/bespoke/editorial/stack';
+
+/** The stages a group can ask for by name, each fetched only on a page that has such a group, and only for a finger. */
+const MODES: Record<string, () => Promise<{ default: (host: DeckHost) => Deck }>> = {
+  stack: () => import('@/scripts/bespoke/editorial/stack'),
+};
 
 const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
 /** The view-transition-name the plate's picture and the viewer's share. */
@@ -43,6 +53,12 @@ onPage(() => {
   let slides = new Map<number, HTMLElement>();
   let inerted: HTMLElement[] = [];
   let closing = 0;
+  /** The stages that have arrived, by name, and the one the open group is shown on (else the strip). */
+  const decks = new Map<string, Deck>();
+  const wanted = new Set<string>();
+  let deck: Deck | undefined;
+  /** The group that is open. */
+  let shown: HTMLElement | undefined;
 
   const itemsOf = (group: HTMLElement): HTMLElement[] => [
     ...group.querySelectorAll<HTMLElement>('[data-viewer-item]'),
@@ -56,16 +72,36 @@ onPage(() => {
   const triggerOf = (el: HTMLElement): HTMLElement =>
     el.querySelector<HTMLElement>('a[href^="#"]') ?? el.querySelector<HTMLElement>('a, button') ?? el;
   const zooms = (): boolean => typeof document.startViewTransition === 'function' && !reducedMotion();
+  /** The plate shows another picture than the viewer will: a print of the piece, a closer crop. */
+  function unlike(el: HTMLElement): boolean {
+    const thumb = el.querySelector('img');
+    const shape = (Number(el.dataset.w) || 4) / (Number(el.dataset.h) || 5);
+    return 'unlike' in el.dataset || (!!thumb?.naturalWidth && Math.abs(thumb.naturalWidth / thumb.naturalHeight / shape - 1) >= 0.02);
+  }
   /** One shared-element transition: dir says which way the crop opens (see the styles). */
   let morphs = 0;
-  function morph(dir: 'in' | 'out', update: () => void, after?: () => void): void {
+  function morph(dir: 'in' | 'out', el: HTMLElement, update: () => void, after?: () => void): void {
     const mine = ++morphs;
+    const swap = unlike(el);
     root.setAttribute('data-vw-vt', dir);
     const transition = document.startViewTransition(update);
-    transition.ready.catch(() => {}); // skipped (a navigation, a hidden tab): the update still ran
+    transition.ready.then(
+      () => {
+        // Two different pictures cannot be zoomed one into the other. They change places in the
+        // first tenth of a second, while the box moves fastest, and the rest is one picture's.
+        if (!swap) return;
+        for (const animation of document.getAnimations()) {
+          const effect = animation.effect as KeyframeEffect | null;
+          if (/-(old|new)\(vw-pic\)$/.test(effect?.pseudoElement ?? '')) effect?.updateTiming({ duration: 110 });
+        }
+      },
+      () => {}, // skipped (a navigation, a hidden tab): the update still ran
+    );
     const done = (): void => {
       after?.();
-      if (mine === morphs) root.removeAttribute('data-vw-vt');
+      if (mine !== morphs) return;
+      root.removeAttribute('data-vw-vt');
+      upgrade(); // a stage that arrived during the zoom takes over now
     };
     transition.finished.then(done, done);
   }
@@ -97,6 +133,15 @@ onPage(() => {
     list.forEach((el, i) => {
       el.querySelector<HTMLAnchorElement>('a.plate-link')?.setAttribute('href', `#${encodeURIComponent(names[i] ?? '')}`);
     });
+    // A stage of its own is fetched after the page has loaded and is idle, or at the first sign
+    // of interest in the group, whichever is first: it is there before a plate is opened.
+    if (!MODES[group.dataset.viewerMode ?? '']) continue;
+    const soon = (): void => bring(group);
+    const idle = (): number => window.setTimeout(soon, 1200);
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true, signal });
+    group.addEventListener('pointerover', soon, { once: true, signal });
+    group.addEventListener('focusin', soon, { once: true, signal });
   }
 
   // ── slides ──────────────────────────────────────────────────────────────────────────────────
@@ -113,9 +158,13 @@ onPage(() => {
     media.className = 'vw-media';
     media.style.setProperty('--r', String(w / h));
     media.style.setProperty('--w', `${w}px`);
-    // Until the large file arrives the plate's own stands in, when it is the same picture.
-    if (thumb?.currentSrc && Math.abs(thumb.naturalWidth / thumb.naturalHeight / (w / h) - 1) < 0.02) {
+    // Until the large file arrives the plate's own stands in: the same picture, stretched to the
+    // box, or the other picture the plate shows (a print, a closer crop), whole inside it.
+    const other = unlike(el);
+    if (thumb?.currentSrc) {
       media.style.backgroundImage = `url("${thumb.currentSrc.replace(/"/g, '%22')}")`;
+      if (other) media.style.backgroundSize = 'contain';
+      media.style.backgroundRepeat = 'no-repeat';
     }
 
     // The browser picks its file by the width the picture will really have.
@@ -137,6 +186,8 @@ onPage(() => {
     if (data.fullSrcset) image.srcset = data.fullSrcset;
     image.src = data.full ?? thumb?.currentSrc ?? '';
     media.append(picture);
+    // Another picture must not stay behind the one it stood in for.
+    if (other) image.decode().then(() => (media.style.backgroundImage = ''), () => {});
 
     if (data.video) {
       const film = document.createElement('video');
@@ -156,7 +207,13 @@ onPage(() => {
       button.setAttribute('aria-describedby', 'vw-caption'); // what it plays: the piece's title
       film.addEventListener('play', () => (button.textContent = 'Pause'));
       film.addEventListener('pause', () => (button.textContent = 'Play'));
-      button.addEventListener('click', () => (film.paused ? start(film) : film.pause()));
+      // The visitor's own word holds: paused, a film stays paused until played; played where
+      // nothing starts by itself (reduced motion, Save-Data), it comes back when its slide does.
+      button.addEventListener('click', () => {
+        film.dataset.asked = film.paused ? 'play' : 'pause';
+        if (film.paused) start(film);
+        else film.pause();
+      });
       media.append(film, button);
     }
 
@@ -182,10 +239,27 @@ onPage(() => {
     film.play().catch(() => {}); // interrupted by a pause, or not allowed: the still stays
   }
 
+  /** A slide's film plays while its slide is the current one, and never by itself where stills are wanted. */
+  function film(box: HTMLElement, on: boolean): void {
+    const video = box.querySelector('video');
+    if (!video) return;
+    const asked = video.dataset.asked;
+    if (on && asked !== 'pause' && (asked === 'play' || !(reducedMotion() || saveData()))) start(video);
+    else video.pause();
+  }
+
   /** Show piece i. dir is 1 or -1 for a step (the slides travel), 0 for a fresh stage. */
   function show(i: number, dir: number): void {
     const n = items.length;
     index = (i + n) % n;
+    if (deck) deck.show(index, dir);
+    else strip(dir);
+    caption();
+  }
+
+  /** The strip: the current slide between its two neighbours. */
+  function strip(dir: number): void {
+    const n = items.length;
     const kept = new Map<number, HTMLElement>();
     for (const [place, box] of slides) {
       const to = place - dir;
@@ -200,18 +274,50 @@ onPage(() => {
       kept.set(place, box);
     }
     slides = kept;
-    const still = reducedMotion() || saveData();
     for (const [place, box] of slides) {
       const current = place === 0;
       box.style.setProperty('--x', String(place));
       box.classList.toggle('is-current', current);
       box.inert = !current;
-      const film = box.querySelector('video');
-      if (!film) continue;
-      if (current && !still) start(film);
-      else film.pause();
+      film(box, current);
     }
-    caption();
+  }
+
+  function unstrip(): void {
+    for (const box of slides.values()) box.remove();
+    slides.clear();
+  }
+
+  /** Fetch a group's own stage, once: when the page is idle, at the first sign of interest, or on opening. */
+  function bring(group: HTMLElement): void {
+    const mode = group.dataset.viewerMode ?? '';
+    const load = MODES[mode];
+    if (!load || wanted.has(mode) || reducedMotion() || finePointer()) return; // the strip is the stage
+    wanted.add(mode);
+    load().then(
+      ({ default: make }) => {
+        if (signal.aborted) return;
+        decks.set(mode, make({ stage, dialog, items: () => items, slide, film, go }));
+        upgrade();
+      },
+      () => wanted.delete(mode), // not to be had now: the strip serves, and the next opening asks again
+    );
+  }
+
+  /** The stage a group is shown on: its own, if it has arrived, there are pieces enough and motion is wanted. */
+  function stageFor(group: HTMLElement, now = false): void {
+    const own = items.length > 4 && !reducedMotion() && !finePointer() ? decks.get(group.dataset.viewerMode ?? '') : undefined;
+    if (own === deck) return;
+    deck?.clear();
+    unstrip();
+    deck = own;
+    if (now) show(index, 0);
+  }
+
+  /** The open group moves to its own stage if that came late. Never in the middle of the zoom:
+      the picture the zoom is carrying must not be taken from under it. */
+  function upgrade(): void {
+    if (open && dialog.open && shown && !root.hasAttribute('data-vw-vt')) stageFor(shown, true);
   }
 
   function caption(): void {
@@ -276,9 +382,12 @@ onPage(() => {
     ids = idsOf(group, list);
     index = at;
     open = true;
+    shown = group;
+    bring(group);
     const enter = (): void => {
       lock(true);
       if (!dialog.open) dialog.show();
+      stageFor(group);
       show(index, 0);
       // Opened by a plate: on to Close. Opened by the address: the viewer itself, with no ring.
       (fromPlate ? closer : dialog).focus({ preventScroll: true });
@@ -286,7 +395,7 @@ onPage(() => {
     const thumb = thumbOf(list[at] as HTMLElement);
     if (fromPlate && zooms()) {
       thumb.style.viewTransitionName = NAME;
-      morph('in', () => {
+      morph('in', list[at] as HTMLElement, () => {
         thumb.style.viewTransitionName = '';
         if (!open) return; // closed again before it had opened
         dialog.classList.add('is-on');
@@ -304,24 +413,33 @@ onPage(() => {
   function shut(): void {
     if (!open) return;
     open = false;
-    if (!dialog.open) return; // still on its way in: the transition's callback sees it is not wanted
     const el = items[index] as HTMLElement;
+    // The page waits at the piece that was showing, and the keyboard goes back to its plate.
+    const settle = (): void => el.scrollIntoView({ block: 'nearest' });
+    const hand = (): void => triggerOf(el).focus({ preventScroll: true });
+    if (!dialog.open) {
+      // Still on its way in: the transition's callback sees it is not wanted. An arrow pressed
+      // in that moment has still moved on, so the focus goes where the viewer would have been.
+      settle();
+      hand();
+      return;
+    }
     const thumb = thumbOf(el);
     const exit = (): void => {
       window.clearTimeout(closing);
       dialog.classList.remove('is-on');
       if (dialog.open) dialog.close();
       lock(false);
-      for (const box of slides.values()) box.remove();
-      slides.clear();
-      triggerOf(el).focus({ preventScroll: true });
+      unstrip();
+      deck?.clear();
+      deck = undefined;
+      hand();
       document.dispatchEvent(new CustomEvent('viewer:close'));
     };
-    // The page waits at the piece that was showing.
-    const settle = (): void => el.scrollIntoView({ block: 'nearest' });
     if (zooms()) {
       morph(
         'out',
+        el,
         () => {
           exit();
           settle();
@@ -358,6 +476,8 @@ onPage(() => {
     if (open) {
       items = found.list;
       ids = idsOf(found.group, found.list);
+      shown = found.group;
+      stageFor(found.group);
       show(found.at, 0);
     } else {
       openAt(found.group, found.list, found.at, false, false);
@@ -370,6 +490,10 @@ onPage(() => {
     if (!open || n < 2) return;
     if (dialog.open) show(index + dir, dir);
     else index = (index + dir + n) % n; // a key pressed while it is still opening
+    // The slide that had the focus (its Pause button, its film) has gone, or lies inert under the
+    // pile or off its edge: the keyboard stays in the viewer.
+    const had = document.activeElement;
+    if (dialog.open && (!dialog.contains(had) || had?.closest('[inert]'))) dialog.focus({ preventScroll: true });
     address(false);
   }
 
@@ -432,7 +556,7 @@ onPage(() => {
   stage.addEventListener(
     'pointerdown',
     (event) => {
-      if (event.button || items.length < 2 || (event.target as Element).closest('button')) return;
+      if (deck || event.button || items.length < 2 || (event.target as Element).closest('button')) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp, on: false };
     },
     { signal },
@@ -476,6 +600,7 @@ onPage(() => {
   return () => {
     stop.abort();
     window.clearTimeout(closing);
+    for (const made of decks.values()) made.destroy();
     if (dialog.open) dialog.close();
     lock(false);
     open = false;

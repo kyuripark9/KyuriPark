@@ -1,0 +1,255 @@
+---
+// Light Life's piece (brief, 5.4): drag the sun.
+//
+// A sun on a line from 6:00 to 23:00 sets the time of day for the lamp and the app beside it,
+// and the paper takes a faint tint of the sky at that hour (src/scripts/bespoke/light-life).
+// The line is the rule the two pictures stand on: the caption's ink rule, with the hours hung
+// under it.
+//
+// The lamp and the app are the work's prototype (the content's "prototype" block, which this
+// piece takes over: Prototype.astro leaves it out where the block stands, so its words are here
+// once). Until the visitor asks for it they are stills of it, one for each time in
+// ./light-life/stills/day.json, taken from the prototype itself by ./light-life/capture.mjs and
+// laid over each other by the script; the page is written with the opening time's two, so
+// without scripts it is a still picture and its caption. "Load the prototype" puts the two
+// pages themselves under the stills (live.ts), and from then on the sun drives those.
+//
+// Both frames are 4 : 5 at every width (5 : 8 on a phone, where the stills are cut at the sides
+// as the pages are): in those shapes the lamp and the phone are sized by the frame's height
+// alone, so a still fits the live page exactly and nothing moves when it takes over.
+import type { Project, PrototypeBlock } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+import { clock } from '@/scripts/bespoke/light-life/sky';
+import day from './light-life/stills/day.json';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const block = project.blocks.find((b): b is PrototypeBlock => b.type === 'prototype');
+const files = import.meta.glob<string>('./light-life/stills/*.{avif,jpg}', {
+  eager: true,
+  // no-inline: a still under 4 KB would otherwise be written into the page as base64 (26 of them
+  // made the HTML 112 KB heavier); as files they load only when the sun needs them.
+  query: '?url&no-inline',
+  import: 'default',
+});
+const still = (name: string): string => {
+  const url = files[`./light-life/stills/${name}`];
+  if (!url) throw new Error(`LightLife: no still ${name}. Run src/components/bespoke/light-life/capture.mjs.`);
+  return url;
+};
+const stamp = (t: number) => String(t).padStart(4, '0');
+const base = block ? assetUrl(block.src) : '';
+const frames = block
+  ? [
+      { name: 'lamp' as const, src: `${base}/${block.lamp}`, title: block.lampTitle },
+      { name: 'app' as const, src: `${base}/index.html?stage`, title: block.title },
+    ].map((frame) => ({
+      ...frame,
+      // Its stills: their times, and their addresses small and large (index.ts reads this).
+      stills: JSON.stringify({
+        t: day[frame.name],
+        s: day[frame.name].map((t) => still(`${frame.name}-${stamp(t)}-s.avif`)),
+        l: day[frame.name].map((t) => still(`${frame.name}-${stamp(t)}-l.avif`)),
+      }),
+      first: {
+        small: still(`${frame.name}-${stamp(day.start)}-s.avif`),
+        large: still(`${frame.name}-${stamp(day.start)}-l.avif`),
+        plain: still(`${frame.name}-${stamp(day.start)}.jpg`),
+      },
+    }))
+  : [];
+
+// The day's line: 6:00 to 23:00, a tick an hour, a longer one and its hour every three and at
+// the end. The hours as a clock face says them (the row above the piece says AM and PM).
+const FIRST = 6;
+const LAST = 23;
+const hours = Array.from({ length: LAST - FIRST + 1 }, (_, i) => {
+  const h = FIRST + i;
+  return {
+    x: `${((i / (LAST - FIRST)) * 100).toFixed(3)}%`,
+    label: i % 3 === 0 || h === LAST ? String(h % 12 || 12) : '',
+    anchor: h === FIRST ? 'start' : h === LAST ? 'end' : 'middle',
+  };
+});
+const place = ((day.start - FIRST * 60) / ((LAST - FIRST) * 60)).toFixed(4);
+---
+
+{
+  block && (
+    <section
+      class="section wrap"
+      aria-labelledby="ll-sun"
+      data-ll
+      data-start={day.start}
+      data-rise={day.rise}
+      data-set={day.set}
+    >
+      <div class="label-row">
+        <h2 id="ll-sun">A day of light</h2>
+        <span>
+          {clock(FIRST * 60)} – {clock(LAST * 60)}
+        </span>
+      </div>
+      <div class="grid">
+        <div class="ll-t">
+          <p class="t-lead">Drag the sun across a day. The lamp and its app follow.</p>
+          <p class="t-display" data-ll-time>
+            {clock(day.start)}
+          </p>
+        </div>
+        {frames.map((frame) => (
+          <div
+            class="frame ll-f"
+            style="background:var(--night)"
+            data-ll-src={frame.src}
+            data-ll-title={frame.title}
+          >
+            <div class="ll-s" data-ll-stills={frame.stills}>
+              <picture>
+                <source
+                  type="image/avif"
+                  srcset={`${frame.first.small} 480w, ${frame.first.large} 880w`}
+                  sizes="(min-width: 1000px) 31vw, 47vw"
+                />
+                <img src={frame.first.plain} alt={frame.title} width="880" height="1100" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* The slider is the line itself. Without scripts it is a picture of the day's hours: the
+          script makes it a control (tabindex, and takes aria-disabled off) and shows the sun. */}
+      <div
+        class="ll-day"
+        role="slider"
+        aria-label="Time of day"
+        aria-valuemin={FIRST * 60}
+        aria-valuemax={LAST * 60}
+        aria-valuenow={day.start}
+        aria-valuetext={clock(day.start)}
+        aria-disabled="true"
+        data-ll-day
+        style={`--p:${place}`}
+      >
+        <svg width="100%" height="30" aria-hidden="true" focusable="false" style="overflow:visible">
+          <g stroke="currentColor" shape-rendering="crispEdges">
+            <line x1="0" y1=".5" x2="100%" y2=".5" />
+            {hours.map((hour) => (
+              <line x1={hour.x} y1="0" x2={hour.x} y2={hour.label ? 9 : 5} />
+            ))}
+          </g>
+          <g class="t-num" fill="currentColor">
+            {hours
+              .filter((hour) => hour.label)
+              .map((hour) => (
+                <text x={hour.x} y="28" text-anchor={hour.anchor}>
+                  {hour.label}
+                </text>
+              ))}
+          </g>
+        </svg>
+        <span class="ll-sun" data-ll-sun hidden />
+      </div>
+      <div class="ll-cap">
+        <p class="plate-title">{block.bar}</p>
+        <p
+          class="t-label mute"
+          role="status"
+          data-ll-status
+          data-live="Live"
+          data-failed="The prototype did not load."
+        />
+        <button class="t-label" type="button" data-ll-load data-wait="Loading…" hidden>
+          Load the prototype
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import '@/scripts/bespoke/light-life';
+</script>
+
+<style is:global>
+  .ll-f {
+    grid-column: span 6;
+  }
+  .ll-t {
+    display: grid;
+    align-content: space-between;
+    gap: var(--s3);
+    margin-bottom: var(--s5);
+  }
+  @media (min-width: 1000px) {
+    .ll-t,
+    .ll-f {
+      grid-column: span 4;
+    }
+    .ll-t {
+      margin: 0;
+    }
+  }
+  @media (max-width: 639px) {
+    .ll-f {
+      --ratio: 5 / 8;
+    }
+  }
+  .ll-f iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .ll-s {
+    transition: opacity var(--t-in) var(--ease);
+  }
+  .ll-s img {
+    transition: none;
+  }
+  [data-ll="live"] .ll-s {
+    opacity: 0;
+  }
+  .ll-day {
+    position: relative;
+    padding-top: var(--s6);
+    cursor: ew-resize;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    outline: none;
+  }
+  .ll-day:focus-visible .ll-sun {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .ll-sun {
+    position: absolute;
+    top: var(--s6);
+    left: calc(var(--p) * 100%);
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .ll-cap {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    min-height: 37px;
+    margin-top: var(--s3);
+  }
+  .ll-cap .plate-title {
+    flex: 1;
+  }
+  .ll-cap button {
+    padding: 11px 12px 10px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>

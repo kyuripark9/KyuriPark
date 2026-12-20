@@ -1,0 +1,104 @@
+---
+// A "notes" block, in one of two forms.
+//
+// One note that is a list (Design decisions): the editorial centre of the page. A ruled, numbered
+// list across the grid; each decision's opening sentence is its headline and the rest its text.
+// The split is presentation only: the words stay as written, in their order.
+//
+// Several notes (Challenge and Process; Who it's for, The lamp, The app): one passage in parts,
+// side by side, each on its own rule. A part's share of the twelve columns follows its length
+// (lib.ts, shares), so the parts end near each other and no half stands empty.
+import { lines, type NotesBlock } from '@/lib/content';
+import { lead, shares, two } from './lib';
+
+interface Props {
+  block: NotesBlock;
+  /** For the section's heading: unique on the page. */
+  id: string;
+}
+
+const { block, id } = Astro.props;
+const [first] = block.items;
+const points = block.items.length === 1 && first && lines(first.body).length > 1 ? lines(first.body) : null;
+const parts = block.items.map((item) => ({ label: item.label, body: lines(item.body) }));
+const spans = shares(parts.map((part) => part.body.join(' ').length));
+---
+
+{
+  points && first ? (
+    <section class="section wrap" aria-labelledby={id}>
+      <div class="label-row">
+        <h2 id={id}>
+          {first.label} <span>({points.length})</span>
+        </h2>
+      </div>
+      <ol class="cs-points" role="list">
+        {points.map((point, index) => {
+          const [head, rest] = lead(point);
+          return (
+            <li class="grid">
+              <span class="t-num mute">{two(index + 1)}</span>
+              <h3 class="t-title">{head}</h3>
+              {rest && <p class="t-lead">{rest}</p>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ) : (
+    <section class="section wrap grid cs-parts">
+      {parts.map((part, index) => (
+        <div class="cs-part" style={`--span:${spans[index]}`}>
+          <h2 class="t-label mute">{part.label}</h2>
+          {part.body.map((paragraph) => (
+            <p class="t-lead">{paragraph}</p>
+          ))}
+        </div>
+      ))}
+    </section>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .cs-points li {
+      align-items: baseline;
+      row-gap: var(--s3);
+      padding-block: var(--s3) var(--s7);
+      border-top: 1px solid var(--rule);
+    }
+    .cs-points li:last-child {
+      padding-bottom: 0;
+    }
+    .cs-parts {
+      row-gap: var(--s7);
+    }
+    .cs-part {
+      padding-top: var(--s3);
+      border-top: 1px solid var(--rule);
+    }
+    .cs-part h2 {
+      margin-bottom: var(--s4);
+    }
+    .cs-part p {
+      max-width: 34em;
+    }
+    .cs-part p + p {
+      margin-top: 0.7em;
+    }
+    @media (min-width: 1000px) {
+      .cs-points span {
+        grid-column: 1;
+      }
+      .cs-points h3 {
+        grid-column: 2 / 8;
+      }
+      .cs-points p {
+        grid-column: 8 / -1;
+      }
+      .cs-part {
+        grid-column: span var(--span);
+      }
+    }
+  }
+</style>

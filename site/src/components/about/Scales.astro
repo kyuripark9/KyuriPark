@@ -1,0 +1,244 @@
+---
+// The four scales (site.json: scales and scalesDrawing), as a table a recruiter reads in ten
+// seconds, in place of the old globe. Rows: Object, Branding, Digital, Space, each with its
+// field, its note and its works. Down the left edge the three ways are drawn as lines from row
+// to row: Experience (Object to Digital), AI (Branding to Space), and the dashed one, what comes
+// next (Digital to Space). Dashed is the thing not reached: Space's rule, its "I never became
+// one.", the way there. Under the table, the key's three groups say it in words.
+// Every sentence of the two objects is here once; "Living" is said as its row's word in the key.
+// A scale's works are the ones Home's strip names for it (src/lib/scales.ts): the works whose own
+// category puts them there. Space's four "touches" are not listed in its row: its note says them
+// in a sentence, and the first answer below sets the same four out as its figure.
+import { getProjects, getSite } from '@/lib/content';
+import { rich } from '@/lib/rich';
+import { scalesOf } from '@/lib/scales';
+
+const [site, projects] = await Promise.all([getSite(), getProjects()]);
+const drawing = site.scalesDrawing;
+
+const scales = scalesOf(site, projects);
+const names = scales.map((scale) => scale.name);
+
+// A way runs from one row's name to another's. Each gets a track of its own, left to right.
+const ways = drawing.ways.map((way, track) => {
+  const from = names.indexOf(way.from) + 1;
+  const to = names.indexOf(way.to) + 1;
+  if (!from || !to) throw new Error(`Scales: a way names a scale that is not one of the four: ${way.from} to ${way.to}`);
+  return { ...way, track, a: Math.min(from, to), b: Math.max(from, to) };
+});
+---
+
+<section class="section wrap" aria-labelledby="scales">
+  <div class="label-row" style="flex-wrap:wrap">
+    <h2 id="scales">{drawing.title}</h2>
+    <span>{drawing.center}</span>
+  </div>
+
+  <div class="sc-table">
+    <ol class="sc-rows" role="list">
+      {
+        scales.map((scale, index) => (
+          <li class="sc-row" style={`--i:${index + 1}`} data-unreached={scale.unreached ? '' : undefined}>
+            <h3>{scale.name}</h3>
+            <p class="t-micro mute">{scale.field}</p>
+            <p class="sc-note t-small mute">{scale.note}</p>
+            <p class="sc-works t-small">
+              {scale.works.map((work) => (
+                <a class="link" href={work.href}>
+                  {work.title}
+                </a>
+              ))}
+              {scale.unreached && <em class="ab-not">{scale.unreached}</em>}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <ul class="sc-ways" role="list">
+      {
+        ways.map((way) => (
+          <li class="sc-way" style={`--a:${way.a};--b:${way.b};--t:${way.track}`} data-next={way.next ? '' : undefined}>
+            {way.word && <span class="sc-word t-micro">{way.word}</span>}
+            <span class="sr-only">
+              {way.word ? ': ' : 'Next: '}
+              {way.from} to {way.to}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p class="sc-legend t-micro mute">
+    {drawing.legend.map((entry) => <span>{entry}</span>)}
+  </p>
+
+  <div class="cols sc-key" style="--lg:3;--md:1">
+    {
+      drawing.key.map((group) => (
+        <div>
+          <h3 class="t-label">{group.label}</h3>
+          <dl class:list={['ab-rows', group.rows.every((row) => row.next) && 'is-dashed']}>
+            {group.rows.map((row) => (
+              <div>
+                <dt class="t-micro mute">{row.word}</dt>
+                <dd set:html={rich(row.text)} />
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style is:global>
+  /* Rows of a label and what it says, each on a rule: the key, Space's touches, the answers'
+     figures. Dashed for the thing not reached. */
+  .ab-rows {
+    --w: 9.5rem;
+  }
+  .ab-rows > div {
+    display: grid;
+    grid-template-columns: var(--w) 1fr;
+    gap: var(--s3);
+    align-items: baseline;
+    padding-block: 10px;
+    border-top: 1px solid var(--rule);
+  }
+  .is-dashed > div,
+  .sc-row[data-unreached],
+  .sc-legend > :last-child::before {
+    border-top-style: dashed;
+  }
+  .ab-not {
+    text-decoration: underline dashed 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  /* The table: a narrow column of tracks, then the rows. */
+  .sc-table {
+    --off: 25px;
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+  .sc-rows,
+  .sc-ways {
+    display: contents;
+  }
+  .sc-row {
+    grid-area: var(--i) / 2 / auto / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--s2) var(--s4);
+    align-items: baseline;
+    padding-block: var(--s3) var(--s6);
+    border-top: 1px solid var(--rule);
+  }
+  .sc-note,
+  .sc-works {
+    grid-column: 1 / -1;
+  }
+  .sc-works {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--s4);
+  }
+  /* on touch, each work's name is a place 44 px tall to press, and the rows keep clear of each other */
+  @media (pointer: coarse) {
+    .sc-works {
+      row-gap: 0;
+      margin-block: -12px;
+    }
+    .sc-works .link {
+      --tap: 12px;
+      padding-block: var(--tap);
+    }
+  }
+  /* A way: a line down its track from one row's name to another's, a dot at each end. */
+  .sc-way {
+    grid-area: var(--a) / 1 / var(--b);
+    position: relative;
+    justify-self: start;
+    margin-left: calc(var(--t) * 18px + 3px);
+    border-left: 1px solid var(--rule);
+    translate: 0 var(--off);
+  }
+  .sc-way::before,
+  .sc-way::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: var(--fg);
+  }
+  .sc-way::after {
+    top: auto;
+    bottom: -3px;
+  }
+  /* where it has not arrived yet: a dashed line to an open dot */
+  .sc-way[data-next] {
+    border-left-style: dashed;
+  }
+  .sc-way[data-next]::after {
+    background: var(--bg);
+  }
+  .sc-word {
+    position: absolute;
+    top: 50%;
+    translate: -50% -50%;
+    padding-block: 6px;
+    background: var(--bg);
+    writing-mode: vertical-rl;
+  }
+  .sc-legend {
+    display: flex;
+    gap: var(--s5);
+    padding: var(--s3) 0 0 54px;
+    border-top: 1px solid var(--rule);
+  }
+  .sc-legend > ::before {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    margin-right: var(--s2);
+    border-top: 1px solid var(--rule);
+    vertical-align: 0.3em;
+  }
+  .sc-key {
+    margin-top: var(--row);
+  }
+  .sc-key .ab-rows {
+    --w: 5.5rem;
+    margin-top: var(--s3);
+  }
+  @media (min-width: 1000px) {
+    .sc-table {
+      --off: 30px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+    .sc-row {
+      grid-template-columns: subgrid;
+    }
+    .sc-row > h3 {
+      grid-column: span 3;
+    }
+    .sc-row > .t-micro {
+      grid-column: span 2;
+    }
+    .sc-note,
+    .sc-works {
+      grid-column: span 3;
+    }
+    .sc-works {
+      justify-content: flex-end;
+    }
+    .sc-legend {
+      padding-left: calc((100% - 11 * var(--gutter)) / 12 + var(--gutter));
+    }
+  }
+</style>

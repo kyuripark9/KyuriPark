@@ -1,0 +1,37 @@
+---
+// Every page ends here: the welcome line, the big email (it copies itself; without a clipboard it
+// is a plain mailto link), the three links, the box where the kkachibap scene is mounted (for now
+// it holds the still persimmon), and a last line that says whose site this is: name and role.
+// The sound toggle is in the markup, hidden until there is a sound. Scripts: src/scripts/site/footer.ts.
+import persimmon from '../../../assets/logo/persimmon-footer.svg';
+import { getSite } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+
+const site = await getSite();
+---
+
+<footer class="ft">
+  <div class="ft-in">
+    <p class="ft-welcome">{site.footer.welcome}</p>
+    <a class="ft-mail" href={`mailto:${site.email}`} data-copy={site.email}>
+      <span class="ft-addr">{site.email}</span>{' '}
+      <span class="ft-copy t-label" data-copy-label hidden>Copy</span>
+    </a>
+    <div class="ft-scene" data-scene="kkachibap">
+      <img src={persimmon.src} alt="" width="108" height="102" loading="lazy" decoding="async" />
+    </div>
+    <ul class="ft-links" role="list">
+      <li><a class="link" href={site.linkedin} rel="noopener">LinkedIn ↗</a></li>
+      <li><a class="link" href={site.github} rel="noopener">GitHub ↗</a></li>
+      <li><a class="link" href={assetUrl(site.resume)} data-astro-reload data-astro-prefetch="false">Resume ↗</a></li>
+    </ul>
+    <div class="ft-end t-label">
+      <p>{site.name} · {site.role}</p>
+      {/* Hidden until something on the site makes a sound (the intro's pop): a switch that
+          switches nothing is not shown. Take "hidden" off to bring it back; footer.ts runs it. */}
+      <button class="ft-sound" type="button" aria-pressed="false" data-sound hidden>
+        Sound <span aria-hidden="true" data-sound-state>off</span>
+      </button>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,225 @@
+---
+// The viewer: a plate, enlarged. One dialog the full window, on night: the picture large and
+// whole, its caption on one rule, a counter, previous and next. Put it once on a page:
+//
+//   <Viewer />
+//
+// It opens for any markup that follows this contract (no script to write):
+//
+//   <ul data-viewer="archive" data-viewer-label="Archive">        a group: its items step through each other
+//     <li data-viewer-item                                         an item, with
+//         data-viewer-id="027"                                     its address, /page/#027 (optional)
+//         data-full="/_astro/027.jpg"                              the picture shown whole (also a film's still)
+//         data-full-srcset="... 800w, ... 1600w"                   its widths (optional)
+//         data-full-avif="... 800w, ... 1600w"                     the same in AVIF (optional)
+//         data-w="1904" data-h="2544"                              its size in pixels (the film's, for a film)
+//         data-alt="A magpie on the tip of ..."                    alt text; left out, the item's own img's
+//         data-caption="Where I grew up"                           title
+//         data-meta="2026"                                         mono, right of the title
+//         data-text="Kkachiul, my hometown, ..."                   a line or two under it
+//         data-tags="Space"                                        mono capitals, right of the text
+//         data-note="Made with Midjourney"                         a small mono line
+//         data-link="https://..." data-link-label="See full project"   a link under the text (↗ if it leaves the site, → if not)
+//         data-video="/v/pieces/x.mp4" data-video-av1="/v/..."     a film: plays muted, looping, while current
+//     >
+//       <a class="plate-link" href="/_astro/027.jpg">...</a>
+//                                  what opens it: a click anywhere in the item, or this link by
+//                                  keyboard. In the HTML it leads to the whole picture, for a
+//                                  visitor without scripts; the script makes it "#027".
+//     </li>
+//   </ul>
+//
+// viewerItem() in ./item.ts writes all of the data-* from a picture's path. Plate's href gives the link.
+// The picture zooms from the item's .frame (or its img) and back. Script: src/scripts/archive/viewer.ts.
+---
+
+<dialog class="vw" data-ground="dark" aria-modal="true" tabindex="-1" data-lenis-prevent>
+  <div class="vw-bar">
+    <p><span data-vw="label"></span><span class="t-num" data-vw="count"></span></p>
+    <button class="link" type="button" data-vw="close">Close</button>
+  </div>
+  <div class="vw-stage" data-vw="stage"></div>
+  <div class="plate-cap vw-cap">
+    <h2 class="plate-title" id="vw-caption" data-vw="caption"></h2>
+    <span class="plate-meta t-num" data-vw="meta"></span>
+    <p class="plate-sub">
+      <span data-vw="text"></span>
+      <span class="plate-tags t-micro" data-vw="tags"></span>
+    </p>
+    <p class="vw-more" data-vw="more">
+      <span class="t-micro" data-vw="note"></span>
+      <a class="more" rel="noopener" data-vw="link"><span></span> <span aria-hidden="true"></span></a>
+    </p>
+  </div>
+  <div class="vw-nav" data-vw="nav">
+    <button class="link" type="button" data-vw="prev"><span aria-hidden="true">←</span> Previous</button>
+    <button class="link" type="button" data-vw="next">Next <span aria-hidden="true">→</span></button>
+  </div>
+  <p class="sr-only" aria-live="polite" data-vw="status"></p>
+</dialog>
+
+<script>
+  import '@/scripts/archive/viewer';
+</script>
+
+<style is:global>
+  /* Not a modal in the top layer: a fixed panel over the header, so the Dot Field's canvas stays
+     above it. The script makes the rest of the page inert while it is open. */
+  .vw {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: calc(var(--z-header) + 5);
+    grid-template: var(--header) minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--margin) var(--s4);
+    border: 0;
+    outline: 0;
+    opacity: 0;
+    transition: opacity 200ms;
+    overscroll-behavior: contain;
+  }
+  .vw[open] {
+    display: grid;
+  }
+  .vw.is-on {
+    opacity: 1;
+  }
+  [data-viewing] {
+    overflow: hidden;
+  }
+  .vw-bar,
+  .vw-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .vw-bar {
+    border-bottom: 1px solid var(--rule);
+  }
+  .vw-bar > p {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s3);
+  }
+  .vw button {
+    padding-block: var(--s3);
+  }
+  /* the hover rule sits under the word, not under the button's padding */
+  .vw button::after {
+    bottom: calc(var(--s3) - 3px);
+  }
+  .vw-stage {
+    position: relative;
+    margin-top: var(--s5);
+    overflow: hidden;
+    container-type: size;
+    touch-action: pan-y pinch-zoom;
+  }
+  /* --x is a slide's place: -1 before, 0 current, 1 after. --drag follows the finger. */
+  .vw-slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    translate: calc(var(--x) * (100% + var(--gutter)) + var(--drag, 0px));
+    transition: translate var(--t-in) var(--ease);
+  }
+  .is-drag > .vw-slide {
+    transition: none;
+  }
+  /* The picture's own box, whole in the stage: --r is its width over its height, --w its width. */
+  .vw-media {
+    position: relative;
+    width: min(100cqw, 100cqh * var(--r), var(--w));
+    aspect-ratio: var(--r);
+    background: var(--frame) center / 100% 100%;
+  }
+  .vw-media :is(img, video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .vw-media > .vid-btn {
+    opacity: 1;
+  }
+  .is-current > .vw-media {
+    view-transition-name: vw-pic;
+  }
+  /* The caption keeps its height on a phone, so the picture does not change size between pieces. */
+  .vw-cap {
+    align-content: start;
+    min-height: 9.5rem;
+  }
+  .vw .plate-title {
+    font: 400 var(--fs-head) / 1.1 var(--font-display);
+  }
+  .vw-more {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s2) var(--s4);
+    margin-top: var(--s3);
+    color: var(--fg-mute);
+  }
+  .vw-more > a {
+    color: var(--fg);
+  }
+  /* A wide window: the caption stands beside the picture, at its foot, like a wall label. */
+  @media (min-width: 800px) and (min-aspect-ratio: 5 / 4) {
+    .vw {
+      grid-template: var(--header) minmax(0, 1fr) auto / minmax(0, 1fr) clamp(240px, 26vw, 380px);
+      column-gap: calc(var(--gutter) * 2);
+      padding-bottom: var(--s5);
+    }
+    .vw-bar {
+      grid-column: 1 / -1;
+    }
+    .vw-stage {
+      grid-row: 2 / 4;
+    }
+    .vw-cap {
+      grid-area: 2 / 2;
+      align-self: end;
+      min-height: 0;
+    }
+    .vw-nav {
+      margin-top: var(--s5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vw-slide {
+      translate: none;
+      opacity: 0;
+    }
+    .vw-slide.is-current {
+      opacity: 1;
+    }
+  }
+  /* The zoom: the plate's picture and the viewer's are one element for the length of a transition.
+     The plate's crop keeps to the travelling box and the whole picture covers it, so the two stay
+     the same size on the way and the crop opens out (or closes in). */
+  ::view-transition-group(vw-pic) {
+    animation-duration: var(--t-in);
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-old(vw-pic),
+  ::view-transition-new(vw-pic) {
+    height: 100%;
+    overflow: clip;
+    object-fit: cover;
+  }
+  [data-vw-vt="in"]::view-transition-old(vw-pic),
+  [data-vw-vt="out"]::view-transition-new(vw-pic) {
+    object-fit: contain;
+  }
+  /* The header is a layer of its own in page transitions; in this one it goes with the page. */
+  [data-vw-vt] .hd {
+    view-transition-name: none;
+  }
+</style>

@@ -27,7 +27,8 @@
 
   "work": {
     "statement": "Hi, I'm Kyuri.\nI'll make your products POP!",
-    "pop": "I'll make your products"
+    "pop": "I'll make your products",
+    "positioning": "Product designer in Chicago. Apps, brands and objects, where digital meets everyday life."
   },
 
   "about": {
@@ -144,6 +145,9 @@
   },
   "archive": {
     "statement": ""
+  },
+  "footer": {
+    "welcome": "When a magpie sings, a welcome guest is coming."
   },
   "identity": {
     "title": "Identity",

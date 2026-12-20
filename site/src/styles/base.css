@@ -1,0 +1,324 @@
+/* Reset, the elements, the grid and the utilities. Components are in components.css. */
+@layer reset {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: calc(var(--header) + var(--s4));
+  }
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+  img,
+  video {
+    height: auto;
+  }
+  picture {
+    display: contents;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: inherit;
+  }
+  ul[role="list"],
+  ol[role="list"] {
+    padding: 0;
+    list-style: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  /* Less motion: no animation, nothing travels, and what is left is a short crossfade. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition-property: opacity, color, background-color, border-color, outline-color, visibility !important;
+      transition-duration: 150ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer base {
+  /* A ground paints itself: the page on <html>, a section anywhere. */
+  :root,
+  [data-ground],
+  .hd,
+  .menu {
+    background: var(--bg) var(--bg-image);
+    color: var(--fg);
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    font: 400 var(--fs-text) / 1.45 var(--font-text);
+    overflow-wrap: break-word;
+  }
+  main {
+    flex: 1;
+  }
+  h1,
+  h2,
+  h3,
+  .t-hero,
+  .t-display,
+  .t-title,
+  .t-head {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  h1,
+  .t-display {
+    font-size: var(--fs-display);
+    line-height: 1;
+  }
+  h2,
+  .t-title {
+    font-size: var(--fs-title);
+  }
+  h3,
+  .t-head {
+    font-size: var(--fs-head);
+    letter-spacing: 0;
+  }
+  .t-hero {
+    font-size: var(--fs-hero);
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.22em;
+  }
+  a:hover {
+    text-decoration-color: var(--accent);
+  }
+  em {
+    font-style: italic;
+  }
+  strong,
+  b {
+    font-weight: 500;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+  ::selection {
+    background: var(--persimmon);
+    color: var(--ink);
+  }
+  /* One focus ring: 2 px, ripe on paper and persimmon on dark, held off the edge it circles. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  /* <main> takes the focus after a navigation and from the skip link, so the keyboard starts at
+     the page's content. It is a place to start from, not a control: no ring. */
+  main:focus-visible {
+    outline: none;
+  }
+}
+
+@layer layout {
+  .wrap {
+    padding-inline: var(--margin);
+  }
+  /* The page grid: 12 columns. A child spans all of them until it says otherwise. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .grid > * {
+    grid-column: 1 / -1;
+  }
+  /* The plates grid (6.1): 6 columns. A child is a third; .half, .lead, .tail and .full say otherwise. */
+  .plates {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--row) var(--gutter);
+  }
+  .plates > * {
+    grid-column: span 2;
+  }
+  .plates > .half,
+  .plates > .lead {
+    grid-column: span 3;
+  }
+  .plates > .full {
+    grid-column: 1 / -1;
+  }
+  .plates > .lead {
+    --ratio: 5 / 4;
+  }
+  @media (max-width: 999px) {
+    .plates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .plates > *,
+    .plates > .half {
+      grid-column: auto;
+    }
+    .plates > .lead,
+    .plates > .tail {
+      grid-column: 1 / -1;
+      --ratio: 5 / 4;
+    }
+  }
+  @media (max-width: 639px) {
+    .plates:not(.pair-sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plates > .lead,
+    .plates > .tail {
+      --ratio: 4 / 5;
+    }
+  }
+  /* Equal columns that step down: style="--lg: 4; --md: 2" is 4 from 1000 px, 2 from 640, then 1
+     (--sm, when a phone should keep more than one). */
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: var(--s6) var(--gutter);
+    --n: var(--lg);
+  }
+  @media (max-width: 999px) {
+    .cols {
+      --n: var(--md, var(--lg));
+    }
+  }
+  @media (max-width: 639px) {
+    .cols {
+      --n: var(--sm, 1);
+    }
+  }
+  .section {
+    margin-top: var(--section);
+  }
+}
+
+@layer utilities {
+  /* Mono labels: small capitals, tracked. */
+  .t-label,
+  .t-micro,
+  .label-row {
+    font: 400 var(--fs-label) / 1.3 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .label-row > * {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .t-micro {
+    font-size: var(--fs-micro);
+  }
+  .t-num {
+    font: 400 var(--fs-label) / 1 var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+  .t-lead {
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+  }
+  .t-small {
+    font-size: var(--fs-small);
+  }
+  .mute {
+    color: var(--fg-mute);
+  }
+  .measure {
+    max-width: 62ch;
+  }
+  /* A label row: two ends of one line, as above the plates. */
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s4);
+    margin-bottom: 14px;
+    color: var(--fg-mute);
+  }
+  /* A link that is plainly a link without an underline at rest: the rule draws in from the left. */
+  .link {
+    position: relative;
+    text-decoration: none;
+  }
+  /* --tap: block padding a component gives a small link for a taller place to press; the rule
+     stays under the word. */
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(var(--tap, 0px) - 3px);
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 450ms var(--ease);
+  }
+  .link:hover::after,
+  .link[aria-current]::after {
+    transform: scaleX(1);
+  }
+  /* A link that keeps its rule: "About me →". */
+  .more {
+    display: inline-flex;
+    gap: 6px;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+  }
+  .more:hover {
+    border-color: var(--accent);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

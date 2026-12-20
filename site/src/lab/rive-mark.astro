@@ -1,0 +1,246 @@
+---
+// Lab: the header logo as a Rive scene (site/rive/magpie-mark). Two header bars with the real
+// header's own classes and tokens, one on paper and one on night, at the header's real size
+// (the logo is 20 x 9 dots of 3 px: 60 x 27 px), and the same two with the dot at 12 px for a
+// close look. In each, the still SVG (src/components/Logo.astro, as Header.astro has it) is the
+// host's picture and mountMark() (src/scripts/rive/mark.ts: what the header will call) lays the
+// scene's canvas over it and wires it. Served by astro dev only.
+//
+//   /lab/rive-mark/                 mount /rive/magpie-mark.riv on all four
+//   /lab/rive-mark/?mount=0         the stills alone (the "before" picture of a pixel comparison)
+//   &wait=4000                      hold the download back as the header will (the lab's default
+//                                   is 0, so a picture can be taken at once); &wait=intent
+//   &flat=1                         no paper grain behind the bars (to compare with a CLI capture)
+//   &snap=1                         put the logo on whole pixels (the header centres it on a half)
+//   &only=bar-paper                 mount that bar's logo alone
+//   &perf=1                         count the animation frames the page asks for and time their
+//                                   callbacks: window.__mark.perf() reads the count and starts it again
+// A file published from the Free workspace opens on Rive's splash screen (black here, about
+// 2.3 s): wait 4.5 s before a picture.
+//
+// Look at it:
+//   node scripts/shot.mjs --url "/lab/rive-mark/" --wait 4500 --out <png>
+//   node scripts/shot.mjs --url "/lab/rive-mark/" --wait 4500 --hover "#bar-paper .hd-logo" --frames 12 --every 50 --out <png>
+//   node scripts/shot.mjs --url "/lab/rive-mark/" --wait 4500 --click "#bar-paper .hd-logo" --frames 14 --every 50 --out <png>
+//   node scripts/shot.mjs --url "/lab/rive-mark/" --wait 4500 --eval "window.__mark.report()"
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import '@/styles/components.css';
+import Logo from '@/components/Logo.astro';
+
+// The two real bars come first, flush with the top of the window and with nothing between them,
+// so each logo stands where the header's does: 18.5 px down its bar (on a half pixel, see snap).
+const bars = [
+  { id: 'bar-paper', ground: 'paper', dot: 3, label: '' },
+  { id: 'bar-night', ground: 'dark', dot: 3, label: 'Above: the header as it is, on paper and on night. The logo is 60 × 27 px.' },
+  { id: 'bar-paper-4x', ground: 'paper', dot: 12, label: 'On paper, the dot at 12 px (four times the header’s)' },
+  { id: 'bar-night-4x', ground: 'dark', dot: 12, label: 'On night, the dot at 12 px' },
+];
+---
+
+<!doctype html>
+<html lang="en" data-ground="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <style is:inline>
+      @layer reset, tokens, base, layout, components, utilities;
+    </style>
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <title>Lab: the magpie mark</title>
+    <style is:global>
+      /* Unlayered, so it wins over the site's layers. */
+      .lab-bar figcaption { padding: 6px var(--margin) 22px; font: 400 var(--fs-label) / 1.4 var(--font-mono); color: var(--fg-mute); }
+      /* The real header's box, kept in the page's flow: not sticky, and not named for a transition. */
+      .lab .hd { position: relative; top: auto; z-index: auto; view-transition-name: none; }
+      .lab .hd[data-big] { height: calc(var(--dot) * 17); }
+      .lab[data-flat] .hd { background-image: none; }
+      /* The header centres a 51 px link in 64 px, so the logo's top is on a half pixel. One more
+         pixel under it makes the link 52 px and the logo's top whole. */
+      .lab[data-snap] .hd-logo { padding-bottom: calc(var(--s3) + 1px); }
+      .lab .hd-logo:focus-visible, .lab-controls button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+      .lab-text { padding: 8px var(--margin) 96px; max-width: 1100px; }
+      .lab-text h1 { font-size: var(--fs-head); margin: 0 0 8px; }
+      .lab-text p { max-width: 72ch; margin: 0 0 12px; }
+      .lab-text code { font: 0.92em var(--font-mono); }
+      .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+      .lab-controls button { padding: 6px 14px; border: 1px solid var(--rule); font: 400 var(--fs-label) / 1.4 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+      .lab-controls button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+      #status { margin: 0; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; }
+    </style>
+  </head>
+  <body class="lab">
+    {
+      bars.map((bar) => (
+        <figure class="lab-bar">
+          <header class="hd" id={bar.id} data-ground={bar.ground} data-big={bar.dot > 3 ? '' : undefined} style={`--dot: ${bar.dot}px`}>
+            <nav class="hd-nav" aria-label={`${bar.id}: work and archive`}>
+              <a class="link" href="#main">Work<span class="count">(5)</span></a>
+              <a class="link" href="#main">Archive<span class="count">(15)</span></a>
+            </nav>
+            {/* As Header.astro has it: the link, and inside it the span that holds the still. */}
+            <a class="hd-logo" href="#main" aria-label="Kyuri Park, home">
+              <span data-dot-target="logo" data-mark><Logo /></span>
+            </a>
+            <nav class="hd-nav" aria-label={`${bar.id}: about and resume`}>
+              <a class="link" href="#main">About</a>
+              <a class="link" href="#main">Resume ↗</a>
+            </nav>
+          </header>
+          {bar.label && <figcaption>{bar.label}</figcaption>}
+        </figure>
+      ))
+    }
+    <main class="lab-text" id="main" tabindex="-1">
+      <h1>Lab: the magpie mark</h1>
+      <p>
+        The header logo, still and as the Rive scene <code>magpie-mark</code>. Each bar holds the header’s own
+        SVG; once the runtime and the scene’s file have arrived, a canvas lies exactly on it. Point at a logo
+        or Tab to it for a wingbeat; press it (or Enter) for a hop, and again while it is in the air; left alone
+        it tilts its head or flicks its tail every seven to ten seconds. The dots take the bar’s text colour.
+      </p>
+      <div class="lab-controls">
+        <button type="button" id="ctl-hover" aria-pressed="false">hover</button>
+        <button type="button" id="ctl-press">press</button>
+        <button type="button" id="ctl-swap">swap the grounds</button>
+        <button type="button" id="ctl-unmount">destroy</button>
+        <button type="button" id="ctl-mount">mount again</button>
+      </div>
+      <pre id="status">not mounted yet</pre>
+    </main>
+
+    <script>
+      import { onPage } from '@/scripts/lifecycle';
+      import { mountMark, type MarkHandle } from '@/scripts/rive/mark';
+
+      onPage(() => {
+        const links = [...document.querySelectorAll<HTMLElement>('.lab .hd-logo')];
+        if (!links.length) return;
+        const lab = document.body;
+        const status = document.getElementById('status');
+        const query = new URLSearchParams(location.search);
+        if (query.get('flat') === '1') lab.setAttribute('data-flat', '');
+        if (query.get('snap') === '1') lab.setAttribute('data-snap', '');
+        const only = query.get('only');
+        const hold = query.get('wait');
+        const wait = hold === 'intent' ? 'intent' : Number(hold ?? 0);
+        const stop = new AbortController();
+        const on = { signal: stop.signal };
+        const bar = (link: HTMLElement): string => link.closest('.hd')?.id ?? '?';
+        const host = (link: HTMLElement): HTMLElement => link.querySelector<HTMLElement>('[data-mark]') ?? link;
+
+        // ?perf=1: every animation frame asked for on this page is the loader's (nothing else here draws).
+        const perf = { frames: 0, ms: 0, max: 0, since: performance.now() };
+        const raf = window.requestAnimationFrame;
+        if (query.get('perf') === '1') {
+          window.requestAnimationFrame = (callback) =>
+            raf.call(window, (now) => {
+              const from = performance.now();
+              callback(now);
+              const took = performance.now() - from;
+              perf.frames += 1;
+              perf.ms += took;
+              perf.max = Math.max(perf.max, took);
+            });
+        }
+
+        let marks: (MarkHandle | null)[] = links.map(() => null);
+        let shownAt: (number | null)[] = links.map(() => null);
+
+        const report = (): string => {
+          const lines = links.map((link, i) => {
+            const mark = marks[i];
+            if (!mark) return `${bar(link)}: not mounted`;
+            const shown = shownAt[i];
+            return `${bar(link)}: ${mark.state}${shown === null || shown === undefined ? '' : `, canvas shown ${Math.round(shown)} ms after mount`}, ink ${getComputedStyle(host(link)).color}`;
+          });
+          if (marks.some((mark) => mark?.state === 'failed')) lines.push('failed: the file did not load, so the still stays (node site/rive/tools/build.mjs site/rive/magpie-mark --publish writes public/rive/magpie-mark.riv)');
+          const text = ['file: /rive/magpie-mark.riv', ...lines].join('\n');
+          if (status) status.textContent = text;
+          return text;
+        };
+
+        const mount = (): void => {
+          if (query.get('mount') === '0') return void report();
+          const from = performance.now();
+          links.forEach((link, i) => {
+            if (only && bar(link) !== only) return;
+            // As the header will: the link is the target, the span inside it is the scene's host.
+            const mark = mountMark(link, { wait });
+            marks[i] = mark;
+            shownAt[i] = null;
+            void mark.ready.then((playing) => {
+              if (playing) shownAt[i] = performance.now() - from;
+              report();
+            });
+          });
+          report();
+        };
+        mount();
+        const timer = window.setInterval(report, 500);
+
+        // Only here: the header's link goes home, these must not scroll the bars away.
+        for (const link of links) link.addEventListener('click', (event) => event.preventDefault(), on);
+
+        const byId = (id: string): HTMLElement | null => document.getElementById(id);
+        const hoverButton = byId('ctl-hover');
+        hoverButton?.addEventListener(
+          'click',
+          () => {
+            const held = hoverButton.getAttribute('aria-pressed') !== 'true';
+            hoverButton.setAttribute('aria-pressed', String(held));
+            marks.forEach((mark) => mark?.setBoolean('hover', held));
+          },
+          on,
+        );
+        byId('ctl-press')?.addEventListener('click', () => marks.forEach((mark) => mark?.fire('press')), on);
+        byId('ctl-swap')?.addEventListener(
+          'click',
+          () => {
+            for (const header of document.querySelectorAll<HTMLElement>('.lab .hd')) header.dataset.ground = header.dataset.ground === 'dark' ? 'paper' : 'dark';
+            marks.forEach((mark) => mark?.ink());
+            report();
+          },
+          on,
+        );
+        byId('ctl-unmount')?.addEventListener('click', () => (marks.forEach((mark) => mark?.destroy()), (marks = links.map(() => null)), report()), on);
+        byId('ctl-mount')?.addEventListener('click', mount, on);
+
+        // For shot.mjs --eval.
+        Object.assign(window, {
+          __mark: {
+            report,
+            states: () => marks.map((mark) => mark?.state ?? null),
+            handles: () => marks,
+            /** With ?perf=1: frames asked for since the last call, and the time their callbacks took. */
+            perf: () => {
+              const seconds = (performance.now() - perf.since) / 1000;
+              const out = { frames: perf.frames, seconds: Number(seconds.toFixed(2)), meanMs: perf.frames ? Number((perf.ms / perf.frames).toFixed(3)) : 0, maxMs: Number(perf.max.toFixed(3)) };
+              Object.assign(perf, { frames: 0, ms: 0, max: 0, since: performance.now() });
+              return out;
+            },
+            /** Each logo's still and canvas boxes, in CSS px: the canvas should start 1 dot left of the still and 3 above it. */
+            boxes: () =>
+              links.map((link) => {
+                const rect = (el: Element | null): number[] | null => {
+                  if (!el) return null;
+                  const r = el.getBoundingClientRect();
+                  return [r.left, r.top, r.width, r.height];
+                };
+                const canvas = link.querySelector('canvas');
+                return { bar: bar(link), still: rect(link.querySelector('svg')), canvas: rect(canvas), pixels: canvas ? [canvas.width, canvas.height] : null };
+              }),
+          },
+        });
+
+        return () => {
+          stop.abort();
+          window.clearInterval(timer);
+          window.requestAnimationFrame = raf;
+          marks.forEach((mark) => mark?.destroy());
+        };
+      });
+    </script>
+  </body>
+</html>

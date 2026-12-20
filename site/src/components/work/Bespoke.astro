@@ -1,0 +1,26 @@
+---
+// The slot for a work's bespoke piece (brief, 5.4). A component in src/components/bespoke named
+// for the work is rendered here with the project as its one prop; a work without one gets nothing.
+//
+//   typelab → TypeLab.astro    light-life → LightLife.astro    clack → Clack.astro
+//   editorial → Editorial.astro    nbcuniversal → Nbcuniversal.astro
+//
+// The match ignores case and hyphens. The piece brings its own <section class="section wrap">.
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+// An Astro component, as the template sees it: a function of its props.
+type Piece = (props: { project: Project }) => any;
+const pieces = import.meta.glob<{ default: Piece }>('../bespoke/*.astro');
+const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+const found = Object.entries(pieces).find(
+  ([file]) => key(file.slice(file.lastIndexOf('/') + 1, -'.astro'.length)) === key(project.slug),
+);
+const Bespoke = found ? (await found[1]()).default : null;
+---
+
+{Bespoke && <Bespoke project={project} />}

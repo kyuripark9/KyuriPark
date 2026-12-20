@@ -1,0 +1,20 @@
+---
+// The 404: "This page flew off." The dot magpie, still (next round the Dot Field scatters its
+// dots round the pointer: it finds them by data-dot-figure="magpie-404"), one line of help, and
+// the way home.
+import Chapter from '@/components/about/Chapter.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page flew off." noindex>
+  <div class="wrap">
+    <Chapter figure="magpie" name="magpie-404">
+      <p class="chap-label t-label mute">404</p>
+      <h1 class="chap-lead">This page flew off.</h1>
+      <Fragment slot="after">
+        <p class="t-lead">The address may be old or mistyped. The work is where it was.</p>
+        <p class="t-lead"><a class="more" href="/">See my work <span aria-hidden="true">→</span></a></p>
+      </Fragment>
+    </Chapter>
+  </div>
+</Base>

@@ -1,0 +1,37 @@
+---
+// A locked work (NBCUniversal): in the open it has its hero, its facts and its statement. This
+// says plainly that the rest is locked and how to ask for the password. The real gate (brief, 5.4:
+// a blurred halftone preview, a password field, lock.js as it works now) replaces the inside of
+// this component; the mailto stays.
+import { getSite, type Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const site = await getSite();
+const ask = `mailto:${site.email}?subject=${encodeURIComponent(`${project.title} password`)}`;
+---
+
+<section class="section wrap" aria-labelledby="locked" data-lock-slot={project.slug}>
+  <div class="cs-lede cs-lock grid">
+    <h2 id="locked">This work is locked.</h2>
+    <div>
+      <p class="t-lead">The rest of this case study opens with a password.</p>
+      <p><a class="more" href={ask}>Ask me for the password</a></p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .cs-lock {
+      padding-top: var(--s3);
+      border-top: 1px solid var(--rule);
+    }
+    .cs-lock p + p {
+      margin-top: var(--s4);
+    }
+  }
+</style>

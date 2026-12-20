@@ -1,0 +1,85 @@
+/* Direction C, "Swiss dot": kept for comparison, not built. Daylight all the way through, and
+   more playful: one grotesk on a tight grid, two-pixel rules, and the biggest moments drawn in
+   dots. One ground for every page: a dark project's stage becomes a band across the white.
+   Same token names as A. */
+[data-direction="c"] {
+  /* palette */
+  --paper: #f0f0ed; /* a flat, cool white: no grain */
+  --ink: #0a0a0a;
+  --night: #0a0a0a;
+  --persimmon: #ff7c32;
+  --ripe: #e2481b;
+  --calyx: #2e3a24;
+  --stage: #000000; /* the black the stage pictures are shot on */
+  --grain: none;
+
+  /* type: Switzer does almost everything; the mono stays for numbers */
+  --font-display: "Switzer", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-text: "Switzer", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display-weight: 700;
+  --display-tracking: -0.045em;
+  --display-leading: 0.92;
+  --text-weight: 400;
+  --text-leading: 1.4;
+  --label-tracking: 0.06em;
+  --fs-hero: clamp(2.75rem, 1rem + 5.1vw, 7.5rem);
+  --fs-display: clamp(2.125rem, 1rem + 3.5vw, 4.75rem);
+  --fs-title: clamp(1.75rem, 0.75rem + 2.2vw, 3rem);
+  --fs-head: clamp(1.25rem, 0.5rem + 1.2vw, 1.75rem);
+  --fs-lead: clamp(1.125rem, 0.75rem + 0.6vw, 1.375rem);
+  --fs-text: 0.9375rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.6875rem;
+  --fs-micro: 0.625rem;
+  --fs-case: clamp(5.25rem, 14vw, 15rem);
+
+  /* grid: twelve columns pulled tight, rules two pixels thick */
+  --margin: clamp(12px, 1.5vw, 24px);
+  --gutter: clamp(8px, 0.9vw, 16px);
+  --row: clamp(32px, 3.6vw, 56px);
+  --section: clamp(80px, 10vw, 150px);
+  --rule-w: 2px;
+
+  /* motion: the same entrances, a springier answer */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* flat dots, no glow */
+  --dot-filter: none;
+  --glow-size: 0px;
+  --glow-mix: 0%;
+  --glow-mix-hover: 0%;
+
+  /* the intro sketch: no night; the magpie gathers in ink on the page, and the landing bounces */
+  --sk-from: #f0f0ed;
+  --sk-to: #f0f0ed;
+  --sk-ink-from: #0a0a0a;
+  --sk-ink-to: #0a0a0a;
+  --sk-bird-dark: #0a0a0a;
+  --sk-bird-light: #b4b4ae;
+  --sk-unripe: #a9ad4a;
+  --sk-calyx-from: #2e3a24;
+  --sk-calyx-to: #2e3a24;
+  --sk-glow: 0;
+  --sk-bounce: 1;
+  --sk-pop: none;
+}
+
+[data-direction="c"],
+[data-direction="c"] [data-ground="paper"],
+[data-direction="c"] [data-ground="dark"] {
+  --bg: var(--paper);
+  --bg-quiet: #e4e4e0;
+  --fg: var(--ink);
+  --fg-mute: #5e5e5a;
+  --rule: var(--ink);
+  --accent: var(--persimmon);
+  --accent-text: var(--ripe);
+  --focus: var(--ripe);
+  --frame: #e2e2de;
+  --cell-paper: #e2e2de;
+  --stage-fade: 0%;
+  --bg-image: none;
+  color-scheme: light;
+}

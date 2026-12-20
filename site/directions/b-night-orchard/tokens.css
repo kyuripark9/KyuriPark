@@ -1,0 +1,84 @@
+/* Direction B, "Night orchard": kept for comparison, not built. Dark from the first frame to the
+   footer. The dots are the only light, and the pictures sit in the night like lit windows.
+   Every page stays on night, whatever ground its content names. Same token names as A. */
+[data-direction="b"] {
+  /* palette */
+  --paper: #f1ede4; /* moonlight: the ink of this direction */
+  --ink: #121211;
+  --night: #050505;
+  --persimmon: #ff7c32;
+  --ripe: #e2481b;
+  --calyx: #56713f; /* lifted, so it shows at night */
+  --stage: #000000; /* the black the stage pictures are shot on */
+  --grain: none;
+
+  /* type: Bodoni Moda's hairlines catch the light; the text a step lighter so it does not glare */
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, serif;
+  --font-text: "Libre Franklin VF", "Libre Franklin", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.022em;
+  --display-leading: 1;
+  --text-weight: 350;
+  --text-leading: 1.5;
+  --label-tracking: 0.12em;
+  --fs-hero: clamp(2.625rem, 1rem + 5.3vw, 7.5rem);
+  --fs-display: clamp(2.125rem, 1rem + 3.5vw, 4.75rem);
+  --fs-title: clamp(1.75rem, 0.75rem + 2.2vw, 3rem);
+  --fs-head: clamp(1.375rem, 0.5rem + 1.35vw, 1.875rem);
+  --fs-lead: clamp(1.125rem, 0.75rem + 0.6vw, 1.375rem);
+  --fs-text: 0.9375rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.6875rem;
+  --fs-micro: 0.625rem;
+  --fs-case: var(--fs-hero);
+
+  /* grid: A's twelve columns, the rules drawn in the pale ink */
+  --margin: clamp(16px, 2.8vw, 48px);
+  --gutter: clamp(16px, 1.7vw, 28px);
+  --row: clamp(48px, 6vw, 88px);
+  --section: clamp(96px, 12vw, 180px);
+  --rule-w: 1px;
+
+  /* motion: slower fades, nothing springy */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* the dots glow, and each picture throws a little of its own light */
+  --dot-filter: drop-shadow(0 0 0.09em rgb(255 124 50 / 0.75)) drop-shadow(0 0 0.4em rgb(255 124 50 / 0.35));
+  --glow-size: calc(var(--gutter) * 3.2);
+  --glow-mix: 20%;
+  --glow-mix-hover: 38%;
+
+  /* the intro sketch: night all the way; the POP is a flash, then the dots are the only light */
+  --sk-from: #050505;
+  --sk-to: #050505;
+  --sk-ink-from: #f1ede4;
+  --sk-ink-to: #f1ede4;
+  --sk-bird-dark: #6c727c;
+  --sk-bird-light: #f4f1ea;
+  --sk-unripe: #a9ad4a;
+  --sk-calyx-from: #56713f;
+  --sk-calyx-to: #56713f;
+  --sk-glow: 1;
+  --sk-bounce: 0;
+  --sk-pop: flash;
+}
+
+[data-direction="b"],
+[data-direction="b"] [data-ground="paper"],
+[data-direction="b"] [data-ground="dark"] {
+  --bg: var(--night);
+  --bg-quiet: #121211;
+  --fg: var(--paper);
+  --fg-mute: #a09b90;
+  --rule: var(--paper);
+  --accent: var(--persimmon);
+  --accent-text: var(--persimmon);
+  --focus: var(--persimmon);
+  --frame: #000000;
+  --cell-paper: #fcf3ea; /* the screenshots' own paper, so a capture is one lit window */
+  --stage-fade: 9%;
+  --bg-image: none;
+  color-scheme: dark;
+}

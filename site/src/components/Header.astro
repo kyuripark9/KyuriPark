@@ -1,0 +1,31 @@
+---
+// Work (5) · Archive (15) · the magpie · About · Resume ↗. Sticky, on its own ground, one rule.
+// Under 640 px: the magpie on the left and a Menu button on the right (see Menu.astro).
+// Menu.astro marks the current page by the same rule as here: keep the two in step.
+import Logo from './Logo.astro';
+import { getArchive, getProjects, getSite } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+
+const [site, projects, archive] = await Promise.all([getSite(), getProjects(), getArchive()]);
+const path = Astro.url.pathname;
+/** "page" on the section's own page, "true" on a page inside it, nothing elsewhere. */
+const current = (href: string, inside?: string) =>
+  path === href ? 'page' : inside && path.startsWith(inside) ? 'true' : undefined;
+---
+
+<header class="hd">
+  <nav class="hd-nav" aria-label="Work and archive">
+    <a class="link" href="/" aria-current={current('/', '/work/')}>Work<span class="count">({projects.length})</span></a>
+    <a class="link" href="/archive/" aria-current={current('/archive/')}>Archive<span class="count">({archive.length})</span></a>
+  </nav>
+  <a class="hd-logo" href="/" aria-label={`${site.name}, home`}>
+    <span data-dot-target="logo"><Logo /></span>
+  </a>
+  <nav class="hd-nav" aria-label="About and resume">
+    <a class="link" href="/about/" aria-current={current('/about/')}>About</a>
+    <a class="link" href={assetUrl(site.resume)} data-astro-reload data-astro-prefetch="false">Resume ↗</a>
+  </nav>
+  {/* The phone's way in. Beside the two navs, not inside one: on a phone both are hidden, and the
+      menu it opens holds the navigation. */}
+  <button class="hd-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>

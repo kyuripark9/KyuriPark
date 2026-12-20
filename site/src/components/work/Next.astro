@@ -1,0 +1,126 @@
+---
+// The way on: the next work in order (the last wraps to the first), as one large card that is
+// one link. A label row says Next and which of the five; under it the work's title at display
+// size with its one-liner, and beside them its picture. The picture's frame carries that work's
+// transition name, so it morphs into the next page's stage.
+//
+// The picture keeps the shape Home gives it: 5 : 4 on eight of the twelve columns where the
+// content gives the crop a position (TypeLab, Light Life), upright 4 : 5 on five columns where
+// it does not (Clack, the Editorial Collection, NBCUniversal), so nothing is cut that Home shows.
+import Pic from '@/components/Pic.astro';
+import Vid from '@/components/Vid.astro';
+import type { Project } from '@/lib/content';
+import { hasVideo } from '@/lib/media';
+
+interface Props {
+  /** The next work. */
+  project: Project;
+  /** How many works there are. */
+  total: number;
+}
+
+const { project, total } = Astro.props;
+const { plate } = project;
+const upright = plate.position === undefined;
+const sizes = upright ? '(min-width: 640px) 40vw, 94vw' : '(min-width: 1000px) 62vw, 94vw';
+const frame = [plate.position && `--pos:${plate.position}`, `view-transition-name:plate-${project.slug}`]
+  .filter(Boolean)
+  .join(';');
+---
+
+<section class="section wrap" aria-labelledby="next">
+  <div class="label-row">
+    <h2 id="next">Next <span class="cs-next-n">{project.number} / {String(total).padStart(3, '0')}</span></h2>
+    <a class="link" href="/">All work <span aria-hidden="true">→</span></a>
+  </div>
+  <article
+    class:list={['cs-next plate is-link', upright && 'is-upright']}
+    data-tags={project.tags.join(' ')}
+    data-vid-host
+    data-cursor="view"
+  >
+    <div class="cs-next-head">
+      <h3 class="t-display">
+        <a class="plate-link" href={project.href}>{project.title}</a>{project.collection && <span class="count">({project.count})</span>}{'\u2060'}<span class="plate-arrow" aria-hidden="true">→</span>
+      </h3>
+      <p class="t-lead mute">
+        {project.oneLiner}{project.locked && <span class="plate-badge">Locked</span>}
+      </p>
+      <p class="cs-next-meta t-micro mute">
+        <span>{project.tags.join(' · ')}</span>
+        <span class="t-num">{project.years}</span>
+      </p>
+    </div>
+    {
+      hasVideo(plate.video) ? (
+        <Vid src={plate.video} poster={plate.image} alt={plate.alt} trigger="host" ratio="inherit" sizes={sizes} style={frame} />
+      ) : (
+        <div class="frame" style={frame}>
+          <Pic src={plate.image} alt={plate.alt} sizes={sizes} />
+        </div>
+      )
+    }
+  </article>
+</section>
+
+<style is:global>
+  @layer components {
+    .cs-next-n {
+      margin-left: var(--s3);
+    }
+    /* one column, the words above the picture; side by side where there is the width */
+    .plate.cs-next {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--s5) var(--gutter);
+      padding-top: var(--s3);
+      border-top: 1px solid var(--rule);
+      --ratio: 4 / 5;
+    }
+    .cs-next > * {
+      grid-column: 1 / -1;
+    }
+    .cs-next-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s2);
+    }
+    .cs-next-head .plate-arrow {
+      font-size: 0.5em;
+    }
+    /* the scales and the years, at the foot of the words: level with the picture's foot */
+    .cs-next-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--s4);
+      margin-top: auto;
+      padding-top: var(--s4);
+    }
+    @media (min-width: 640px) {
+      .plate.cs-next:not(.is-upright) {
+        --ratio: 5 / 4;
+      }
+      .is-upright > .cs-next-head {
+        grid-column: 1 / 8;
+      }
+      .is-upright > .frame {
+        grid-column: 8 / -1;
+      }
+    }
+    @media (min-width: 1000px) {
+      .cs-next > .cs-next-head {
+        grid-column: 1 / 5;
+      }
+      .cs-next > .frame {
+        grid-column: 5 / -1;
+      }
+      .is-upright > .cs-next-head {
+        grid-column: 1 / 8;
+      }
+      .is-upright > .frame {
+        grid-column: 8 / -1;
+      }
+    }
+  }
+</style>

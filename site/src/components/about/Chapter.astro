@@ -1,0 +1,92 @@
+---
+// One chapter: its lines on the left and its figure in dots on the right (on a phone: the lead,
+// the figure, then the rest). About's story is three of these; the 404 is one.
+//
+//   <Chapter figure="magpie" data-chapter="magpie">
+//     <p class="chap-label t-label mute">Kkachiul, Korea</p>      optional
+//     <p class="chap-lead t-title">Hi, I'm Kyuri. ...</p>
+//     <Fragment slot="after"><p class="t-title">Back home, ...</p></Fragment>
+//   </Chapter>
+//
+// Still, on purpose: this is the page with reduced motion or with no script. The Dot Field finds
+// each figure by [data-dot-figure] and each chapter by [data-chapter].
+import DotFigure from './DotFigure.astro';
+
+interface Props {
+  figure: 'magpie' | 'persimmon' | 'pop';
+  /** data-dot-figure, when it is not the figure's own name. */
+  name?: string;
+  frame?: number;
+  /** What the figure says ("POP!"). Left out, the figure is decoration. A figure that speaks is drawn a size up. */
+  label?: string;
+  class?: string;
+  [data: `data-${string}`]: string | undefined;
+}
+
+const { figure, name, frame, label, class: className, ...data } = Astro.props;
+---
+
+<section class:list={['chap grid', label && 'is-loud', className]} {...data}>
+  <slot />
+  <DotFigure figure={figure} name={name} frame={frame} label={label} />
+  <div class="chap-after"><slot name="after" /></div>
+</section>
+
+<style is:global>
+  .chap {
+    --k: 2;
+    padding-block: clamp(40px, 9vh, 104px);
+  }
+  .chap-label {
+    margin-bottom: var(--s4);
+  }
+  .chap > .dotfig {
+    margin-block: var(--s6);
+  }
+  .chap-after > * + * {
+    margin-top: var(--s4);
+  }
+  @media (min-width: 640px) {
+    .chap {
+      --k: 3;
+    }
+    .is-loud {
+      --up: 1;
+    }
+  }
+  /* Side by side: the lines centred against the figure, whichever is taller. */
+  @media (min-width: 1000px) {
+    .chap {
+      --k: 2;
+      grid-template-rows: 1fr repeat(3, auto) 1fr;
+    }
+    .chap > * {
+      grid-column: 1 / 7;
+    }
+    .chap-label {
+      grid-row: 2;
+    }
+    .chap-lead {
+      grid-row: 3;
+    }
+    .chap-after {
+      grid-row: 4;
+      margin-top: var(--s5);
+    }
+    .chap > .dotfig {
+      grid-area: 1 / 7 / 6 / -1;
+      place-self: center;
+      margin-block: 0;
+    }
+  }
+  @media (min-width: 1280px) {
+    .chap {
+      --k: 3;
+    }
+  }
+  @media (min-width: 1700px) and (min-height: 900px) {
+    .chap {
+      --k: 4;
+    }
+  }
+</style>

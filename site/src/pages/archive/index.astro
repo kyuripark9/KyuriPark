@@ -1,0 +1,165 @@
+---
+// Archive: fifteen pieces as plates, in the file's order, each opening in the viewer.
+// The grid is calm on purpose: every plate the same shape, three across from 640 px (five full
+// rows), two across on a phone under one opening plate (so that grid ends on a full row too).
+import Plate from '@/components/Plate.astro';
+import Viewer from '@/components/archive/Viewer.astro';
+import { viewerItem } from '@/components/archive/item';
+import Base from '@/layouts/Base.astro';
+import { getArchive, getSite } from '@/lib/content';
+
+const [site, pieces] = await Promise.all([getSite(), getArchive()]);
+
+// The four scales, by the names site.json gives them: Object, Page, Screen, Space.
+const scales = site.scales.map((scale) => ({
+  name: scale.name,
+  count: pieces.filter((piece) => piece.scale === scale.name.toLowerCase()).length,
+}));
+const scaleOf = (key: string) => scales.find((scale) => scale.name.toLowerCase() === key)?.name ?? key;
+const years = pieces.map((piece) => Number(piece.date)).filter(Number.isFinite);
+const [from, to] = [Math.min(...years), Math.max(...years)];
+const names = scales.map((scale) => scale.name.toLowerCase());
+const description =
+  site.archive.statement ||
+  `${pieces.length} photographs and experiments by ${site.name}, ${from} to ${to}, across four scales: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`;
+
+const items = await Promise.all(
+  pieces.map(async (piece, index) => {
+    const scale = scaleOf(piece.scale);
+    // Said as the alt text says it: "made with Midjourney".
+    const credit = piece.credit && `Made with ${piece.credit}`;
+    return {
+      piece,
+      scale,
+      credit,
+      first: index === 0,
+      viewer: await viewerItem({
+        id: piece.id,
+        image: `archive/${piece.src}`,
+        // no alt here: the plate's own img carries it, and the viewer reads it from there
+        caption: piece.caption,
+        meta: piece.date,
+        text: piece.story,
+        tags: [scale, piece.project].filter(Boolean).join(' · '),
+        note: credit,
+        link: piece.link,
+      }),
+    };
+  }),
+);
+---
+
+<Base title="Archive" description={description}>
+  <div class="wrap">
+    <header class="arc-head">
+      <h1>Archive<span class="count">({pieces.length})</span></h1>
+      {site.archive.statement && <p class="t-lead measure">{site.archive.statement}</p>}
+    </header>
+
+    <div class="label-row arc-row">
+      <p>{scales.map((scale) => `${scale.name} ${scale.count}`).join(' · ')}</p>
+      <span>{from} – {to}</span>
+    </div>
+    <ul class="plates pair-sm arc-grid" role="list" data-viewer="archive" data-viewer-label="Archive">
+      {
+        items.map(({ piece, scale, credit, first, viewer }, index) => (
+          <li id={`piece-${piece.id}`} {...viewer}>
+            <Plate
+              image={`archive/${piece.cell ?? piece.src}`}
+              alt={piece.alt}
+              caption={piece.caption}
+              date={piece.date}
+              note={credit}
+              scale={scale}
+              position={piece.focus}
+              href={viewer['data-full']}
+              sizes={`(min-width: 640px) 31vw, ${first ? 94 : 46}vw`}
+              widths={[320, 480, 800, 1200]}
+              loading={index < 3 ? 'eager' : 'lazy'}
+              fetchpriority={first ? 'high' : undefined}
+              halftone
+            />
+            {/* The story, the project and its link are in the viewer. Where no script runs there
+                is no viewer, so they stand under the plate. */}
+            <noscript>
+              <p class="arc-story t-small mute">{piece.story}</p>
+              {piece.link && (
+                <p class="arc-story t-small">
+                  <a href={piece.link.url} rel="noopener">{piece.link.label} ↗</a>
+                </p>
+              )}
+            </noscript>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <Viewer />
+
+  <script>
+    import '@/scripts/archive/fade';
+  </script>
+</Base>
+
+<style is:global>
+  .arc-head {
+    padding-block: clamp(32px, 6vh, 88px) clamp(32px, 5vh, 64px);
+  }
+  .arc-head .count {
+    margin: 0.5em 0 0 0.4em;
+    font-size: var(--fs-small);
+  }
+  .arc-head p {
+    margin-top: var(--s5);
+  }
+  .arc-row {
+    flex-wrap: wrap;
+    row-gap: var(--s1);
+  }
+  /* Three across from 640 px: fifteen is five full rows. */
+  @media (min-width: 640px) and (max-width: 999px) {
+    .arc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* A narrow plate stacks its caption: the title has the whole width, the year and the scale
+     share the line under it, and a credit comes last. */
+  @media (max-width: 999px) {
+    .arc-grid .plate-title {
+      grid-column: 1 / -1;
+    }
+    .arc-grid .plate-meta {
+      text-align: left;
+    }
+    .arc-grid .plate-sub {
+      display: contents;
+    }
+    .arc-grid .plate-sub > :first-child {
+      grid-column: 1 / -1;
+      order: 1;
+    }
+  }
+  /* Two across on a phone, under the first piece at full width: one and seven pairs. A pair's
+     title keeps two lines, so the years of a row stand on one line. */
+  @media (max-width: 639px) {
+    .arc-grid > :first-child {
+      grid-column: 1 / -1;
+    }
+    .arc-grid > :not(:first-child) .plate-title {
+      min-height: 2.6em;
+    }
+  }
+  .arc-story {
+    margin-top: var(--s2);
+  }
+  /* Each picture fades in as it loads (scripts/archive/fade.ts), until the halftone resolve. */
+  .arc-grid img {
+    transition:
+      transform var(--t-zoom) var(--ease),
+      opacity 300ms;
+  }
+  .arc-grid img[data-fade] {
+    opacity: 0;
+  }
+</style>

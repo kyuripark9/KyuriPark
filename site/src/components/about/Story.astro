@@ -1,0 +1,39 @@
+---
+// The story in three chapters (site.json, about.story): the magpie, the persimmon, POP!.
+// Each line is printed as the content has it. A line with no full stop is a place ("Kkachiul,
+// Korea") and stands above the lead as a label; a line that is only a link is where to go next.
+// The chapter with a word said in dots is the loud one: the page's one POP.
+import Chapter from './Chapter.astro';
+import { getSite, lines } from '@/lib/content';
+import { rich } from '@/lib/rich';
+
+const { about } = await getSite();
+
+const isLink = (line: string) => /^\[[^\]]+\]\([^)]+\)$/.test(line);
+const isSentence = (line: string) => /[.!?]["”']?$/.test(line);
+
+const chapters = about.story.map((chapter) => {
+  const rest = lines(chapter.text);
+  return {
+    ...chapter,
+    labels: rest.filter((line) => !isLink(line) && !isSentence(line)),
+    sentences: rest.filter((line) => !isLink(line) && isSentence(line)),
+    links: rest.filter(isLink),
+  };
+});
+---
+
+<div class="wrap">
+  {
+    chapters.map((chapter) => (
+      <Chapter figure={chapter.figure} label={chapter.said} data-chapter={chapter.figure}>
+        {chapter.labels.map((line) => <p class="chap-label t-label mute">{line}</p>)}
+        <p class:list={['chap-lead', chapter.said ? 't-display' : 't-title']}>{chapter.lead}</p>
+        <Fragment slot="after">
+          {chapter.sentences.map((line) => <p class="t-title" set:html={rich(line)} />)}
+          {chapter.links.map((line) => <p class="t-lead" set:html={rich(line).replace('<a ', '<a class="more" ')} />)}
+        </Fragment>
+      </Chapter>
+    ))
+  }
+</div>

@@ -1,0 +1,234 @@
+---
+// A case study's first screen: its number and scales, its title, its one-liner (and the way to
+// the live thing, where there is one), and the stage, the page's one picture that runs from edge
+// to edge. The stage's frame carries the transition name "plate-<slug>", the name the work's
+// plate carries on Home, so the plate morphs into it.
+//
+// The stage is the hero the content gives the work (lib.ts, stageOf): an object on the black
+// stage is shown whole ("contain"); a scene fills the band ("cover"). Its still is the page's
+// largest picture, so it loads first. A stage of several pictures (the Editorial Collection: its
+// posters, then the open book in two halves) is one row of them, whole in the band, under one
+// name: the content's alt text describes them together.
+import Pic from '@/components/Pic.astro';
+import Vid from '@/components/Vid.astro';
+import type { Project } from '@/lib/content';
+import { img, video } from '@/lib/media';
+import { bleeds, stageOf } from './lib';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const stage = stageOf(project);
+const parts = await Promise.all(
+  stage.parts.map(async (part) => ({
+    path: part.film,
+    film: video(part.film),
+    stills: await Promise.all(part.stills.map(async (path) => ({ path, meta: await img(path) }))),
+  })),
+);
+const stills = parts.flatMap((part) => part.stills);
+// One picture, or several of one height side by side.
+const width = stills.reduce((sum, still) => sum + still.meta.width, 0);
+const height = stills[0]?.meta.height ?? 1;
+const shape = width / height;
+const whole = stage.fit === 'contain';
+const [first] = parts;
+const one = stills.length === 1 ? stills[0] : undefined;
+// A stage picture whose light runs off its sides has them faded into the stage (--r: its shape).
+const fade = whole && one ? await bleeds(one.meta) : false;
+const name = `view-transition-name:plate-${project.slug}`;
+// How wide a picture is shown. The band is never taller than the window less the header and
+// 23rem (.cs-stage, below): 432 px in all. `share` is the picture's part of the band's width.
+const fitted = (share: number) =>
+  `(min-width: 640px) min(${share.toFixed(1)}vw, calc((100vh - 432px) * ${((shape * share) / 100).toFixed(2)})), ${share.toFixed(1)}vw`;
+const sizes = whole ? fitted(100) : `(min-width: 640px) 100vw, ${Math.ceil(shape * 100)}vw`;
+---
+
+<header class="cs-head wrap">
+  <p class="label-row">
+    <span class="dot cs-num" style="--lit:1">{project.number}</span>
+    <span>{project.tags.join(' · ')}</span>
+  </p>
+  <div class="grid">
+    <h1>
+      {project.title}{project.collection && <span class="count">({project.count})</span>}
+    </h1>
+    <div class="cs-sub">
+      <p class="t-lead">
+        {project.oneLiner}{project.locked && <span class="plate-badge">Locked</span>}
+      </p>
+      {
+        project.link && (
+          <a href={project.link.url} rel="noopener">
+            {project.link.label} <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</header>
+
+{
+  one && first ? (
+    <Vid
+      class="cs-stage"
+      src={first.path}
+      poster={one.path}
+      alt={stage.alt}
+      ratio={`${width} / ${height}`}
+      sizes={sizes}
+      loading="eager"
+      fetchpriority="high"
+      data-fit={stage.fit}
+      data-fade={fade ? '' : undefined}
+      data-ground={whole ? 'dark' : undefined}
+      style={`--r:${shape.toFixed(3)};${name}`}
+    />
+  ) : (
+    <div
+      class="frame cs-stage"
+      data-vid="loop"
+      data-trigger="view"
+      data-fit={stage.fit}
+      data-row
+      data-ground="dark"
+      style={`--ratio:${width} / ${height};--r:${shape.toFixed(3)};${name}`}
+    >
+      <div class="cs-row" role="img" aria-label={stage.alt}>
+        {parts.map((part) => (
+          <div style={`--n:${part.stills.length}`}>
+            {part.stills.map((still) => (
+              <Pic
+                src={still.path}
+                alt=""
+                sizes={fitted((100 * still.meta.width) / width)}
+                loading="eager"
+                fetchpriority="high"
+              />
+            ))}
+            <video
+              preload="none"
+              playsinline
+              muted
+              loop
+              disableRemotePlayback
+              tabindex="-1"
+              aria-hidden="true"
+              data-src={part.film.src}
+              data-av1={part.film.av1 || undefined}
+            />
+          </div>
+        ))}
+      </div>
+      <button class="vid-btn" type="button" hidden>Pause</button>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .cs-head {
+      padding-block: clamp(28px, 5vh, 56px) clamp(20px, 3vw, 36px);
+    }
+    .cs-head .grid {
+      align-items: baseline;
+      row-gap: var(--s2);
+    }
+    .cs-num {
+      padding-left: 14px;
+    }
+    /* the one-liner, and at the line's other end the way to the live thing */
+    .cs-sub {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--s1) var(--s5);
+    }
+    @media (min-width: 1000px) {
+      .cs-head h1 {
+        grid-column: 1 / 9;
+      }
+      .cs-sub {
+        grid-column: 9 / -1;
+      }
+    }
+
+    /* The stage: as wide as the window, and never so tall that the facts under it leave the
+       first screen: the title row above it and the facts below take 23rem between them (measured
+       with four roles, from 1280 × 720 to 2560 × 1440). Its picture's own shape until then. */
+    .cs-stage {
+      width: 100%;
+      max-height: max(280px, calc(100svh - var(--header) - 23rem));
+    }
+    .cs-stage[data-fit="contain"] {
+      --fit: contain;
+    }
+    /* A scene fills the band, which cuts it above and below. It is held a little above its
+       middle, where a picture's subject mostly stands, and from 640 px the band keeps at least
+       half the picture's height (--r is its shape), so the subject is not cut in a low window:
+       there the facts give way instead. */
+    .cs-stage[data-fit="cover"] {
+      --pos: 50% 36%;
+    }
+    @media (min-width: 640px) {
+      .cs-stage[data-fit="cover"] {
+        min-height: calc(50vw / var(--r));
+      }
+    }
+    .cs-stage .vid-btn {
+      right: var(--margin);
+    }
+    /* Several pictures on one stage: one row of them, whole in the band, each film over its own. */
+    .cs-stage[data-row],
+    .cs-stage[data-fade] {
+      container-type: size;
+    }
+    .cs-row {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: min(100cqw, 100cqh * var(--r));
+      height: min(100cqh, 100cqw / var(--r));
+      margin: auto;
+    }
+    .cs-row > div {
+      position: relative;
+      flex: var(--n);
+      display: flex;
+      min-width: 0;
+    }
+    .cs-stage .cs-row img {
+      position: static;
+      flex: 1;
+      width: 0;
+    }
+    .cs-row video {
+      opacity: 0;
+    }
+    .is-playing .cs-row video {
+      opacity: 1;
+    }
+    /* light that runs off the picture's sides: faded into the stage, over the picture's own width */
+    .cs-stage[data-fade] :is(img, video) {
+      mask: linear-gradient(90deg, transparent, var(--fg) 16%, var(--fg) 84%, transparent) center /
+        calc(100cqh * var(--r)) 100% no-repeat;
+    }
+    @media (max-width: 639px) {
+      .cs-stage[data-fit="cover"] {
+        aspect-ratio: 1;
+      }
+    }
+    /* A picture shot on the black stage, in a frame on the night: the stage's black takes the
+       night's own value, so no edge shows where the picture ends. The still leaves as its film
+       comes in, or the two would show through each other. */
+    .cs .frame[data-ground="dark"] :is(img, video) {
+      mix-blend-mode: lighten;
+    }
+    .cs .frame[data-ground="dark"].is-playing img {
+      opacity: 0;
+    }
+  }
+</style>

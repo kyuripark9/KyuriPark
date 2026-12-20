@@ -1,0 +1,130 @@
+---
+// About (brief, section 6): the story in three chapters, the portrait beside the headline, the
+// four scales, the six answers, the resume and contact. This is the still page: what a visitor
+// with reduced motion or no script reads, and what the Dot Field's chapters play over.
+import Plate from '@/components/Plate.astro';
+import Qa from '@/components/about/Qa.astro';
+import Scales from '@/components/about/Scales.astro';
+import Story from '@/components/about/Story.astro';
+import Base from '@/layouts/Base.astro';
+import { getSite } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+import { plain, rich } from '@/lib/rich';
+
+const site = await getSite();
+const { about } = site;
+
+const resume = assetUrl(site.resume);
+/** An address as it is read: no scheme, no www, no closing slash. */
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const contact = [
+  { label: 'Resume', text: `${resume.slice(resume.lastIndexOf('/') + 1)} ↗`, href: resume, file: true },
+  { label: 'Email', text: site.email, href: `mailto:${site.email}` },
+  { label: 'LinkedIn', text: `${bare(site.linkedin)} ↗`, href: site.linkedin, rel: 'noopener' },
+  { label: 'GitHub', text: `${bare(site.github)} ↗`, href: site.github, rel: 'noopener' },
+];
+---
+
+<Base title="About" description={about.paragraphs.map(plain).join(' ')}>
+  <Story />
+
+  <section class="who wrap grid">
+    {/* a space after each line, so the headline reads as one sentence wherever its text is taken from */}
+    <h1>{about.headline.map((line) => <Fragment><span set:html={rich(line)} />{' '}</Fragment>)}</h1>
+    <div class="who-text t-lead">
+      {about.paragraphs.map((paragraph) => <p set:html={rich(paragraph)} />)}
+    </div>
+    <Plate
+      class="who-pic"
+      image={about.portrait}
+      alt={about.portraitAlt}
+      name={site.name}
+      meta={site.role}
+      position="52% 50%"
+      sizes="(min-width: 1000px) 90vw, 220vw"
+      widths={[800, 1200, 1600, 2400]}
+    />
+  </section>
+
+  <Scales />
+  <Qa />
+
+  <section class="reach wrap" aria-labelledby="contact">
+    <div class="label-row"><h2 id="contact">Contact</h2></div>
+    <ul class="cols" style="--lg:4;--md:2" role="list">
+      {
+        contact.map((item) => (
+          <li>
+            <span class="t-micro mute">{item.label}</span>
+            <a
+              class="link"
+              href={item.href}
+              rel={item.rel}
+              data-astro-reload={item.file}
+              data-astro-prefetch={item.file ? 'false' : undefined}
+            >
+              {item.text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style is:global>
+  /* the headline and the two paragraphs, beside the portrait */
+  .who {
+    row-gap: var(--s6);
+    margin-top: var(--row);
+  }
+  .who > h1 > span {
+    display: block;
+  }
+  /* The photograph is wide: square beside the headline and on a phone, wide in between. */
+  .who-pic {
+    --ratio: 1;
+  }
+  @media (min-width: 640px) and (max-width: 999px) {
+    .who-pic {
+      --ratio: 16 / 9;
+    }
+  }
+  .who-text {
+    order: 1;
+    max-width: 30em;
+  }
+  .who-text > * + * {
+    margin-top: 0.6em;
+  }
+  @media (min-width: 1000px) {
+    .who > * {
+      grid-column: 7 / -1;
+    }
+    .who-text {
+      align-self: end;
+      padding-bottom: 54px;
+    }
+    .who > .who-pic {
+      grid-area: 1 / 1 / 3 / 6;
+    }
+  }
+
+  /* resume and contact: four plain captions on four rules. The room the answers keep stands in
+     for part of a section's space; a row's distance keeps the label clear of the tallest answer. */
+  .reach {
+    margin-top: var(--row);
+  }
+  .reach li {
+    display: grid;
+    gap: var(--s2);
+    justify-items: start;
+    padding-top: var(--s3);
+    border-top: 1px solid var(--rule);
+  }
+  .reach a {
+    --tap: 12px;
+    padding-block: var(--tap);
+    margin-block: calc(var(--tap) * -1);
+  }
+</style>

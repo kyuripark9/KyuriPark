@@ -1,0 +1,343 @@
+---
+// The six answers (site.json, about.qa) as an accordion: one open at a time, the one marked
+// "open" first. Each answer is printed once, word for word, and gets a small figure made from
+// qaPoster, the old poster's structured version of the same answer. Where the poster repeats the
+// answer's own words they are said once:
+//   kid        the four rows (dashed: the thing not reached); the poster's last line, "I never
+//              became one.", is the answer's own sentence, marked where it stands
+//   chicago    the two places
+//   fields     the three names over one rule, and under it the answer's last sentence
+//   ai         the two works, by their covers
+//   lightLife  the answer's own lines: the three years as rows with a growing dot, its last
+//              line as the quote, and beside it the picture (no caption: the first line names it)
+//   next       the answer's last words, set as the pills
+// A figure finds its answer by the words they share, not by its place in the list.
+// Scripts: src/scripts/about/qa.ts. With no script every answer stands open.
+import Pic from '@/components/Pic.astro';
+import Plate from '@/components/Plate.astro';
+import { getProjects, getSite, lines } from '@/lib/content';
+import { plain, rich } from '@/lib/rich';
+
+const [site, projects] = await Promise.all([getSite(), getProjects()]);
+const poster = site.qaPoster;
+const byTitle = new Map(projects.map((project) => [project.title, project]));
+
+// [ASK KYURI] The content has no alt text for this picture (light-life/pair-small.jpg). This one
+// is drafted from what the picture shows, in the words of the lamp's other alt texts.
+const PAIR_ALT =
+  'Two Light Life lamps side by side: brushed-silver rounded-square heads round a white light, one over a ribbed base glowing yellow';
+
+const lower = (text: string) => plain(text).toLowerCase();
+const says = (answer: string[], words: string | undefined) =>
+  Boolean(words) && lower(answer.join(' ')).includes(lower(words ?? ''));
+
+type Pair = [string, string];
+interface Figure {
+  rows?: { pairs: Pair[]; dashed?: boolean };
+  into?: { names: string[]; line: string };
+  works?: { title: string; image: string; alt: string; href: string; years: string }[];
+  years?: Pair[];
+  quote?: string;
+  picture?: { image: string; alt: string };
+  pills?: string[];
+}
+
+function compose(answer: string[]): { prose: string[]; figure: Figure } {
+  const prose = answer.map(rich);
+  const whole = answer.join(' ');
+
+  if (says(answer, poster.kid.text)) {
+    const end = rich(poster.kid.end);
+    return {
+      prose: prose.map((html) => html.replace(end, `<span class="ab-not">${end}</span>`)),
+      figure: { rows: { pairs: poster.kid.rows, dashed: true } },
+    };
+  }
+  if (says(answer, poster.chicago.text)) {
+    return { prose, figure: { rows: { pairs: poster.chicago.places } } };
+  }
+  if (says(answer, poster.fields.text)) {
+    // The answer ends on the line the three fields share: it is said in the figure.
+    const line = whole.startsWith(poster.fields.text) ? whole.slice(poster.fields.text.length).trim() : '';
+    return line
+      ? { prose: [rich(poster.fields.text)], figure: { into: { names: poster.fields.names, line } } }
+      : { prose, figure: {} };
+  }
+  if (says(answer, poster.ai.text)) {
+    const works = poster.ai.works.map(([title, image]) => {
+      const project = byTitle.get(title);
+      if (!project?.cover) throw new Error(`Qa: "${title}" (qaPoster.ai.works) is not a work with a cover and its alt text`);
+      return { title, image, alt: project.cover.alt, href: project.href, years: project.years };
+    });
+    return { prose, figure: { works } };
+  }
+  if (says(answer, poster.lightLife.years[0]?.[1])) {
+    const quote = poster.lightLife.quote.join(' ');
+    const years: Pair[] = [];
+    const rest: string[] = [];
+    let said: string | undefined;
+    for (const line of answer) {
+      const year = /^(\d{4}):\s+(.+)$/.exec(line);
+      if (year?.[1] && year[2]) years.push([year[1], year[2]]);
+      else if (line === quote) said = line;
+      else rest.push(line);
+    }
+    return {
+      prose: rest.map(rich),
+      figure: { years, quote: said, picture: { image: poster.lightLife.image, alt: PAIR_ALT } },
+    };
+  }
+  if (says(answer, poster.next.text)) {
+    // "As for where: anywhere. I love exploring." The last words are the pills.
+    const tail = poster.next.pills.map((pill) => `${pill}.`).join(' ');
+    return whole.toLowerCase().endsWith(tail.toLowerCase())
+      ? { prose: [rich(whole.slice(0, -tail.length).trim())], figure: { pills: poster.next.pills } }
+      : { prose, figure: {} };
+  }
+  return { prose, figure: {} };
+}
+
+const items = site.about.qa.map((item, index) => ({
+  ...item,
+  ...compose(lines(item.a)),
+  button: `qa-q${index + 1}`,
+  panel: `qa-a${index + 1}`,
+}));
+---
+
+<section class="section wrap" aria-labelledby="qa">
+  <h2 id="qa">{poster.big} <span class="count">{poster.after}</span></h2>
+  <div class="qa-list" data-qa>
+    {
+      items.map(({ q, open, prose, figure, button, panel }) => (
+        <div class="qa-item" data-open={open ? '' : undefined}>
+          <h3 class="qa-q dot">
+            <button type="button" id={button} aria-expanded="true" aria-controls={panel}>
+              {q}
+              <span class="qa-mark" aria-hidden="true" />
+            </button>
+          </h3>
+          <div class="qa-a" id={panel} role="region" aria-labelledby={button}>
+            <div class="qa-in">
+              <div class="qa-body grid">
+                <div class="qa-prose t-lead">
+                  {prose.map((html) => <p set:html={html} />)}
+                  {figure.years && (
+                    <dl class="ab-rows qa-years">
+                      {figure.years.map(([year, what], step) => (
+                        <div style={`--g:${step + 2}`}>
+                          <dt class="t-num">{year}</dt>
+                          <dd set:html={rich(what)} />
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+                {figure.quote && <p class="qa-quote t-head" set:html={rich(figure.quote)} />}
+                {figure.rows && (
+                  <dl class:list={['qa-fig ab-rows', figure.rows.dashed && 'is-dashed']}>
+                    {figure.rows.pairs.map(([label, what]) => (
+                      <div>
+                        <dt class="t-micro mute">{label}</dt>
+                        <dd>{what}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {figure.into && (
+                  <div class="qa-fig qa-into">
+                    <ul class="cols t-micro mute" style="--lg:3;--sm:3" role="list">
+                      {figure.into.names.map((name) => <li>{name}</li>)}
+                    </ul>
+                    <p class="t-head" set:html={rich(figure.into.line)} />
+                  </div>
+                )}
+                {figure.works && (
+                  <div class="qa-fig qa-pair cols" style="--lg:2;--sm:2">
+                    {figure.works.map((work) => (
+                      <Plate
+                        image={work.image}
+                        alt={work.alt}
+                        title={work.title}
+                        years={work.years}
+                        href={work.href}
+                        ratio="1 / 1"
+                        sizes="(min-width: 1000px) 14vw, 45vw"
+                        widths={[240, 400, 640]}
+                      />
+                    ))}
+                  </div>
+                )}
+                {figure.picture && (
+                  <div class="qa-fig qa-pic frame">
+                    <Pic
+                      src={figure.picture.image}
+                      alt={figure.picture.alt}
+                      sizes="(min-width: 1000px) 39vw, 94vw"
+                      widths={[480, 800, 1200]}
+                    />
+                  </div>
+                )}
+                {figure.pills && (
+                  <ul class="qa-fig qa-pills t-head" role="list">
+                    {figure.pills.map((pill) => <li>{pill}</li>)}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import '@/scripts/about/qa';
+</script>
+
+<style is:global>
+  .qa-list {
+    margin-top: var(--s5);
+  }
+  .qa-item {
+    border-top: 1px solid var(--rule);
+  }
+  .qa-item:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  /* the persimmon dot, in the margin: lit by the question under the pointer and the one that is open */
+  .qa-q::before {
+    left: -12px;
+  }
+  .qa-q:hover {
+    --lit: 1;
+  }
+  .qa-q button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+    width: 100%;
+    padding-block: var(--s4);
+  }
+  /* plus, and minus once it is open */
+  .qa-mark {
+    position: relative;
+    flex: none;
+    width: 11px;
+    height: 11px;
+  }
+  .qa-mark::before,
+  .qa-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px 0;
+    background: currentColor;
+    transition: rotate var(--t-in) var(--ease);
+  }
+  .qa-mark::after {
+    rotate: 90deg;
+  }
+  [data-open] .qa-mark::after {
+    rotate: 0deg;
+  }
+  .qa-a {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--t-in) var(--ease), visibility 0s;
+  }
+  .qa-in {
+    min-height: 0;
+    overflow-y: clip;
+    transition: opacity var(--t-in) var(--ease);
+  }
+  .qa-body {
+    row-gap: var(--s5);
+    padding-block: var(--s1) var(--s7);
+  }
+  .qa-prose > * + * {
+    margin-top: var(--s4);
+  }
+  /* Closed only where scripts run: without them every answer stands open. */
+  @media (scripting: enabled) {
+    [data-open] > .qa-q {
+      --lit: 1;
+    }
+    .qa-item:not([data-open]) > .qa-a {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition-delay: 0s, var(--t-in);
+    }
+    .qa-item:not([data-open]) .qa-in {
+      opacity: 0;
+    }
+  }
+  @media (scripting: none) {
+    .qa-mark {
+      display: none;
+    }
+  }
+
+  /* the figures */
+  .ab-rows.qa-years {
+    --w: 4rem;
+    font-size: var(--fs-text);
+  }
+  .qa-years dt::after {
+    content: "";
+    display: inline-block;
+    width: calc(var(--dot) * var(--g));
+    aspect-ratio: 1;
+    margin-left: var(--s2);
+    border-radius: 50%;
+    background: var(--fg);
+    vertical-align: middle;
+  }
+  /* three fields, one line under them */
+  .qa-into ul {
+    border-bottom: 1px solid var(--rule);
+  }
+  .qa-into li {
+    padding: 0 0 var(--s5) var(--s2);
+    border-left: 1px solid var(--rule);
+  }
+  .qa-into p {
+    margin-top: var(--s3);
+  }
+  .qa-pair {
+    max-width: min(26rem, 75%);
+  }
+  /* Light Life's last line and its picture share a row until there is room for two columns */
+  .qa-quote {
+    grid-column: 1 / 8;
+  }
+  .qa-pic {
+    --ratio: 16 / 9;
+    grid-column: 8 / -1;
+    align-self: start;
+  }
+  .qa-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    align-self: end;
+  }
+  .qa-pills li {
+    padding: 0.2em 0.8em 0.3em;
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+  }
+  @media (min-width: 1000px) {
+    .qa-prose,
+    .qa-quote {
+      grid-column: 1 / 7;
+    }
+    .qa-fig {
+      grid-column: 8 / -1;
+    }
+    .qa-pic {
+      grid-row: 1 / 3;
+    }
+  }
+</style>

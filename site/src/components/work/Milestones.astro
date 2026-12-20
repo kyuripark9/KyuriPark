@@ -1,0 +1,42 @@
+---
+// How a work grew: its milestones as a ruled timeline, a year to a column, and its "scale" line
+// (Light Life: Object → Screen) at the row's end. Plain for now: the Light Life piece (brief, 5.4)
+// draws it as one growing line, and replaces the inside of this component to do so.
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { milestones, scale } = Astro.props.project;
+---
+
+<section class="section wrap" aria-labelledby="grew" data-milestones>
+  <div class="label-row">
+    <h2 id="grew">How it grew</h2>
+    {scale && <span>{scale}</span>}
+  </div>
+  <ol class="cols cs-miles" style={`--lg:${milestones.length}`} role="list">
+    {
+      milestones.map((milestone) => (
+        <li>
+          <span class="t-title">{milestone.year}</span>
+          <p>{milestone.note}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style is:global>
+  @layer components {
+    .cs-miles li {
+      padding-top: var(--s3);
+      border-top: 1px solid var(--rule);
+    }
+    .cs-miles p {
+      margin-top: var(--s2);
+      color: var(--fg-mute);
+    }
+  }
+</style>

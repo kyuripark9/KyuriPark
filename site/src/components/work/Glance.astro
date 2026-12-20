@@ -1,0 +1,95 @@
+---
+// At a glance: what a recruiter wants in five seconds, in one row under the stage and inside the
+// first screen. Role, team, timeline and type as mono labels over values, each on its own ink
+// rule; at the row's end the outcome, larger, on four of the twelve columns. Under 1000 px the
+// outcome has a row of its own.
+// A fact the content does not have is left out and the row still ends full. So is the type when
+// the line beside the title has just said it (TypeLab, and the Editorial Collection, whose
+// one-liner is its type). The live link stands in the hero, beside the one-liner.
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const facts = [
+  { label: 'Role', values: project.roles },
+  { label: 'Team', values: project.team },
+  { label: 'Timeline', values: project.timeline ? [project.timeline] : [] },
+  { label: 'Type', values: project.type === project.oneLiner ? [] : [project.type] },
+].filter((fact) => fact.values.length > 0);
+const { outcome } = project;
+---
+
+<section class="cs-glance wrap" aria-labelledby="glance">
+  <h2 class="sr-only" id="glance">At a glance</h2>
+  <dl class:list={['cs-facts', outcome && 'has-outcome']} style={`--n:${facts.length}`}>
+    {
+      facts.map((fact, index) => (
+        <div class:list={['cs-fact', index === facts.length - 1 && facts.length % 2 === 1 && 'cs-odd']}>
+          <dt class="t-label">{fact.label}</dt>
+          {fact.values.map((value) => (
+            <dd>{value}</dd>
+          ))}
+        </div>
+      ))
+    }
+    {
+      outcome && (
+        <div class="cs-fact cs-outcome">
+          <dt class="t-label">Outcome</dt>
+          <dd class="t-lead">{outcome}</dd>
+        </div>
+      )
+    }
+  </dl>
+</section>
+
+<style is:global>
+  @layer components {
+    .cs-glance {
+      margin-top: var(--s6);
+    }
+    /* a phone: two facts to a row, an odd one out across both, the outcome under them */
+    .cs-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s6) var(--gutter);
+    }
+    .cs-fact {
+      padding-top: var(--s3);
+      border-top: 1px solid var(--rule);
+    }
+    .cs-fact dt {
+      margin-bottom: var(--s2);
+      color: var(--fg-mute);
+    }
+    .cs-odd,
+    .cs-outcome {
+      grid-column: 1 / -1;
+    }
+    .cs-outcome dd {
+      max-width: 34em;
+    }
+    @media (min-width: 640px) {
+      .cs-facts {
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      }
+      .cs-odd {
+        grid-column: auto;
+      }
+    }
+    /* one row: the facts share eight columns, the outcome has four */
+    @media (min-width: 1000px) {
+      .cs-facts.has-outcome {
+        grid-template-columns:
+          repeat(var(--n), minmax(0, 1fr))
+          calc((100% - 11 * var(--gutter)) / 3 + 3 * var(--gutter));
+      }
+      .cs-outcome {
+        grid-column: auto;
+      }
+    }
+  }
+</style>

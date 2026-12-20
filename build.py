@@ -809,7 +809,23 @@ HOME_STAGE = "assets/images/opening/stage.json"
 # 걸로 우선 수정해줘"): the work's grid right under the header, nothing over it, no stage, no
 # mark, no name, no sentence. Over HOME_NAME, HOME_STAGE and HOME_MARK, whose code and files are
 # kept; False brings back whichever of them is on. The opening still plays before it (OPENING).
+# Under HOME_SNOW when it is on (2026-12-15, for an afternoon): the grid the second section.
 HOME_PLAIN = True
+# Home's snow (since 2026-12-15, the user's pick of three drafts laid over Home after
+# meliketurgut.com's gummies under powdered sugar, each one of Clack's materials: "스노우 버전 좋다";
+# then "배경에 work 섹션은 스크롤을 내리면 있는걸로 섹션을 구분해줘"): Home's first screen, a window
+# tall under the clear header, is a field of fresh snow in the site's dots, the name ("snowName"
+# in site.json's "home") pressed into it and lying under it in ink; the pointer brushes the snow
+# aside into ridges, a press leaves a print (with Clack's Squeaky Snow's sound from then on),
+# flakes keep falling and it fills back in. Its note at the lower left ("snow" in site.json's
+# "home"), a switch at the lower right (Snow on / off: it melts, and snows again), an arrow down
+# to the work, which is the next section. home_snow, assets/js/home-snow.js, style.css "Home's
+# snow". Over HOME_PLAIN, HOME_NAME, HOME_STAGE and HOME_MARK. False: Home as HOME_PLAIN has it.
+# Under it a light grey ground, the name in ink on it, so the opening's white burns out into the
+# snow (a black ground was tried: the snow's thin places read as a grey screen over it).
+# Off since later the same day (the user: "음 일단은 촌스러워. 완성본에서는 빼줘"): Home as
+# HOME_PLAIN has it, the grid right under the header; the code and its text kept, True brings it back.
+HOME_SNOW = False
 HOME_STAGE_SWITCH = """<script>
 (() => {
   // (down to three since the user's "2,4,5 번 보여줘": 1 Sticker and 3 Big type out of the bar)
@@ -3759,6 +3775,28 @@ class Builder:
                 '    </section>\n'
                 f'    <script src="/assets/js/home-stage.js?v={file_version("assets/js/home-stage.js")}" defer></script>\n')
 
+    def home_snow(self):
+        """Home's snow (HOME_SNOW): a screen a window tall at Home's top, its canvases (the
+        snow, home-snow.js draws it; the flakes), the name pressed into it (as text too: what
+        shows without WebGL, and what screen readers read), its note, its switch, and an arrow
+        down to the work."""
+        home = need(self.site, "home", "content/site.json")
+        name = esc(home.get("snowName") or self.site["name"].split()[0])
+        lines = [inline(x) for x in home.get("snow") or []]
+        note = "".join(f"<span>{x}</span>" for x in lines[:-1]) + (f"<b>{lines[-1]}</b>" if lines else "")
+        dots = "<i></i>" * 5
+        return ('    <section class="home-snow" aria-label="Snow">\n'
+                f'      <p class="snow-name">{name}</p>\n'
+                '      <canvas class="snow-canvas" aria-hidden="true"></canvas>\n'
+                '      <canvas class="snow-flakes" aria-hidden="true"></canvas>\n'
+                + (f'      <p class="snow-note">{note}</p>\n' if note else "") +
+                '      <button class="snow-switch" type="button" aria-pressed="true">'
+                f'<span class="snow-dots" aria-hidden="true">{dots}</span>'
+                '<span>Snow <span class="snow-state">on</span></span></button>\n'
+                f'      <a class="snow-down" href="#work-panel" aria-label="Work">{FILM_ICONS["down"]}</a>\n'
+                '    </section>\n'
+                f'    <script src="/assets/js/home-snow.js?v={file_version("assets/js/home-snow.js")}" defer></script>\n')
+
     def build_work(self):
         """The sentence (work_statement), then one grid of tiles, edge to edge (since
         2026-11-13, after gougoucore.com's Work), under the All / Digital / Brand / Physical
@@ -3791,12 +3829,14 @@ class Builder:
             views = self.ring_views()
             ring = (f'{self.ring()}    <script src="/assets/js/ring.js'
                     f'?v={file_version("assets/js/ring.js")}" defer></script>\n')
-        head = (("" if HOME_PLAIN or HOME_MARK or HOME_NAME or HOME_STAGE
+        head = (("" if HOME_SNOW or HOME_PLAIN or HOME_MARK or HOME_NAME or HOME_STAGE
                  else self.work_statement())
                 + (render("work-tabs.html", tabs=tabs) if WORK_FILTERS else "") + views)
         if head:
             head = f'    <div class="work-head wrap">\n{head}    </div>\n'
-        if HOME_PLAIN:
+        if HOME_SNOW:
+            head = self.home_snow() + head
+        elif HOME_PLAIN:
             pass
         elif HOME_NAME:
             head = self.home_name() + head

@@ -16,7 +16,13 @@
   "copyright": "",
 
   "home": {
-    "lead": "I'm Kyuri, a designer working where digital meets everyday life."
+    "lead": "I'm Kyuri, a designer working where digital meets everyday life.",
+    "snowName": "Kyuri",
+    "snow": [
+      "First snow in Chicago.",
+      "Brush it aside. My work is just below.",
+      "Happy holidays!"
+    ]
   },
 
   "work": {

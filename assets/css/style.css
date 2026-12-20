@@ -2563,6 +2563,163 @@ body:has(.home-name) .site-header .identity .site-logo {
   color: transparent;
 }
 
+/* Home's snow (since 2026-12-15, build.py's HOME_SNOW, home-snow.js; the user's pick of three
+   drafts after meliketurgut.com's sugar, "스노우 버전 좋다", then the work as its own section under
+   it): Home's first screen a field of snow a window tall, under the clear header, the name pressed
+   into it; the work the next section down. Its ground (--snow-ground) and what lies on it
+   (--snow-ink, the name) are read by home-snow.js, which draws them with the snow. Its note at the
+   lower left and its switch at the lower right, as meliketurgut.com's; an arrow down between. */
+.home-snow {
+  --snow-ground: #e9e8e4;
+  --snow-ink: var(--color-text);
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  margin-top: calc(var(--header-h) * -1);
+  overflow: hidden;
+  background: var(--snow-ground);
+  color: var(--color-subtle);
+  touch-action: pan-y;
+}
+
+.snow-canvas,
+.snow-flakes {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* (hidden till its first frame is drawn, so its empty buffer never shows black first) */
+.snow-canvas {
+  opacity: 0;
+}
+
+.home-snow.is-drawn .snow-canvas {
+  opacity: 1;
+}
+
+.snow-flakes {
+  pointer-events: none;
+}
+
+/* The name as text, under the canvas: what shows without WebGL (.is-flat) or before it draws,
+   and what screen readers read; the canvas draws it, pressed into the snow. */
+.snow-name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding-bottom: 6vh;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: min(27vw, 42vh);
+  line-height: 1;
+  color: var(--snow-ink);
+  pointer-events: none;
+}
+
+.home-snow.is-drawn:not(.is-flat) .snow-name {
+  color: transparent;
+}
+
+.snow-note {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 22px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.375rem);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.snow-note b {
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.snow-switch {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 22px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 6px 8px;
+  border: 0;
+  background: none;
+  font: 400 var(--size-menu)/1 var(--font);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.snow-switch .snow-state {
+  color: var(--color-subtle);
+}
+
+/* five dots the logo's size, as meliketurgut.com's "·····": filled while it snows, rings once melted */
+.snow-dots {
+  display: inline-flex;
+  gap: 2.2px;
+}
+
+.snow-dots i {
+  display: block;
+  width: 2.9px;
+  height: 2.9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.snow-switch[aria-pressed="false"] .snow-dots i {
+  background: none;
+  box-shadow: inset 0 0 0 0.8px currentColor;
+}
+
+html:not(.js) .snow-switch,
+.home-snow.is-flat .snow-switch {
+  display: none;
+}
+
+.snow-down {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  z-index: 1;
+  display: block;
+  padding: 6px;
+  transform: translateX(-50%);
+  color: var(--color-text);
+  opacity: 0.32;
+  transition: opacity 200ms;
+}
+
+.snow-down svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.snow-down:hover,
+.snow-down:focus-visible {
+  opacity: 1;
+}
+
+/* On a phone the note's lines would run into the arrow and the switch: the note goes up over
+   them. */
+@media (max-width: 767px) {
+  .snow-note {
+    bottom: 64px;
+  }
+}
+
 /* Home's stage (since 2026-12-14 night, build.py's HOME_STAGE, home-stage.js): Home's first
    screen a white stage a window tall, under the clear header, the opening film's magpie flying
    on it where the film had it; an arrow down to the work at its foot, as About's film's. On trial,

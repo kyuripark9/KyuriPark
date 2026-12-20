@@ -2291,6 +2291,30 @@ letters as they are, the tiles put back under the name (`.is-flat`).
 The name is off since 2026-12-14 night (`HOME_NAME = False`; the user: "차라리 오프닝 에니메이션이랑
 이어지게 하는 건 어때? 이전의 내용들은 지우고", and of the name, "없애기"); its code stays.
 
+Home's snow (since 2026-12-15, `HOME_SNOW` in build.py, `assets/js/home-snow.js`, style.css's
+"Home's snow"; the user's pick of three drafts laid over Home after meliketurgut.com's gummies under
+powdered sugar, each one of Clack's materials, Snow (Squeaky Snow) over Bubble Wrap and Cyanotype:
+"스노우 버전 좋다"; then "배경에 work 섹션은 스크롤을 내리면 있는걸로 섹션을 구분해줘"): Home's first
+screen, a window tall under the clear header, is a field of fresh snow drawn in the site's dots
+(the header logo's pitch), with drifts and wind ripples lit from the upper left, and the work's
+grid is the next section down. The name (`"snowName"` in site.json's `"home"`, "Kyuri") is
+pressed into it, the snow heaped up round its letters, and lies under it in ink on a light grey
+ground (`--snow-ground`), so the opening's white burns out into the snow. The pointer brushes the
+snow aside into ridges at both sides of its path, which slump where they stand too steep; a press
+leaves a print and wakes Clack's own Squeaky Snow sound, which a stroke through the snow makes
+from then on. Flakes, dots and little crosses of dots, keep falling and settle where they land,
+and what was brushed away fills back in, slowly, to how it lay. At the lower left its note
+(`"snow"` in site.json's `"home"`, the last line in ink), at the lower right a switch, "····· Snow
+on", that melts it all away and lets it snow again (as meliketurgut.com's "BLOW OFF"), between them
+an arrow down to the work. Drawn only while it is on screen. With reduced motion no flakes, glints
+or filling back in (the pointer still brushes); without WebGL the name as text on the ground. A
+black ground was tried the same day and left out: the snow's thin places read as a grey screen
+over it.
+
+Home's snow is off since later that day (`HOME_SNOW = False`; the user: "음 일단은 촌스러워.
+완성본에서는 빼줘"): Home is the grid right under the header again; its code and its text in
+site.json stay.
+
 Home's stage (since 2026-12-14 night, `HOME_STAGE` in build.py, `assets/js/home-stage.js`,
 style.css's "Home's stage"; the user: "팝! 터지고나서 흰색화면으로 전환된 다음, 오프닝에 있던 까치가
 흰 화면 위에서 똑같이 나는 걸로, 대신 유저가 흰 화면에서 마우스를 움직이면 까치가 그쪽 방향으로 살짝

@@ -1,7 +1,8 @@
 ---
 // Every page ends here: the welcome line, the big email (it copies itself; without a clipboard it
 // is a plain mailto link), the three links, the kkachibap scene (the branch and the last persimmon:
-// the magpie comes when the pointer does, and pecks when the email is copied), and a last line
+// the magpie comes when the pointer does, and pecks when the email is copied; on night its ink is
+// the dim one, so its white feathers read as white), and a last line
 // that says whose site this is, with the sound toggle. Scripts: src/scripts/site/footer.ts.
 //
 // The scene's box holds its still, the scene's first frame (site/rive/kkachibap/still.svg, 40 x 26
@@ -58,6 +59,12 @@ const site = await getSite();
     height: 156px;
     max-width: none;
     pointer-events: none;
+  }
+  /* On night the pied magpie is the other way about, as About's is: its ink (the branch's too)
+     is the dim dots, so its white feathers (the scene's own pale grey) read as the white. The
+     scene and the still both take this colour. */
+  [data-ground="dark"] .ft-scene {
+    color: color-mix(in srgb, var(--fg) 42%, var(--bg));
   }
   /* what is read and pressed stands above the canvas */
   .ft-mail,

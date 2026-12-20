@@ -35,6 +35,8 @@ const items = await Promise.all(
       scale,
       credit,
       first: index === 0,
+      // A print, scanned on its lightbox with its paper round it (its file says so: "-print").
+      print: /-print\./.test(piece.cell ?? piece.src),
       viewer: await viewerItem({
         id: piece.id,
         image: `archive/${piece.src}`,
@@ -64,9 +66,10 @@ const items = await Promise.all(
     </div>
     <ul class="plates pair-sm arc-grid" role="list" data-viewer="archive" data-viewer-label="Archive">
       {
-        items.map(({ piece, scale, credit, first, viewer }, index) => (
+        items.map(({ piece, scale, credit, first, print, viewer }, index) => (
           <li id={`piece-${piece.id}`} {...viewer}>
             <Plate
+              class={print ? 'arc-print' : undefined}
               image={`archive/${piece.cell ?? piece.src}`}
               alt={piece.alt}
               caption={piece.caption}
@@ -154,6 +157,15 @@ const items = await Promise.all(
   }
   .arc-story {
     margin-top: var(--s2);
+  }
+  /* A print lies whole on the frame's mat, air all round it, as a print on a dark table: the
+     frame never cuts into its paper. Its box is its own shape, so its halftone is the print's. */
+  .arc-print .frame img {
+    width: auto;
+    height: auto;
+    max-width: 80%;
+    max-height: 80%;
+    margin: auto;
   }
   /* Each picture fades in as it loads (scripts/archive/fade.ts). Rows below the first screen come
      as halftone and resolve instead, where motion is welcome (scripts/dots/halftone.ts, by the

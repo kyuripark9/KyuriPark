@@ -71,12 +71,15 @@ onPage(() => {
 
   toggle.addEventListener('click', () => setMenu(!menuOpen()), { signal });
   // A destination on this site is a page transition: its curtain covers the menu, and the menu
-  // goes with the page under it. Anything else (the resume, a mail, another site) closes it.
+  // goes with the page under it. Anything else (the resume, a mail, another site, or a place on
+  // this same page, such as /#work from Home, where no page swaps) closes it.
   panel.addEventListener(
     'click',
     (event) => {
       const link = (event.target as Element).closest('a');
-      if (link && (link.origin !== location.origin || link.hasAttribute('data-astro-reload'))) setMenu(false);
+      if (!link) return;
+      const samePage = link.origin === location.origin && link.pathname === location.pathname && link.hash !== '';
+      if (link.origin !== location.origin || link.hasAttribute('data-astro-reload') || samePage) setMenu(false);
     },
     { signal },
   );

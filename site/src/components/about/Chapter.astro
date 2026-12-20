@@ -9,7 +9,8 @@
 //   </Chapter>
 //
 // Still, on purpose: this is the page with reduced motion or with no script. The Dot Field finds
-// each figure by [data-dot-figure] and each chapter by [data-chapter].
+// each figure by [data-dot-figure] and each chapter by [data-chapter]. A slot named "figure"
+// takes the figure's place (Home's last chapter: the portrait).
 import DotFigure from './DotFigure.astro';
 
 interface Props {
@@ -28,7 +29,7 @@ const { figure, name, frame, label, class: className, ...data } = Astro.props;
 
 <section class:list={['chap grid', label && 'is-loud', className]} {...data}>
   <slot />
-  <DotFigure figure={figure} name={name} frame={frame} label={label} />
+  {Astro.slots.has('figure') ? <slot name="figure" /> : <DotFigure figure={figure} name={name} frame={frame} label={label} />}
   <div class="chap-after"><slot name="after" /></div>
 </section>
 

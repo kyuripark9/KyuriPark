@@ -1,27 +1,23 @@
-// POP! pops again when the pointer comes onto the statement (Home). The first pop is CSS, or it
-// is the intro's own (the dots that burst land here: data-pop="still"); this one is played on top
-// of either, so it always finishes and never restarts the first. One POP a page: it waits until
-// the first has had its time.
+// POP! pops again when the pointer comes onto its line (Home's story, the last chapter's lead).
+// The first pop is the story's own (src/scripts/about/story.ts), which marks the word
+// data-pop="still" once it has played; in the still story the word simply stands. This one is
+// played on top of either, so it always finishes and never restarts the first. One POP a page:
+// in the scrubbed story it waits for the first to have played.
 import { onPage, reducedMotion } from '../lifecycle';
 
 onPage(() => {
-  const word = document.querySelector<SVGSVGElement>('.pop');
-  const statement = word?.closest<HTMLElement>('h1');
-  if (!word || !statement) return;
+  const word = document.querySelector<SVGSVGElement>('.story .pop');
+  const line = word?.closest<HTMLElement>('h1, h2');
+  if (!word || !line) return;
   const root = document.documentElement;
   const dots = [...word.querySelectorAll<SVGCircleElement>('circle')];
   const ripe = getComputedStyle(word).getPropertyValue('--ripe').trim();
-  // The CSS pop-in runs its 1.8 s from here. If the intro is playing, its end is the start: the dots
-  // have just landed (a short rest), or the intro was given up on and the CSS pop-in begins then.
-  let quietUntil = performance.now() + 1800;
-  const after = (): void => {
-    quietUntil = performance.now() + (word.dataset.pop ? 600 : 1800);
-  };
-  if (root.dataset.intro === 'playing') document.addEventListener('intro:done', after, { once: true });
+  let quietUntil = 0;
 
   const pop = (): void => {
     const now = performance.now();
-    if (reducedMotion() || root.dataset.intro === 'playing' || now < quietUntil) return;
+    if (reducedMotion() || now < quietUntil) return;
+    if (root.hasAttribute('data-story') && word.dataset.pop !== 'still') return;
     quietUntil = now + 1000;
     for (const dot of dots) {
       dot.animate(
@@ -30,9 +26,6 @@ onPage(() => {
       );
     }
   };
-  statement.addEventListener('pointerenter', pop);
-  return () => {
-    statement.removeEventListener('pointerenter', pop);
-    document.removeEventListener('intro:done', after);
-  };
+  line.addEventListener('pointerenter', pop);
+  return () => line.removeEventListener('pointerenter', pop);
 });

@@ -1,5 +1,6 @@
-/* Tokens for direction A, "Dusk to day". Every colour, font, size, space and easing on the site
-   comes from here. Layer order is declared first (and again, inline, at the top of <head>). */
+/* Tokens for direction A, on night: every page stands on the night ground (2026-12-20); paper is
+   kept for a page or a section that opts in. Every colour, font, size, space and easing on the
+   site comes from here. Layer order is declared first (and again, inline, at the top of <head>). */
 @layer reset, tokens, base, layout, components, utilities;
 
 @font-face { font-family: "DM Serif Display"; src: url("/fonts/dm-serif-display-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -73,20 +74,9 @@
     --z-dots: 100;
   }
 
-  /* Grounds. A page (on <html>) or a section sets data-ground; everything inside reads these. */
+  /* Grounds. A page (on <html>) or a section sets data-ground; everything inside reads these.
+     Night is the default. */
   :root,
-  [data-ground="paper"] {
-    --bg: var(--paper);
-    --fg: var(--ink);
-    --fg-mute: #6b6964;
-    --rule: var(--ink);
-    --accent: var(--persimmon);
-    --accent-text: var(--ripe);
-    --focus: var(--ripe);
-    --frame: #eceae5;
-    --bg-image: var(--grain);
-    color-scheme: light;
-  }
   [data-ground="dark"] {
     --bg: var(--night);
     --fg: var(--paper);
@@ -98,6 +88,18 @@
     --frame: #131312;
     --bg-image: none;
     color-scheme: dark;
+  }
+  [data-ground="paper"] {
+    --bg: var(--paper);
+    --fg: var(--ink);
+    --fg-mute: #6b6964;
+    --rule: var(--ink);
+    --accent: var(--persimmon);
+    --accent-text: var(--ripe);
+    --focus: var(--ripe);
+    --frame: #eceae5;
+    --bg-image: var(--grain);
+    color-scheme: light;
   }
   @media (max-width: 639px) {
     :root {

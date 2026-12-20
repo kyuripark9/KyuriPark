@@ -1,7 +1,7 @@
 // Light Life's piece: drag the sun (components/bespoke/LightLife.astro).
 //
 // One control, a sun on the day's line from 6:00 to 23:00, sets the time of day for everything
-// in the piece: the readout, the lamp and the app in their two frames, and the paper's tint.
+// in the piece: the readout, the lamp and the app in their two frames, and the ground's tint.
 //
 //   [data-ll]                       the piece. data-start: the time it opens at (minutes after
 //                                   midnight), data-rise / data-set: the sun's times on the day the
@@ -29,8 +29,9 @@
 //
 // Loaded, the two pages stand under the stills at the same time of day and the stills fade off.
 //
-// The tint: the sky at the shown time (sky.ts), a little of it over the paper, set as --bg on
-// <html> so the header and everything else on the paper take it with no seam. How much of it
+// The tint: the sky at the shown time (sky.ts), a little of it over the page's ground (night, or
+// paper where a page opts in), set as --bg on <html> so the header and everything else on the
+// ground take it with no seam. How much of it
 // follows the scroll: all of it while the piece fills the window, none once it has left.
 import { onPage, reducedMotion, saveData } from '../../lifecycle';
 import type { Live } from './live';
@@ -51,7 +52,7 @@ const KEYS: Record<string, number> = {
 };
 const FOLLOW = 70; // ms: how soon the shown time reaches a time stepped or jumped to
 const RISE = 700; // ms: the sunrise, the first time the piece is seen
-const TINT = 90; // ms: how soon the paper reaches its tint
+const TINT = 90; // ms: how soon the ground reaches its tint
 
 interface Frame {
   el: HTMLElement;
@@ -222,13 +223,14 @@ onPage(() => {
   }
 
   // ── the tint ──
-  const paper = ((): RGB => {
-    const hex = getComputedStyle(html).getPropertyValue('--paper').trim().replace('#', '');
-    const n = Number.parseInt(hex.length === 6 ? hex : 'faf9f6', 16);
+  // The page's own ground, read before any tint is set: --bg is "#050505" on night.
+  const ground = ((): RGB => {
+    const hex = getComputedStyle(html).getPropertyValue('--bg').trim().replace('#', '');
+    const n = Number.parseInt(hex.length === 6 ? hex : '050505', 16);
     return [n >> 16, (n >> 8) & 255, n & 255];
   })();
-  let strength = 0; // how much of the tint the paper takes, from where the piece is in the window
-  let paint: RGB = [...paper];
+  let strength = 0; // how much of the tint the ground takes, from where the piece is in the window
+  let paint: RGB = [...ground];
   let painted = '';
 
   function measure(): void {
@@ -243,10 +245,10 @@ onPage(() => {
     kick();
   }
 
-  /** Move the paper toward its tint. Returns true once it is there. */
+  /** Move the ground toward its tint. Returns true once it is there. */
   function tintTo(dt: number): boolean {
-    const sky = strength > 0 ? tintOf(paper, skyAt(shown, sun)) : paper;
-    const goal = paper.map((c, i) => c + ((sky[i] ?? c) - c) * strength);
+    const sky = strength > 0 ? tintOf(ground, skyAt(shown, sun)) : ground;
+    const goal = ground.map((c, i) => c + ((sky[i] ?? c) - c) * strength);
     const k = reducedMotion() ? 1 : 1 - Math.exp(-dt / TINT);
     const next = paint.map((c, i) => c + ((goal[i] ?? c) - c) * k);
     const there = next.every((c, i) => Math.abs((goal[i] ?? c) - c) < 0.3);
@@ -254,7 +256,7 @@ onPage(() => {
     const css = paint.map(Math.round).join(' ');
     if (css !== painted) {
       painted = css;
-      if (css === paper.join(' ')) html.style.removeProperty('--bg');
+      if (css === ground.join(' ')) html.style.removeProperty('--bg');
       else html.style.setProperty('--bg', `rgb(${css})`);
     }
     return there;

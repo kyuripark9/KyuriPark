@@ -9,7 +9,11 @@
 //   a picture on the black stage         keeps to a box of its own (--tight: the widest crop that
 //   (lib.ts, onlyStageCut and tightOf)   leaves its subject whole), contained in the frame. The
 //                                        rest is the stage's black, which the frame's own is.
-//   any other picture                    is shown whole on a mat of its cell's ground
+//   any other picture                    is shown whole on a mat: its cell's ground where that
+//                                        is the page's (or the stage's black), else the page's
+//                                        frame colour. A paper picture on a night page sits on
+//                                        the night's own mat with air round it: paper stays
+//                                        inside the pictures.
 // A landscape subject on the stage (a laptop) would float small in an upright frame. It takes
 // four of the six columns instead, beside the upright picture next to it on two, both as tall as
 // that one's own shape makes them: the laptop is drawn large and the row ends full.
@@ -145,7 +149,7 @@ const cells = await Promise.all(
             alt={cell.alt}
             name={cell.name}
             meta={at}
-            ground={cell.ground}
+            ground={staged || cell.ground === project.ground ? cell.ground : undefined}
             sizes={sizes}
           />
         </div>

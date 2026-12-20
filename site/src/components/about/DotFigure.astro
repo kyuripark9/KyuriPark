@@ -116,4 +116,15 @@ const circles = dots
   .dotfig .c {
     fill: var(--calyx);
   }
+  /* On night a pied magpie is the other way about: its ink is the dim dots, its white the bright
+     ones; and the calyx, near black, is lifted so it is seen at all. */
+  [data-ground="dark"] .dotfig[data-ink] svg {
+    fill: color-mix(in srgb, var(--fg) 42%, var(--bg));
+  }
+  [data-ground="dark"] .dotfig .w {
+    fill: var(--fg);
+  }
+  [data-ground="dark"] .dotfig .c {
+    fill: color-mix(in srgb, var(--calyx), var(--fg) 30%);
+  }
 </style>

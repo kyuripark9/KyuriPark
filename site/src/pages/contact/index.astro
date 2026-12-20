@@ -14,10 +14,13 @@ const canonical = Astro.site ? new URL('/about/', Astro.site).href : undefined;
 ---
 
 <!doctype html>
-<html lang="en" data-ground="paper">
+<html lang="en" data-ground="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* On night, as every page: no white flash on the way through. */}
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050505" />
     <title>{`Contact — ${site.name}`}</title>
     <meta name="description" content={site.description} />
     <meta name="robots" content="noindex" />

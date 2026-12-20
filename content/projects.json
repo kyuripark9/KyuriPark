@@ -362,7 +362,7 @@
     ],
     "statement": "Lighting designed to restore natural sleep rhythms.",
     "outcome": "Won a business competition at Temple University in 2023, then shown at Sejong University's graduation show in 2024.",
-    "ground": "paper",
+    "ground": "dark",
     "plate": {
       "alt": "The Light Life lamp, lit, against a pale sky",
       "position": "50% 52%"
@@ -493,7 +493,7 @@
     "type": "Editorial design",
     "year": "2020–2022",
     "page": "editorial",
-    "ground": "paper",
+    "ground": "dark",
     "plate": {
       "alt": "An exhibition poster hung on a concrete wall"
     },

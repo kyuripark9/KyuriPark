@@ -1,11 +1,10 @@
 ---
-// About (brief, section 6): the story in three chapters, the portrait beside the headline, the
-// four scales, the six answers, the resume and contact. This is the still page: what a visitor
-// with reduced motion or no script reads, and what the Dot Field's chapters play over.
+// About (brief, section 6), on night: the headline, the portrait and two paragraphs, the four
+// scales, the six answers, the resume and contact. The story's chapters are Home's opening now
+// (components/about/Story.astro).
 import Plate from '@/components/Plate.astro';
 import Qa from '@/components/about/Qa.astro';
 import Scales from '@/components/about/Scales.astro';
-import Story from '@/components/about/Story.astro';
 import Base from '@/layouts/Base.astro';
 import { getSite } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
@@ -25,8 +24,7 @@ const contact = [
 ];
 ---
 
-<Base title="About" description={about.paragraphs.map(plain).join(' ')}>
-  <Story />
+<Base title="About" description={about.paragraphs.map(plain).join(' ')} ground="dark">
 
   <section class="who wrap grid">
     {/* a space after each line, so the headline reads as one sentence wherever its text is taken from */}

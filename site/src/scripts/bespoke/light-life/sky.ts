@@ -61,23 +61,32 @@ export function skyAt(t: number, sun: Sun): RGB {
 export const sunUp = (t: number, sun: Sun): boolean =>
   sun.polar ? sun.polar === 'day' : t >= sun.rise && t < sun.set;
 
-// The paper under that sky: the sky's hue laid over the paper at one lightness for every hour.
-// A dark sky has little colour of its own, so its colour is measured against its own light (as
-// the eye does at night): night is as faint a blue as noon, dusk as faint a violet, sunset as
-// faint a peach. The paper is never dimmed, so the muted text stays at 5 : 1 or more at any
-// hour (5.04 at the lowest, sunset; 5.2 on the bare paper).
+// The ground under that sky.
+// On night (the site's ground): a little of the sky's own light over the night, as a dark room
+// takes the window's. Night stays night, noon is a deep slate blue, golden hour and sunset a
+// faint ember: the page is lit by the hour it shows. No channel passes 31 of 255, so the muted
+// text stays at 6.9 : 1 or more and the text at 16.7 : 1 or more at every hour, polar days
+// included (on bare night, 8.0 and 19.4).
+// On paper (a page that opts in): the sky's hue laid over the paper at one lightness for every
+// hour. A dark sky has little colour of its own, so its colour is measured against its own light
+// (as the eye does at night): night is as faint a blue as noon, dusk as faint a violet, sunset as
+// faint a peach. The paper is never dimmed, so the muted text stays at 5 : 1 or more at any hour.
+const GLOW = 0.12;
 const HUE = 0.125;
 /** The lightness every sky is measured against (about the day's), and the least light a sky is taken to have. */
 const LIGHT = 150;
 const FLOOR = 24;
 const KEEP = 0.988;
 
-export function tintOf(paper: RGB, sky: RGB): RGB {
-  const grey = 0.2126 * sky[0] + 0.7152 * sky[1] + 0.0722 * sky[2];
-  const gain = (LIGHT / Math.max(grey, FLOOR)) * HUE;
+export function tintOf(ground: RGB, sky: RGB): RGB {
   const out: RGB = [0, 0, 0];
+  const grey = 0.2126 * sky[0] + 0.7152 * sky[1] + 0.0722 * sky[2];
+  const night = 0.2126 * ground[0] + 0.7152 * ground[1] + 0.0722 * ground[2] < 128;
+  const gain = (LIGHT / Math.max(grey, FLOOR)) * HUE;
   for (let i = 0; i < 3; i += 1) {
-    out[i] = Math.max(0, Math.min(255, (paper[i] ?? 0) * KEEP + ((sky[i] ?? 0) - grey) * gain));
+    const g = ground[i] ?? 0;
+    const c = sky[i] ?? 0;
+    out[i] = Math.max(0, Math.min(255, night ? g + Math.max(0, c - g) * GLOW : g * KEEP + (c - grey) * gain));
   }
   return out;
 }

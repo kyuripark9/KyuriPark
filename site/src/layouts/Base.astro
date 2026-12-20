@@ -21,7 +21,7 @@ interface Props {
   title?: string;
   /** Left out: the site's description. */
   description?: string;
-  /** The page's ground: "paper" (the default) or "dark". */
+  /** The page's ground: "dark" (the default: the site stands on night) or "paper". */
   ground?: Ground;
   /** The share picture's URL ("/og.png", or one from getImage()). Left out: the site's. */
   ogImage?: string;
@@ -31,15 +31,18 @@ interface Props {
 }
 
 const site = await getSite();
-const { title, description = site.description, ground = 'paper', ogImage, ogImageAlt, noindex = false } = Astro.props;
+const { title, description = site.description, ground = 'dark', ogImage, ogImageAlt, noindex = false } = Astro.props;
 
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const image = ogImage ?? assetUrl(site.ogImage.src);
 const imageUrl = Astro.site ? new URL(image, Astro.site).href : image;
 const imageAlt = ogImageAlt ?? (ogImage ? undefined : site.ogImage.alt);
-// The browser's own chrome takes the ground's colour: --paper and --night, as in tokens.css.
+// The browser's own chrome takes the ground's colour: --paper and --night, as in tokens.css. The
+// colour scheme is said in the head too, so the window is dark before the stylesheets arrive and
+// between pages that reload: no white flash.
 const themeColor = ground === 'dark' ? '#050505' : '#faf9f6';
+const scheme = ground === 'dark' ? 'dark' : 'light';
 ---
 
 <!doctype html>
@@ -47,6 +50,7 @@ const themeColor = ground === 'dark' ? '#050505' : '#faf9f6';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content={scheme} />
     <style is:inline>
       @layer reset, tokens, base, layout, components, utilities;
     </style>

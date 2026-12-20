@@ -35,6 +35,17 @@
     inset: auto var(--margin) 0;
     border-top: 1px solid var(--rule);
   }
+  /* The ground goes on 8 px under the rule. The rule is the header's last pixel: without this,
+     what scrolls under the header met it head on, and the half of a line still below it hung from
+     the rule as if it showed through ("Collaboration visuals" at 390 px). What the band hides is
+     not pressed through it either. */
+  .hd::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--s2);
+    background: inherit;
+  }
   .hd-nav {
     display: flex;
     gap: clamp(20px, 3vw, 44px);
@@ -517,7 +528,7 @@
     font-size: var(--fs-label);
   }
 
-  /* ── plate: a picture in a frame on the paper, one caption on one ink rule ── */
+  /* ── plate: a picture in a frame on the ground, one caption on one rule ── */
   .plate {
     position: relative;
     display: block;

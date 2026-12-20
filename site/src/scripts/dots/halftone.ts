@@ -78,8 +78,8 @@ export async function halftone(): Promise<() => void> {
   /** The dots promised to them: each holds its share at most, from the promise until it lets go. */
   let promised = 0;
 
-  /** No dot above this line: the header's lower edge. */
-  const line = (): number => Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+  /** No dot above this line: the header's lower edge, and the 8 px of its ground under its rule. */
+  const line = (): number => Math.max(0, (header?.getBoundingClientRect().bottom ?? 0) + 8);
   /** Something lies over the page: the menu, the viewer (and its zoom), the intro. */
   const covered = (): boolean =>
     root.hasAttribute('data-menu') || root.hasAttribute('data-viewing') || root.hasAttribute('data-vw-vt') || root.dataset.intro === 'playing';

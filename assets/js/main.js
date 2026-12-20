@@ -634,8 +634,12 @@
   // (style.css's --halo), in the color the page has round them where it is light, read with their
   // black and white. On a plain ground it is that ground, unseen; where a picture's own letters
   // and lines run into them, it pushes those back a few pixels, so the header's own letters stand
-  // clear. The black letters only: the nav is clipped to outside the white copy's dark rects, so
-  // the halo is never round a white letter. (One round the white letters, in the dark round
+  // clear. It is drawn by a third copy of the nav under it (.site-nav-halo), its letters in the
+  // halo's color, the nav's own black letters over them. The black letters only: the halo's copy
+  // is clipped to outside the white copy's dark rects, so the halo is never round a white letter.
+  // (On the 15th the nav itself was clipped, and a clip-path clips where it can be clicked too:
+  // its words could not be clicked; since 2026-12-16 the copy, the user's ask: "Editorial 페이지
+  // 상단 헤더 버튼들이 작동을 안해".) (One round the white letters, in the dark round
   // them, drew a dark outline where a white letter reaches a little onto the light, as it does by
   // its smoothing; tried and left out.) Each word is read HALO px round its
   // letters, as far as the halo reaches, so it never ends in a line where the dark begins.
@@ -656,20 +660,31 @@
     const items = [...siteNav.querySelectorAll(".site-menu a, .identity")];
     const bands = Boolean(document.querySelector(DARK_BANDS));
 
+    // a copy of the nav, only to be seen: hidden from screen readers, inert, taking no pointer
+    const copy = (name) => {
+      const c = siteNav.cloneNode(true);
+      c.classList.add(name);
+      c.removeAttribute("aria-label");
+      c.setAttribute("aria-hidden", "true");
+      c.inert = true;
+      c.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      c.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+      siteHeader.append(c);
+      return c;
+    };
+    // the halo's copy, under the nav (style.css), clipped to outside the white copy's dark rects:
+    // the halo there and not on the nav itself, since a clip-path on the nav clips where it can
+    // be clicked as well (since 2026-12-16, the user's ask: "Editorial 페이지 상단 헤더 버튼들이
+    // 작동을 안해"; the nav clipped from the 15th's halo on, its words could not be clicked)
+    const haloNav = copy("site-nav-halo");
+    const haloTwins = [...haloNav.querySelectorAll(".site-menu a, .identity")];
     // the copy in white, over the nav
-    const light = siteNav.cloneNode(true);
-    light.classList.add("site-nav-light");
-    light.removeAttribute("aria-label");
-    light.setAttribute("aria-hidden", "true");
-    light.inert = true;
-    light.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-    light.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+    const light = copy("site-nav-light");
     const NONE = "inset(50%)";
     light.style.clipPath = NONE;
-    siteHeader.append(light);
     const twins = [...light.querySelectorAll(".site-menu a, .identity")];
     // (a word set white as a whole before this, about-film.js's: the copy does it now)
-    [...items, ...twins].forEach((el) => el.classList.remove("is-light"));
+    [...items, ...twins, ...haloTwins].forEach((el) => el.classList.remove("is-light"));
     items.forEach((item, i) => {
       const twin = twins[i];
       if (!twin) return;
@@ -682,10 +697,13 @@
     // down reaches out under its box at rest)
     const shapes = [...siteNav.querySelectorAll("svg path")];
     const lightShapes = [...light.querySelectorAll("svg path")];
+    const haloShapes = [...haloNav.querySelectorAll("svg path")];
     new MutationObserver((changes) => {
       changes.forEach(({ target }) => {
-        const twin = lightShapes[shapes.indexOf(target)];
-        if (twin) twin.setAttribute("d", target.getAttribute("d"));
+        const k = shapes.indexOf(target);
+        [lightShapes[k], haloShapes[k]].forEach((twin) => {
+          if (twin) twin.setAttribute("d", target.getAttribute("d"));
+        });
       });
       ask();
     }).observe(siteNav, { subtree: true, attributes: true, attributeFilter: ["d"] });
@@ -1215,7 +1233,7 @@
         if (!boxes[i]) return;
         const halo = [0, 0, 0, 0];
         read(boxes[i], own, own ? end + 1 : -Infinity, rects, halo);
-        setHalo(item, haloOf(halo));
+        if (haloTwins[i]) setHalo(haloTwins[i], haloOf(halo));
       });
       // (side by side pieces of a row as one)
       rects.sort((a, b) => a[1] - b[1] || a[3] - b[3] || a[0] - b[0]);
@@ -1232,13 +1250,14 @@
         .join("");
       const clip = path ? `path("${path}")` : NONE;
       if (clip !== shown) light.style.clipPath = shown = clip;
-      // the nav in black everywhere else, so its halo in the paper's color isn't round the white
-      const n = siteNav.getBoundingClientRect();
+      // the halo everywhere else, so it in the paper's color isn't round the white (the halo's
+      // copy clipped, never the nav, which would be clipped for the pointer too)
+      const n = haloNav.getBoundingClientRect();
       const holes = joined.map(([x, y, w, h]) => `M${f(x - n.left)} ${f(y - n.top)}h${f(w)}v${f(h)}h${f(-w)}z`)
         .join("");
       const navClip = holes
         ? `path(evenodd, "M-60 -60H${f(n.width + 60)}V${f(n.height + 60)}H-60z${holes}")` : "";
-      if (navClip !== navShown) siteNav.style.clipPath = navShown = navClip;
+      if (navClip !== navShown) haloNav.style.clipPath = navShown = navClip;
       clearTimeout(again);
       if (live && !document.hidden) again = setTimeout(ask, READ_AGAIN);
     };
@@ -1489,7 +1508,7 @@
   // a persimmon in its place, turning on its stem (tools/logo/kam.py's frames), played the same
   // way: let go, it ends its quarter turn.
   const flapping = [...document.querySelectorAll("svg[data-flap]")]
-    .filter((mark) => !mark.closest(".site-nav-light"));  // (the header's white copy follows)
+    .filter((mark) => !mark.closest(".site-nav-light, .site-nav-halo"));  // (the header's copies follow)
   if (flapping.length && fineHover.matches && !reduceMotion.matches) {
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
     flapping.forEach((mark) => {

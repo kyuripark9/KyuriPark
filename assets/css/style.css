@@ -1535,10 +1535,29 @@ mark.placeholder {
    (main.js sets --halo; since 2026-12-15, the user's ask: the header's words lost among a
    picture's own letters and lines under them). On a plain ground it is that ground, unseen; over
    a picture's detail it pushes the detail back a few pixels from the letters. It reaches under
-   10px (main.js's HALO). Not round the white copy's. */
-.js .site-nav:not(.site-nav-light) :is(.site-menu a, .identity) {
+   10px (main.js's HALO). Not round the white copy's. Drawn by a copy of the nav under it, its
+   letters in the halo's color under the nav's black ones, and clipped by main.js where the white
+   copy shows (since 2026-12-16: the nav clipped itself, as it was on the 15th, could not be
+   clicked, a clip-path clipping the pointer too; the user's ask: "Editorial 페이지 상단 헤더
+   버튼들이 작동을 안해"). */
+.site-nav-halo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;  /* under the nav, over the header's black (its ::before, earlier) */
+  pointer-events: none;
+}
+
+.site-header .site-nav-halo :is(.site-menu a, .identity) {
+  --ink: var(--halo, transparent);
+  --ink-hover: var(--halo, transparent);
+  color: var(--halo, transparent);
+  transition: none;
   filter: drop-shadow(0 0 1px var(--halo, transparent)) drop-shadow(0 0 2px var(--halo, transparent))
           drop-shadow(0 0 3px var(--halo, transparent));
+}
+
+.site-header .site-nav-halo :is(.site-menu a, .identity) * {
+  color: inherit;
 }
 
 /* The page's words going under the header (main.js, since 2026-12-13, the user's ask: the

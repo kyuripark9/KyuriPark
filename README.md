@@ -1664,8 +1664,12 @@ under 10px, set by `main.js` from the same reading, each word read 10px round it
 plain ground, the paper, the app's cream, the sky, it is that ground and can't be seen; where a
 picture's own letters and lines run into the header's, it pushes them back from its letters.
 Not round the white ones (one in the dark round them drew a dark outline where a white letter
-reaches a little onto the light); the black nav is clipped to outside the white copy's rects, so
-the halo is never round a white letter. (Pictures fading out under the header, as the page's
+reaches a little onto the light). The halo is drawn by a third copy of the nav under it
+(`.site-nav-halo`, inert, its letters in the halo's color under the nav's black ones), clipped to
+outside the white copy's rects, so the halo is never round a white letter. The nav itself is never
+clipped: a clip-path clips where it can be clicked too, and on 2026-12-15, the nav clipped, no
+word in the header could be clicked (the user's ask of 2026-12-16: "Editorial 페이지 상단 헤더
+버튼들이 작동을 안해"). (Pictures fading out under the header, as the page's
 words do, were tried first: "넘 극잔적이고 티가 많이 나는 방식이야".) Over a black hero, its own place at the page's head is black too,
 so the hero and the header are one black field from the first screen (`.can-tone`, since
 2026-12-12). Without JavaScript it keeps a strip of tracing paper (`--color-header`, on every

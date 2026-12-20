@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DONGJI 동지 — Gifts for the Longest Night</title>
+<meta name="claude:search" content="A brand identity case study for DONGJI, a concept holiday brand that remakes Christmas objects from Korean ones: a stocking cut as a beoseon sock, boots with flower-shoe toes, and norigae knots as tree ornaments. It walks through the idea, a symbol drawn from the curve of winter daylight, color, type, four posters, details and print applications, on night blue, adzuki red and pine green.">
+<link rel="stylesheet" href="brand.css">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { margin: 0; background: var(--beoseon); color: var(--ink); font: 400 16px/1.7 var(--kr); word-break: keep-all; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 56px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+  .label { font: 400 11px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+  .label .kr { font: 400 12.5px var(--kr); letter-spacing: .06em; text-transform: none; }
+  .en { font-family: var(--display); font-style: italic; font-weight: 300; }
+  .muted { opacity: .62; }
+  section { position: relative; }
+  .sec { padding: 140px 0; }
+  .sec-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: baseline; margin-bottom: 72px; }
+  .sec-head .label { grid-column: 1 / span 3; }
+  .sec-head h2 { grid-column: 4 / span 9; margin: 0; font: 200 56px/1.18 var(--kr); letter-spacing: -.03em; }
+  .sec-head h2 .en { display: block; font-size: 36px; line-height: 1.2; letter-spacing: -.01em; margin-top: 10px; color: var(--pat); }
+  .night { background: var(--night); color: var(--beoseon); }
+  .night .sec-head h2 .en { color: var(--norigae); }
+  .stone { background: #E5DFD5; }
+  .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .45; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  svg.mark { display: block; height: auto; }
+
+  /* —— hero —— */
+  .hero { min-height: clamp(760px, 100vh, 960px); display: flex; flex-direction: column; padding: 36px 0 44px; overflow: hidden; }
+  .hero > .wrap { width: 100%; }
+  .hero .top { display: flex; justify-content: space-between; align-items: center; }
+  .hero .brand { display: flex; align-items: center; gap: 14px; }
+  .word { font: 500 17px/1 var(--word); letter-spacing: .34em; font-variation-settings: "opsz" 11; margin-right: -.34em; }
+  .hero .center { flex: 1; display: grid; place-items: center; padding: 40px 0; }
+  .hero .lockup { display: grid; justify-items: center; gap: 0; }
+  .hero .lockup svg.mark { width: min(34vw, 440px); --sun: var(--norigae); }
+  .hero .lockup .ko { font: 200 clamp(96px, 13vw, 200px)/1 var(--kr); letter-spacing: -.02em; margin-top: 28px; }
+  .hero .lockup .ko small { font-size: .26em; font-weight: 300; letter-spacing: .1em; vertical-align: .9em; margin-left: .3em; color: var(--norigae); }
+  .hero .lockup .wm { font: 400 22px/1 var(--word); letter-spacing: .6em; margin-right: -.6em; margin-top: 26px; font-variation-settings: "opsz" 28; }
+  .hero .bottom { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: end; }
+  .hero .bottom .title { grid-column: 1 / span 6; }
+  .hero .bottom .title h1 { margin: 0; font: 300 28px/1.3 var(--kr); letter-spacing: -.01em; }
+  .hero .bottom .title .en { font-size: 28px; color: var(--norigae); }
+  .hero .bottom dl { grid-column: 8 / span 5; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; margin: 0; }
+  .hero .bottom dt { font: 400 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(244,239,231,.55); margin-bottom: 8px; }
+  .hero .bottom dd { margin: 0; font: 400 14px/1.55 var(--kr); }
+
+  /* —— the three photographs, one height —— */
+  .triptych { display: flex; gap: 0; }
+  .triptych figure { margin: 0; position: relative; }
+  .triptych figure:nth-child(1), .triptych figure:nth-child(3) { flex: 0.8; }
+  .triptych figure:nth-child(2) { flex: 1.3394; }
+  .triptych figcaption { padding: 16px 24px 0; color: var(--ink); display: flex; gap: 12px; align-items: baseline; }
+  .triptych img { width: 100%; }
+  .triptych figcaption b { font: 400 11px var(--mono); letter-spacing: .14em; }
+  .triptych figcaption span { font: 400 15px var(--kr); }
+  .triptych figcaption em { font: italic 300 17px var(--display); opacity: .85; }
+
+  /* —— the idea —— */
+  .idea .statement { grid-column: 4 / span 9; font: 200 64px/1.22 var(--kr); letter-spacing: -.035em; margin: 0; }
+  .idea .statement .en { display: block; font-size: 40px; line-height: 1.2; color: var(--pat); letter-spacing: -.01em; margin-top: 22px; }
+  .idea .cols { grid-column: 4 / span 9; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 80px; }
+  .idea .cols p { margin: 0; font-size: 16px; line-height: 1.95; }
+  .idea .cols p.en-p { font: italic 400 16px/1.75 var(--text); color: rgba(27,39,51,.72); }
+
+  /* —— translation table —— */
+  .table { border-top: 1px solid var(--ink); }
+  .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding: 30px 0 28px; border-bottom: 1px solid rgba(27,39,51,.22); align-items: baseline; }
+  .row .n { grid-column: 1 / span 1; font: 400 11px var(--mono); letter-spacing: .12em; }
+  .row .xmas { grid-column: 2 / span 3; font: italic 300 30px/1.1 var(--display); }
+  .row .arrow { grid-column: 5 / span 1; font: 300 22px var(--display); opacity: .45; }
+  .row .ko { grid-column: 6 / span 3; font: 300 34px/1.1 var(--kr); letter-spacing: -.02em; }
+  .row .ko small { display: block; font: 400 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; opacity: .6; }
+  .row .why { grid-column: 9 / span 4; font-size: 14.5px; line-height: 1.8; }
+  .row .why b { font-weight: 500; }
+  .row .why i { display: block; font: italic 400 13.5px/1.6 var(--text); opacity: .65; margin-top: 4px; }
+  .swatch-dots { display: inline-flex; gap: 6px; vertical-align: middle; margin-left: 8px; }
+  .swatch-dots i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+  /* —— the mark —— */
+  .derive { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .derive figure { margin: 0; }
+  .derive .plate { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background: #fff; }
+  .derive .plate.dark { background: var(--night); }
+  .derive .plate img { width: 100%; height: 100%; object-fit: cover; }
+  .derive .plate svg.over { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .derive figcaption { display: grid; grid-template-columns: 36px 1fr; margin-top: 18px; gap: 0 8px; }
+  .derive figcaption b { font: 400 11px/1.9 var(--mono); letter-spacing: .12em; grid-row: span 2; }
+  .derive figcaption span { font: 400 15px/1.7 var(--kr); }
+  .derive figcaption em { font: italic 400 14px/1.6 var(--text); opacity: .65; font-style: italic; }
+  .mark-big { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; margin-top: 120px; align-items: center; }
+  .mark-big .art { grid-column: 1 / span 7; background: #fff; aspect-ratio: 7 / 5; display: grid; place-items: center; position: relative; }
+  .mark-big .txt { grid-column: 9 / span 4; }
+  .mark-big .txt h3 { margin: 0 0 6px; font: 200 48px/1.1 var(--kr); letter-spacing: -.03em; }
+  .mark-big .txt h3 .en { display: block; font-size: 30px; color: var(--pat); margin-top: 8px; }
+  .mark-big .txt p { font-size: 15.5px; line-height: 1.9; margin: 28px 0 0; }
+  .mark-big .txt p.en-p { font: italic 400 15px/1.7 var(--text); opacity: .7; margin-top: 14px; }
+  .reads { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin-top: 30px; border-top: 1px solid rgba(27,39,51,.25); }
+  .reads div { padding: 14px 0 0; font-size: 13.5px; line-height: 1.6; }
+  .reads div b { display: block; font: 400 10.5px var(--mono); letter-spacing: .14em; opacity: .6; margin-bottom: 4px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 120px; }
+  .tiles div { aspect-ratio: 1; display: grid; place-items: center; position: relative; }
+  .tiles div svg.mark { width: 46%; }
+  .tiles div .cap { position: absolute; left: 20px; bottom: 16px; font: 400 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+
+  /* —— lockups —— */
+  .lockups { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; }
+  .lockups .card { background: #fff; display: grid; place-items: center; position: relative; padding: 60px 40px; }
+  .lockups .card .cap { position: absolute; left: 22px; top: 20px; }
+  .lock-h { display: flex; align-items: center; gap: 26px; }
+  .lock-h svg.mark { width: 120px; }
+  .lock-h .w { font: 500 44px/1 var(--word); letter-spacing: .3em; font-variation-settings: "opsz" 28; margin-right: -.3em; }
+  .lock-h .k { font: 300 44px/1 var(--kr); letter-spacing: -.01em; padding-left: 26px; border-left: 1px solid rgba(27,39,51,.3); }
+  .lock-v { display: grid; justify-items: center; gap: 26px; }
+  .lock-v .names { display: flex; gap: 14px; align-items: flex-start; }
+  .lock-v .col { writing-mode: vertical-rl; font: 200 92px/1 var(--kr); letter-spacing: -.27em; }
+  .lock-v .col2 { writing-mode: vertical-rl; font: 300 22px/1 var(--kr); letter-spacing: -.1em; margin-top: 6px; color: var(--norigae); }
+  .lock-v svg.mark { width: 96px; }
+  .lockups .card.dark { background: var(--pat); color: var(--beoseon); }
+  .lockups .row2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .lockups .row2 .card { padding: 44px 30px; min-height: 220px; }
+
+  /* —— color —— */
+  .colors { display: grid; grid-template-columns: 2fr 2fr 2fr 1.2fr 1.2fr 1.2fr; gap: 0; }
+  .colors > div { min-height: 460px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+  .colors .nm { font: 300 34px/1 var(--kr); letter-spacing: -.02em; }
+  .colors .nm .en { display: block; font-size: 22px; margin-top: 10px; }
+  .colors .why { font-size: 13px; line-height: 1.7; margin-top: 14px; max-width: 220px; }
+  .colors .hex { font: 400 11px/1.8 var(--mono); letter-spacing: .1em; }
+  .colors-note { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; margin-top: 40px; }
+  .colors-note p { grid-column: 4 / span 6; margin: 0; font-size: 15px; line-height: 1.9; }
+
+  /* —— type —— */
+  .type { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 0; }
+  .type .face { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; border-top: 1px solid rgba(27,39,51,.25); padding: 36px 0 44px; align-items: start; }
+  .type .face .meta { grid-column: 1 / span 3; }
+  .type .face .meta h4 { margin: 0; font: 400 18px/1.3 var(--text); }
+  .type .face .meta p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; opacity: .7; }
+  .type .face .spec { grid-column: 4 / span 9; }
+  .spec-kr { display: flex; gap: 48px; align-items: flex-start; }
+  .spec-kr .big { font: 200 150px/1 var(--kr); letter-spacing: -.04em; }
+  .spec-kr .vert { writing-mode: vertical-rl; font: 300 44px/1.15 var(--kr); letter-spacing: -.22em; height: 330px; }
+  .spec-kr .weights { font-size: 30px; line-height: 1.5; letter-spacing: -.02em; }
+  .spec-en { font: 300 120px/1 var(--display); letter-spacing: -.03em; }
+  .spec-en i { font-style: italic; }
+  .spec-mono { font: 400 22px/1.7 var(--mono); letter-spacing: .06em; }
+
+  /* —— posters —— */
+  .posters { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+  .posters img { box-shadow: 0 30px 60px -30px rgba(23,43,59,.45), 0 2px 6px rgba(23,43,59,.12); }
+  .posters .lead { grid-column: 1 / span 7; }
+  .posters .lead-txt { grid-column: 9 / span 4; align-self: end; }
+  .posters .lead-txt p { font-size: 15.5px; line-height: 1.9; margin: 0 0 18px; }
+  .posters .lead-txt p.en-p { font: italic 400 15px/1.7 var(--text); opacity: .7; }
+  .posters .three { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .posters figcaption { margin-top: 14px; display: flex; justify-content: space-between; }
+
+  /* —— details —— */
+  .details { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+  .details figure { margin: 0; }
+  .details figcaption { margin-top: 14px; font-size: 14px; line-height: 1.7; }
+  .details figcaption b { font: 400 10.5px var(--mono); letter-spacing: .14em; display: block; opacity: .6; margin-bottom: 4px; }
+  .details figcaption i { font: italic 400 13.5px var(--text); opacity: .65; display: block; }
+  .details .d1 { grid-column: 1 / span 4; }
+  .details .d2 { grid-column: 5 / span 8; }
+  .details .d3 { grid-column: 1 / span 7; }
+  .details .d4 { grid-column: 8 / span 5; }
+
+  /* —— applications —— */
+  .apps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+  .stage { position: relative; overflow: hidden; display: grid; place-items: center; }
+  .stage .cap { position: absolute; left: 22px; top: 20px; z-index: 3; }
+  .stage .note { position: absolute; left: 22px; bottom: 18px; right: 22px; z-index: 3; font-size: 13.5px; line-height: 1.6; display: flex; justify-content: space-between; gap: 20px; }
+  .stage .note i { font: italic 400 13px var(--text); opacity: .7; }
+  .tags-stage { grid-column: 1 / -1; background: var(--sol); color: var(--beoseon); height: 720px; }
+  .tags { display: flex; gap: 70px; align-items: flex-start; margin-top: 40px; }
+  .tag { position: relative; width: 210px; height: 360px; filter: drop-shadow(10px 16px 16px rgba(0,0,0,.38)); }
+  .tag .body { position: absolute; inset: 0; clip-path: polygon(22% 0, 78% 0, 100% 13%, 100% 100%, 0 100%, 0 13%); padding: 70px 22px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tag .hole { position: absolute; left: 50%; top: 22px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--sol); box-shadow: 0 0 0 4px rgba(255,255,255,.18); z-index: 2; }
+  .tag .cord { position: absolute; left: 50%; bottom: calc(100% - 31px); width: 120px; height: 300px; margin-left: -60px; z-index: 3; overflow: visible; }
+  .tag .body > * { flex: none; }
+  .tag .v { writing-mode: vertical-rl; font: 200 62px/1 var(--kr); letter-spacing: -.27em; align-self: center; }
+  .tag .lines { font: 400 9.5px/1 var(--mono); letter-spacing: .14em; }
+  .tag .lines div { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; }
+  .tag .lines div span.kr { font: 400 11px var(--kr); letter-spacing: .02em; white-space: nowrap; }
+  .tag .lines div i { flex: 1; border-bottom: 1px solid currentColor; opacity: .45; height: 1px; }
+  .tag svg.mark { width: 46px; align-self: center; }
+
+  .bag-stage { grid-column: 1 / span 6; background: #D9D2C6; height: 760px; }
+  .cal-stage { grid-column: 7 / span 6; background: var(--sky); color: var(--beoseon); height: 760px; }
+  .card-stage { grid-column: 1 / span 7; background: var(--pat); color: var(--beoseon); height: 640px; }
+  .social-stage { grid-column: 8 / span 5; background: #fff; height: 640px; }
+
+  .calendar { width: 400px; height: 560px; background: var(--beoseon); color: var(--ink); position: relative; padding: 34px 30px 26px; box-shadow: 0 40px 60px -30px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.15); margin-top: 40px; display: flex; flex-direction: column; }
+  .calendar .hang { position: absolute; left: 50%; top: -88px; width: 160px; height: 100px; margin-left: -80px; overflow: visible; }
+  .calendar .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .calendar .yr { font: 300 70px/0.85 var(--display); letter-spacing: -.03em; }
+  .calendar .ttl { text-align: right; font: 400 12px/1.5 var(--kr); }
+  .calendar .ttl b { display: block; font: 300 22px/1.1 var(--kr); letter-spacing: .02em; }
+  .calendar .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; margin-top: 16px; flex: 1; }
+  .calendar .m h5 { margin: 0 0 4px; font: 400 8px var(--mono); letter-spacing: .14em; }
+  .calendar .m .d { display: grid; grid-template-columns: repeat(7, 1fr); font: 400 6.4px/1.75 var(--mono); text-align: center; }
+  .calendar .m .d span.sun { color: var(--pat); }
+  .calendar .m .d span.hl { background: var(--norigae); border-radius: 50%; color: var(--ink); }
+  .calendar .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(27,39,51,.3); padding-top: 10px; font: 400 9px var(--mono); letter-spacing: .12em; }
+  .calendar .foot svg.mark { width: 36px; }
+
+  .card-front { width: 300px; height: 420px; background: var(--night); color: var(--beoseon); position: relative; box-shadow: 0 40px 60px -30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.2); transform: rotate(-4deg) translate(60px, 10px); z-index: 2; overflow: hidden; }
+  .card-front svg { position: absolute; left: 0; top: 40px; width: 100%; }
+  .card-front .t { position: absolute; left: 24px; bottom: 26px; right: 24px; }
+  .card-front .t .k { font: 200 30px/1.2 var(--kr); letter-spacing: -.02em; }
+  .card-front .t .e { font: italic 300 17px/1.2 var(--display); color: var(--norigae); margin-top: 8px; }
+  .envelope { width: 420px; height: 290px; background: var(--sky); position: absolute; left: 50%; top: 50%; margin: -130px 0 0 -330px; transform: rotate(5deg); box-shadow: 0 30px 50px -25px rgba(0,0,0,.5); }
+  .envelope::before { content: ""; position: absolute; inset: 0; background: linear-gradient(155deg, transparent 49.6%, rgba(0,0,0,.16) 50%, transparent 50.6%), linear-gradient(25deg, transparent 49.6%, rgba(0,0,0,.12) 50%, transparent 50.6%); }
+  .envelope .seal { position: absolute; left: 30px; top: 28px; width: 70px; height: 70px; border-radius: 50%; background: var(--norigae); display: grid; place-items: center; }
+  .envelope .seal svg.mark { width: 44px; --cradle: var(--pat); --sun: var(--pat); }
+  .envelope .addr { position: absolute; right: 30px; bottom: 30px; font: 400 10px/2 var(--mono); letter-spacing: .14em; color: var(--beoseon); text-align: right; }
+
+  .social { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 420px; }
+  .social div { aspect-ratio: 1; position: relative; overflow: hidden; background-size: cover; display: grid; place-items: center; }
+  .social div .s { position: absolute; left: 10px; bottom: 9px; font: 400 7.5px var(--mono); letter-spacing: .12em; color: var(--beoseon); }
+
+  /* —— closing —— */
+  .closing { padding: 160px 0 56px; }
+  .closing .big { font: 200 clamp(80px, 11vw, 168px)/1 var(--kr); letter-spacing: -.04em; margin: 0; }
+  .closing .big .en { display: block; font-size: .36em; color: var(--norigae); letter-spacing: -.01em; margin-top: 24px; }
+  .closing .credits { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; margin-top: 140px; padding-top: 22px; border-top: 1px solid rgba(244,239,231,.25); }
+  .closing .credits div { grid-column: span 3; font-size: 13.5px; line-height: 1.7; }
+  .closing .credits div .label { display: block; color: rgba(244,239,231,.55); margin-bottom: 6px; }
+
+  @media (max-width: 900px) {
+    body { overflow-x: hidden; }
+    .wrap { padding: 0 22px; }
+    .sec { padding: 90px 0; }
+    .grid, .sec-head, .idea .cols, .mark-big, .colors-note, .posters, .posters .three, .details, .apps, .type, .type .face,
+    .closing .credits, .hero .bottom, .row, .derive, .lockups, .lockups .row2, .tiles, .reads { grid-template-columns: minmax(0, 1fr); }
+    .grid > *, .sec-head > *, .idea .statement, .idea .cols, .mark-big > *, .colors-note p, .posters > *, .details > *, .apps > *,
+    .type .face > *, .closing .credits div, .hero .bottom > *, .row > *, .lockups > * { grid-column: 1 / -1 !important; min-width: 0; }
+    .sec-head { margin-bottom: 44px; } .sec-head h2 { font-size: 36px; margin-top: 14px; } .sec-head h2 .en { font-size: 26px; }
+    .idea .statement { font-size: 38px; } .idea .statement .en { font-size: 26px; } .idea .cols { gap: 28px; margin-top: 44px; }
+    .hero .bottom { row-gap: 32px; } .hero .bottom .title h1, .hero .bottom .title .en { font-size: 22px; }
+    .hero .top .label { display: none; }
+    .triptych { flex-direction: column; } .triptych figure { flex: none !important; }
+    .row { row-gap: 6px; } .row .arrow { display: none; }
+    .mark-big { margin-top: 70px; row-gap: 36px; } .tiles { grid-template-columns: 1fr 1fr; margin-top: 70px; }
+    .lock-h { flex-wrap: wrap; justify-content: center; gap: 18px; } .lock-h .w, .lock-h .k { font-size: 28px; } .lock-h svg.mark { width: 80px; }
+    .colors { display: grid; grid-template-columns: 1fr 1fr; } .colors > div { min-height: 240px; }
+    .spec-kr { flex-wrap: wrap; gap: 24px; } .spec-kr .big { font-size: 96px; } .spec-kr .vert { height: 250px; font-size: 34px; }
+    .spec-en { font-size: 60px; } .spec-mono { font-size: 15px; }
+    .posters .three { margin-top: 32px; } .posters figcaption { flex-direction: column; gap: 4px; }
+    .tags { flex-direction: column; gap: 60px; align-items: center; }
+    .tags-stage, .bag-stage, .cal-stage, .card-stage, .social-stage { height: auto; padding: 110px 0 90px; }
+    .stage .note { position: static; margin: 40px 22px 0; flex-direction: column; gap: 4px; }
+    .calendar { transform: scale(.8); margin: 0 -40px; } .social { width: 100%; max-width: 420px; }
+    .card-stage { min-height: 620px; } .card-front { transform: rotate(-4deg) translate(20px, 0); } .envelope { margin-left: -260px; width: 340px; height: 240px; }
+    .closing .big { font-size: 64px; } .closing .credits { row-gap: 24px; margin-top: 80px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="crescent" d="M4 26 C14 56 78 68 102 38 C107 31 110 21 117 13 C105 16 100 26 94 33 C72 54 26 50 4 26 Z"/>
+    <mask id="sunmask" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="70">
+      <rect width="120" height="70" fill="#fff"/><use href="#crescent" fill="#000" stroke="#000" stroke-width="5"/>
+    </mask>
+    <symbol id="mark" viewBox="2 11 117 48">
+      <circle cx="52" cy="34" r="20" mask="url(#sunmask)" style="fill: var(--sun, currentColor)"/>
+      <use href="#crescent" style="fill: var(--cradle, currentColor)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ———————————————————————————————— HERO ———————————————————————————————— -->
+<header class="hero night grain">
+  <div class="wrap top">
+    <div class="brand"><svg class="mark" viewBox="0 0 117 48" style="width:48px;--sun:var(--norigae)"><use href="#mark"/></svg><span class="word">DONGJI</span></div>
+    <span class="label">Brand Identity &nbsp;·&nbsp; Campaign &nbsp;·&nbsp; 2026</span>
+  </div>
+  <div class="center">
+    <div class="lockup">
+      <svg class="mark" viewBox="0 0 117 48"><use href="#mark"/></svg>
+      <div class="ko">동지<small>冬至</small></div>
+      <div class="wm">DONGJI</div>
+    </div>
+  </div>
+  <div class="wrap bottom">
+    <div class="title">
+      <h1>가장 긴 밤의 선물 — 동지에서 성탄까지,<br>한국의 물건으로 다시 지은 크리스마스</h1>
+      <div class="en">Gifts for the Longest Night: a Korean Christmas</div>
+    </div>
+    <dl>
+      <div><dt>Brand</dt><dd>DONGJI 동지<br>Korean Holiday Objects</dd></div>
+      <div><dt>Role</dt><dd>Concept, brand identity,<br>art direction, campaign</dd></div>
+      <div><dt>Deliverables</dt><dd>Symbol, wordmark, color, type,<br>posters, packaging, print</dd></div>
+      <div><dt>Season</dt><dd>동지 12.22 — 성탄 12.25<br>Concept project, 2026</dd></div>
+    </dl>
+  </div>
+</header>
+
+<!-- ———————————————————————————————— TRIPTYCH ———————————————————————————————— -->
+<section class="triptych" aria-label="The three objects">
+  <figure><img src="img/kkotsin.jpg" alt="Shearling boots in pale pink suede on snow under a blue sky, their feet made as Korean flower shoes in burgundy velvet with striped, upturned toes; the woven label carries DONGJI's mark."><figcaption><b>01</b><span>꽃신</span><em>Boot</em></figcaption></figure>
+  <figure><img src="img/beoseon.jpg" alt="A white silk stocking cut as a Korean beoseon sock, its toe curling up, with a fur cuff and embroidered flowers, hung on a wooden mantel beside a candy cane against a blue wall."><figcaption><b>02</b><span>버선</span><em>Stocking</em></figcaption></figure>
+  <figure><img src="img/norigae.jpg" alt="Two norigae, Korean knotted pendants with a jade disc, carved plum-blossom beads and long silk tassels, one pink and one silver-blue, hung on a fir tree against a clear sky."><figcaption><b>03</b><span>노리개</span><em>Ornament</em></figcaption></figure>
+</section>
+
+<!-- ———————————————————————————————— IDEA ———————————————————————————————— -->
+<section class="sec idea">
+  <div class="wrap">
+    <div class="grid">
+      <span class="label" style="grid-column: 1 / span 3; padding-top: 18px">01 — The Idea</span>
+      <p class="statement">크리스마스 나흘 전,<br>한국에는 이미 겨울 명절이 있었다.
+        <span class="en">Four nights before Christmas, Korea already had a winter holiday.</span></p>
+      <div class="cols">
+        <p>동지(冬至)는 한 해 중 밤이 가장 긴 날이자, 해가 다시 길어지기 시작하는 날이다. 옛사람들은 이날을 ‘작은설’이라 불렀다. 팥죽을 쑤어 어둠을 쫓고, 어른께 새 버선을 지어 드리고, 새해 달력을 주고받았다. 가장 어두운 밤에 빛이 돌아온다는 믿음은 크리스마스가 품은 이야기와 같다.<br><br>DONGJI는 이 닮은 두 명절을 잇는 홀리데이 오브젝트 브랜드다. 크리스마스의 상징을 하나씩, 그 자리에 있던 한국의 물건으로 다시 짓는다.</p>
+        <p class="en-p">Dongji, the winter solstice, is the longest night of the year and the day the light starts to return. Koreans called it the Little New Year: they cooked red-bean porridge to drive off the dark, sewed new socks for their elders, and gave one another calendars for the year ahead. It is the story Christmas tells, too.<br><br>DONGJI is a brand of holiday objects built on that overlap. It takes Christmas’s symbols one by one and remakes each out of the Korean thing that already stood in its place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— TRANSLATION ———————————————————————————————— -->
+<section class="sec" style="padding-top: 0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">02 — Translation</span>
+      <h2>크리스마스의 상징을, 동지의 물건으로<span class="en">Every Christmas symbol has a Korean twin</span></h2>
+    </div>
+    <div class="table">
+      <div class="row"><span class="n">01</span><span class="xmas">Christmas stocking</span><span class="arrow">→</span><span class="ko">버선<small>Beoseon</small></span>
+        <span class="why"><b>동지헌말 冬至獻襪.</b> 동짓날 새 버선을 지어 어른께 드리던 풍속. 길어지는 해 그림자를 밟으며 오래 사시라는 뜻이었다. (『성호사설』)<i>New socks for the elders on the longest night, to walk on the lengthening sun.</i></span></div>
+      <div class="row"><span class="n">02</span><span class="xmas">Winter boots</span><span class="arrow">→</span><span class="ko">꽃신<small>Kkotsin</small></span>
+        <span class="why"><b>작은설, 설빔.</b> 동지는 작은설. 새해를 맞을 때면 새 옷을 짓고 새 신을 갖췄다. 꽃신의 코와 색동이 시어링 부츠를 신는다.<i>Dongji was the Little New Year, and a new year meant new shoes.</i></span></div>
+      <div class="row"><span class="n">03</span><span class="xmas">Tree ornament</span><span class="arrow">→</span><span class="ko">노리개<small>Norigae</small></span>
+        <span class="why"><b>몸에 지니던 소원.</b> 매듭과 옥, 구슬마다 복과 장수를 빌던 장신구. 저고리 고름 대신 트리에 건다.<i>A norigae was a wish you wore. This one hangs on the tree.</i></span></div>
+      <div class="row"><span class="n">04</span><span class="xmas">Red, green &amp; white</span><span class="arrow">→</span><span class="ko">팥 · 솔 · 버선<small>Pat · Sol · Beoseon</small></span>
+        <span class="why"><b>세 가지 색.</b> 어둠을 쫓는 팥죽의 붉은색, 추운 해에도 지지 않는 소나무(歲寒)의 초록, 새 버선의 흰색.<span class="swatch-dots"><i style="background:var(--pat)"></i><i style="background:var(--sol)"></i><i style="background:var(--beoseon);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)"></i></span><i>Red-bean porridge, the evergreen of the cold year, new white socks.</i></span></div>
+      <div class="row"><span class="n">05</span><span class="xmas">Christmas card</span><span class="arrow">→</span><span class="ko">동지책력<small>Dongji Calendar</small></span>
+        <span class="why"><b>하선동력 夏扇冬曆.</b> 단오엔 부채를, 동지엔 새해 달력을 선물하던 풍속. DONGJI는 매년 동지에 다음 해 달력을 보낸다. (『동국세시기』)<i>Fans in summer, calendars at the solstice.</i></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— MARK ———————————————————————————————— -->
+<section class="sec stone">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">03 — Symbol</span>
+      <h2>해받이, 가장 낮은 해를 받쳐 든 곡선<span class="en">The Sun Cradle</span></h2>
+    </div>
+    <div class="derive">
+      <figure>
+        <div class="plate dark"><svg class="over" id="derive-chart" viewBox="0 0 400 300"></svg></div>
+        <figcaption><b>A</b><span>서울의 낮 길이, 11월에서 1월까지. 12월 22일에 바닥을 찍고 다시 오른다.</span><em>Daylight in Seoul bottoms out on 22 December, then climbs.</em></figcaption>
+      </figure>
+      <figure>
+        <div class="plate"><img src="img/detail-stocking-toe.jpg" alt="The foot of the silk stocking, its sole curving down and flicking up into a pointed toe, traced by a dotted red line.">
+          <svg class="over" viewBox="0 0 1160 870" preserveAspectRatio="xMidYMid slice"><path d="M150 478 C 330 595, 650 705, 930 798 C 1010 822, 1076 770, 1074 556" fill="none" stroke="#7A262A" stroke-width="7" stroke-dasharray="1 15" stroke-linecap="round"/><circle cx="1074" cy="556" r="9" fill="#7A262A"/></svg></div>
+        <figcaption><b>B</b><span>버선코. 버선의 바닥선은 같은 모양으로 내려갔다가 코에서 솟는다.</span><em>A beoseon’s sole draws the same line, and flicks up at the toe.</em></figcaption>
+      </figure>
+      <figure>
+        <div class="plate" style="display:grid;place-items:center"><svg class="mark" viewBox="0 0 117 48" style="width:64%;color:var(--sky);--sun:var(--pat)"><use href="#mark"/></svg></div>
+        <figcaption><b>C</b><span>해받이. 그 곡선이 한 해의 가장 낮은 해를 받쳐 든다.</span><em>The curve holds the year’s lowest sun.</em></figcaption>
+      </figure>
+    </div>
+
+    <div class="mark-big">
+      <div class="art">
+        <svg viewBox="-16 -2 152 74" style="width:88%" aria-label="The mark's construction: the crescent from the outline of a beoseon, the sun a circle of radius 20 sunk into it behind a gap of 2.5.">
+          <g stroke="#7A262A" stroke-width=".18" fill="none" opacity=".55">
+            <line x1="-16" y1="14" x2="136" y2="14"/><line x1="-16" y1="34" x2="136" y2="34"/><line x1="-16" y1="55.4" x2="136" y2="55.4"/>
+            <line x1="4" y1="-2" x2="4" y2="72"/><line x1="52" y1="-2" x2="52" y2="72"/><line x1="117" y1="-2" x2="117" y2="72"/>
+          </g>
+          <use href="#mark" x="2" y="11" width="117" height="48" style="color:var(--sky);--sun:var(--pat)"/>
+          <circle cx="52" cy="34" r="20" fill="none" stroke="#7A262A" stroke-width=".3" stroke-dasharray=".8 .8"/>
+          <circle cx="52" cy="34" r=".7" fill="#F4EFE7"/>
+          <path d="M36 47.2 L 24 61" stroke="#7A262A" stroke-width=".18" fill="none"/>
+          <g style="font: 400 2.1px var(--mono); letter-spacing: .12em" fill="#7A262A">
+            <text x="-14" y="12.6">SUN TOP · TIP</text><text x="-14" y="32.6">SUN CENTRE</text><text x="-14" y="54">BASE</text>
+            <text x="53.2" y="69">r = 20</text><text x="118.2" y="69">117</text><text x="5.2" y="69">0</text>
+            <text x="9" y="63.4">GAP 2.5</text>
+          </g>
+        </svg>
+      </div>
+      <div class="txt">
+        <h3>해받이<span class="en">The Sun Cradle</span></h3>
+        <p>낮이 가장 짧은 날의 곡선, 버선코의 곡선을 하나로 그렸다. 해는 곡선 안으로 반쯤 잠겨, 지는 해이면서 다시 뜨는 해가 된다. 곡선과 해 사이에는 한 올의 틈을 둔다.</p>
+        <p class="en-p">One line for the shortest day and the toe of a beoseon. The sun sinks halfway into it, setting and rising at once, with a hairline of ground between them.</p>
+        <div class="reads">
+          <div><b>READ AS</b>버선코<br><span class="muted">a beoseon toe</span></div>
+          <div><b>READ AS</b>팥죽 한 그릇<br><span class="muted">a bowl of porridge</span></div>
+          <div><b>READ AS</b>지평선의 해<br><span class="muted">the sun on the horizon</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div style="background:var(--night)"><svg class="mark" viewBox="0 0 117 48" style="color:var(--beoseon);--sun:var(--norigae)"><use href="#mark"/></svg><span class="cap" style="color:rgba(244,239,231,.6)">On Night</span></div>
+      <div style="background:var(--pat)"><svg class="mark" viewBox="0 0 117 48" style="color:var(--beoseon);--sun:var(--norigae)"><use href="#mark"/></svg><span class="cap" style="color:rgba(244,239,231,.6)">On Pat Red</span></div>
+      <div style="background:var(--sol)"><svg class="mark" viewBox="0 0 117 48" style="color:var(--norigae);--sun:var(--beoseon)"><use href="#mark"/></svg><span class="cap" style="color:rgba(244,239,231,.6)">On Sol Green</span></div>
+      <div style="background:var(--beoseon)"><svg class="mark" viewBox="0 0 117 48" style="color:var(--ink)"><use href="#mark"/></svg><span class="cap" style="color:rgba(27,39,51,.55)">One color</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— LOCKUPS ———————————————————————————————— -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">04 — Wordmark</span>
+      <h2>가로로 쓰고, 세로로 쓴다<span class="en">Set across, and set down</span></h2>
+    </div>
+    <div class="lockups">
+      <div class="card" style="min-height:420px"><span class="label cap muted">Horizontal</span>
+        <div class="lock-h"><svg class="mark" viewBox="0 0 117 48" style="color:var(--sky);--sun:var(--pat)"><use href="#mark"/></svg><span class="w">DONGJI</span><span class="k">동지</span></div>
+      </div>
+      <div class="card dark" style="min-height:420px"><span class="label cap" style="opacity:.6">Vertical</span>
+        <div class="lock-v"><svg class="mark" viewBox="0 0 117 48" style="color:var(--beoseon);--sun:var(--norigae)"><use href="#mark"/></svg><div class="names"><span class="col2">冬至</span><span class="col">동지</span></div></div>
+      </div>
+      <div class="row2">
+        <div class="card" style="background:var(--night);color:var(--beoseon)"><span class="label cap" style="opacity:.6">Wordmark</span><span style="font:500 34px/1 var(--word);letter-spacing:.34em;margin-right:-.34em;font-variation-settings:'opsz' 28">DONGJI</span></div>
+        <div class="card"><span class="label cap muted">Seal</span>
+          <div style="width:150px;height:150px;border-radius:50%;background:var(--pat);display:grid;place-items:center;position:relative">
+            <svg viewBox="0 0 150 150" style="position:absolute;inset:0;width:100%;height:100%"><defs><path id="ring" d="M75 75 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><text style="font:400 8.6px var(--mono);letter-spacing:.32em;fill:var(--beoseon)"><textPath href="#ring">DONGJI · 冬至 · 12.22 · GIFTS FOR THE LONGEST NIGHT ·</textPath></text></svg>
+            <svg class="mark" viewBox="0 0 117 48" style="width:62px;color:var(--beoseon);--sun:var(--norigae)"><use href="#mark"/></svg>
+          </div>
+        </div>
+        <div class="card" style="background:var(--sky);color:var(--beoseon)"><span class="label cap" style="opacity:.6">Campaign line</span><div style="text-align:center"><div style="font:200 34px/1.2 var(--kr);letter-spacing:-.02em">가장 긴 밤의 선물</div><div class="en" style="font-size:21px;margin-top:6px;color:var(--norigae)">Gifts for the Longest Night</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— COLOR ———————————————————————————————— -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">05 — Color</span>
+      <h2>빨강, 초록, 하양을 동지의 말로<span class="en">Christmas colors, in Dongji’s words</span></h2>
+    </div>
+  </div>
+  <div class="colors">
+    <div style="background:var(--pat);color:var(--beoseon)"><div><div class="nm">팥<span class="en">Pat Red</span></div><div class="why">동지 팥죽의 붉은색. 붉은 팥이 어둠을 쫓는다고 믿었다.</div></div><div class="hex">#7A262A<br>C20 M92 Y78 K38</div></div>
+    <div style="background:var(--sol);color:var(--beoseon)"><div><div class="nm">솔<span class="en">Sol Green</span></div><div class="why">歲寒然後知松柏之後凋. 추운 해가 되어야 소나무가 늦게 시드는 줄 안다.</div></div><div class="hex">#16261D<br>C78 M52 Y78 K72</div></div>
+    <div style="background:var(--beoseon);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(27,39,51,.12)"><div><div class="nm">버선<span class="en">Beoseon White</span></div><div class="why">새로 지은 버선의 흰색. 종이와 바탕.</div></div><div class="hex">#F4EFE7<br>C3 M5 Y8 K0</div></div>
+    <div style="background:var(--sky);color:var(--beoseon)"><div><div class="nm" style="font-size:26px">동지<span class="en" style="font-size:18px">Dongji Blue</span></div><div class="why">가장 낮은 해가 뜬 하늘.</div></div><div class="hex">#34607E</div></div>
+    <div style="background:var(--night);color:var(--beoseon)"><div><div class="nm" style="font-size:26px">긴밤<span class="en" style="font-size:18px">Night</span></div><div class="why">한 해 가장 긴 밤.</div></div><div class="hex">#172B3B</div></div>
+    <div style="background:var(--norigae);color:var(--ink)"><div><div class="nm" style="font-size:26px">노리개<span class="en" style="font-size:18px">Knot Pink</span></div><div class="why">매듭과 술의 분홍. 어두운 바탕의 해.</div></div><div class="hex">#E4B5AB</div></div>
+  </div>
+  <div class="wrap colors-note"><p>세 가지 주색은 크리스마스의 빨강·초록·하양과 같은 자리에 선다. 그래서 처음 보는 사람에게도 ‘크리스마스’로 읽히고, 다시 보면 ‘동지’로 읽힌다. 세 가지 보조색은 사진에서 왔다. 꽃신의 하늘, 가장 긴 밤, 노리개의 술.</p></div>
+</section>
+
+<!-- ———————————————————————————————— TYPE ———————————————————————————————— -->
+<section class="sec stone">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">06 — Typography</span>
+      <h2>가는 붓의 한글, 기울어진 로마자<span class="en">A fine Hangul, a slanted Latin</span></h2>
+    </div>
+    <div class="type">
+      <div class="face">
+        <div class="meta"><h4>Hahmlet</h4><p>한글 제목과 본문. 제목은 가장 가는 굵기로, 포스터에서는 세로로 짠다.</p></div>
+        <div class="spec"><div class="spec-kr"><span class="big">동지</span><span class="vert">첫눈 위에 꽃신</span><div class="weights"><span style="font-weight:200">가장 긴 밤의 선물</span><br><span style="font-weight:400">오래오래, 소원을 매듭짓다</span><br><span style="font-weight:600">팥 · 솔 · 버선</span></div></div></div>
+      </div>
+      <div class="face">
+        <div class="meta"><h4>Source Serif Display</h4><p>영문 제목은 이탤릭, 한글 제목에 기대어 한 줄 아래에 둔다.</p></div>
+        <div class="spec"><div class="spec-en"><i>Gifts for the</i><br>Longest Night</div></div>
+      </div>
+      <div class="face">
+        <div class="meta"><h4>Bodoni Moda · IBM Plex Mono</h4><p>워드마크는 보도니, 날짜와 숫자는 고정폭으로. 동지의 시각까지 적는다.</p></div>
+        <div class="spec"><div style="font:500 64px/1 var(--word);letter-spacing:.34em;font-variation-settings:'opsz' 28;margin-bottom:26px">DONGJI</div><div class="spec-mono">2026.12.22 05:50 KST<br>SEOUL 37°34′N — DAYLIGHT 9H 34M</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— POSTERS ———————————————————————————————— -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">07 — Posters</span>
+      <h2>한 장의 밤, 세 개의 선물<span class="en">One night, three gifts</span></h2>
+    </div>
+    <div class="posters">
+      <figure class="lead" style="margin:0"><img src="out/poster-00-gifts-for-the-longest-night.jpg" alt="DONGJI's campaign poster: on a night-blue ground, a line of Seoul's daylight from November to January dips to its lowest on 22 December, where a pink sun sinks into it; below, 가장 긴 밤의 선물, Gifts for the Longest Night."></figure>
+      <div class="lead-txt">
+        <p>캠페인 포스터는 데이터에서 시작한다. 실제 서울의 낮 길이를 하루에 한 점씩 그었고, 동지에서 성탄까지 나흘을 분홍으로 짚었다.</p>
+        <p class="en-p">The campaign poster starts from data: Seoul’s real daylight, one point a day, with the four days from Dongji to Christmas picked out in pink.</p>
+        <p style="margin-top:36px">세 장의 제품 포스터는 같은 틀을 쓴다. 위에는 마크와 번호, 아래에는 날짜와 제품. 한글 제목은 사진의 빈 하늘과 벽에 세로로 세운다.</p>
+        <p class="en-p">The three product posters share one frame, mark and number above, dates and object below, with the Korean title standing upright in the empty sky or wall of each photograph.</p>
+      </div>
+      <div class="three">
+        <figure style="margin:0"><img src="out/poster-01-kkotsin.jpg" alt="Poster 01, 꽃신: the boots on snow, 첫눈 위에 꽃신 set vertically in the blue sky, Flower shoes for the first snow."><figcaption><span class="label">01 꽃신</span><span class="en">Flower shoes for the first snow</span></figcaption></figure>
+        <figure style="margin:0"><img src="out/poster-02-beoseon.jpg" alt="Poster 02, 버선: the stocking on the mantel, 오래오래 set vertically on the blue wall, with the custom of new socks for elders below on white."><figcaption><span class="label">02 버선</span><span class="en">Hung for a long, long life</span></figcaption></figure>
+        <figure style="margin:0"><img src="out/poster-03-norigae.jpg" alt="Poster 03, 노리개: two norigae on a fir tree, 소원을 매듭짓다 set vertically between them, Tie a wish to the tree."><figcaption><span class="label">03 노리개</span><span class="en">Tie a wish to the tree</span></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— DETAILS ———————————————————————————————— -->
+<section class="sec stone">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">08 — Details</span>
+      <h2>가까이 보면, 브랜드가 있다<span class="en">Up close, the brand is in the making</span></h2>
+    </div>
+    <div class="details">
+      <figure class="d1"><img src="img/detail-label.jpg" alt="The woven label on the boot's shaft: DONGJI's crescent in blue and its sun in red on a bone ground, with stitched edges."><figcaption><b>LABEL</b>직조 라벨. 부츠의 목에 해받이를 단다.<i>The woven label on the shaft.</i></figcaption></figure>
+      <figure class="d2"><img src="img/detail-boot-toe.jpg" alt="The boots' toes: burgundy velvet with red piping, the toes turned up like flower shoes and capped with blue, white and red stripes, dusted with snow."><figcaption><b>TOE</b>꽃신의 코와 색동. 벨벳과 시어링이 만나는 자리에 붉은 선을 두른다.<i>The flower-shoe toe, in velvet, with saekdong stripes.</i></figcaption></figure>
+      <figure class="d3"><img src="img/detail-tassels.jpg" alt="The two silk tassels of the norigae, pink and silver-blue, hanging among fir needles."><figcaption><b>TASSEL</b>분홍과 은사의 술. 팔레트의 보조색이 여기서 왔다.<i>Pink and silver thread: where the secondary colors came from.</i></figcaption></figure>
+      <figure class="d4"><img src="img/detail-knot.jpg" alt="A pink butterfly knot over a pale jade disc with a small carved flower."><figcaption><b>KNOT</b>나비매듭과 옥. 매듭 하나에 소원 하나.<i>A butterfly knot over jade: one knot, one wish.</i></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— APPLICATIONS ———————————————————————————————— -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">09 — Applications</span>
+      <h2>선물이 오가는 모든 자리에<span class="en">Wherever a gift changes hands</span></h2>
+    </div>
+    <div class="apps">
+
+      <div class="stage tags-stage grain"><span class="label cap" style="opacity:.6">Gift tags</span>
+        <div class="tags" id="tags"></div>
+        <div class="note"><span>선물 태그. 제품마다 한 장, 포스터의 세로 제목을 그대로 쓴다.</span><i>One tag per object, carrying its poster’s title.</i></div>
+      </div>
+
+      <div class="stage bag-stage"><span class="label cap muted">Shopping bag</span>
+        <svg viewBox="0 0 520 640" style="width:440px;margin-top:30px" aria-label="A shopping bag in Pat Red with knotted pink cord handles and the DONGJI mark.">
+          <defs>
+            <linearGradient id="bagshade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+          </defs>
+          <ellipse cx="260" cy="606" rx="200" ry="16" fill="#000" opacity=".28" filter="url(#soft)"/>
+          <!-- handles: pink silk cord, knotted -->
+          <path d="M190 182 C 186 70, 334 70, 330 182" fill="none" stroke="#E4B5AB" stroke-width="7" stroke-linecap="round"/>
+          <path d="M190 182 C 186 70, 334 70, 330 182" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" transform="translate(-1.5,-1.5)"/>
+          <rect x="90" y="170" width="340" height="430" fill="#7A262A"/>
+          <polygon points="430,170 458,186 458,592 430,600" fill="#5E1C20"/>
+          <rect x="90" y="170" width="340" height="430" fill="url(#bagshade)"/>
+          <line x1="90" y1="214" x2="430" y2="214" stroke="#000" stroke-opacity=".18"/>
+          <circle cx="190" cy="192" r="7" fill="#4A1518"/><circle cx="330" cy="192" r="7" fill="#4A1518"/>
+          <circle cx="190" cy="192" r="10" fill="none" stroke="#E4B5AB" stroke-width="2.5"/><circle cx="330" cy="192" r="10" fill="none" stroke="#E4B5AB" stroke-width="2.5"/>
+          <use href="#mark" x="190" y="330" width="140" height="58" style="color:#F4EFE7;--sun:#E4B5AB"/>
+          <text x="260" y="432" text-anchor="middle" style="font:500 15px var(--word);letter-spacing:.34em;fill:#F4EFE7">DONGJI</text>
+          <text x="260" y="572" text-anchor="middle" style="font:300 12px var(--kr);letter-spacing:.2em;fill:#F4EFE7;opacity:.7">가장 긴 밤의 선물</text>
+        </svg>
+        <div class="note"><span>쇼핑백. 손잡이는 노리개의 분홍 끈.</span><i>Cord handles in the norigae’s pink.</i></div>
+      </div>
+
+      <div class="stage cal-stage grain"><span class="label cap" style="opacity:.6">Dongji calendar</span>
+        <div class="calendar" id="calendar">
+          <svg class="hang" viewBox="0 0 160 100" aria-hidden="true"><circle cx="80" cy="8" r="5" fill="#172B3B"/><path d="M80 10 L 30 100 M80 10 L 130 100" stroke="#E4B5AB" stroke-width="2.2" fill="none"/></svg>
+          <div class="head"><div class="yr">2027</div><div class="ttl"><b>동지책력</b>冬至冊曆</div></div>
+          <div class="months" id="months"></div>
+          <div class="foot"><span>夏扇冬曆 — 단오엔 부채, 동지엔 달력</span><svg class="mark" viewBox="0 0 117 48" style="color:var(--sky);--sun:var(--pat)"><use href="#mark"/></svg></div>
+        </div>
+        <div class="note"><span>동지책력. 동지에 새해 달력을 선물하던 풍속을 따라, 구매 고객에게 다음 해 달력을 보낸다. 동지와 성탄에 분홍 해를 찍는다.</span></div>
+      </div>
+
+      <div class="stage card-stage grain"><span class="label cap" style="opacity:.6">Greeting card</span>
+        <div class="envelope"><div class="seal"><svg class="mark" viewBox="0 0 117 48"><use href="#mark"/></svg></div><div class="addr">TO. 오래오래 건강하실<br>우리 할머니께</div></div>
+        <div class="card-front"><svg id="card-curve" viewBox="0 0 300 220"></svg><div class="t"><div class="k">빛이 돌아오는 밤</div><div class="e">Happy Dongji, Merry Christmas</div></div></div>
+        <div class="note"><span>카드와 봉투. 낮의 곡선이 그대로 카드가 된다.</span><i>The daylight curve becomes the card.</i></div>
+      </div>
+
+      <div class="stage social-stage"><span class="label cap muted">Social</span>
+        <div class="social">
+          <div style="background-image:url(img/kkotsin.jpg);background-position:50% 30%"><span class="s">01 꽃신</span></div>
+          <div style="background:var(--pat)"><svg class="mark" viewBox="0 0 117 48" style="width:58%;color:var(--beoseon);--sun:var(--norigae)"><use href="#mark"/></svg><span class="s">12.22</span></div>
+          <div style="background-image:url(img/detail-stocking-toe.jpg);background-position:70% 50%"><span class="s">02 버선</span></div>
+          <div style="background:var(--night)"><span style="font:200 22px/1.25 var(--kr);color:var(--beoseon);text-align:center;letter-spacing:-.02em">가장 긴<br>밤의 선물</span><span class="s">D-3</span></div>
+          <div style="background-image:url(img/detail-knot.jpg);background-position:50% 50%"><span class="s">03 노리개</span></div>
+          <div style="background:var(--beoseon)"><span style="writing-mode:vertical-rl;font:200 22px/1 var(--kr);letter-spacing:-.27em;color:var(--pat)">오래오래</span><span class="s" style="color:var(--ink)">12.25</span></div>
+        </div>
+        <div class="note"><span>소셜. 사진과 색면이 번갈아 선다.</span><i>Photograph, then color.</i></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ———————————————————————————————— CLOSING ———————————————————————————————— -->
+<section class="closing night grain">
+  <div class="wrap">
+    <p class="big">12.22 — 12.25<span class="en">From the longest night to Christmas morning</span></p>
+    <div class="credits">
+      <div><span class="label">Project</span>DONGJI 동지 — 가장 긴 밤의 선물<br>Concept brand, 2026</div>
+      <div><span class="label">Design</span>Concept, identity, art direction,<br>campaign and print: Kyuri Park</div>
+      <div><span class="label">Images</span>Generated with Midjourney,<br>graded and retouched</div>
+      <div><span class="label">Sources</span>『성호사설』 동지헌말, 『동국세시기』<br>아세·하선동력. Daylight: NOAA method</div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Seoul's daylight in minutes for a date (NOAA's approximation), the curve behind the mark. */
+function daylight(date, lat = 37.5665) {
+  const rad = d => d * Math.PI / 180;
+  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
+  const n = Math.round((date - start) / 864e5) + 1, g = 2 * Math.PI / 365 * (n - 1);
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
+    + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(rad(90.833)) / (Math.cos(rad(lat)) * Math.cos(decl)) - Math.tan(rad(lat)) * Math.tan(decl));
+  return 8 * ha * 180 / Math.PI;
+}
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+/* The curve, with the sun sunk into it, into any svg box. */
+function drawCurve(svg, { L, R, TOP, BOT, r, line = "#F4EFE7", sun = "#E4B5AB", width = 1.2, id }) {
+  const days = [];
+  for (let t = Date.UTC(2026, 10, 1); t <= Date.UTC(2027, 0, 31); t += 864e5) days.push(daylight(new Date(t)));
+  const lo = Math.min(...days), hi = Math.max(...days);
+  const pts = days.map((m, i) => [L + (R - L) * i / (days.length - 1), BOT - (BOT - TOP) * (m - lo) / (hi - lo)]);
+  const [mx, my] = pts[days.indexOf(lo)];
+  const defs = el("defs", {}, svg), clip = el("clipPath", { id }, defs);
+  el("path", { d: "M" + L + " -999 L" + pts.map(p => p.join(" ")).join(" L") + " L" + R + " -999 Z", transform: "translate(0,-" + (width * 3) + ")" }, clip);
+  el("circle", { cx: mx, cy: my - r * 0.42, r, fill: sun, "clip-path": `url(#${id})` }, svg);
+  el("path", { d: "M" + pts.map(p => p.map(v => v.toFixed(2)).join(" ")).join(" L"), fill: "none", stroke: line, "stroke-width": width }, svg);
+  return { pts, mx, my, lo };
+}
+
+/* A — the derivation's first plate */
+(() => {
+  const svg = document.getElementById("derive-chart");
+  const { mx, my, lo } = drawCurve(svg, { L: 36, R: 364, TOP: 60, BOT: 220, r: 34, id: "c1" });
+  const t = (x, y, s, a = "start", fill = "rgba(244,239,231,.65)") => { const e = el("text", { x, y, "text-anchor": a, fill, style: "font: 400 8.5px 'Mono', monospace; letter-spacing: .14em" }, svg); e.textContent = s; };
+  t(36, 36, "DAYLIGHT, SEOUL"); t(36, 272, "NOV"); t(364, 272, "JAN", "end");
+  t(mx, 252, "12.22  9H 34M", "middle", "#F4EFE7");
+})();
+
+/* the card's curve */
+drawCurve(document.getElementById("card-curve"), { L: 0, R: 300, TOP: 30, BOT: 170, r: 46, id: "c2", width: 1.4 });
+
+/* gift tags */
+(() => {
+  const tags = [
+    { bg: "var(--pat)", fg: "var(--beoseon)", sun: "var(--norigae)", title: "꽃신", size: 62, name: "01 KKOTSIN", rot: -5, y: 30 },
+    { bg: "var(--beoseon)", fg: "var(--ink)", sun: "var(--pat)", title: "오래오래", size: 40, name: "02 BEOSEON", rot: 3, y: 0, cradle: "var(--sky)" },
+    { bg: "var(--norigae)", fg: "var(--ink)", sun: "var(--pat)", title: "소원", size: 62, name: "03 NORIGAE", rot: -2, y: 46, cradle: "var(--sol)" },
+  ];
+  const host = document.getElementById("tags");
+  for (const t of tags) {
+    const d = document.createElement("div");
+    d.className = "tag";
+    d.style.transform = `translateY(${t.y}px) rotate(${t.rot}deg)`;
+    d.innerHTML = `
+      <svg class="cord" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 300 C 40 230, 20 160, 34 70 C 40 30, 52 0, 50 -60 M60 300 C 80 230, 100 160, 86 70 C 80 30, 68 0, 70 -60" fill="none" stroke="#E4B5AB" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <div class="hole"></div>
+      <div class="body" style="background:${t.bg};color:${t.fg}">
+        <svg class="mark" viewBox="0 0 117 48" style="color:${t.cradle || t.fg};--sun:${t.sun}"><use href="#mark"/></svg>
+        <div class="v" style="font-size:${t.size}px">${t.title}</div>
+        <div class="lines">
+          <div><span class="kr">받는 이</span><i></i></div>
+          <div><span class="kr">보내는 이</span><i></i></div>
+          <div style="justify-content:space-between;margin-top:16px;opacity:.7"><span>${t.name}</span><span>12.22—25</span></div>
+        </div>
+      </div>`;
+    host.appendChild(d);
+  }
+})();
+
+/* the 2027 calendar: Sundays in red, the solstice and Christmas with a pink sun */
+(() => {
+  const host = document.getElementById("months");
+  const names = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  // the solstice is the day of least daylight
+  let best = 1, bestM = 1e9;
+  for (let d = 15; d <= 28; d++) { const m = daylight(new Date(Date.UTC(2027, 11, d))); if (m < bestM) { bestM = m; best = d; } }
+  for (let m = 0; m < 12; m++) {
+    const box = document.createElement("div"); box.className = "m";
+    const first = new Date(Date.UTC(2027, m, 1)).getUTCDay(), len = new Date(Date.UTC(2027, m + 1, 0)).getUTCDate();
+    let html = `<h5>${String(m + 1).padStart(2, "0")} ${names[m]}</h5><div class="d">`;
+    for (const w of "SMTWTFS") html += `<span style="opacity:.45">${w}</span>`;
+    for (let i = 0; i < first; i++) html += "<span></span>";
+    for (let d = 1; d <= len; d++) {
+      const dow = (first + d - 1) % 7, hl = m === 11 && (d === best || d === 25);
+      html += `<span class="${hl ? "hl" : dow === 0 ? "sun" : ""}">${d}</span>`;
+    }
+    box.innerHTML = html + "</div>";
+    host.appendChild(box);
+  }
+})();
+</script>
+</body>
+</html>

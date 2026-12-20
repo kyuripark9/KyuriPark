@@ -1,0 +1,27 @@
+/* DONGJI 동지 — the brand's fonts and colors, shared by the posters and the case study. */
+
+@font-face { font-family: "Hahmlet"; src: url("fonts/Hahmlet[wght].ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Display"; src: url("fonts/source-serif-display-300.woff2") format("woff2"); font-weight: 300; font-display: block; }
+@font-face { font-family: "Display"; src: url("fonts/source-serif-display-300-italic.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: block; }
+@font-face { font-family: "Text"; src: url("fonts/source-serif-text-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Text"; src: url("fonts/source-serif-text-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: "Bodoni"; src: url("fonts/bodoni-moda-var.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Mono"; src: url("fonts/ibm-plex-mono-latin.woff2") format("woff2"); font-weight: 400; font-display: block; }
+
+:root {
+  /* Christmas red, green and white, as Korea keeps them at the longest night */
+  --pat: #7A262A;        /* 팥 Adzuki red: the dongji porridge, red against the dark */
+  --sol: #16261D;        /* 솔 Pine green: 歲寒, the evergreen of the cold year */
+  --beoseon: #F4EFE7;    /* 버선 White: new socks for the elders */
+  --sky: #34607E;        /* 동지 Blue: the winter sky at its lowest sun */
+  --night: #172B3B;      /* 긴밤 Night: the longest night */
+  --norigae: #E4B5AB;    /* 노리개 Pink: silk knot and tassel */
+  --eunsa: #A9B8C4;      /* 은사 Silver thread */
+  --ink: #1B2733;
+
+  --kr: "Hahmlet", "AppleMyungjo", serif;
+  --display: "Display", "Hahmlet", serif;
+  --text: "Text", "Hahmlet", serif;
+  --mono: "Mono", ui-monospace, monospace;
+  --word: "Bodoni", "Display", serif;
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 11 117 48" width="117" height="48">
+  <!-- DONGJI's mark, 해받이 (the sun cradle): the 버선코 line, which is also the bottom of the year's
+       daylight, holding the lowest sun of the year. Crescent in 동지 Blue, sun in 팥 Red. -->
+  <defs>
+    <path id="c" d="M4 26 C14 56 78 68 102 38 C107 31 110 21 117 13 C105 16 100 26 94 33 C72 54 26 50 4 26 Z"/>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="70">
+      <rect width="120" height="70" fill="#fff"/>
+      <use href="#c" fill="#000" stroke="#000" stroke-width="5"/>
+    </mask>
+  </defs>
+  <circle cx="52" cy="34" r="20" fill="#7A262A" mask="url(#m)"/>
+  <use href="#c" fill="#34607E"/>
+</svg>

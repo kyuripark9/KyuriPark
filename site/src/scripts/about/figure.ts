@@ -3,14 +3,15 @@
 // with it, once the stage is near the window; nothing here runs before that.
 //
 // Two clocks, never both at once:
-//   the playhead   at(p): the scroll. The magpie, its turn into the persimmon, the ripening and
-//                  the swell are functions of it (sprite.scrub and sprite.tint), so they run
-//                  backwards when the visitor scrolls back. The dots ride their springs to it,
-//                  which makes a coarse wheel look smooth.
-//   the burst      burst(ms): the POP's own time since it went off, kept by story.ts with the
-//                  reveal's animations. 0 is the whole fruit; the dots fly out over BURST_MS,
-//                  fade and drift out of focus. story.ts runs that clock backwards too, and the
-//                  fruit re-forms from its dots.
+//   the playhead   at(p): the scroll. The magpie, its turn into the persimmon and the ripening
+//                  are functions of it (sprite.scrub and sprite.tint), so they run backwards when
+//                  the visitor scrolls back. The dots ride their springs to it, which makes a
+//                  coarse wheel look smooth.
+//   the chapter    clock(ms): the last chapter's own time (timeline.ts), kept by story.ts with
+//                  its animations. 0 is the whole ripe fruit. It swells as she types and throbs
+//                  with each dot of her ellipsis; it bursts; its dots gather into POP!, large,
+//                  where it was, and that word flies to the line's POP! and lands on its dots.
+//                  story.ts runs that clock backwards too, and the fruit re-forms from the word.
 //
 // The figures, in the scrub's own numbers:
 //   0  the magpie, on the still's frame
@@ -18,19 +19,22 @@
 //   2  the same persimmon, cell for cell, as a map whose fruit is its third colour. Only this one
 //      ripens: tint() colours the dots of one palette index, and index 0 or 1 would also take
 //      the magpie's ink or its white. Between 1 and 2 nothing moves, so the playhead steps over it.
-//   3  the same again, swollen (SWOLLEN times as large): the scroll takes it most of the way
+//   3  the same again, swollen (SWOLLEN times as large): the typing takes it most of the way
 //      there, its throbs the rest
 //   4  the burst: each of the fruit's dots and a second one born from it, thrown out from the
 //      middle, smaller, in the fruit's own oranges and its calyx green, as far as the window's
 //      farthest corner (the original film's burst: tools/opening/video.py, burst())
+//   5  POP!, large, on the burst's middle: the burst's dots fold into its dots
+//   6  POP! on the line's own POP! (the inline SVG at the end of the last lead), dot on dot, in
+//      its size and colour, in focus and with no glow: there the SVG takes over
 //
-// Idling, while the figure is parked and in view: the magpie beats its wings once about every
-// nine seconds; the swollen persimmon throbs and trembles about every 1.6 s. Between them the
-// field sleeps: nothing is drawn at all.
+// Idling, while the magpie is parked and in view: it beats its wings once about every nine
+// seconds. Otherwise the field sleeps: nothing is drawn at all.
 import { dotfield, unpack } from '@/dotfield';
 import type { Cell, ColorInput, DotMap, Sprite, StillMap } from '@/dotfield';
 import magpie from '@/dotfield/maps/magpie.json';
 import persimmon from '@/dotfield/maps/persimmon.json';
+import type { Timeline } from './timeline';
 
 /** The playhead's marks, as shares of the story's scroll (story.ts: MARKS). */
 export interface Marks {
@@ -40,10 +44,6 @@ export interface Marks {
   formed: number;
   /** The persimmon is ripe. */
   ripe: number;
-  /** It begins to swell. */
-  swell: number;
-  /** It has swollen as far as the scroll takes it. */
-  swollen: number;
 }
 
 export interface Figure {
@@ -54,11 +54,11 @@ export interface Figure {
   readonly ready: boolean;
   /** Be what the story is at this point of its scroll, 0 to 1. */
   at(p: number): void;
-  /** The burst, this many ms after it went off (0: not burst). */
-  burst(ms: number): void;
+  /** The last chapter's clock (timeline.ts), in ms; 0: it has not begun. */
+  clock(ms: number): void;
   /** Draw the dots, or leave the stage to the still figures (at once, both ways). Not drawn until asked. */
   show(on: boolean): void;
-  /** Idle motion while parked: the magpie's wingbeat, the swollen fruit's throb. */
+  /** Idle motion while parked: the magpie's wingbeat. */
   idle(on: boolean): void;
   /** The window changed: take the figures' sizes from the stills again. */
   refit(): void;
@@ -70,21 +70,22 @@ export interface Figure {
   release(): void;
 }
 
-/** How long the dots fly; when they have faded (the film: 0.85 s, the burn from 0.28 s). */
-export const BURST_MS = 900;
-const FADE = [380, 1300] as const;
 /** The fruit's palette index in the maps made here. */
 const FRUIT = 2;
-/** How much larger the swollen fruit is (the film's swell: 1 + 0.38), and how far the scroll takes it (the throbs do the rest). */
+/** How much larger the swollen fruit is (the film's swell: 1 + 0.38), and how much of that the typing gives it (the throbs give the rest). */
 const SWOLLEN = 1.36;
-const SWELLED = 0.78;
+const SWELLED = 0.6;
 /** The parked magpie's wingbeat: ms after it parks, ms between beats, and frames a second (the map's own is 15). */
 const BEAT_FIRST = 2500;
 const BEAT_EVERY = 9000;
 const BEAT_FPS = 10;
-/** The swollen fruit: a throb every so often (ms), and how long one lasts. */
-const THROB_EVERY = 1600;
-const THROB_MS = 520;
+/** A throb, at each dot of the ellipsis: how long, and how far before the dot it starts; and the last, into the burst. */
+const THROB_MS = 280;
+const THROB_LEAD = 70;
+const LAST_MS = 240;
+/** The large POP!: as wide as the fruit is this many times, but no wider than this share of the window. */
+const WORD_WIDE = 1.1;
+const WORD_MOST = 0.84;
 /** The dots' glow on night, at rest and at the burst's flash. */
 const GLOW = 0.35;
 const FLASH = 0.55;
@@ -93,6 +94,7 @@ const STIFF = 1100;
 
 const inout = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const thrown = (t: number): number => 1 - (1 - t) ** 3.2; // the film's: fast, and slowing
+const settle = (t: number): number => 1 - (1 - t) ** 3;
 const clamp = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
@@ -115,14 +117,14 @@ function seeded(seed: number): () => number {
  * fall. Its first three cells are nothing and carry the palette's first three names, so its
  * calyx and its ripe red have the same indices as the whole fruit's.
  */
-function fruits(fruit: DotMap, tones: { ripe: string; calyx: string; orange: string; gold: string }, reach: number): { whole: StillMap; burst: StillMap } {
+function fruits(fruit: DotMap, tones: { ripe: string; calyx: string; orange: string; gold: string }, reach: number): { whole: StillMap; burst: StillMap; mid: [number, number] } {
   const { cols, rows, dot } = fruit;
   const frame = fruit.frames[0];
   const calyx = fruit.pal[1] ?? '2e3a24';
   const names = [calyx.toLowerCase(), calyx.toUpperCase()];
   const whole: Cell[] = [];
   const burst: Cell[] = [];
-  if (!frame) return { whole: { cols, rows, dot, cells: whole }, burst: { cols, rows, dot, cells: burst } };
+  if (!frame) return { whole: { cols, rows, dot, cells: whole }, burst: { cols, rows, dot, cells: burst }, mid: [cols / 2, rows / 2] };
   let mx = 0;
   let my = 0;
   let edge = 1;
@@ -151,7 +153,7 @@ function fruits(fruit: DotMap, tones: { ripe: string; calyx: string; orange: str
       burst.push([mx + Math.cos(turn) * far, my + Math.sin(turn) * far + fall, size * (k ? 0.3 + 0.3 * luck() : 0.45 + 0.45 * luck()), tone]);
     }
   }
-  return { whole: { cols, rows, dot, cells: whole }, burst: { cols, rows, dot, cells: burst } };
+  return { whole: { cols, rows, dot, cells: whole }, burst: { cols, rows, dot, cells: burst }, mid: [mx, my] };
 }
 
 /** A still map, moved by a part of a cell: its dots then lie where the browser has painted its still. */
@@ -166,7 +168,13 @@ function moved(map: DotMap, dx: number, dy: number): DotMap {
  * persimmon): it takes its place, sizes and colours from them, so at a whole figure the dots lie
  * on the still's dots.
  */
-export function stageFigure(stills: SVGElement[], marks: Marks, options: { pointer?: boolean; change?: () => void } = {}): Figure {
+export function stageFigure(
+  stills: SVGElement[],
+  marks: Marks,
+  options: { timeline: Timeline; word: SVGSVGElement; pointer?: boolean; change?: () => void },
+): Figure {
+  const tl = options.timeline;
+  const { word } = options;
   const [bird, fruit] = stills;
   if (!bird || !fruit) throw new Error('[story] a still figure is missing');
   const field = dotfield();
@@ -201,9 +209,10 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
   let scrub: { seek(progress: number): void } | undefined;
   let ripeness: { set(t: number): void } | undefined;
   let widths: number[] = [];
+  let wordAt = [0, 0];
   let shape = inout;
   let playhead = 0;
-  let blast = 0; // ms since the burst
+  let time = 0; // the last chapter's clock, ms
   let figure = 0; // the scrub's number now
   let ready = false;
   let asleep = false;
@@ -212,111 +221,106 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
   let idling = false;
   let timer = 0;
   let beating = false; // a wingbeat has been played since the magpie parked
-  let throb = 0; // 0 to 1, the throb's share of the swell
-  let throbFrame = 0;
   let stiff = false;
   const spin = { rotation: 0 };
   const look = { alpha: 1, blur: 0, glow: GLOW };
 
-  /** The swell the scroll has given the fruit: 0 (whole) to 1. */
-  const swelled = (): number => clamp((playhead - marks.swell) / (marks.swollen - marks.swell));
-
-  /** The parked magpie beats its wings once, or the swollen fruit throbs; and again later. */
+  /** The parked magpie beats its wings once, and again later. */
   const idle = (): void => {
     timer = 0;
     if (!sprite || !idling || document.hidden) {
       if (sprite && idling) timer = window.setTimeout(idle, 1000);
       return;
     }
-    if (figure === 0) {
-      beating = true;
-      void sprite.play({ times: 1, fps: BEAT_FPS });
-      timer = window.setTimeout(idle, BEAT_EVERY);
-    } else if (figure >= 2 && !blast && swelled() > 0.3) {
-      const began = performance.now();
-      const v = swelled();
-      // one throb: it fills out, shaking harder as it does, and draws back in
-      const tick = (now: number): void => {
-        const t = (now - began) / THROB_MS;
-        if (t >= 1 || !sprite || blast || !idling) {
-          throbFrame = 0;
-          throb = 0;
-          spin.rotation = 0;
-          sprite?.set(spin);
-          seek();
-          return;
-        }
-        throb = Math.sin(Math.PI * t) ** 2;
-        // a tremble: the turn changes sign every few frames, larger at the throb's height
-        const flip = Math.floor(t * 11) % 2 ? 1 : -1;
-        spin.rotation = flip * 0.045 * v * throb;
-        sprite.set(spin);
-        seek();
-        throbFrame = requestAnimationFrame(tick);
-      };
-      throbFrame = requestAnimationFrame(tick);
-      timer = window.setTimeout(idle, THROB_EVERY);
-    }
+    if (figure !== 0) return;
+    beating = true;
+    void sprite.play({ times: 1, fps: BEAT_FPS });
+    timer = window.setTimeout(idle, BEAT_EVERY);
   };
   /** No longer parked, or no longer idling: still. */
   const rest = (): void => {
     clearTimeout(timer);
     timer = 0;
-    cancelAnimationFrame(throbFrame);
-    throbFrame = 0;
-    if (throb || spin.rotation) {
-      throb = 0;
-      spin.rotation = 0;
-      sprite?.set(spin);
-    }
     if (!beating) return;
     beating = false;
     sprite?.stop();
     if (figure === 0) sprite?.frame(0);
   };
 
-  /** The burst's look at its time: in focus and lit as a lamp at first, then out of focus, and gone. */
+  /** How far the fruit has throbbed at this time: 0, or up to 1 at a dot of the ellipsis, and 1 into the burst. */
+  const throbbed = (t: number): number => {
+    let most = smooth(clamp((t - (tl.pop - LAST_MS)) / LAST_MS));
+    for (const dot of tl.dots) {
+      const u = (t - dot + THROB_LEAD) / THROB_MS;
+      if (u > 0 && u < 1) most = Math.max(most, Math.sin(Math.PI * u) ** 2);
+    }
+    return most;
+  };
+
+  /** The dots' look at the clock's time: lit as a lamp and out of focus as they fly, crisp and unlit on the line. */
   const dress = (): void => {
     if (!sprite) return;
-    const t = blast;
-    const wantStiff = t > 0;
+    const since = time - tl.pop;
+    const wantStiff = since > 0;
     if (wantStiff !== stiff) {
       stiff = wantStiff;
       sprite.set({ stiffness: wantStiff ? STIFF : SOFT });
     }
-    look.alpha = shown ? 1 - smooth(clamp((t - FADE[0]) / (FADE[1] - FADE[0]))) : 0;
-    look.blur = t > 0 ? 0.95 * clamp(t / 520) ** 0.7 : 0;
-    look.glow = t > 0 ? GLOW + FLASH * Math.exp(-t / 260) : GLOW;
+    // gone, a moment after the line's own POP! has shown under them
+    look.alpha = shown ? 1 - smooth(clamp((time - tl.land - 60) / 120)) : 0;
+    look.blur = since > 0 ? 0.9 * clamp(since / 450) ** 0.7 * (1 - smooth(clamp((time - tl.gather) / 380))) : 0;
+    look.glow = (since > 0 ? GLOW + FLASH * Math.exp(-since / 260) : GLOW) * (1 - smooth(clamp((time - tl.travel) / (tl.land - tl.travel))));
     sprite.set(look);
   };
 
   const seek = (): void => {
     if (!sprite || !scrub || !ripeness) return;
-    const { rest: hold, formed, ripe, swell } = marks;
+    const { rest: hold, formed, ripe } = marks;
     const p = playhead;
+    const t = time;
     let ripened = 0;
+    let turn = 0;
     figure = 0;
-    if (blast > 0) {
-      // the burst: the stretch's mix rises fast, so the outer dots are off within a tenth of a second
-      const u = clamp(blast / BURST_MS);
-      figure = 3 + (1 - (1 - u) ** 2);
+    if (t > 0) {
       ripened = 1;
-    } else if (p >= swell) {
-      const v = inout(swelled());
-      figure = 2 + (SWELLED + (1 - SWELLED) * throb) * v;
-      ripened = 1;
+      if (t < tl.pop) {
+        // she types, and the fruit swells; at each dot of her ellipsis it throbs, trembling
+        const first = tl.keys[0] ?? 0;
+        const v = inout(clamp((t - first) / (tl.pop - first)));
+        const beat = throbbed(t);
+        figure = 2 + (SWELLED + (1 - SWELLED) * beat) * v;
+        turn = (Math.floor(t / 46) % 2 ? 1 : -1) * 0.045 * beat * v;
+      } else if (t < tl.gather) {
+        figure = 3 + (1 - (1 - clamp((t - tl.pop) / (tl.gather - tl.pop))) ** 2);
+      } else if (t < tl.travel) {
+        figure = 4 + clamp((t - tl.gather) / (tl.hold - tl.gather));
+      } else {
+        figure = 5 + clamp((t - tl.travel) / (tl.land - tl.travel));
+      }
     } else if (p >= formed) {
       figure = 2;
       ripened = clamp((p - formed) / (ripe - formed));
     } else if (p > hold) {
       figure = (p - hold) / (formed - hold);
     }
-    // thrown out fast and slowing; everything else eases both ways
-    shape = figure > 3 ? thrown : inout;
-    if (!(idling && (figure === 0 || (figure >= 2 && figure <= 3)))) rest();
+    // thrown out fast and slowing, gathered and settling; everything else eases both ways
+    shape = figure > 5 ? inout : figure > 4 ? settle : figure > 3 ? thrown : inout;
+    if (!(idling && figure === 0)) rest();
+    if (turn !== spin.rotation) {
+      spin.rotation = turn;
+      sprite.set(spin);
+    }
     scrub.seek(figure);
     ripeness.set(ripened);
-    if (idling && !timer && !blast && (figure === 0 || figure >= 2)) timer = window.setTimeout(idle, figure === 0 ? BEAT_FIRST : 400);
+    if (idling && !timer && figure === 0) timer = window.setTimeout(idle, BEAT_FIRST);
+  };
+
+  /** Where the line's POP! is now, less the lift its line is given as it comes up (story.ts). */
+  const wordBox = (): DOMRect => {
+    const box = word.getBoundingClientRect();
+    const line = word.closest<HTMLElement>('h1, h2');
+    const lift = line ? parseFloat(getComputedStyle(line).translate.split(' ')[1] ?? '0') || 0 : 0;
+    return new DOMRect(box.left, box.top - lift, box.width, box.height);
   };
 
   const build = (): void => {
@@ -363,11 +367,30 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
     const fy = made.cy - edge.top + stuck;
     const far = Math.max(Math.hypot(fx, fy), Math.hypot(innerWidth - fx, fy), Math.hypot(fx, innerHeight - fy), Math.hypot(innerWidth - fx, innerHeight - fy));
     const calyx = fill(fruit.querySelector('.c'), '--calyx');
-    const { whole, burst } = fruits(
+    const cell = unit * fruitScale; // px a cell of the fruit's maps
+    const { whole, burst, mid } = fruits(
       fruitPlaced,
       { ripe: hex('--ripe'), orange: hex('--persimmon'), gold: hex('#ffb066'), calyx: hex(calyx) },
-      (far * 1.05) / (unit * fruitScale),
+      (far * 1.05) / cell,
     );
+    // POP!, twice, in the fruit's cells: large on the burst's middle, then on the line's own
+    // POP! (its circles, measured where the line will stand), in its colour.
+    const box = wordBox();
+    wordAt = [box.left - (boxes[0]?.left ?? 0), box.top - (boxes[0]?.top ?? 0)];
+    const view = word.viewBox.baseVal;
+    const k = box.width / (view.width || 1);
+    const grow = Math.min((widths[1] ?? 0) * WORD_WIDE, innerWidth * WORD_MOST) / (view.width || 1) / cell; // the large word's cells a viewBox unit
+    const tone = hex(fill(word, '--accent'));
+    const big: Cell[] = [];
+    const small: Cell[] = [];
+    for (const dot of word.querySelectorAll<SVGCircleElement>('circle')) {
+      const x = dot.cx.baseVal.value;
+      const y = dot.cy.baseVal.value;
+      const r = dot.r.baseVal.value;
+      big.push([mid[0] + (x - view.width / 2) * grow, mid[1] + (y - view.height / 2) * grow, 2 * r * grow, tone]);
+      small.push([(box.left + x * k - made.cx) / cell + fruitPlaced.cols / 2 - 0.5, (box.top + y * k - made.cy) / cell + fruitPlaced.rows / 2 - 0.5, (2 * r * k) / cell, tone]);
+    }
+    const words = (cells: Cell[]): StillMap => ({ cols: fruitPlaced.cols, rows: fruitPlaced.rows, dot: 1, cells });
     const steps = made.scrub(
       [
         flight,
@@ -375,15 +398,17 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
         { map: whole, scale: fruitScale },
         { map: whole, scale: fruitScale * SWOLLEN },
         { map: burst, scale: fruitScale },
+        { map: words(big), scale: fruitScale },
+        { map: words(small), scale: fruitScale },
       ],
       { ease: (t) => shape(t), stagger: 0.2, order: 'out' },
     );
     scrub = steps;
-    // Every stretch is paired now, not at the visitor's first scroll through it: one a task
+    // Every stretch is paired now, not at the visitor's first time through it: one a task
     // (a stretch is paired the first time the scrub is sent into it).
     let stretch = 0;
     const next = (): void => {
-      if (stretch < 4) {
+      if (stretch < 6) {
         stretch += 1;
         steps.seek(stretch);
         job = window.setTimeout(next);
@@ -394,7 +419,7 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
       ripeness = made.tint(['--unripe', '--persimmon', '--ripe'], {
         only: FRUIT,
         spread: 0.75,
-        order: { x: made.cx + unit * fruitScale * 14, y: made.cy + unit * fruitScale * 40 },
+        order: { x: made.cx + cell * 14, y: made.cy + cell * 40 },
       });
       job = 0;
       ready = true;
@@ -416,14 +441,12 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
     at(p) {
       if (p === playhead) return;
       playhead = p;
-      if (!blast) seek();
+      if (!time) seek();
     },
-    burst(ms) {
+    clock(ms) {
       const t = Math.max(0, ms);
-      if (t === blast) return;
-      const was = blast;
-      blast = t;
-      if (!was && t) rest();
+      if (t === time) return;
+      time = t;
       seek();
       dress();
     },
@@ -439,7 +462,11 @@ export function stageFigure(stills: SVGElement[], marks: Marks, options: { point
       seek(); // the idling starts, or the figure comes to rest
     },
     refit() {
-      if (!asleep && stills.some((el, i) => Math.abs(el.getBoundingClientRect().width - (widths[i] ?? 0)) > 0.5)) build();
+      if (asleep) return;
+      const box = wordBox();
+      const at = bird.getBoundingClientRect();
+      const off = Math.abs(box.left - at.left - (wordAt[0] ?? 0)) > 0.5 || Math.abs(box.top - at.top - (wordAt[1] ?? 0)) > 0.5;
+      if (off || stills.some((el, i) => Math.abs(el.getBoundingClientRect().width - (widths[i] ?? 0)) > 0.5)) build();
     },
     sleep() {
       if (asleep) return;

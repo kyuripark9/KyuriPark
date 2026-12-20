@@ -1,30 +1,32 @@
 ---
 // Lab: the story's figure by itself (src/scripts/about/figure.ts), over its two stills, with the
-// playhead and the burst's clock on sliders instead of the scroll and the POP. Dev only.
+// playhead and the last chapter's clock (timeline.ts) on sliders instead of the scroll. Dev only.
 //
 //   /lab/about/                    the figure at the start, idling
 //   /lab/about/?p=0.5              the playhead, 0 to 1
-//   /lab/about/?p=0.75&b=400       the burst, 400 ms after it went off (0 to 1700)
+//   /lab/about/?p=0.6&b=2600       the last chapter's clock, 2600 ms in (0 to its end)
 //   /lab/about/?idle=0             no idling: the dots stand exactly where the playhead says
 //   /lab/about/?k=2                the figures' size (the page's --k): 2, 3 or 4
 //   /lab/about/?stills=1           the stills left showing under the dots (to compare them)
 //   add &hud for the engine's frame times
 //
-// In the console, and for shot.mjs --eval: __fig.at(p), __fig.burst(ms), __fig.idle(on), __fig.dots(),
+// In the console, and for shot.mjs --eval: __fig.at(p), __fig.clock(ms), __fig.idle(on), __fig.dots(),
 // __lab.sync and __lab.built (ms: the first task, and until the dots were ready), and
 // __lab.sweep() (the playhead down and back up over twenty-five stops: the furthest any dot
 // stands from where it stood on the way down).
+import pop from '../../../assets/about/pop-dots.json';
 import DotFigure from '@/components/about/DotFigure.astro';
 import Base from '@/layouts/Base.astro';
 
 const figures = ['magpie', 'persimmon'] as const;
+const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) => ({ cx: col + 0.5, cy: row + 0.5, r: (size * pop.dot * 0.5).toFixed(3) }));
 ---
 
 <Base title="Lab: the story's figure" noindex ground="dark">
   <div class="wrap lab-about">
     <p class="label-row"><span>The story's figure</span><output id="lab-p">0.000</output></p>
     <input id="lab-range" type="range" min="0" max="1" step="0.001" value="0" aria-label="Playhead" />
-    <input id="lab-burst" type="range" min="0" max="1700" step="1" value="0" aria-label="Burst, ms" />
+    <input id="lab-burst" type="range" min="0" max="6000" step="1" value="0" aria-label="The last chapter's clock, ms" />
     <div class="story-pin" id="lab-stage">
       {
         figures.map((figure) => (
@@ -33,6 +35,7 @@ const figures = ['magpie', 'persimmon'] as const;
           </div>
         ))
       }
+      <h2 class="t-display lab-line">I'll make your products <svg class="pop" viewBox={`0 0 ${pop.cols} ${pop.rows}`} role="img" aria-label="POP!">{dots.map((dot) => <circle cx={dot.cx} cy={dot.cy} r={dot.r} />)}</svg></h2>
     </div>
   </div>
 </Base>
@@ -40,6 +43,7 @@ const figures = ['magpie', 'persimmon'] as const;
 <script>
   import { stageFigure } from '@/scripts/about/figure';
   import { MARKS } from '@/scripts/about/story';
+  import { timeline } from '@/scripts/about/timeline';
   import { onPage } from '@/scripts/lifecycle';
 
   onPage(() => {
@@ -47,14 +51,19 @@ const figures = ['magpie', 'persimmon'] as const;
     const range = document.querySelector<HTMLInputElement>('#lab-range');
     const blast = document.querySelector<HTMLInputElement>('#lab-burst');
     const out = document.getElementById('lab-p');
-    if (!stage || !range || !blast || !out) return;
+    const word = stage?.querySelector<SVGSVGElement>('.pop');
+    if (!stage || !range || !blast || !out || !word) return;
+    const tl = timeline("I'll make your products");
+    blast.max = String(tl.end);
     const query = new URLSearchParams(location.search);
     stage.style.setProperty('--k', query.get('k') ?? '3');
-    const stills = [...stage.querySelectorAll<SVGElement>('svg')];
+    const stills = [...stage.querySelectorAll<SVGElement>('.dotfig svg')];
     if (!query.has('stills')) for (const still of stills) still.style.opacity = '0';
     const began = performance.now();
     const lab = { sync: 0, built: 0, set: (_p: number): void => undefined, sweep: undefined as unknown };
     const figure = stageFigure(stills, MARKS, {
+      timeline: tl,
+      word,
       pointer: true,
       change: () => {
         if (!lab.built) lab.built = performance.now() - began;
@@ -71,7 +80,8 @@ const figures = ['magpie', 'persimmon'] as const;
     set(Number(query.get('p')) || 0);
     range.addEventListener('input', () => set(Number(range.value)));
     const boom = (ms: number): void => {
-      figure.burst(ms);
+      figure.clock(ms);
+      word.style.opacity = ms >= tl.land + 20 ? '1' : '0';
       blast.value = String(ms);
     };
     boom(Number(query.get('b')) || 0);
@@ -127,5 +137,15 @@ const figures = ['magpie', 'persimmon'] as const;
   }
   .lab-about .dotfig svg {
     margin: 0;
+  }
+  .lab-about .pop {
+    width: auto;
+    height: 0.74em;
+    fill: var(--accent);
+  }
+  .lab-about .lab-line {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
   }
 </style>

@@ -13,11 +13,12 @@
 //             window too low for the stage, and when the Dot Field cannot start. It is also what
 //             is read aloud in every case: the lines are these elements, in this order, once.
 //   scrubbed  html[data-story]: the chapters lie over each other in one stage that stays put for
-//             2.6 screens of scroll. Scroll is the playhead, and a click, a tap, Enter or Space
-//             on the stage goes on to the next chapter (src/scripts/about/story.ts). At the last
-//             one the persimmon bursts and its light develops into the portrait. The gate under
-//             the markup decides, before the first paint, so the page never changes form under
-//             the visitor.
+//             2.3 screens of scroll. Scroll is the playhead, and a click, a tap, Enter or Space
+//             on the stage goes on to the next chapter (src/scripts/about/story.ts). The last
+//             one plays by itself: she types her line, the persimmon bursts into POP!, the word
+//             flies to the end of the line, and the portrait fades in where the fruit was. The
+//             gate under the markup decides, before the first paint, so the page never changes
+//             form under the visitor.
 import pop from '../../../../assets/about/pop-dots.json';
 import Chapter from './Chapter.astro';
 import Plate from '@/components/Plate.astro';
@@ -45,7 +46,8 @@ if (!first || !second || !last) throw new Error('Story: about.story has three ch
 // On Home the work is right under the story: a link to "/" goes there.
 const link = (line: string) => rich(line).replace('<a ', '<a class="more" ').replace('href="/"', 'href="#work"');
 
-// POP!, in dots (the old statement's): each dot pops on its own, a little after its neighbours.
+// POP!, in dots (the old statement's). The story's word lands on them; hovered, each pops a little
+// after its neighbours (src/scripts/site/pop.ts).
 const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) => ({
   cx: col + 0.5,
   cy: row + 0.5,
@@ -69,7 +71,7 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
       </Chapter>
       <Chapter figure="pop" data-chapter="pop" class="is-pop">
         <h2 class="chap-lead t-display">
-          {last.lead}{' '}
+          <span class="typed">{last.lead}</span>{' '}
           {
             last.said && (
               <svg class="pop" viewBox={`0 0 ${pop.cols} ${pop.rows}`} role="img" aria-label={last.said}>
@@ -212,7 +214,7 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
      from 1000 px the chapter's own grid has them side by side. The portrait's caption hangs
      under its frame, so the frame is centred where the persimmon is. */
   [data-story] .story {
-    height: calc((100svh - var(--header)) * 3.6);
+    height: calc((100svh - var(--header)) * 3.3);
   }
   /* the bloom is wider than the window: it is clipped to the stage, or a phone would zoom out to it */
   [data-story] .story-pin {
@@ -279,13 +281,35 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
     position: absolute;
     inset: 100% 0 auto;
   }
-  /* the disc of light the picture forms in (story.ts opens it, from 0% to 300%) */
-  [data-story] .story-pic .frame {
-    mask: radial-gradient(closest-side, #000 72%, transparent) 50% 50% / 300% 300% no-repeat;
+  /* Her line as she types it (story.ts): a letter a span, the caret after the last one typed,
+     and the ellipsis after the line's last letter, out of its flow, where POP! will stand. */
+  [data-story] .typed .ch {
+    position: relative;
+  }
+  [data-story] .typed .ell {
+    position: absolute;
+    bottom: 0;
+    left: 100%;
+    white-space: nowrap;
+  }
+  [data-story] .typed .is-at::after,
+  [data-story] .typed .is-start::before {
+    position: absolute;
+    top: 0.1em;
+    bottom: 0.04em;
+    width: max(2px, 0.055em);
+    content: '';
+    background: var(--accent);
+  }
+  [data-story] .typed .is-at::after {
+    left: calc(100% + 0.04em);
+  }
+  [data-story] .typed .is-start::before {
+    left: -0.04em;
   }
   /* The light: a bloom from where the fruit burst, wider than the frame. It is light (screen),
-     and warm, so nothing on the page goes white: the night stays night round the frame, and the
-     picture develops in it (story.ts: its filter and the disc above). */
+     and warm, so nothing on the page goes white: the night stays night round the frame. It has
+     gone before the portrait fades in. */
   [data-story] .story-glow {
     position: absolute;
     display: block;

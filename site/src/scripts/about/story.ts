@@ -5,17 +5,17 @@
 //
 // A click or a tap on the stage (not on a link), or Enter or Space while it has the focus, goes
 // on to the next chapter by scrolling there (Shift+Space goes back): scroll stays the playhead,
-// so the two never disagree. At the last chapter a click sets off the POP; the next goes on to
-// the work.
+// so the two never disagree. The last chapter needs no click: it plays by itself. Once it has,
+// the next click goes on to the work.
 //
-// The POP. Where the playhead passes MARKS.pop the persimmon bursts, on its own clock and not the
-// scroll's (an explosion scrubbed by a wheel would only ever be as quick as the wheel): its dots
-// fly out over 0.9 s and drift out of focus while POP! pops in, a bloom of light opens where it
-// burst, and the portrait develops in that light, its darks last; then its caption and the lines
-// under the lead. 1.7 s in all. Every part of it is an animation of the same length, paused at 0;
-// the POP plays them forward, and the playhead going back above the mark plays them backward,
-// a little faster, from wherever they are: the picture goes back into the light and the fruit
-// re-forms from its dots. The dots read the same clock (figure.burst).
+// The last chapter is on its own clock, not the scroll's (timeline.ts): where the playhead
+// passes MARKS.three it starts. She types "I'll make your products", then "...", as the persimmon
+// swells and throbs; under a second later it bursts, its dots gather into POP!, large, and the
+// word flies to the end of her line and lands on its own POP!. The portrait fades in where the
+// fruit was, then its caption and the lines under the lead. Every part of it is an animation of
+// the same length, paused at 0, or read from the same clock (the letters, the figure's
+// clock()): it plays them forward, and the playhead going back above the mark plays them
+// backward, faster, from wherever they are: the word flies back and the fruit re-forms from it.
 //
 // The form of the page is not chosen here: Story.astro's gate does that before the first paint
 // (html[data-story]), measuring in the first frame. This file starts in that frame, after it,
@@ -34,6 +34,7 @@ import { finePointer, onPage } from '@/scripts/lifecycle';
 import { scrollTo as glide } from '@/scripts/site/scroll';
 import { pop as popSound, soundOn } from '@/scripts/site/sound';
 import type { Figure } from './figure';
+import { timeline } from './timeline';
 
 declare global {
   interface Window {
@@ -43,7 +44,7 @@ declare global {
 }
 
 /** How many screens of scroll the stage stands for (Story.astro: the story is this much taller than it). */
-const SCREENS = 2.6;
+const SCREENS = 2.3;
 const screens = (n: number): number => n / SCREENS;
 
 /** The playhead's marks, as shares of the story's scroll. */
@@ -54,27 +55,19 @@ export const MARKS = {
   formed: screens(0.55),
   /** From formed to here the persimmon ripens. */
   ripe: screens(1.2),
-  /** From here it swells, throbbing and trembling, */
-  swell: screens(1.32),
-  /** to here. */
-  swollen: screens(1.85),
-  /** And here it bursts: the POP. */
-  pop: screens(2),
+  /** Here the last chapter's words come up, and its clock starts. */
+  three: screens(1.3),
 };
-/** Where a click goes: each chapter whole, then the POP's end (the end of the story's scroll). */
-const HOLDS = [0, screens(0.9), screens(1.88), 1];
+/** Where a click goes: each chapter whole (the last one plays by itself, the rest of the scroll under it). */
+const HOLDS = [0, screens(0.9), screens(1.5)];
 
 /** How much of the scroll a line takes to come or to go, and how far it travels as it does, in px. */
 const FADE = screens(0.14);
 const SWAP = screens(0.06);
 const RISE = 12;
-/** The POP's length, and how much faster it runs backwards. */
-const T = 1700;
-const BACK = 1.6;
+/** How much faster the last chapter runs backwards. */
+const BACK = 2.4;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-/** The picture as the light first shows it: its lights its own, its darks lifted far up, in amber. */
-const WASHED = 'contrast(0.3) brightness(1.4) sepia(0.8) saturate(1.6)';
-const CLEAR = 'contrast(1) brightness(1) sepia(0)';
 
 const clamp = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -100,15 +93,20 @@ onPage(() => {
   const pic = last?.querySelector<HTMLElement>('.story-pic');
   const plate = pic?.querySelector<HTMLElement>('.plate');
   const word = last?.querySelector<SVGSVGElement>('.pop');
-  if (chapters.length !== 3 || stills.length !== 2 || !last || !pic || !plate) return;
+  const typed = last?.querySelector<HTMLElement>('.typed');
+  if (chapters.length !== 3 || stills.length !== 2 || !last || !pic || !plate || !word || !typed) return;
 
-  const { rest, formed, ripe, swell } = MARKS;
+  const { rest, formed, three } = MARKS;
   /** Where the magpie's still gives way to the persimmon's. */
   const turn = (rest + formed) / 2;
   const header = (): number => parseFloat(getComputedStyle(root).getPropertyValue('--header')) || 0;
-  const chapterAt = (p: number): number => (p < turn ? 0 : p < (ripe + swell) / 2 ? 1 : 2);
-  /** A chapter's place on the playhead: the last one is the POP's end, the portrait. */
-  const holdOf = (chapter: number): number => [0, HOLDS[1] ?? 0, 1][chapter] ?? 0;
+  const chapterAt = (p: number): number => (p < turn ? 0 : p < three ? 1 : 2);
+  /** A chapter's place on the playhead. */
+  const holdOf = (chapter: number): number => HOLDS[chapter] ?? 0;
+  /** Her line, as the content has it, and the clock it is typed on. */
+  const said = typed.textContent ?? '';
+  const tl = timeline(said);
+  const T = tl.end;
 
   /** The stage, running. Returns what the window's changes and the page's leaving ask of it. */
   function run(): { resized(): void; stop(): void; top: number; length: number; at(): number } {
@@ -116,11 +114,11 @@ onPage(() => {
     const { signal } = stop;
     const state = { top: 0, length: 1, resized, stop: end, at: (): number => clamp((scrollY - state.top) / state.length) };
     // One chapter's words give way to the next's in the middle of the figure's turn (or, from the
-    // persimmon to POP, between its ripening and its swell), quickly and one after the other: two
-    // lines of type over each other read as neither. The persimmon's last line comes a little
-    // later, as it ripens. The first chapter is there from the start; the last one's lines under
-    // its lead come with the POP, on its clock.
-    const mids = [turn, (ripe + swell) / 2];
+    // persimmon to POP, once it is ripe), quickly and one after the other: two lines of type over
+    // each other read as neither. The persimmon's last line comes a little later, as it ripens.
+    // The first chapter is there from the start; the last one's lead is typed, and its lines
+    // under the lead come at the end, on its clock.
+    const mids = [turn, three];
     const swap = (k: number): number => (mids[k] ?? 9) - SWAP; // the old words are gone at the middle; the new begin just before it
     const after = last!.querySelector<HTMLElement>('.chap-after');
     const lines: Line[][] = chapters.map((chapter, i) => {
@@ -138,12 +136,11 @@ onPage(() => {
     for (const el of [...lines.flat().map((line) => line.el), ...figures]) el?.style.setProperty('transition', 'opacity 160ms linear, translate 160ms linear');
     pic!.style.opacity = '1';
 
-    // ───────────── the POP: animations of one length, paused at 0 ─────────────
+    // ───────────── the last chapter: animations of one length, paused at 0 ─────────────
     const skip = pin!.querySelector<HTMLElement>('.story-skip');
     const pips = [...pin!.querySelectorAll<HTMLElement>('.story-dots i')];
     const glow = pic!.querySelector<HTMLElement>('.story-glow');
     const img = plate!.querySelector<HTMLElement>('img');
-    const frame = plate!.querySelector<HTMLElement>('.frame');
     const cap = plate!.querySelector<HTMLElement>('.plate-cap');
     const anims: Animation[] = [];
     const add = (el: Element | null | undefined, frames: Keyframe[], delay = 0, duration = T - delay, easing = 'linear'): Animation | undefined => {
@@ -155,38 +152,86 @@ onPage(() => {
       return a;
     };
     const at = (ms: number): number => ms / T;
-    // the clock the rest keep to: the bloom, from the burst to the end
+    // the clock the rest keep to: the burst's light, a warm bloom where the fruit was, gone before the portrait comes
     const master = add(glow, [
       { opacity: 0, transform: 'scale(0.16)' },
-      { opacity: 1, transform: 'scale(0.3)', offset: at(70), easing: EASE },
-      { opacity: 0.9, transform: 'scale(1)', offset: at(560), easing: 'ease-in-out' },
-      { opacity: 0, transform: 'scale(1.5)', offset: at(1500) },
-      { opacity: 0, transform: 'scale(1.5)' },
+      { opacity: 0, transform: 'scale(0.16)', offset: at(tl.pop) },
+      { opacity: 0.9, transform: 'scale(0.3)', offset: at(tl.pop + 70), easing: EASE },
+      { opacity: 0.4, transform: 'scale(0.85)', offset: at(tl.pop + 480), easing: 'ease-in-out' },
+      { opacity: 0, transform: 'scale(1.1)', offset: at(tl.pop + 1000) },
+      { opacity: 0, transform: 'scale(1.1)' },
     ])!;
-    // POP! pops in, dot by dot
-    for (const dot of word?.querySelectorAll<SVGCircleElement>('circle') ?? []) {
-      const i = Number(dot.style.getPropertyValue('--i')) || 0;
-      add(dot, [{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'scale(1)' }], 40 + i * 12, 700, EASE);
-    }
-    // the portrait, in the light: it comes up washed out and warm inside a soft disc that opens
-    // from where the fruit burst to the frame's corners, then develops, its darks last
-    add(plate, [{ opacity: 0 }, { opacity: 1 }], 200, 160, 'ease-out');
-    add(frame, [{ maskSize: '0% 0%' }, { maskSize: '300% 300%' }], 200, 1100, 'cubic-bezier(0.35, 0.1, 0.4, 1)');
-    add(img, [{ filter: WASHED, transform: 'scale(1.08)' }, { filter: CLEAR, transform: 'scale(1)' }], 320, 1300, 'cubic-bezier(0.4, 0, 0.25, 1)');
-    add(cap, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 1050, 600, EASE);
-    add(after, [{ opacity: 0, translate: `0 ${RISE}px` }, { opacity: 1, translate: '0 0' }], 950, 650, EASE);
+    // the line's POP! shows where the word's dots land on it
+    add(word, [{ opacity: 0 }, { opacity: 1 }], tl.land + 20, 60);
+    // the portrait fades in as the word leaves its place, settling; then its caption and the lines under the lead
+    add(plate, [{ opacity: 0 }, { opacity: 1 }], tl.photo, 1000, 'cubic-bezier(0.4, 0, 0.2, 1)');
+    add(img, [{ transform: 'scale(1.04)' }, { transform: 'scale(1)' }], tl.photo, 1500, 'cubic-bezier(0.2, 0, 0.1, 1)');
+    add(cap, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], tl.caption, 550, EASE);
+    add(after, [{ opacity: 0, translate: `0 ${RISE}px` }, { opacity: 1, translate: '0 0' }], tl.after, 650, EASE);
     // the way out of the story goes once it has been told
-    for (const el of [skip, pin!.querySelector('.story-dots')]) add(el, [{ opacity: 1 }, { opacity: 0 }], 650, 400, 'ease-out');
+    for (const el of [skip, pin!.querySelector('.story-dots')]) add(el, [{ opacity: 1 }, { opacity: 0 }], tl.pop + 300, 400, 'ease-out');
 
-    let tau = 0; // the POP's time now
-    let forward = false; // the POP is playing or has played
+    // Her line, a letter a span (read whole all the same: a copy of it for screen readers), and
+    // the ellipsis after its last letter, out of the line's flow, where POP! will stand.
+    const copy = document.createElement('span');
+    copy.className = 'sr-only';
+    copy.textContent = said;
+    typed!.before(copy);
+    typed!.setAttribute('aria-hidden', 'true');
+    typed!.textContent = '';
+    const keys: HTMLElement[] = [];
+    const key = (text: string, into: HTMLElement): HTMLElement => {
+      const el = document.createElement('span');
+      el.className = 'ch';
+      el.textContent = text;
+      el.style.opacity = '0';
+      into.append(el);
+      keys.push(el);
+      return el;
+    };
+    let tail: HTMLElement = typed!;
+    for (const char of said) tail = key(char, typed!);
+    const ellipsis = document.createElement('span');
+    ellipsis.className = 'ell';
+    tail.append(ellipsis);
+    for (let i = 0; i < tl.dots.length; i += 1) key('.', ellipsis);
+    const times = [...tl.keys, ...tl.dots];
+    const letters = tl.keys.length;
+    let caret: HTMLElement | undefined;
+    let caretClass = '';
+
+    /** The letters typed by the clock's time, and the caret after the last of them until the POP. */
+    const type = (): void => {
+      let count = 0;
+      keys.forEach((el, i) => {
+        const on = tau >= (times[i] ?? 0);
+        if (on) count = i + 1;
+        style(el, 'opacity', !on ? '0' : i < letters ? '1' : (1 - clamp((tau - tl.pop) / 180)).toFixed(3));
+      });
+      const live = tau > 0 && tau < tl.pop;
+      // after a space the caret stands before the next letter (where a line breaks, on the next line)
+      const space = count > 0 && count < letters && keys[count - 1]?.textContent === ' ';
+      const next = live ? (count && !space ? keys[count - 1] : keys[count]) : undefined;
+      const kind = count && !space ? 'is-at' : 'is-start';
+      if (next === caret && kind === caretClass) return;
+      if (caret && caretClass) caret.classList.remove(caretClass);
+      caret = next;
+      caretClass = kind;
+      caret?.classList.add(kind);
+    };
+
+    let tau = 0; // the last chapter's time now
+    let forward = false; // it is playing or has played
     let loop = 0;
 
-    /** The POP's clock moved: the dots follow, and what may be clicked follows what is seen. */
+    /** The clock moved: the letters and the dots follow, and what may be clicked follows what is seen. */
     const tick = (): void => {
       loop = 0;
+      const was = tau;
       tau = Number(master.currentTime ?? 0);
-      figure?.burst(tau);
+      if (forward && was < tl.pop && tau >= tl.pop && master.playState === 'running' && soundOn()) popSound();
+      figure?.clock(tau);
+      type();
       paint();
       if (master.playState === 'running') {
         loop = requestAnimationFrame(tick);
@@ -198,12 +243,11 @@ onPage(() => {
       // told while the stage was already out of sight: the dots can go now
       if (tau >= T && !near) figure?.sleep();
     };
-    /** Play the POP forward (it goes off), or backward (it is called back), from where it is. */
+    /** Play the last chapter forward, or backward (it is called back), from where it is. */
     const flip = (on: boolean): void => {
       forward = on;
       const now = Number(master.currentTime ?? 0);
       if (on ? now >= T : now <= 0) return;
-      if (on && now < 50 && soundOn()) popSound();
       for (const a of anims) {
         a.playbackRate = on ? 1 : -BACK;
         if (a.playState !== 'running') a.play();
@@ -247,20 +291,20 @@ onPage(() => {
       state.length = Math.max(1, story!.offsetHeight - pin!.offsetHeight);
     }
 
-    /** What the POP's time decides: the stills, what may be clicked, the chapter's mark. */
+    /** What the last chapter's time decides: the stills, what may be clicked, the chapter's mark. */
     function paint(): void {
       const p = state.at();
-      const told = tau > T * 0.55;
+      const told = tau > tl.land;
       style(after, 'pointerEvents', told ? '' : 'none');
-      style(skip, 'pointerEvents', tau > 700 ? 'none' : '');
+      style(skip, 'pointerEvents', tau > tl.pop + 300 ? 'none' : '');
       // the stills: hidden under the dots; otherwise one a chapter, crossfaded where the figure
       // turns, and the persimmon gone into the light at the POP
       const draw = drawn;
       const second = clamp((p - turn) / 0.03 + 0.5);
-      const fruit = second * (1 - clamp(tau / 260));
+      const fruit = second * (1 - clamp((tau - tl.pop) / 260));
       style(figures[0], 'opacity', draw ? '0' : (1 - second).toFixed(3));
       style(figures[1], 'opacity', draw ? '0' : fruit.toFixed(3));
-      const now = forward || tau > 0 ? 3 : p < (HOLDS[1]! + HOLDS[2]!) / 2 ? (p < HOLDS[1]! / 2 ? 0 : 1) : 2;
+      const now = tau >= tl.pop ? 3 : chapterAt(p);
       if (now !== pip) {
         pips[pip]?.classList.remove('is-on');
         pips[now]?.classList.add('is-on');
@@ -286,15 +330,15 @@ onPage(() => {
         style(chapters[i], 'pointerEvents', most > 0.5 ? '' : 'none');
       });
 
-      // The POP goes off where the playhead passes its mark, or where a click is taking it.
-      const pop = p >= MARKS.pop || heading >= MARKS.pop;
-      if (pop !== forward) flip(pop);
+      // The last chapter plays where the playhead passes its mark, and is called back above it.
+      const on = p >= three;
+      if (on !== forward) flip(on);
 
       const draw = !!figure?.ready && !veiled;
       if (figure) {
         figure.at(p);
         if (draw !== drawn) figure.show(draw);
-        figure.idle(draw && near && !pop && tau === 0);
+        figure.idle(draw && near && !on && tau === 0);
       }
       drawn = draw;
       paint();
@@ -314,7 +358,10 @@ onPage(() => {
       cancelAnimationFrame(loop);
       figure?.release();
       for (const a of anims) a.cancel();
-      if (word) delete word.dataset.pop;
+      delete word!.dataset.pop;
+      copy.remove();
+      typed!.removeAttribute('aria-hidden');
+      typed!.textContent = said;
       for (const el of [...lines.flat().map((line) => line.el), ...figures, ...chapters, pic, after, skip]) {
         for (const key of ['opacity', 'translate', 'transition', 'pointer-events']) el?.style.removeProperty(key);
       }
@@ -326,20 +373,22 @@ onPage(() => {
       const { stageFigure } = await import('./figure');
       if (gone) return;
       // It tells when its dots are ready (and when a new window size has it pair them again): then they take the stage.
-      figure = stageFigure(stills as SVGElement[], MARKS, { pointer: finePointer(), change: render });
-      figure.burst(tau);
+      figure = stageFigure(stills as SVGElement[], MARKS, { timeline: tl, word: word!, pointer: finePointer(), change: render });
+      figure.clock(tau);
       render();
     }
 
-    /** On to the next chapter, by scrolling there; after the POP, on to the work. Or back one. */
+    /** On to the next chapter, by scrolling there; once the last has played, on to the work. Or back one. */
     const go = (by: 1 | -1): void => {
       const p = state.at();
-      if (by > 0 && (forward || p >= MARKS.pop)) {
+      if (by > 0 && forward) {
+        // it plays by itself: a click while it does is no step
+        if (tau < tl.land) return;
         heading = -1;
         glide('#work');
         return;
       }
-      const to = by > 0 ? (HOLDS.find((h) => h > p + 0.004) ?? 1) : ([...HOLDS].reverse().find((h) => h < (forward ? MARKS.pop : p) - 0.004) ?? 0);
+      const to = by > 0 ? (HOLDS.find((h) => h > p + 0.004) ?? 1) : ([...HOLDS].reverse().find((h) => h < (forward ? three : p) - 0.004) ?? 0);
       heading = to;
       headingAt = performance.now();
       glide(state.top + state.length * to);
@@ -420,18 +469,20 @@ onPage(() => {
       'focusin',
       (event) => {
         const i = chapters.findIndex((chapter) => chapter.contains(event.target as Node));
-        const hidden = chapters[i]?.style.pointerEvents === 'none' || (i === 2 && after?.contains(event.target as Node) && tau < T * 0.55);
+        const hidden = chapters[i]?.style.pointerEvents === 'none' || (i === 2 && after?.contains(event.target as Node) && tau < tl.land);
         if (i >= 0 && hidden) {
           heading = -1;
           glide(state.top + state.length * holdOf(i), { immediate: true });
+          // the keyboard is on the last chapter's links: it is told at once, not played
+          if (i === 2) jump(true);
         }
       },
       { signal },
     );
 
     measure();
-    // Arrived with the story already told (a reload under it, a link to #work): no POP to play.
-    if (state.at() >= MARKS.pop) jump(true);
+    // Arrived with the story already told (a reload under it, a link to #work): nothing to play.
+    if (state.at() >= three) jump(true);
     render();
     return state;
   }
@@ -448,7 +499,7 @@ onPage(() => {
     const under = box.bottom <= head ? scrollY - (box.bottom + scrollY) : null;
     let chapter = -1;
     if (under === null && box.top < head - 1) {
-      if (live) chapter = live.at() >= MARKS.pop ? 2 : chapterAt(live.at());
+      if (live) chapter = chapterAt(live.at());
       else {
         // still: the last chapter that has come up into the top of the window
         chapters.forEach((el, i) => {

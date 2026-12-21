@@ -16,23 +16,22 @@
   --vellum: rgb(var(--paper-rgb) / 0.72);
   --vellum-blur: 16px;
   --vellum-thick-blur: 24px;
-  --grain-strength: 0.3;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .15 .15 .15 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* The paper's own grain: in the ground, never over a picture. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .15 .15 .15 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
+  --paper: var(--grain) var(--color-bg);
   --ink: rgb(22 22 22 / 0.88);
   --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8.45 8.45' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M.425 8.025 7.85.6M1.84.6h6.01v6.01'/%3E%3C/svg%3E");
   --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0.5 6h10.5M6.75 1.75 11 6l-4.25 4.25'/%3E%3C/svg%3E");
   --cursor-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23161616' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, pointer;
   --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
   --font-display: "DM Serif Display", Georgia, serif;
-  --weight-label: 200;
-  --weight-label-small: 300;
+  --weight-label: 300;
   --weight-display: 400;
   --size-display: min(2.5625rem, 12vw);
   --size-title: min(1.125rem, 5.5vw);
   --size-body: 1rem;
   --size-name: 0.8125rem;
   --size-label: 0.8125rem;
-  --size-count: 0.625rem;
   --size-menu: var(--size-label);
   --leading-display: 1.05;
   --leading-title: 0.93;

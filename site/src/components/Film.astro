@@ -27,7 +27,7 @@ const film = video(src);
 const posterUrl = async (path: string | undefined): Promise<string | undefined> => {
   if (!path) return undefined;
   const picture = await img(path);
-  const width = Math.min(picture.width, 2000);
+  const width = Math.min(picture.width, 2880);
   return (await getImage({ src: picture, width, format: 'webp', quality: 82 })).src;
 };
 const player = mode === 'autoplay';

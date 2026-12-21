@@ -133,10 +133,6 @@
   overflow: hidden;
 }
 
-.work-name .menu-count {
-  display: inline;
-}
-
 .work-card {
   display: flex;
   flex-direction: column;
@@ -154,16 +150,8 @@
   border-top: var(--trace-rule);
 }
 
-.work-number,
 .work-name {
   color: var(--color-text);
-}
-
-.work-number {
-  flex: none;
-}
-
-.work-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -238,44 +226,6 @@
   .work-card:hover .work-media:not([data-rest="life"], [data-whole]) .tile-motion {
     opacity: 0;
   }
-}
-
-.work-media,
-.collection-opener {
-  --tile-filter: saturate(0.9) contrast(0.95) sepia(0.06);
-  --tile-paper: 1;
-  --tile-sheet: var(--color-bg);
-}
-
-:is(.work-media, .collection-opener)[data-grade="light"] {
-  --tile-filter: saturate(0.97) sepia(0.03);
-  --tile-paper: 0.35;
-}
-
-:is(.work-media, .collection-opener)[data-grade="clean"] {
-  --tile-filter: none;
-  --tile-paper: 0;
-}
-
-:is(.work-media, .collection-opener)[data-grade="grain"] {
-  --tile-filter: none;
-  --tile-sheet: transparent;
-  --tile-paper: 0.6;
-}
-
-.work-media :is(img, video) {
-  filter: var(--tile-filter);
-}
-
-.work-media::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--grain), var(--tile-sheet);
-  mix-blend-mode: multiply;
-  opacity: var(--tile-paper);
-  pointer-events: none;
 }
 
 .work-card:focus-visible .tile-detail {
@@ -377,21 +327,6 @@ body[data-page="archive"] .archive-grid {
   z-index: 1;
 }
 
-html:not(.js) body[data-page="archive"] .site-header::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  opacity: var(--grain-strength);
-  pointer-events: none;
-}
-
-@media (forced-colors: active), print {
-  body[data-page="archive"] .site-header::after {
-    display: none;
-  }
-}
-
 .archive-media .tile-motion {
   position: absolute;
   inset: 0;
@@ -446,10 +381,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   flex-direction: column;
 }
 
-.page-collection .project-nav {
-  margin-top: 0;
-}
-
 .collection-opener {
   --opener-ratio: var(--tile-ratio);
   position: relative;
@@ -466,7 +397,6 @@ html:not(.js) body[data-page="archive"] .site-header::after {
   position: absolute;
   inset: 0;
   background: #000;
-  filter: var(--tile-filter);
 }
 
 .collection-opener .work-media {

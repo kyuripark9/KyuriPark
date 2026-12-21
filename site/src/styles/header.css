@@ -116,17 +116,6 @@
   }
 }
 
-.menu-count {
-  display: none;
-  margin-left: 2px;
-  font-family: var(--font);
-  font-size: var(--size-count);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: var(--tracking-label);
-  vertical-align: -0.45em;
-}
-
 @media (min-width: 768px) {
   .site-nav {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr);
@@ -155,10 +144,6 @@
   .menu-end > li {
     padding-right: var(--gutter);
     text-align: right;
-  }
-
-  .menu-count {
-    display: inline;
   }
 }
 

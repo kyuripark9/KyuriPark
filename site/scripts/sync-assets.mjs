@@ -29,6 +29,9 @@ const FILES = [
   // The Light Life prototype asks for ../../fonts/switzer-var.woff2 (and dm-serif-display-400,
   // above), and prototypes are served as they are: the same file, at the address it expects.
   ['fonts/switzer-var.woff2', 'fonts/switzer-var.woff2'],
+  // With Switzer, the two typefaces of TypeLab's Try it (lib/faces.ts).
+  ['fonts/bodoni-moda-var.woff2', 'fonts/bodoni-moda-var.woff2'],
+  ['fonts/LICENSE-bodoni-moda.txt', 'fonts/LICENSE-bodoni-moda.txt'],
   // Their licences travel with them.
   ['fonts/LICENSE-dm-serif-display.txt', 'fonts/LICENSE-dm-serif-display.txt'],
   ['fonts/LICENSE-libre-franklin.txt', 'fonts/LICENSE-libre-franklin.txt'],

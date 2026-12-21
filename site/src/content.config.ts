@@ -31,7 +31,7 @@ const pair = z.tuple([text, text]);
 const link = z.strictObject({ label: text, url: z.url() });
 const labelled = z.strictObject({ label: text, body: text });
 const ground = z.enum(['dark', 'paper']);
-/** How much of the paper a tile's picture takes on: "clean" none, "grain" its grain only. */
+/** How much of the paper version 1 laid over a picture. Not used: pictures are shown as they are. */
 const grade = z.enum(['light', 'clean', 'grain']);
 const still = z.strictObject({ src: text });
 const picture = z.strictObject({ src: text, alt: text });

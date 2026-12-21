@@ -1,24 +1,70 @@
 ---
-// The Light Life lamp and its app side by side, playing a day by themselves. They are the real
-// prototypes (assets/prototypes), in frames that load as they near the window.
+// The Light Life lamp and its app, side by side, living one day: it plays by itself, and the sun on
+// the line under them can be taken and moved to any hour (scripts/bespoke/day.ts). They are the real
+// prototypes (assets/prototypes), loaded as the page nears them. Without scripts they play their
+// own demo.
 import type { PrototypeBlock } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
+import { clock, FIRST, LAST, START } from '@/scripts/bespoke/hours';
 
 interface Props {
   block: PrototypeBlock;
 }
 const { block } = Astro.props;
 const base = `${assetUrl(block.src)}/`;
+const frames = [
+  { src: `${base}${block.lamp}`, demo: `${base}${block.lamp}`, title: block.lampTitle, product: true },
+  { src: `${base}index.html?stage`, demo: `${base}?demo&stage`, title: block.title, product: false },
+];
+const place = (t: number): string => `${(((t - FIRST) / (LAST - FIRST)) * 100).toFixed(3)}%`;
+const hours = Array.from({ length: (LAST - FIRST) / 60 + 1 }, (_, i) => FIRST + i * 60);
 ---
 
-<figure class="media media-full prototype-band is-pair">
+<figure class="media media-full prototype-band is-pair has-day" data-day>
   <div class="prototype is-pair">
-    <div class="prototype-cell is-product">
-      <iframe src={`${base}${block.lamp}`} title={block.lampTitle} loading="lazy" tabindex="-1"></iframe>
-    </div>
-    <div class="prototype-cell">
-      <iframe src={`${base}?demo&stage`} title={block.title} loading="lazy" tabindex="-1"></iframe>
+    {
+      frames.map(({ src, demo, title, product }) => (
+        <div class:list={['prototype-cell', { 'is-product': product }]} data-ll-src={src} data-ll-demo={demo} data-ll-title={title}>
+          <noscript>
+            <iframe src={demo} title={title} loading="lazy" tabindex="-1" />
+          </noscript>
+        </div>
+      ))
+    }
+  </div>
+  <div class="media-bar"><span>{block.bar}</span></div>
+  <div class="day" hidden>
+    <button class="day-play" type="button" aria-label="Pause the day" data-playing>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"
+        ><path class="is-pause" d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z"></path><path class="is-play" d="M4 2v12l10-6z"></path></svg
+      >
+    </button>
+    <p class="day-time" data-day-time>{clock(START)}</p>
+    <div
+      class="day-line"
+      role="slider"
+      tabindex="0"
+      aria-label="Time of day"
+      aria-valuemin={FIRST}
+      aria-valuemax={LAST}
+      aria-valuenow={START}
+      aria-valuetext={clock(START)}
+      style={`--at: ${place(START)}`}
+    >
+      {hours.map((t) => <i class:list={{ 'is-named': t % 180 === 0 || t === LAST }} style={`left: ${place(t)}`} />)}
+      {
+        hours
+          .filter((t) => t % 180 === 0 || t === LAST)
+          .map((t) => (
+            <span class="day-hour" aria-hidden="true" style={`left: ${place(t)}`}>
+              {clock(t).replace(':00', '')}
+            </span>
+          ))
+      }
+      <b class="day-sun"></b>
     </div>
   </div>
-  <p class="media-bar"><span>{block.bar}</span></p>
 </figure>
+<script>
+  import '@/scripts/bespoke/day';
+</script>

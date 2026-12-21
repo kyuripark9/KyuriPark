@@ -3,6 +3,7 @@
 // the facts, then the content's blocks in their order, the collection's pieces or the lock, and
 // the works on either side.
 import { getImage } from 'astro:assets';
+import TryIt from '@/components/bespoke/TryIt.astro';
 import Film from '@/components/Film.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import Cells from '@/components/work/Cells.astro';
@@ -28,6 +29,7 @@ const { project } = Astro.props;
 const share = project.og ?? project.cover;
 const og = share && (await getImage({ src: await img(mediaPath(project, share.src)), width: 1200, format: 'jpg' }));
 const { collection } = project;
+const firstNotes = project.blocks.find((block) => block.type === 'notes');
 ---
 
 <Base
@@ -46,7 +48,14 @@ const { collection } = project;
         <div class="project-blocks">
           {project.blocks.map((block) => {
             if (block.type === 'cells') return <Cells project={project} block={block} />;
-            if (block.type === 'notes') return <Notes items={block.items} />;
+            // TypeLab's Try it follows the words it shows: "Words, not numbers."
+            if (block.type === 'notes')
+              return (
+                <Fragment>
+                  <Notes items={block.items} />
+                  {project.slug === 'typelab' && block === firstNotes && <TryIt word={project.title} />}
+                </Fragment>
+              );
             if (block.type === 'prototype') return <Prototype block={block} />;
             return (
               <figure class="media media-full">

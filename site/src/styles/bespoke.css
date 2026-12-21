@@ -1,0 +1,333 @@
+/* The two pieces to play with: TypeLab's Try it and Light Life's day. One rule, one round handle. */
+
+:root {
+  --knob: 15px;
+}
+
+.cell-year {
+  flex: none;
+  font-weight: var(--weight-label);
+}
+
+/* ── TypeLab: Try it (components/bespoke/TryIt.astro) ── */
+
+.is-cover .project-blocks > .media.try {
+  display: block;
+  margin-top: var(--beat-gap);
+}
+
+.try-title {
+  font: inherit;
+}
+
+.try-check,
+.try-faces label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: pointer;
+}
+
+.try input:is([type="checkbox"], [type="radio"]) {
+  appearance: none;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+  border: 1px solid var(--color-text);
+}
+
+.try input[type="radio"] {
+  border-radius: 50%;
+}
+
+.try input:is([type="checkbox"], [type="radio"]):checked {
+  background: var(--color-text);
+}
+
+.is-cover .project-blocks > .media.try > .tl-stage {
+  width: auto;
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+  margin-inline: var(--gutter);
+  padding-block: 1.5vw 3.5vw;
+}
+
+/* --f: the size in hundredths of the band's width, fitted to the word by the script. */
+.tl-word {
+  font-size: calc(var(--f, 17) * 1cqw);
+  line-height: 24cqw;
+  white-space: nowrap;
+  font-variation-settings: "wght" var(--wght), "opsz" var(--opsz);
+}
+
+/* A box of no size on the baseline: the lines are measured from it (--m, in em). */
+.tl-base {
+  display: inline-block;
+  position: relative;
+}
+
+.tl-line,
+.tl-name {
+  position: absolute;
+  bottom: calc(var(--m) * 1em);
+  opacity: var(--v, 0);
+  transition: opacity 200ms, clip-path 700ms var(--ease-out);
+}
+
+.tl-line {
+  left: 0;
+  width: 100cqw;
+  border-top: 1px solid var(--color-trace);
+  clip-path: inset(0 var(--c, 100%) -1px 0);
+}
+
+.tl-line.is-base {
+  border-color: #ff7c32;
+}
+
+.tl-name {
+  right: -100cqw;
+  display: flex;
+  align-items: center;
+  height: 0;
+}
+
+.tl-name span {
+  padding-left: 0.6em;
+  background: var(--paper);
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-variation-settings: normal;
+  line-height: 1;
+}
+
+.try[data-tl-tour],
+.try:has(.tl-stage:hover, [data-tl-lines]:checked, [type="range"]:focus-visible) {
+  --v: 1;
+  --c: 0;
+}
+
+.try-controls {
+  display: grid;
+  border-block: 1px solid var(--color-text);
+}
+
+html:not(.js) :is(.try-controls, .try-check) {
+  display: none;
+}
+
+.try-control {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--step-2);
+  min-width: 0;
+  padding: var(--step-2) var(--gutter) var(--step-3);
+}
+
+.try-control + .try-control {
+  border-top: 1px solid var(--color-text);
+}
+
+.try-control,
+.try-control input {
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+}
+
+.try-faces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-1);
+}
+
+.try-control input[type="text"] {
+  align-self: start;
+  width: 100%;
+  padding: 0 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--color-text);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font);
+  font-size: max(1rem, var(--size-body));
+  outline-offset: 4px;
+}
+
+.tl-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.try-control input[type="range"] {
+  appearance: none;
+  align-self: start;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: linear-gradient(var(--color-text) 0 0) 50% / 100% 1px no-repeat;
+}
+
+.try-control ::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--color-text);
+  transition: transform 200ms;
+}
+
+.try-control ::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  background: var(--color-text);
+  transition: transform 200ms;
+}
+
+.try-control :is(:active, [data-tl-held])::-webkit-slider-thumb {
+  transform: scale(1.35);
+}
+
+.try-control :is(:active, [data-tl-held])::-moz-range-thumb {
+  transform: scale(1.35);
+}
+
+@media (min-width: 768px) {
+  .try-controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .try-control + .try-control {
+    border-top: 0;
+    border-left: 1px solid var(--color-text);
+  }
+}
+
+/* ── Light Life: a day (components/work/Prototype.astro) ── */
+
+.has-day {
+  --day-h: 68px;
+}
+
+.js .is-sheets .project-blocks .has-day > .prototype.is-pair {
+  height: calc(100svh - var(--header-h) - var(--day-h));
+}
+
+@media (min-width: 768px) {
+  .js .is-sheets .project-blocks .has-day > .prototype.is-pair {
+    height: min(calc(var(--fit-h) - var(--day-h)), 64vw);
+  }
+}
+
+.is-cover .project-blocks > .media > .day {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 5.2em minmax(0, 1fr);
+  column-gap: var(--step-2);
+  align-items: center;
+  height: var(--day-h);
+  padding-inline: var(--gutter) calc(var(--gutter) + 12px);
+  border-bottom: 1px solid var(--color-text);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+}
+
+.is-cover .project-blocks > .media > .day[hidden] {
+  display: none;
+}
+
+.day-play {
+  width: 32px;
+  height: 32px;
+  margin-left: -9px;
+  padding: 9px;
+}
+
+.day-play svg {
+  width: 100%;
+  fill: currentColor;
+}
+
+.day-play[data-playing] .is-play,
+.day-play:not([data-playing]) .is-pause {
+  display: none;
+}
+
+.day-time {
+  white-space: nowrap;
+}
+
+/* The line is pressed anywhere on its height. */
+.day-line {
+  position: relative;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  cursor: ew-resize;
+}
+
+.day-line::before {
+  content: "";
+  position: absolute;
+  inset: 26px 0 auto;
+  border-top: 1px solid var(--color-text);
+}
+
+.day-line i {
+  position: absolute;
+  top: 26px;
+  height: 5px;
+  border-left: 1px solid var(--color-text);
+}
+
+.day-line i.is-named {
+  height: 9px;
+}
+
+.day-hour {
+  position: absolute;
+  top: 40px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.day-sun {
+  position: absolute;
+  top: 26.5px;
+  left: var(--at);
+  width: var(--knob);
+  height: var(--knob);
+  margin: calc(var(--knob) / -2);
+  border: 1px solid var(--color-text);
+  border-radius: 50%;
+  background: #ffd35c;
+  transition: background 500ms, scale 200ms;
+}
+
+.day-line.is-night .day-sun {
+  background: var(--color-text);
+}
+
+.day-line.is-held .day-sun {
+  scale: 1.35;
+}
+
+.day-line:focus-visible .day-sun {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .is-cover .project-blocks > .media > .day {
+    column-gap: var(--step-1);
+  }
+
+  .day-hour:nth-of-type(even) {
+    display: none;
+  }
+}

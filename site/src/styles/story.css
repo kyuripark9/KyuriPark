@@ -151,11 +151,6 @@ html:has(.page-about.is-story) {
   letter-spacing: var(--tracking-title);
 }
 
-.about-faq .qa-q::before {
-  min-width: 2.4em;
-  color: var(--color-subtle);
-}
-
 .about-faq .qa-q::after {
   font-size: 1.25rem;
   line-height: 1;
@@ -165,7 +160,6 @@ html:has(.page-about.is-story) {
 .about-faq .qa-a {
   max-width: 34em;
   padding-bottom: var(--step-4);
-  padding-left: calc(var(--size-label) * 2.4 + var(--step-3));
   color: var(--color-text);
   font-size: clamp(1rem, 1.25vw, 1.125rem);
 }
@@ -231,13 +225,5 @@ html:has(.page-about.is-story) {
 
   .faq-heading {
     padding: 0 0 var(--step-4);
-  }
-
-  .about-faq .qa-q::before {
-    min-width: 2em;
-  }
-
-  .about-faq .qa-a {
-    padding-left: 0;
   }
 }

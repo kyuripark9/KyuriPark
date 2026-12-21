@@ -1,0 +1,93 @@
+---
+// TypeLab, to be tried: a word set in a variable font, with TypeLab's own kind of controls (sliders
+// whose ends are words) and its construction lines. The sliders play once by themselves when the
+// piece is reached, then are the visitor's (scripts/bespoke/specimen.ts, version 2's). What the two
+// typefaces really have is in lib/faces.ts.
+//
+// The band's height does not depend on the word or its size, so nothing on the page ever moves.
+// Without scripts the word stands in the site's display face and the controls are not shown.
+import { FACES, heightOf, LINES, valueOf, wordOf } from '@/lib/faces';
+
+interface Props {
+  word: string;
+}
+const { word } = Astro.props;
+const [face] = FACES;
+if (!face) throw new Error('TryIt: no typeface');
+const weight = face.axes.find((axis) => axis.tag === 'wght')?.start ?? 0;
+const at = LINES.map((_, i) => `--m:${heightOf(face.lines[i] ?? 0, weight)}`);
+const setting = face.axes.map((axis) => `--${axis.tag}:${valueOf(axis, axis.start)}`).join(';');
+---
+
+<section class="media try" aria-labelledby="try-title" data-tl={word}>
+  <div class="media-bar">
+    <h2 class="try-title" id="try-title">Try it</h2>
+    <label class="try-check"><input type="checkbox" data-tl-lines /> Construction lines</label>
+  </div>
+  <div class="tl-stage">
+    <p class="tl-word" style={`font-family:"${face.family}",var(${face.fallback});${setting}`}>
+      <span class="tl-base" aria-hidden="true">
+        {LINES.map((name, i) => <span class:list={['tl-line', { 'is-base': name === 'Baseline' }]} data-tl-line={i} style={at[i]} />)}
+        {
+          LINES.map((name, i) => (
+            <span class="tl-name" data-tl-line={i} style={at[i]}>
+              <span style={name === 'Cap height' ? 'margin-right:9em' : undefined}>{name}</span>
+            </span>
+          ))
+        }
+      </span><span data-tl-word style="position:relative">{word}</span>
+    </p>
+  </div>
+  <div class="try-controls" role="group" aria-label="The word's settings">
+    <div class="try-control" role="radiogroup" aria-labelledby="tl-from">
+      <p class="try-label" id="tl-from">Start from</p>
+      <div class="try-faces">
+        {
+          FACES.map((each, i) => (
+            <label>
+              <input type="radio" name="tl-face" value={each.id} checked={i === 0} /> {each.name}
+            </label>
+          ))
+        }
+      </div>
+    </div>
+    <div class="try-control">
+      <label class="try-label" for="tl-text">Your word</label>
+      <input
+        type="text"
+        id="tl-text"
+        value={word}
+        maxlength="16"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="done"
+      />
+    </div>
+    {
+      face.axes.map((axis) => (
+        <div class="try-control" data-tl-axis={axis.tag}>
+          <label class="try-label" for={`tl-${axis.tag}`}>
+            {axis.name}
+          </label>
+          <input
+            type="range"
+            id={`tl-${axis.tag}`}
+            name={axis.tag}
+            min="0"
+            max="100"
+            value={axis.start}
+            aria-valuetext={wordOf(axis, axis.start)}
+          />
+          <p class="tl-ends">
+            <span>{axis.ends[0]}</span>
+            <span>{axis.ends[1]}</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</section>
+<script>
+  import '@/scripts/bespoke/specimen';
+</script>

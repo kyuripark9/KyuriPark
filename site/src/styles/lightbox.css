@@ -150,7 +150,7 @@
 .lightbox-meta {
   flex: none;
   max-width: 60%;
-  font-weight: var(--weight-label-small);
+  font-weight: var(--weight-label);
 }
 
 .lightbox-meta:empty {
@@ -164,7 +164,7 @@
   margin-top: 6px;
   font-family: var(--font);
   font-size: var(--size-label);
-  font-weight: var(--weight-label-small);
+  font-weight: var(--weight-label);
   line-height: 1.5;
   text-align: center;
   text-wrap: pretty;

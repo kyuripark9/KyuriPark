@@ -18,18 +18,9 @@ const projects = await getProjects();
           <li>
             <a class="work-card" href={project.href}>
               <span class="work-caption">
-                <span class="work-number" aria-hidden="true">{project.number}</span>
-                <span class="work-name">
-                  {project.title}
-                  {project.count > 0 && (
-                    <Fragment>
-                      <span class="menu-count" aria-hidden="true">({project.count})</span>
-                      <span class="visually-hidden">, {project.count} images</span>
-                    </Fragment>
-                  )}
-                </span>
+                <span class="work-name">{project.title}</span>
               </span>
-              <span class="work-media" data-grade={project.grade} data-whole>
+              <span class="work-media" data-whole data-morph={project.slug}>
                 <Tile
                   class="tile-detail"
                   image={project.tile.image}

@@ -12,7 +12,7 @@ import { assetUrl } from '@/lib/media';
 export type Page = 'work' | 'project' | 'archive' | 'about' | 'not-found';
 
 interface Props {
-  /** The page's own name: "TypeLab" becomes "TypeLab — Kyuri Park". Left out: the site's title. */
+  /** The page's own name: "TypeLab" becomes "TypeLab, Kyuri Park". Left out: the site's title. */
   title?: string;
   description?: string;
   page: Page;
@@ -27,7 +27,7 @@ interface Props {
 const site = await getSite();
 const { title, description = site.description, page, mainClass, ogImage, ogImageAlt, noindex = false } = Astro.props;
 
-const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const fullTitle = title ? `${title}, ${site.name}` : site.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const image = ogImage ?? assetUrl(site.ogImage.src);
 const imageUrl = Astro.site ? new URL(image, Astro.site).href : image;

@@ -18,8 +18,7 @@ const desktopRows = matRows(pictures, desktop.cells);
 const items = archive.map((item, i) => ({
   ...item,
   href: pictures[i]!.src,
-  number: String(i + 1).padStart(3, '0'),
-  meta: [item.date, item.credit].filter(Boolean).join(' · '),
+  meta: [item.date, item.credit].filter(Boolean).join(', '),
   classes: cell(phone.cells[i]!, desktop.cells[i]!),
   style: `--row-phone: ${round(phoneRows[i]!)}; --row-desktop: ${round(desktopRows[i]!)}${item.focus ? `; --focus: ${item.focus}` : ''}`,
 }));
@@ -44,7 +43,7 @@ const items = archive.map((item, i) => ({
                 loading={i < 3 ? 'eager' : 'lazy'}
               />
             </span>
-            <span class="visually-hidden">Image {item.number}</span>
+            <span class="visually-hidden">Open: {item.caption}</span>
           </a>
           <p class="archive-text">
             <span class="archive-name" data-lightbox-name>{item.caption}</span>
@@ -52,7 +51,7 @@ const items = archive.map((item, i) => ({
               {item.meta}
               {item.link && (
                 <Fragment>
-                  {' · '}
+                  {', '}
                   <a href={item.link.url} target="_blank" rel="noopener">
                     {item.link.label.replace(/ \S+$/, ' ')}<span class="link-end">{item.link.label.split(' ').at(-1)}</span>
                     <span class="visually-hidden"> (opens in a new tab)</span>

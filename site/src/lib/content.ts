@@ -43,8 +43,6 @@ export interface Project {
   team: string[];
   /** As written: "2023 to 2026", "2025, Seoul". Editorial: its year, "2020–2022". */
   timeline: string;
-  /** How much of the paper its pictures take on. */
-  grade?: RawProject['grade'];
   statement?: string;
   /** The intro paragraph, where the content has one as plain text. */
   intro?: string;
@@ -112,7 +110,6 @@ function normalise(raw: RawProject): Project {
   };
   // Optional keys are left out, not set to undefined, so `"key" in project` tells the truth.
   if (raw.motion !== undefined) project.tile.film = `${mediaDir}/${raw.motion.src}`;
-  if (raw.grade !== undefined) project.grade = raw.grade;
   if (raw.statement !== undefined) project.statement = raw.statement;
   if (typeof raw.intro === 'string') project.intro = raw.intro;
   else if (raw.intro !== undefined) project.introNote = raw.intro;

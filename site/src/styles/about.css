@@ -36,14 +36,6 @@
   margin-top: calc(var(--step-2) * -1 + 4px);
 }
 
-.qa {
-  counter-reset: qa;
-}
-
-.qa-item {
-  counter-increment: qa;
-}
-
 .qa-item + .qa-item {
   border-top: var(--trace-rule);
 }
@@ -62,15 +54,6 @@
   list-style: none;
   cursor: pointer;
   transition: color var(--fade);
-}
-
-.qa-q::before {
-  content: counter(qa, decimal-leading-zero);
-  flex: none;
-  min-width: 1.6em;
-  font-family: var(--font);
-  font-size: var(--size-label);
-  letter-spacing: 0;
 }
 
 .qa-q::-webkit-details-marker {
@@ -97,7 +80,6 @@
 .qa-a {
   max-width: var(--measure-lead);
   padding-block: 0 var(--step-3);
-  padding-left: calc(var(--size-label) * 1.2 + var(--step-3));
   font-family: var(--font);
   font-size: var(--size-body);
   line-height: var(--leading-body);

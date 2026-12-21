@@ -1,26 +1,35 @@
 ---
-// The works before and after this one, on a rule at the page's foot. The arrow hangs on the word it
-// points from, so it never wraps alone.
-import { getNeighbours } from '@/lib/content';
+// The way on, at a work's end: the next work's name and, small, its cover, which grows into that
+// page's own when it is pressed (scripts/transitions.ts). Every cover is one size on one black
+// ground and rests in the dark, quieter than the page above it. The work before is a line of text.
+import Pic from '@/components/Pic.astro';
+import { getNeighbours, mediaPath, type Project } from '@/lib/content';
 
 interface Props {
   slug: string;
 }
 const { previous, next } = await getNeighbours(Astro.props.slug);
-const [head = '', ...tail] = previous.title.split(' ');
-const words = next.title.split(' ');
-const last = words.pop() ?? '';
+
+/** What the next page's cover shows first: one still, or the open book's two halves. */
+function stillsOf(project: Project): { files: string[]; scene: boolean } {
+  const { hero, opener } = project;
+  if (hero?.type === 'stage') return { files: hero.loops.slice(0, 1).map(({ poster }) => poster), scene: false };
+  if (hero?.type === 'video') return { files: [hero.poster], scene: true };
+  return { files: opener?.detail.map(({ src }) => src) ?? [], scene: false };
+}
+const { files, scene } = stillsOf(next);
 ---
 
-<nav class="project-nav" aria-label="More projects">
-  <a class="project-nav-prev" href={previous.href} rel="prev">
-    <span class="visually-hidden">Previous: </span><span class="project-nav-title"
-      ><span class="project-nav-end">{head}</span>{tail.length > 0 && ` ${tail.join(' ')}`}</span
-    >
+<nav class="project-next" aria-label="More projects">
+  <a class="next-link" href={next.href} rel="next">
+    <span class="next-words">
+      <span class="next-label">Next</span>
+      <span class="next-title">{next.title}</span>
+      <span class="next-type">{next.type}</span>
+    </span>
+    <span class:list={['next-cover', { 'is-scene': scene }]} data-morph={next.slug}>
+      {files.map((file) => <Pic src={mediaPath(next, file)} alt="" sizes="(min-width: 768px) 25vw, 45vw" widths={[480, 800, 1200]} />)}
+    </span>
   </a>
-  <a class="project-nav-next" href={next.href} rel="next">
-    <span class="visually-hidden">Next: </span><span class="project-nav-title"
-      >{words.length > 0 && `${words.join(' ')} `}<span class="project-nav-end">{last}</span></span
-    >
-  </a>
+  <a class="next-back" href={previous.href} rel="prev"><span class="visually-hidden">Previous: </span>{previous.title}</a>
 </nav>

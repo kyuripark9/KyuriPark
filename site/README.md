@@ -19,6 +19,11 @@ npm run build      # dist/
 - **Styles** are `src/styles`, version 1's rules split by subject; `index.css` sets their order.
 - **Scripts** are `src/scripts`. Each sets itself up per page view through `onPage()`
   (`lifecycle.ts`) and is torn down before the next, as pages change without a reload.
+- **Page changes** (`scripts/transitions.ts`): a work's picture, marked `data-morph`, grows from its tile
+  or from the end of the work before it into its own cover. Pages are made ready before the click.
+- **To play with** (`scripts/bespoke`): TypeLab's Try it, and Light Life's day, which plays by itself.
+- **Wheel scrolling** is Lenis (`scripts/scroll.ts`), with a mouse or trackpad only.
+- **The paper's grain** is in the ground (`--paper`), never over a picture; pictures have no filter.
 - **The sealed work** (NBCUniversal) is opened in the browser by `/legacy/lock.js`, unchanged.
 
 `DECISIONS.md`, `CONTENT-PARITY.md`, `COPY-INVENTORY.md`, `copy-inventory.csv` and `directions/` are

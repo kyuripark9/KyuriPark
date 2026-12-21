@@ -20,10 +20,14 @@ const MAX_SIDE = 1920, MAX_FPS = 30, CRF = 24, AV1_CRF = 36, AV1_PRESET = 7;
 // The exceptions, each with its reason. crop is in fractions of the source: [width, height, x, y].
 // After changing one, delete that file under public/v (an output newer than its source is skipped).
 const SPECIAL = {
-  // One full turn of the globe in 24 s: it cannot be cut to 6 s like the other plates' loops without
-  // a jump, and it is fine metal on black, which costs bits. Smaller and a little softer instead:
-  // 2.6 MB against 6.1 MB, and the same to the eye at the sizes it is shown.
-  'nbcuniversal/stage.mp4': { maxSide: 1280, crf: 30 },
+  // The heroes. A cover is as tall as the window, so on a 2x screen its film is shown larger than
+  // 1920 px: these keep their source's own size, or near it.
+  // The globe turns once in 24 s and is fine metal on black: a little smaller, for its weight.
+  'nbcuniversal/stage.mp4': { maxSide: 1780, crf: 32 },
+  'light-life/sky.mp4': { maxSide: 2880, av1: { maxSide: 3200, crf: 34 } },
+  'typelab/stage-desktop.mp4': { maxSide: 2160 },
+  'clack/stage-page.mp4': { maxSide: 2160, crf: 25 },
+  'pieces/editorial-book.mp4': { maxSide: 2880 },
   // The two films fill the window and are drawn in small dots, so 1920 px shows as softness on a
   // 2x screen. Their AV1 version is made from the source itself, at 2880 px and in 10 bits (the
   // fades to black and white band in 8): the opening is 0.9 MB against its source's 2.2 MB.

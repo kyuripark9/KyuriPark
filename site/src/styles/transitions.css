@@ -1,0 +1,59 @@
+/* One page becoming the next (scripts/transitions.ts): the work's picture travels, the rest crossfades. */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 300ms;
+}
+
+/* The header stays over a travelling picture, and the arriving title comes in on it. */
+[data-nav] .site-header {
+  view-transition-name: header;
+}
+
+::view-transition-group(header) {
+  z-index: 3;
+}
+
+::view-transition-group(cover-title) {
+  z-index: 2;
+}
+
+::view-transition-new(cover-title) {
+  animation: 260ms ease-out 160ms both cover-title-in;
+}
+
+@keyframes cover-title-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-group(morph) {
+  z-index: 1;
+  overflow: clip;
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Both pictures fill the travelling box; the old hands over at once, so one picture grows. */
+::view-transition-old(morph),
+::view-transition-new(morph) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 90ms;
+  animation-timing-function: ease-out;
+}
+
+/* The title is there already: the paper has no reason to wait before it rises. */
+@media (prefers-reduced-motion: no-preference) {
+  .js.is-arrived .is-sheets:not(.is-risen) > .cover-layer {
+    animation: none;
+  }
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}

@@ -48,7 +48,7 @@ const style = [
   .join('; ');
 ---
 
-<div class="cover-media is-stage is-dark">
+<div class="cover-media is-stage is-dark" data-morph={project.slug}>
   <div
     class:list={['stage', { 'has-phone-zoom': hero.phoneZoom, 'has-crop': crop }]}
     style={style}

@@ -657,8 +657,13 @@ export function headerTone(siteHeader, signal) {
     items.forEach((_, i) => {
       if (!boxes[i]) return;
       const halo = [0, 0, 0, 0];
+      const before = rects.length;
       read(boxes[i], own, own ? end + 1 : -Infinity, rects, halo);
-      if (haloTwins[i]) setHalo(haloTwins[i], haloOf(halo));
+      // No halo at a page's head, where a cover may still be coming in, nor by anything dark: it
+      // is only for black letters over a light picture (the user's ask of 2026-12-21: a page
+      // opened with a white glow round its words).
+      const clear = scrollY > innerHeight / 2 && rects.length === before;
+      if (haloTwins[i]) setHalo(haloTwins[i], clear ? haloOf(halo) : "transparent");
     });
     // (side by side pieces of a row as one)
     rects.sort((a, b) => a[1] - b[1] || a[3] - b[3] || a[0] - b[0]);

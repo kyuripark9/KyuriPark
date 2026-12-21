@@ -50,11 +50,11 @@
     "av1Tried": true
   },
   "clack/stage-page.mp4": {
-    "src": "/v/clack/stage-page.7310baa4.mp4",
-    "width": 1920,
-    "height": 1334,
+    "src": "/v/clack/stage-page.9b7cc7e9.mp4",
+    "width": 2160,
+    "height": 1500,
     "duration": 6,
-    "bytes": 1961341,
+    "bytes": 2044941,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true
@@ -70,13 +70,13 @@
     "av1Tried": true
   },
   "light-life/sky.mp4": {
-    "src": "/v/light-life/sky.edd79410.mp4",
-    "av1": "/v/light-life/sky.53ebb80f.av1.mp4",
-    "width": 1920,
-    "height": 1080,
+    "src": "/v/light-life/sky.bcbd8e04.mp4",
+    "av1": "/v/light-life/sky.ac5a974b.av1.mp4",
+    "width": 2880,
+    "height": 1620,
     "duration": 6,
-    "bytes": 255763,
-    "av1Bytes": 157997,
+    "bytes": 569389,
+    "av1Bytes": 394301,
     "hasAudio": false
   },
   "light-life/stage.mp4": {
@@ -90,11 +90,11 @@
     "hasAudio": false
   },
   "nbcuniversal/stage.mp4": {
-    "src": "/v/nbcuniversal/stage.92472efd.mp4",
-    "width": 922,
-    "height": 1280,
+    "src": "/v/nbcuniversal/stage.a7c8bb3b.mp4",
+    "width": 1282,
+    "height": 1780,
     "duration": 24,
-    "bytes": 2557437,
+    "bytes": 3267540,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true
@@ -140,14 +140,14 @@
     "av1Tried": true
   },
   "pieces/editorial-book.mp4": {
-    "src": "/v/pieces/editorial-book.be082130.mp4",
-    "width": 1920,
-    "height": 1334,
+    "src": "/v/pieces/editorial-book.2600eb73.mp4",
+    "av1": "/v/pieces/editorial-book.0a88abea.av1.mp4",
+    "width": 2880,
+    "height": 2000,
     "duration": 6,
-    "bytes": 545746,
-    "av1Bytes": 0,
-    "hasAudio": false,
-    "av1Tried": true
+    "bytes": 1004474,
+    "av1Bytes": 749661,
+    "hasAudio": false
   },
   "pieces/editorial-dots-cell.mp4": {
     "src": "/v/pieces/editorial-dots-cell.5dd03f82.mp4",
@@ -210,11 +210,11 @@
     "av1Tried": true
   },
   "typelab/stage-desktop.mp4": {
-    "src": "/v/typelab/stage-desktop.954360f4.mp4",
-    "width": 1920,
-    "height": 1778,
+    "src": "/v/typelab/stage-desktop.2f08359c.mp4",
+    "width": 2160,
+    "height": 2000,
     "duration": 6,
-    "bytes": 372321,
+    "bytes": 430604,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

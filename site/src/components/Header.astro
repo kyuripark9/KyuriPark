@@ -3,7 +3,7 @@
 // black or white by what is under them.
 import type { Page } from '@/layouts/Base.astro';
 import Mark from '@/components/Mark.astro';
-import { getArchive, getProjects, getSite } from '@/lib/content';
+import { getSite } from '@/lib/content';
 import { MAGPIE } from '@/lib/marks';
 import { assetUrl } from '@/lib/media';
 
@@ -11,7 +11,7 @@ interface Props {
   page: Page;
 }
 const { page } = Astro.props;
-const [site, projects, archive] = await Promise.all([getSite(), getProjects(), getArchive()]);
+const site = await getSite();
 const here = (is: Page) => (page === is ? 'page' : undefined);
 ---
 
@@ -20,17 +20,11 @@ const here = (is: Page) => (page === is ? 'page' : undefined);
     <ul class="site-menu menu-start">
       <li>
         <a href="/" aria-current={page === 'project' ? 'true' : here('work')}
-          >Work<span class="menu-count" aria-hidden="true">({projects.length})</span><span class="visually-hidden"
-            >, {projects.length} projects</span
-          ></a
-        >
+          >Work</a>
       </li>
       <li>
         <a href="/archive/" aria-current={here('archive')}
-          >Archive<span class="menu-count" aria-hidden="true">({archive.length})</span><span class="visually-hidden"
-            >, {archive.length} images</span
-          ></a
-        >
+          >Archive</a>
       </li>
     </ul>
     <a class="identity" href="/"

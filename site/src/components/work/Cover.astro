@@ -28,15 +28,15 @@ const steps = milestones.map(({ year, note }) => {
   {hero?.type === 'stage' && <Stage project={project} hero={hero} />}
   {
     hero?.type === 'video' && (
-      <div class="cover-media">
+      <div class="cover-media" data-morph={project.slug}>
         <Film src={mediaPath(project, hero.src)} poster={mediaPath(project, hero.poster)} alt={hero.alt} />
       </div>
     )
   }
   {
     opener && (
-      <div class="collection-opener" data-grade={opener.grade}>
-        <span class="work-media" data-pair data-grade={opener.grade}>
+      <div class="collection-opener" data-morph={project.slug}>
+        <span class="work-media" data-pair>
           {opener.detail.map((half) => (
             <span>
               <Pic src={mediaPath(project, half.src)} alt="" sizes="50vw" loading="eager" />

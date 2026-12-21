@@ -1,0 +1,107 @@
+---
+// How a work grew: its milestones on one line, each year where it falls between the first and
+// the last, and the line drawn from what the work began as to what it became (the content's
+// "scale": Light Life's is Object → Screen, so the line starts as the lamp and ends as a phone).
+// It is one stroke: round the lamp, along the years, round the phone.
+//
+// As written it is whole and still. The script (scripts/bespoke/light-life/line.ts) draws it
+// with the scroll, from nothing as it comes into the window to whole by the middle; with reduced
+// motion or no script it stays as written.
+//
+//   [data-line]         the drawing
+//   [data-line-part]    its strokes, in the order they are drawn: paths (pathLength 1) and the line
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { milestones, scale } = Astro.props.project;
+const first = milestones[0]?.year ?? 0;
+const last = milestones.at(-1)?.year ?? first;
+const span = Math.max(1, last - first);
+const [from, to] = (scale ?? '').split('→').map((word) => word.trim());
+const object = from === 'Object';
+const screen = to === 'Screen';
+---
+
+<section class="section wrap" aria-labelledby="grew" data-milestones>
+  {/* The line says what the words "Object → Screen" said: it starts as the lamp and ends as a phone. */}
+  <h2 class="sr-only" id="grew">{scale ? `How it grew, from ${scale.replace('→', 'to')}` : 'How it grew'}</h2>
+  <svg
+    width="100%"
+    height="48"
+    aria-hidden="true"
+    focusable="false"
+    style={`overflow:visible;${screen ? 'padding-right:5px' : ''}`}
+    data-line
+  >
+    <g fill="none" stroke="currentColor" transform="translate(.5 .5)">
+      {
+        object && (
+          <>
+            {/* The lamp: its base on the line, its head on its base, the round glass in the head. */}
+            <path
+              data-line-part
+              pathLength="1"
+              d="M24 46H8a6 6 0 0 1 0-12l1-2a7 7 0 0 1-7-7V11a7 7 0 0 1 7-7h14a7 7 0 0 1 7 7v14a7 7 0 0 1-7 7l1 2a6 6 0 0 1 0 12"
+            />
+            <path data-line-part pathLength="1" d="M16 27a9 9 0 0 1 0-18a9 9 0 0 1 0 18" />
+          </>
+        )
+      }
+      <line data-line-part x1={object ? 24 : 0} y1="46" x2="100%" y2="46" style={`transform-origin:${object ? 24 : 0}px 0`} />
+      {
+        screen && (
+          <svg x="100%" style="overflow:visible">
+            {/* The phone: up from the line's end, round its top, down to the line again. */}
+            <path data-line-part pathLength="1" d="M0 46a5 5 0 0 0 5-5V11a5 5 0 0 0-5-5h-10a5 5 0 0 0-5 5v30a5 5 0 0 0 5 5" />
+            <path data-line-part pathLength="1" d="M-8 11h6" />
+          </svg>
+        )
+      }
+    </g>
+  </svg>
+  <ol class="cs-miles" style={`--n:${span}`} role="list">
+    {
+      milestones.map((milestone, index) => (
+        <li style={`--c:${index === milestones.length - 1 ? span : milestone.year - first + 1}`}>
+          <span class="t-title">{milestone.year}</span>
+          <p>{milestone.note}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  import '@/scripts/bespoke/light-life/line';
+</script>
+
+<style is:global>
+  @layer components {
+    .cs-miles {
+      margin-top: var(--s3);
+    }
+    .cs-miles li {
+      padding: 0 var(--gutter) var(--s5) 0;
+    }
+    .cs-miles p {
+      margin-top: var(--s2);
+      color: var(--fg-mute);
+    }
+    @media (min-width: 640px) {
+      .cs-miles {
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      }
+      .cs-miles li {
+        grid-column: var(--c);
+      }
+      .cs-miles li:last-child:not(:first-child) {
+        padding-right: 0;
+        text-align: end;
+      }
+    }
+  }
+</style>

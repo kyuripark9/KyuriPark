@@ -14,6 +14,12 @@
     "team": "Personal project",
     "timeline": "2026",
     "statement": "Don't edit numbers. Design letters.",
+    "outcome": "Designed and built in one month with Claude Code. In testing, broken designs fell from 149 to 1.",
+    "ground": "dark",
+    "plate": {
+      "alt": "TypeLab's letter editor on an iMac, on black",
+      "position": "50% 46%"
+    },
     "cover": {
       "src": "cover.jpg",
       "alt": "TypeLab's letter editor in Points mode: a serif R drawn as an outline with its points"
@@ -160,6 +166,11 @@
     "team": "Personal project",
     "timeline": "2026",
     "statement": "Back to work the moment your agent is done.",
+    "outcome": "On the Chrome Web Store since November 2026.",
+    "ground": "dark",
+    "plate": {
+      "alt": "Clack on a laptop, on black"
+    },
     "cover": {
       "src": "cover.jpg",
       "alt": "Clack's Cyanotype: white halftone dots exposed on cobalt blue where the cursor passed"
@@ -291,7 +302,10 @@
     ],
     "team": "UP&E PD: Jinkyung Kim",
     "timeline": "2025, Seoul",
-    "statement": "Translating market insights into collaborative brand experiences.",
+    "ground": "dark",
+    "plate": {
+      "alt": "The Universal globe, lit in the dark"
+    },
     "cover": {
       "src": "cover.webp",
       "alt": "The Universal globe in front of a theme park entrance"
@@ -345,7 +359,13 @@
       {"year": 2024, "note": "Lamp and website redesign · graduation show, Sejong University"},
       {"year": 2026, "note": "App rebuilt"}
     ],
-    "statement": "Lighting designed to restore natural sleep rhythms.",
+    "statement": "A lamp that follows the sun.",
+    "outcome": "Won a business competition at Temple University in 2023, then shown at Sejong University's graduation show in 2024.",
+    "ground": "dark",
+    "plate": {
+      "alt": "The Light Life lamp, lit, against a pale sky",
+      "position": "50% 52%"
+    },
     "cover": {
       "src": "cover.jpg",
       "alt": "Light Life poster: the name in a warm yellow glow on black"
@@ -359,7 +379,7 @@
     "meta": {
       "link": null
     },
-    "intro": "Many people struggle to wake up or wind down due to seasonal changes, jet lag, or limited daylight exposure. Light Life addresses this by recreating the rhythm of sunlight indoors.",
+    "intro": "Winter, jet lag and rooms with little daylight make it hard to wake up and to wind down. Light Life brings the rhythm of sunlight indoors.",
     "hero": {
       "type": "video",
       "src": "sky.mp4",
@@ -430,7 +450,7 @@
             "body": [
               "Tell it your day and your city, and it suggests the light you need.",
               "The lamp's sunlight faces you, so you get the daylight your body needs, even indoors.",
-              "Its color light turns toward any wall, bringing color and life into your room, whatever the weather or the hour."
+              "Its color light turns toward any wall, whatever the weather or the hour."
             ]
           }
         ]
@@ -472,6 +492,10 @@
     "type": "Editorial design",
     "year": "2020–2022",
     "page": "editorial",
+    "ground": "dark",
+    "plate": {
+      "alt": "An exhibition poster hung on a concrete wall"
+    },
     "sheets": true,
     "intro": {
       "label": "[PLACEHOLDER: a short name for the idea your branding starts from]",

@@ -1,0 +1,176 @@
+---
+// The six answers (site.json, about.qa) as an accordion: one open at a time, the one marked
+// "open" first. Each answer is printed once, word for word. Scripts: src/scripts/about/qa.ts.
+// With no script every answer stands open.
+//
+// The old poster (site.json, qaPoster) gave each answer a small figure beside it. The design pass
+// of 2026-12-21 took them off: they said the answer a second time in other words (the places in
+// Chicago, the kid's four rows, the three fields, two covers already linked in the text, the last
+// words set as pills), and the lamp's picture beside the Light Life answer, the one picture among
+// six answers, made it twice as tall as any other, so the room the list keeps for it (qa.ts)
+// stood empty under every other. Each answer stands as it was written; the Light Life answer's
+// "2023: ..." lines are set as rows, which they are.
+import { getSite, lines } from '@/lib/content';
+import { rich } from '@/lib/rich';
+
+const site = await getSite();
+
+type Pair = [string, string];
+interface Figure {
+  years?: Pair[];
+  after?: string[];
+}
+
+function compose(answer: string[]): { prose: string[]; figure: Figure } {
+  // The Light Life answer: its "2023: ..." lines are the years; what follows them, after them.
+  const years: Pair[] = [];
+  const before: string[] = [];
+  const after: string[] = [];
+  for (const line of answer) {
+    const year = /^(\d{4}):\s+(.+)$/.exec(line);
+    if (year?.[1] && year[2]) years.push([year[1], year[2]]);
+    else (years.length ? after : before).push(line);
+  }
+  if (years.length < 2) return { prose: answer.map(rich), figure: {} };
+  return {
+    prose: before.map(rich),
+    figure: { years, after: after.map(rich) },
+  };
+}
+
+const items = site.about.qa.map((item, index) => ({
+  ...item,
+  ...compose(lines(item.a)),
+  button: `qa-q${index + 1}`,
+  panel: `qa-a${index + 1}`,
+}));
+---
+
+<section class="section wrap" aria-labelledby="qa">
+  <h2 class="sr-only" id="qa">Questions and answers</h2>
+  <div class="qa-list" data-qa>
+    {
+      items.map(({ q, open, prose, figure, button, panel }) => (
+        <div class="qa-item" data-open={open ? '' : undefined}>
+          <h3 class="qa-q">
+            <button type="button" id={button} aria-expanded="true" aria-controls={panel}>
+              {q}
+              <span class="qa-mark" aria-hidden="true" />
+            </button>
+          </h3>
+          <div class="qa-a" id={panel} role="region" aria-labelledby={button}>
+            <div class="qa-in">
+              <div class="qa-body grid">
+                <div class="qa-prose t-lead">
+                  {prose.map((html) => <p set:html={html} />)}
+                  {figure.years && (
+                    <dl class="ab-rows qa-years">
+                      {figure.years.map(([year, what]) => (
+                        <div>
+                          <dt class="t-num">{year}</dt>
+                          <dd set:html={rich(what)} />
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {figure.after?.map((html) => <p set:html={html} />)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import '@/scripts/about/qa';
+</script>
+
+<style is:global>
+  /* The list keeps the room of its tallest answer (qa.ts), so under a short one there is already
+     air: the footer comes a row after the list, not a section. */
+  body:has([data-qa]) .ft {
+    margin-top: var(--row);
+  }
+  .qa-item {
+    border-top: 1px solid var(--rule);
+  }
+  .qa-item:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .qa-q button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+    width: 100%;
+    padding-block: var(--s4);
+  }
+  /* plus, and minus once it is open */
+  .qa-mark {
+    position: relative;
+    flex: none;
+    width: 11px;
+    height: 11px;
+  }
+  .qa-mark::before,
+  .qa-mark::after {
+    content: "";
+    position: absolute;
+    inset: 5px 0;
+    background: currentColor;
+    transition: rotate var(--t-in) var(--ease);
+  }
+  .qa-mark::after {
+    rotate: 90deg;
+  }
+  [data-open] .qa-mark::after {
+    rotate: 0deg;
+  }
+  .qa-a {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--t-in) var(--ease), visibility 0s;
+  }
+  .qa-in {
+    min-height: 0;
+    overflow-y: clip;
+    transition: opacity var(--t-in) var(--ease);
+  }
+  .qa-body {
+    row-gap: var(--s5);
+    padding-block: var(--s1) var(--s7);
+  }
+  .qa-prose > * + * {
+    margin-top: var(--s4);
+  }
+  /* Closed only where scripts run: without them every answer stands open. */
+  @media (scripting: enabled) {
+    .qa-item:not([data-open]) > .qa-a {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition-delay: 0s, var(--t-in);
+    }
+    .qa-item:not([data-open]) .qa-in {
+      opacity: 0;
+    }
+  }
+  @media (scripting: none) {
+    .qa-mark {
+      display: none;
+    }
+  }
+
+  /* Light Life's years */
+  .ab-rows.qa-years {
+    --w: 4rem;
+    font-size: var(--fs-text);
+  }
+  @media (min-width: 1000px) {
+    .qa-prose {
+      grid-column: 1 / 7;
+    }
+  }
+</style>

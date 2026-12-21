@@ -1,0 +1,109 @@
+---
+// The four scales (site.json: scales), as a table a recruiter reads in ten seconds, in place of
+// the old globe. Rows: Object, Branding, Digital, Space, each with its field, its note and its
+// works. Space's rule is dashed: the one scale not reached, as its "I never became one." says.
+// A scale's works are the ones the works' own categories put there (src/lib/scales.ts).
+//
+// The design pass of 2026-12-21 took off what said the table a second time: the label row over
+// it (scalesDrawing's title is About's headline now), the three ways drawn down its left edge as
+// lines with a dot at each end, their legend, and the key under it, whose sentences were one
+// paragraph cut into a table of labels (About's paragraphs say it now). scalesDrawing stays in
+// the content, for the old site.
+import { getProjects, getSite } from '@/lib/content';
+import { scalesOf } from '@/lib/scales';
+
+const [site, projects] = await Promise.all([getSite(), getProjects()]);
+const scales = scalesOf(site, projects);
+---
+
+<section class="section wrap" aria-labelledby="scales">
+  <h2 class="sr-only" id="scales">Four scales</h2>
+  <ol class="sc-rows" role="list">
+    {
+      scales.map((scale) => (
+        <li class="sc-row" data-unreached={scale.unreached ? '' : undefined}>
+          <h3>{scale.name}</h3>
+          <p class="sc-field t-small mute">{scale.field}</p>
+          <p class="sc-note t-small mute">{scale.note}</p>
+          <p class="sc-works t-small">
+            {scale.works.map((work) => (
+              <a class="link" href={work.href}>
+                {work.title}
+              </a>
+            ))}
+            {scale.unreached && <em>{scale.unreached}</em>}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style is:global>
+  /* Rows of a label and what it says, each on a rule (the Light Life answer's years). */
+  .ab-rows {
+    --w: 9.5rem;
+  }
+  .ab-rows > div {
+    display: grid;
+    grid-template-columns: var(--w) 1fr;
+    gap: var(--s3);
+    align-items: baseline;
+    padding-block: 10px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sc-rows {
+    border-bottom: 1px solid var(--rule);
+  }
+  .sc-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--s2) var(--s4);
+    align-items: baseline;
+    padding-block: var(--s3) var(--s6);
+    border-top: 1px solid var(--rule);
+  }
+  .sc-row[data-unreached] {
+    border-top-style: dashed;
+  }
+  .sc-note,
+  .sc-works {
+    grid-column: 1 / -1;
+  }
+  .sc-works {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--s4);
+  }
+  /* on touch, each work's name is a place 44 px tall to press, and the rows keep clear of each other */
+  @media (pointer: coarse) {
+    .sc-works {
+      row-gap: 0;
+      margin-block: -12px;
+    }
+    .sc-works .link {
+      --tap: 12px;
+      padding-block: var(--tap);
+    }
+  }
+  @media (min-width: 1000px) {
+    .sc-row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+    .sc-row > h3 {
+      grid-column: span 3;
+    }
+    .sc-field {
+      grid-column: span 2;
+    }
+    .sc-note {
+      grid-column: span 4;
+    }
+    .sc-works {
+      grid-column: span 3;
+      justify-content: flex-end;
+    }
+  }
+</style>

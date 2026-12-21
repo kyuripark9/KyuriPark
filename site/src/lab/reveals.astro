@@ -1,0 +1,136 @@
+---
+// Lab: pictures that resolve out of halftone, and the 404's magpie.
+//
+//   /lab/reveals/                 the archive's grid under a tall opening, run by the real script
+//                                 (scripts/dots/boot.ts): scroll, hover, open the menu
+//   /lab/reveals/?hold=ink        every picture held as halftone, to look at the dots themselves
+//   /lab/reveals/?hold=own        the same in the picture's own colours
+//   &max=560                      the most dots a picture may take (hold only; 560 is the script's)
+//   &hud                          the Dot Field's frame times
+//
+// The grid is the archive's own markup, so what is seen here is what the archive shows. The dark
+// band holds two pictures on night (dots stand for light there) and the 404's bird on night.
+import Plate from '@/components/Plate.astro';
+import DotFigure from '@/components/about/DotFigure.astro';
+import Base from '@/layouts/Base.astro';
+import { getArchive } from '@/lib/content';
+
+const pieces = await getArchive();
+---
+
+<Base title="Lab: reveals" noindex>
+  <div class="wrap">
+    <header class="lab-head">
+      <h1>Lab: reveals</h1>
+      <p class="t-lead measure">
+        Scroll: each row comes in as halftone and resolves once it is well in view. Hover a picture: it ripples
+        into dots from the pointer and back.
+      </p>
+      <p class="t-label mute" id="lab-state">waiting for the field</p>
+    </header>
+
+    <ul class="plates pair-sm lab-grid" role="list">
+      {
+        pieces.map((piece, index) => (
+          <li>
+            <Plate
+              image={`archive/${piece.cell ?? piece.src}`}
+              alt={piece.alt}
+              caption={piece.caption}
+              date={piece.date}
+              position={piece.focus}
+              href={`#lab-${piece.id}`}
+              sizes="(min-width: 640px) 31vw, 46vw"
+              widths={[320, 480, 800, 1200]}
+              loading={index < 3 ? 'eager' : 'lazy'}
+              halftone
+            />
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="section lab-dark" data-ground="dark">
+      <div class="label-row"><h2>On night</h2><span>dots stand for light</span></div>
+      <div class="plates pair-sm">
+        {
+          pieces.slice(1, 3).map((piece) => (
+            <Plate
+              image={`archive/${piece.cell ?? piece.src}`}
+              alt={piece.alt}
+              caption={piece.caption}
+              date={piece.date}
+              position={piece.focus}
+              sizes="(min-width: 640px) 31vw, 46vw"
+              widths={[320, 480, 800, 1200]}
+              halftone
+            />
+          ))
+        }
+        <DotFigure figure="magpie" name="magpie-404" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { onPage } from '@/scripts/lifecycle';
+
+    const query = new URLSearchParams(location.search);
+    const hold = document.getElementById('lab-state') ? query.get('hold') : null;
+    const max = Number(query.get('max')) || 560;
+    // Held by hand: the pictures are taken from the real script before it looks for them (this
+    // script stands before the layout's in the page, so it runs first).
+    if (hold) for (const img of document.querySelectorAll('img[data-halftone]')) img.toggleAttribute('data-halftone', false), img.toggleAttribute('data-hold', true);
+
+    onPage(() => {
+      const state = document.getElementById('lab-state');
+      if (!state) return;
+      let gone = false;
+      const tick = setInterval(() => {
+        const field = (window as Window & { __dotfield?: { held: number; max: number; renderer: string } }).__dotfield;
+        if (field) state.textContent = `${field.renderer} · ${field.held} of ${field.max} dots held`;
+      }, 200);
+      if (hold) {
+        const held = new WeakSet<HTMLImageElement>();
+        void import('@/dotfield').then(({ dotfield }) => {
+          if (gone) return;
+          const field = dotfield();
+          const run = async (): Promise<void> => {
+            for (const img of document.querySelectorAll<HTMLImageElement>('img[data-hold]')) {
+              const box = img.getBoundingClientRect();
+              if (held.has(img) || box.bottom < 0 || box.top > innerHeight || box.top < 64) continue;
+              held.add(img);
+              const dark = img.closest('[data-ground]')?.getAttribute('data-ground') === 'dark';
+              await field.reveal(img, { when: 'manual', max, color: hold === 'own' ? 'own' : 'ink', ground: dark ? 'dark' : 'paper' }).halftone();
+            }
+          };
+          void run();
+          addEventListener('scroll', () => void run(), { passive: true });
+        });
+      }
+      return () => {
+        gone = true;
+        clearInterval(tick);
+      };
+    });
+  </script>
+</Base>
+
+<style is:global>
+  .lab-head {
+    padding-block: clamp(32px, 6vh, 88px);
+    min-height: 70vh;
+  }
+  .lab-head p {
+    margin-top: var(--s4);
+  }
+  @media (min-width: 640px) and (max-width: 999px) {
+    .lab-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .lab-dark {
+    padding: var(--s7) var(--margin);
+    margin-inline: calc(var(--margin) * -1);
+  }
+</style>

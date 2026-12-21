@@ -1,0 +1,70 @@
+---
+// A picture from assets/images: AVIF and WebP, with the original format as the fallback, and its
+// real width and height so nothing shifts. The alt text goes through word for word.
+//
+//   <Pic src="typelab/cover.jpg" alt={project.cover.alt} sizes="(min-width: 1000px) 47vw, 94vw" />
+//
+// Any other attribute (data-halftone, id, style) lands on the <img>.
+import { Picture } from 'astro:assets';
+import { img } from '@/lib/media';
+
+interface Props {
+  /** Relative to assets/images ("typelab/stage.jpg"); a leading "assets/images/" is fine. */
+  src: string;
+  /** Required. Pass "" only for a picture that is pure decoration. */
+  alt: string;
+  /** How wide it is shown. Say it truthfully: the browser picks its file by this. */
+  sizes?: string;
+  /** The widths to make. By default 480, 800, 1200, 1600 and 2400, up to the original's own. */
+  widths?: number[];
+  /** "lazy" unless the picture is in the first screen. */
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  /** object-position, for a picture that is cropped by its frame. */
+  position?: string;
+  class?: string;
+  style?: string;
+  [data: `data-${string}`]: string | boolean | undefined;
+  id?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes = '100vw',
+  widths = [480, 800, 1200, 1600, 2400],
+  loading = 'lazy',
+  fetchpriority,
+  position,
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+
+const meta = await img(src);
+const top = Math.min(meta.width, Math.max(...widths));
+const steps = [...widths.filter((width) => width < top), top];
+const original = meta.format === 'jpg' ? 'jpeg' : meta.format;
+// A GIF may move, and only WebP keeps it moving.
+const formats = (original === 'gif' ? (['webp'] as const) : (['avif', 'webp'] as const)).filter(
+  (format) => format !== original,
+);
+const styles = [position && `object-position:${position}`, style].filter(Boolean).join(';') || undefined;
+---
+
+<Picture
+  src={meta}
+  alt={alt}
+  formats={[...formats]}
+  fallbackFormat={original}
+  widths={steps}
+  width={top}
+  height={Math.round((top * meta.height) / meta.width)}
+  sizes={sizes}
+  loading={loading}
+  decoding={loading === 'eager' ? 'auto' : 'async'}
+  fetchpriority={fetchpriority}
+  class={className}
+  style={styles}
+  {...rest}
+/>

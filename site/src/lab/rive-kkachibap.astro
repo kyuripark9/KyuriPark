@@ -1,0 +1,234 @@
+---
+// Lab: the footer's Rive scene, kkachibap (site/rive/kkachibap), mounted with mountKkachibap()
+// (src/scripts/rive/kkachibap.ts: what the footer will call) in a box the footer's size
+// (240 x 160 CSS px) over its still, on paper and on night, with a control for each input of its
+// view model. Served at /lab/rive-kkachibap/ by astro dev only.
+//
+//   /lab/rive-kkachibap/              mount /rive/kkachibap.riv on every scene
+//   ?mount=0                          the stills alone (the "before" picture of a pixel comparison)
+//   ?only=2                           mount the scene with that number alone (0 paper, 1 night, 2 big)
+//   ?hover=1&ripeness=0.8             a state to start in
+//   ?wait=4000                        hold the download back as the footer will (the lab's default is 0)
+// A file published from the Free workspace opens on Rive's splash screen (black here, about
+// 2.3 s): wait 4.5 s before a picture.
+//
+// Look at it:   node scripts/shot.mjs --url /lab/rive-kkachibap/ --wait 4500 --h 1300 --out <png>
+import fs from 'node:fs';
+
+// The still made for the scene: the branch and the persimmon, the scene's first frame, cut to the
+// rectangle the footer shows (40 x 26 dots). Written by site/rive/kkachibap/still.mjs.
+const still = fs
+  .readFileSync(new URL('../../rive/kkachibap/still.svg', import.meta.url), 'utf8')
+  .replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+
+const grounds = [
+  { name: 'paper', big: true },
+  { name: 'night', big: false },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <title>Lab: Rive, kkachibap</title>
+    <style is:global>
+      :root { color-scheme: light; }
+      body { margin: 0; padding: 28px 40px 80px; background: #faf9f6; color: #121211; font: 15px/1.5 system-ui, sans-serif; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font: 12px/1.4 ui-monospace, monospace; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+      p { margin: 0 0 12px; max-width: 76ch; }
+      code { font: 12px/1.4 ui-monospace, monospace; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 16px 0 8px; }
+      button { font: inherit; padding: 6px 14px; border: 1px solid #121211; background: #fff; color: #121211; border-radius: 0; cursor: pointer; }
+      button[aria-pressed='true'] { background: #121211; color: #fff; }
+      label { display: inline-flex; gap: 8px; align-items: center; font: 12px/1.4 ui-monospace, monospace; }
+      input[type='range'] { width: 220px; accent-color: #e2481b; }
+      #status { font: 12px/1.4 ui-monospace, monospace; margin: 0 0 20px; white-space: pre-wrap; min-height: 51px; }
+      .grounds { display: grid; grid-template-columns: 800px 520px; gap: 24px; align-items: start; }
+      /* Each ground is a <footer>, as on the site: the pointer anywhere in it brings the magpie. */
+      .ground { padding: 20px 24px 28px; border: 1px solid #12121122; }
+      .ground[data-ground='paper'] { background: #faf9f6; color: #121211; }
+      .ground[data-ground='night'] { background: #050505; color: #faf9f6; border-color: #050505; }
+      .ground a { color: inherit; font: 400 28px/1 Georgia, serif; }
+      .row { display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-end; }
+      figure { margin: 0; }
+      figcaption { font: 11px/1.4 ui-monospace, monospace; margin-top: 10px; opacity: 0.7; }
+      /* Room round each box for what reaches past it: the canvas is 84 px wider to the left and
+         80 px taller above than the box. */
+      .stage { padding: 96px 0 0 96px; }
+      /* The footer's box: 240 x 160. The still stands at its bottom right, 240 x 156 (40 x 26
+         dots of 6 px: twice the site's 3 px dot). The outline is the lab's, to show the box. */
+      .scene { position: relative; width: 240px; height: 160px; outline: 1px dashed color-mix(in srgb, currentColor 22%, transparent); }
+      .scene > svg { position: absolute; right: 0; bottom: 0; width: 240px; height: 156px; display: block; overflow: visible; }
+      .wide { margin-top: 36px; }
+      .stage.big { padding: 190px 0 0 180px; }
+      .scene.big { width: 480px; height: 320px; }
+      .scene.big > svg { width: 480px; height: 312px; }
+    </style>
+  </head>
+  <body>
+    <h1>Lab: Rive, kkachibap</h1>
+    <p>
+      The footer’s scene. Each dashed box is the footer’s 240 by 160 px, with the scene’s still at its bottom
+      right. On the left of a ground, the still alone; on the right, the same still taken over by
+      <code>mountKkachibap()</code>. The pointer anywhere on a ground brings the magpie (the ground is the
+      footer); a press on the box makes it hop; the address, or <em>copied</em>, makes it peck. The canvas reaches
+      84 px to the left of the still and above it, 12 px to its right and 6 px under it; only motion goes there.
+    </p>
+    <div class="controls">
+      <button type="button" id="hover" aria-pressed="false">hover</button>
+      <button type="button" id="press">press</button>
+      <button type="button" id="copied">copied</button>
+      <label>ripeness <input type="range" id="ripeness" min="0" max="1" step="0.01" value="0.5" /> <output id="ripeness-value">0.50</output></label>
+      <button type="button" id="unmount">destroy</button>
+      <button type="button" id="mount">mount again</button>
+    </div>
+    <pre id="status">not mounted yet</pre>
+
+    <div class="grounds">
+      {
+        grounds.map((ground) => (
+          <footer class="ground" data-ground={ground.name}>
+            <h2>{ground.name}</h2>
+            <a href="mailto:hello@example.com" data-lab-copy>hello@example.com</a>
+            <div class="row">
+              <figure class="stage">
+                <div class="scene" set:html={still} />
+                <figcaption>the still (site/rive/kkachibap/still.svg)</figcaption>
+              </figure>
+              <figure class="stage">
+                <div class="scene" data-kkachibap set:html={still} />
+                <figcaption>Rive over that still</figcaption>
+              </figure>
+            </div>
+            {
+              ground.big && (
+                <div class="row wide">
+                  <figure class="stage big">
+                    <div class="scene big" data-kkachibap set:html={still} />
+                    <figcaption>twice the size (12 px a dot), to look closely</figcaption>
+                  </figure>
+                </div>
+              )
+            }
+          </footer>
+        ))
+      }
+    </div>
+
+    <script>
+      import { onPage } from '@/scripts/lifecycle';
+      import { mountKkachibap, type KkachibapHandle } from '@/scripts/rive/kkachibap';
+
+      onPage(() => {
+        // In the page's order: 0 paper, 1 paper at twice the size, 2 night.
+        const hosts = [...document.querySelectorAll<HTMLElement>('[data-kkachibap]')];
+        if (!hosts.length) return;
+        const status = document.getElementById('status');
+        const hover = document.getElementById('hover');
+        const ripeness = document.getElementById('ripeness') as HTMLInputElement | null;
+        const ripenessValue = document.getElementById('ripeness-value');
+        const stop = new AbortController();
+        const { signal } = stop;
+        const query = new URLSearchParams(location.search);
+        const only = query.get('only');
+        const hold = query.get('wait');
+        const wait = hold === 'intent' ? 'intent' : Number(hold ?? 0);
+        let handles: (KkachibapHandle | null)[] = hosts.map(() => null);
+        let readyAt: (number | null)[] = hosts.map(() => null);
+        let shownAt: (number | null)[] = hosts.map(() => null); // the page's clock when the canvas took over
+
+        const report = (): string => {
+          const states = handles.map((handle, i) => (handle ? `${handle.state}${readyAt[i] ? ` ${Math.round(readyAt[i] ?? 0)} ms` : ''}` : 'not mounted'));
+          const missing = handles.some((handle) => handle?.state === 'failed');
+          const note = missing ? '\n/rive/kkachibap.riv did not load: node site/rive/tools/build.mjs site/rive/kkachibap --publish writes it (the stills stay until then)' : '';
+          const text = `scenes: ${states.join(' · ')}\nhover ${hover?.getAttribute('aria-pressed')} · ripeness ${ripeness?.value}${note}`;
+          if (status) status.textContent = text;
+          return text;
+        };
+        const forced = (): boolean => hover?.getAttribute('aria-pressed') === 'true';
+        const mount = (): void => {
+          if (query.get('mount') === '0') return void report();
+          const from = performance.now();
+          hosts.forEach((host, i) => {
+            if (only !== null && Number(only) !== i) return;
+            const scene = mountKkachibap(host, { wait });
+            // Booleans and numbers set before the file has loaded are kept and applied.
+            if (forced()) scene.setBoolean('hover', true);
+            scene.setNumber('ripeness', Number(ripeness?.value ?? 0.5));
+            handles[i] = scene;
+            readyAt[i] = null;
+            void scene.ready.then((playing) => {
+              if (playing) readyAt[i] = performance.now() - from;
+              if (playing) shownAt[i] = performance.now();
+              report();
+            });
+          });
+          report();
+        };
+
+        if (query.get('hover') === '1') hover?.setAttribute('aria-pressed', 'true');
+        if (ripeness && query.has('ripeness')) ripeness.value = query.get('ripeness') ?? '0.5';
+        if (ripenessValue && ripeness) ripenessValue.textContent = Number(ripeness.value).toFixed(2);
+        mount();
+        const timer = window.setInterval(report, 250);
+        // For shot.mjs --eval.
+        Object.assign(window, {
+          __kkachibap: {
+            handles: () => handles,
+            states: () => handles.map((handle) => handle?.state ?? null),
+            report,
+            /** How long each scene has been playing, in ms. */
+            clock: () => shownAt.map((at) => (at === null ? null : performance.now() - at)),
+            /** Mount scene i now, with a hold on its download: once the runtime is in memory it must not wait. */
+            late: (i: number, held: number) => {
+              const host = hosts[i];
+              if (!host) return null;
+              const from = performance.now();
+              const scene = mountKkachibap(host, { wait: held });
+              handles[i] = scene;
+              return scene.ready.then((playing) => ({ playing, ms: Math.round(performance.now() - from) }));
+            },
+          },
+        });
+
+        hover?.addEventListener(
+          'click',
+          () => {
+            const held = !forced();
+            hover.setAttribute('aria-pressed', String(held));
+            for (const handle of handles) handle?.setBoolean('hover', held);
+            report();
+          },
+          { signal },
+        );
+        document.getElementById('press')?.addEventListener('click', () => handles.forEach((handle) => handle?.fire('press')), { signal });
+        // As the site's footer does on a copy: the scenes hear the page's own event.
+        const copied = (): boolean => document.dispatchEvent(new CustomEvent('email-copied'));
+        document.getElementById('copied')?.addEventListener('click', copied, { signal });
+        for (const link of document.querySelectorAll('[data-lab-copy]')) link.addEventListener('click', (event) => (event.preventDefault(), copied()), { signal });
+        ripeness?.addEventListener(
+          'input',
+          () => {
+            const value = Number(ripeness.value);
+            if (ripenessValue) ripenessValue.textContent = value.toFixed(2);
+            for (const handle of handles) handle?.setNumber('ripeness', value);
+          },
+          { signal },
+        );
+        document.getElementById('unmount')?.addEventListener('click', () => (handles.forEach((handle) => handle?.destroy()), (handles = hosts.map(() => null)), report()), { signal });
+        document.getElementById('mount')?.addEventListener('click', mount, { signal });
+
+        return () => {
+          stop.abort();
+          window.clearInterval(timer);
+          handles.forEach((handle) => handle?.destroy());
+        };
+      });
+    </script>
+  </body>
+</html>

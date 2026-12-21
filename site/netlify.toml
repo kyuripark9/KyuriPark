@@ -1,0 +1,51 @@
+# Netlify, with "site" as the base directory (set in Netlify's UI: nothing here changes Netlify).
+# The build copies what it needs from ../assets (scripts/sync-assets.mjs), so the whole repo must
+# be checked out, not just this folder.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # The version the site was built and checked with. Astro 7 needs 22.23.4 or newer.
+  NODE_VERSION = "26"
+
+# Hashed by the build: a changed file gets a new name, so these never go stale.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The re-encoded videos. A file here must get a new name whenever its content changes, or visitors
+# keep the old one for a year: scripts/encode-video.mjs puts a hash of the content in each name.
+[[headers]]
+  for = "/v/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The Rive runtime's wasm carries its version in its name; the scenes (.riv) keep theirs, so a month.
+[[headers]]
+  for = "/rive/*.wasm"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/rive/*.riv"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+# Fonts keep their names, so they get a month, not a year.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # The site frames its own prototypes (/prototypes/...), and nobody else may frame the site.
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"

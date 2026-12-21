@@ -1,0 +1,338 @@
+<Rive version="1" kind="fragment">
+    <!-- magpie-mark: the header logo. The dot magpie of assets/logo/magpie-dots-small.svg, 60 dots,
+         still at rest and exactly the SVG that src/components/Logo.astro draws.
+
+         The artboard is 22 x 14 grid units (10 artboard units to one): the logo's 20 x 9 box
+         (viewBox "0 1 20 9") lies at 1, 3 on it, so in artboard units the still is the rectangle
+         10, 30, 200, 90 (mountRive's box). The room round it is for row 0's wingtips and the hop
+         above, the downstroke below. No background: the page shows through.
+
+         View model "Scene":  hover (boolean)  a wingbeat, and another every 2.1 s while it stays true
+                              press (trigger)  a hop; pressed again in the air, it hops again from there
+                              ink (colour)     the dots' colour: the page's text colour
+         State machine "Main", three layers that never key the same property:
+           Wings  hover          the dots' widths (on and off), and the Shape's y (the beat's bob)
+           Life   by itself      the head's rotation (a tilt), the node "tail flick"'s (a flick)
+           Press  press          the hop's y, the tail's and the wing's rotation
+         Every moving state is a one-shot that ends on the rest pose, and is left at its end or
+         for a state that keys all of the same things from its first frame (the hop, for the hop
+         again), so the resting states key nothing: they share two empty timelines, "Rest" and
+         "Wait". -->
+    <Artboard defaultStateMachineId="@main" viewModelId="@vm" viewModelInstanceId="@vm.default" styleId="@style" width="220" height="140" name="magpie-mark" id="@artboard">
+        <LayoutComponentStyle name="Artboard Style" id="@style"/>
+
+        <!-- The press moves this Node. The wingbeat's bob moves the Shape inside it (the generator
+             keys @bird's y), so the two add up. -->
+        <Node name="hop" id="@hop">
+            <!-- One Shape, one Fill: the dots are its paths, in a Node per group. Turn a group's
+                 Node and it turns about its own origin: the neck, the shoulder, the root of the tail. -->
+            <Shape x="10" y="20" name="magpie" id="@bird">
+                <!-- dots: begin. Written by node site/rive/magpie-mark/dots.mjs --write (see that file): do not edit by hand. -->
+                <Node x="150" y="70" name="head" id="@head">
+                    <Ellipse x="5" y="-15" width="8.8" height="8.8" id="@bird.c15r5"/>
+                    <Ellipse x="15" y="-15" width="8.8" height="8.8" id="@bird.c16r5"/>
+                    <Ellipse x="5" y="-5" width="8.8" height="8.8" id="@bird.c15r6"/>
+                    <Ellipse x="15" y="-5" width="8.8" height="8.8" id="@bird.c16r6"/>
+                    <Ellipse x="25" y="-5" width="8.8" height="8.8" id="@bird.c17r6"/>
+                    <Ellipse x="35" y="-5" width="8.8" height="8.8" id="@bird.c18r6"/>
+                </Node>
+                <Node x="125" y="55" name="wing" id="@wing">
+                    <Ellipse x="-80" y="-50" width="8.8" height="8.8" id="@bird.c4r0"/>
+                    <Ellipse x="-60" y="-50" width="8.8" height="8.8" id="@bird.c6r0"/>
+                    <Ellipse x="-40" y="-50" width="8.8" height="8.8" id="@bird.c8r0"/>
+                    <Ellipse x="-70" y="-40" width="8.8" height="8.8" id="@bird.c5r1"/>
+                    <Ellipse x="-50" y="-40" width="8.8" height="8.8" id="@bird.c7r1"/>
+                    <Ellipse x="-30" y="-40" width="8.8" height="8.8" id="@bird.c9r1"/>
+                    <Ellipse x="-60" y="-30" width="8.8" height="8.8" id="@bird.c6r2"/>
+                    <Ellipse x="-50" y="-30" width="8.8" height="8.8" id="@bird.c7r2"/>
+                    <Ellipse x="-40" y="-30" width="8.8" height="8.8" id="@bird.c8r2"/>
+                    <Ellipse x="-30" y="-30" width="8.8" height="8.8" id="@bird.c9r2"/>
+                    <Ellipse x="-20" y="-30" width="8.8" height="8.8" id="@bird.c10r2"/>
+                    <Ellipse x="-90" y="-20" width="0" height="8.8" id="@bird.c3r3"/>
+                    <Ellipse x="-70" y="-20" width="0" height="8.8" id="@bird.c5r3"/>
+                    <Ellipse x="-50" y="-20" width="8.8" height="8.8" id="@bird.c7r3"/>
+                    <Ellipse x="-40" y="-20" width="8.8" height="8.8" id="@bird.c8r3"/>
+                    <Ellipse x="-30" y="-20" width="8.8" height="8.8" id="@bird.c9r3"/>
+                    <Ellipse x="-20" y="-20" width="8.8" height="8.8" id="@bird.c10r3"/>
+                    <Ellipse x="-10" y="-20" width="8.8" height="8.8" id="@bird.c11r3"/>
+                    <Ellipse x="-90" y="-10" width="0" height="8.8" id="@bird.c3r4"/>
+                    <Ellipse x="-80" y="-10" width="0" height="8.8" id="@bird.c4r4"/>
+                    <Ellipse x="-70" y="-10" width="0" height="8.8" id="@bird.c5r4"/>
+                    <Ellipse x="-60" y="-10" width="0" height="8.8" id="@bird.c6r4"/>
+                    <Ellipse x="-50" y="-10" width="0" height="8.8" id="@bird.c7r4"/>
+                    <Ellipse x="-40" y="-10" width="8.8" height="8.8" id="@bird.c8r4"/>
+                    <Ellipse x="-30" y="-10" width="8.8" height="8.8" id="@bird.c9r4"/>
+                    <Ellipse x="-20" y="-10" width="8.8" height="8.8" id="@bird.c10r4"/>
+                    <Ellipse x="-10" y="-10" width="8.8" height="8.8" id="@bird.c11r4"/>
+                    <Ellipse x="0" y="-10" width="8.8" height="8.8" id="@bird.c12r4"/>
+                    <Ellipse x="-80" y="0" width="0" height="8.8" id="@bird.c4r5"/>
+                    <Ellipse x="-70" y="0" width="0" height="8.8" id="@bird.c5r5"/>
+                    <Ellipse x="-60" y="0" width="0" height="8.8" id="@bird.c6r5"/>
+                    <Ellipse x="-50" y="0" width="0" height="8.8" id="@bird.c7r5"/>
+                    <Ellipse x="-40" y="0" width="0" height="8.8" id="@bird.c8r5"/>
+                    <Ellipse x="-30" y="0" width="8.8" height="8.8" id="@bird.c9r5"/>
+                    <Ellipse x="-20" y="0" width="8.8" height="8.8" id="@bird.c10r5"/>
+                    <Ellipse x="-10" y="0" width="8.8" height="8.8" id="@bird.c11r5"/>
+                    <Ellipse x="0" y="0" width="8.8" height="8.8" id="@bird.c12r5"/>
+                    <Ellipse x="-30" y="30" width="0" height="8.8" id="@bird.c9r8"/>
+                    <Ellipse x="-50" y="40" width="0" height="8.8" id="@bird.c7r9"/>
+                    <Ellipse x="-40" y="40" width="0" height="8.8" id="@bird.c8r9"/>
+                    <Ellipse x="-30" y="40" width="0" height="8.8" id="@bird.c9r9"/>
+                    <Ellipse x="-20" y="40" width="0" height="8.8" id="@bird.c10r9"/>
+                    <Ellipse x="-10" y="40" width="0" height="8.8" id="@bird.c11r9"/>
+                    <Ellipse x="0" y="40" width="0" height="8.8" id="@bird.c12r9"/>
+                    <Ellipse x="-70" y="50" width="0" height="8.8" id="@bird.c5r10"/>
+                    <Ellipse x="-60" y="50" width="0" height="8.8" id="@bird.c6r10"/>
+                    <Ellipse x="-50" y="50" width="0" height="8.8" id="@bird.c7r10"/>
+                    <Ellipse x="-40" y="50" width="0" height="8.8" id="@bird.c8r10"/>
+                    <Ellipse x="-30" y="50" width="0" height="8.8" id="@bird.c9r10"/>
+                    <Ellipse x="-20" y="50" width="0" height="8.8" id="@bird.c10r10"/>
+                    <Ellipse x="-80" y="60" width="0" height="8.8" id="@bird.c4r11"/>
+                    <Ellipse x="-60" y="60" width="0" height="8.8" id="@bird.c6r11"/>
+                    <Ellipse x="-40" y="60" width="0" height="8.8" id="@bird.c8r11"/>
+                </Node>
+                <Node x="80" y="75" name="tail" id="@tail">
+                <Node name="tail flick" id="@tail.flick">
+                    <Ellipse x="-75" y="0" width="8.8" height="8.8" id="@bird.c0r7"/>
+                    <Ellipse x="-65" y="0" width="8.8" height="8.8" id="@bird.c1r7"/>
+                    <Ellipse x="-55" y="0" width="8.8" height="8.8" id="@bird.c2r7"/>
+                    <Ellipse x="-45" y="0" width="8.8" height="8.8" id="@bird.c3r7"/>
+                    <Ellipse x="-35" y="0" width="8.8" height="8.8" id="@bird.c4r7"/>
+                    <Ellipse x="-25" y="0" width="8.8" height="8.8" id="@bird.c5r7"/>
+                    <Ellipse x="-15" y="0" width="8.8" height="8.8" id="@bird.c6r7"/>
+                    <Ellipse x="-5" y="0" width="8.8" height="8.8" id="@bird.c7r7"/>
+                </Node>
+                </Node>
+                <Node name="body" id="@body">
+                    <Ellipse x="85" y="65" width="8.8" height="8.8" id="@bird.c8r6"/>
+                    <Ellipse x="95" y="65" width="8.8" height="8.8" id="@bird.c9r6"/>
+                    <Ellipse x="105" y="65" width="8.8" height="8.8" id="@bird.c10r6"/>
+                    <Ellipse x="115" y="65" width="8.8" height="8.8" id="@bird.c11r6"/>
+                    <Ellipse x="125" y="65" width="8.8" height="8.8" id="@bird.c12r6"/>
+                    <Ellipse x="135" y="65" width="8.8" height="8.8" id="@bird.c13r6"/>
+                    <Ellipse x="145" y="65" width="8.8" height="8.8" id="@bird.c14r6"/>
+                    <Ellipse x="85" y="75" width="8.8" height="8.8" id="@bird.c8r7"/>
+                    <Ellipse x="95" y="75" width="8.8" height="8.8" id="@bird.c9r7"/>
+                    <Ellipse x="105" y="75" width="8.8" height="8.8" id="@bird.c10r7"/>
+                    <Ellipse x="115" y="75" width="8.8" height="8.8" id="@bird.c11r7"/>
+                    <Ellipse x="125" y="75" width="8.8" height="8.8" id="@bird.c12r7"/>
+                    <Ellipse x="135" y="75" width="8.8" height="8.8" id="@bird.c13r7"/>
+                    <Ellipse x="145" y="75" width="8.8" height="8.8" id="@bird.c14r7"/>
+                    <Ellipse x="155" y="75" width="8.8" height="8.8" id="@bird.c15r7"/>
+                    <Ellipse x="165" y="75" width="8.8" height="8.8" id="@bird.c16r7"/>
+                    <Ellipse x="105" y="85" width="8.8" height="8.8" id="@bird.c10r8"/>
+                    <Ellipse x="115" y="85" width="8.8" height="8.8" id="@bird.c11r8"/>
+                    <Ellipse x="125" y="85" width="8.8" height="8.8" id="@bird.c12r8"/>
+                    <Ellipse x="135" y="85" width="8.8" height="8.8" id="@bird.c13r8"/>
+                    <Ellipse x="145" y="85" width="8.8" height="8.8" id="@bird.c14r8"/>
+                </Node>
+                <!-- dots: end -->
+                <Fill name="ink">
+                    <SolidColor colorValue="FF121211" name="ink">
+                        <DataBindContext sourcePathIds="@vm-@vm.ink" propertyKey="37"/>
+                    </SolidColor>
+                </Fill>
+            </Shape>
+        </Node>
+
+        <StateMachine name="Main" id="@main">
+            <!-- hover: one beat at once, then perched; while hover stays true, another beat after
+                 1.6 s perched (one every 2.1 s). A beat is never cut: it is left only at its end,
+                 which is the rest pose. -->
+            <StateMachineLayer name="Wings" id="@wings">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="@wings.idle"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="@rest" stateName="Idle" id="@wings.idle">
+                    <StateTransition stateToId="@wings.beat">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="@vm-@vm.hover" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="360" y="0" animationId="@bird.flap" stateName="Beat" reset="true" id="@wings.beat">
+                    <StateTransition stateToId="@wings.perch" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="560" y="0" animationId="@wait" stateName="Perch" reset="true" id="@wings.perch">
+                    <StateTransition stateToId="@wings.idle">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="@vm-@vm.hover" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="@wings.beat" enableExitTime="true" exitTime="1600"/>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- By itself: after 7 or 9.5 seconds of rest, a tilt of the head (three times in five) or
+                 a flick of the tail, then rest again. The two rests and the two signs are picked at
+                 random, so it never settles into a loop. (There was a blink: one dot of the head
+                 going out for a fifth of a second. The bird is one colour, so it has no eye to
+                 see, and at the header's size it read as a dropped dot.) -->
+            <StateMachineLayer name="Life" id="@life">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="@life.rest"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="@wait" stateName="Rest 7 s" random="true" reset="true" id="@life.rest">
+                    <StateTransition stateToId="@life.tilt" enableExitTime="true" exitTime="7000" randomWeight="3"/>
+                    <StateTransition stateToId="@life.flick" enableExitTime="true" exitTime="7000" randomWeight="2"/>
+                </AnimationState>
+                <AnimationState x="160" y="160" animationId="@wait" stateName="Rest 9.5 s" random="true" reset="true" id="@life.rest2">
+                    <StateTransition stateToId="@life.tilt" enableExitTime="true" exitTime="9500" randomWeight="3"/>
+                    <StateTransition stateToId="@life.flick" enableExitTime="true" exitTime="9500" randomWeight="2"/>
+                </AnimationState>
+                <AnimationState x="460" y="0" animationId="@tilt" stateName="Tilt" random="true" reset="true" id="@life.tilt">
+                    <StateTransition stateToId="@life.rest" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                    <StateTransition stateToId="@life.rest2" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="460" y="160" animationId="@flick" stateName="Flick" random="true" reset="true" id="@life.flick">
+                    <StateTransition stateToId="@life.rest" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                    <StateTransition stateToId="@life.rest2" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- press: a hop. A press while it is in the air hops again from where it is, with a
+                 blend of 80 ms: two states that play the same timeline, since a state cannot be
+                 left for itself. -->
+            <StateMachineLayer name="Press" id="@press">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="@press.still"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="@rest" stateName="Still" id="@press.still">
+                    <StateTransition stateToId="@press.hop">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="@vm-@vm.press" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="360" y="0" animationId="@hopping" stateName="Hop" reset="true" id="@press.hop">
+                    <StateTransition stateToId="@press.hop2" duration="80" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="@vm-@vm.press" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="@press.still" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="560" y="0" animationId="@hopping" stateName="Hop again" reset="true" id="@press.hop2">
+                    <StateTransition stateToId="@press.hop" duration="80" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="@vm-@vm.press" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="@press.still" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- The resting states key nothing. "Rest" is for a state that stays until it is told to
+             leave (Idle, Still). "Wait" is for a state that leaves by itself after an exit time, in
+             milliseconds on the state (Perch, the two rests of Life): it loops, so that a runtime
+             keeps the clock running while the state waits. Their length matters to nothing else. -->
+        <LinearAnimation duration="60" name="Rest" id="@rest"/>
+        <LinearAnimation duration="60" loopValue="loop" name="Wait" id="@wait"/>
+
+        <!-- The source's wingbeat (assets/logo/magpie-dots-small-flap.json), from its frame 1 round
+             to its frame 0: 6 frames at 12 fps, stepped. Written by the generator. -->
+        <!-- @animation bird.flap name="Wingbeat" -->
+
+        <!-- A flick of the tail, 0.63 s: up 13 degrees in 100 ms, half way down, up again a little
+             less, and down to rest (the tail's tip rises a dot and three quarters: 5 px at the
+             header's size). It turns the node "tail flick", inside the tail's own. -->
+        <LinearAnimation duration="38" name="Flick" id="@flick">
+            <KeyedObject objectId="@tail.flick">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.22" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.07" frame="13" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.17" frame="19" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="37"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- A tilt of the head, 1.3 s: the beak lifts 15 degrees in 150 ms, the head holds for
+             three quarters of a second, and comes back in 370 ms. Rotation is in radians. -->
+        <LinearAnimation duration="78" name="Tilt" id="@tilt">
+            <KeyedObject objectId="@head">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.26" frame="9"/>
+                    <KeyFrameDouble value="-0.26" frame="54" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="76"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- A hop, 550 ms: up two rows in 167 ms and down in 200 on a thrown arc (the two curves are
+             the halves of a parabola: fastest at the ground, still at the top), a small give on
+             landing, and still. The tail trails the body (down as it leaves, up as it falls); the
+             wing gives one short push. Everything ends on its rest value. -->
+        <LinearAnimation duration="33" name="Hop" id="@hopping">
+            <KeyedObject objectId="@hop">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.3333" y1="0.6667" x2="0.6667" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-20" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.3333" y1="0" x2="0.6667" y2="0.3333"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.5" frame="22" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.7" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="32"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="@tail">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.3" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.14" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.14" frame="17" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.05" frame="26" interpolationType="cubic"><CubicEaseInterpolator x1="0.3" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="33"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="@wing">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.12" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="18"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="@vm.default" name="Scene" id="@vm">
+        <ViewModelPropertyBoolean name="hover" id="@vm.hover"/>
+        <ViewModelPropertyTrigger name="press" id="@vm.press"/>
+        <ViewModelPropertyColor name="ink" id="@vm.ink"/>
+        <ViewModelInstance exports="true" name="Default" id="@vm.default">
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="@vm.hover"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="@vm.press"/>
+            <ViewModelInstanceColor propertyValue="FF121211" viewModelPropertyId="@vm.ink"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

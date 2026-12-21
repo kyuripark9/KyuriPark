@@ -1,0 +1,137 @@
+---
+// Home, on night: the story first (the magpie, the persimmon, POP!, and the portrait it develops
+// into: components/about/Story.astro), then straight away the work screen (brief, 6.1; reference:
+// redesign/work-screen/): the five works as plates in a 2 + 3 rhythm (#work), and a look into the
+// archive. The work screen's statement is the story's two leads. The plates need no label over
+// them, and the four scales are About's (the design pass of 2026-12-21: Home's strip said them a
+// second time, in a four-column row).
+import Plate from '@/components/Plate.astro';
+import Story from '@/components/about/Story.astro';
+import Base from '@/layouts/Base.astro';
+import { getArchive, getProjects, getSite } from '@/lib/content';
+
+const [site, projects, archive] = await Promise.all([getSite(), getProjects(), getArchive()]);
+
+// The 2 + 3 rhythm: two leads, then thirds; the last is the tail (full width between 640 and 999 px).
+const place = (index: number) => (index < 2 ? 'lead' : index === projects.length - 1 ? 'tail' : undefined);
+// How wide each is shown. On a 1x screen the browser is told half as much again, so it takes
+// the next file up: a picture scaled down to its slot from a file barely larger smears small type
+// (TypeLab's screen). At 2x and more the true width already picks the largest file that helps.
+const ONE_X = '(max-resolution: 1.4dppx) and';
+const SIZES = {
+  lead: `${ONE_X} (min-width: 1000px) 70vw, ${ONE_X} (min-width: 640px) 140vw, (min-width: 1000px) 47vw, 94vw`,
+  tail: `${ONE_X} (min-width: 1000px) 47vw, ${ONE_X} (min-width: 640px) 140vw, (min-width: 1000px) 31vw, 94vw`,
+  third: `${ONE_X} (min-width: 1000px) 47vw, ${ONE_X} (min-width: 640px) 70vw, (min-width: 1000px) 31vw, (min-width: 640px) 46vw, 94vw`,
+};
+
+const thumbs = archive.slice(0, 6);
+
+// Who the site is about, for search engines: name, role and the two profiles, as site.json has them.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  description: site.description,
+  email: `mailto:${site.email}`,
+  sameAs: [site.linkedin, site.github],
+  ...(Astro.site ? { url: Astro.site.href } : {}),
+};
+---
+
+<Base ground="dark">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  <Story />
+  <div class="home wrap">
+    <section class="home-work" id="work" aria-labelledby="work-title">
+      <h2 class="sr-only" id="work-title">Work</h2>
+      <div class="plates">
+        {
+          projects.map((project, index) => {
+            const at = place(index);
+            return (
+              <Plate
+                project={project}
+                class={at}
+                sizes={SIZES[at ?? 'third']}
+                loading={index < 2 ? 'eager' : 'lazy'}
+                fetchpriority={index < 2 ? 'high' : undefined}
+              />
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="archive">
+      <div class="home-arc-head">
+        <h2 class="t-head" id="archive">Archive</h2>
+        <a class="link" href="/archive/">See all {archive.length} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="cols home-teaser" style="--lg:6;--md:3;--sm:2">
+        {
+          thumbs.map((piece) => (
+            <Plate
+              image={`archive/${piece.src}`}
+              alt={piece.alt}
+              caption={piece.caption}
+              date={piece.date}
+              href={`/archive/#piece-${piece.id}`}
+              position={piece.focus}
+              sizes="(min-width: 1000px) 15vw, (min-width: 640px) 31vw, 46vw"
+              widths={[240, 400, 640]}
+              halftone
+            />
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import '@/scripts/site/pop';
+  </script>
+</Base>
+
+<style is:global>
+  @layer components {
+    /* The work comes straight after the story, a row's space under it (outside its box, so a
+       jump to #work lands with the plates under the header, as any anchor does). */
+    .home-work {
+      margin-top: var(--row);
+    }
+    /* The archive's thumbs are small plates: the title has the caption's width and the year goes
+       under it, as on the archive's own page, so a row's titles stand level. A phone shows four:
+       six, two across, are longer than its screen. */
+    .home-teaser .plate-title {
+      grid-column: 1 / -1;
+    }
+    .home-teaser .plate-meta {
+      text-align: left;
+    }
+    @media (max-width: 639px) {
+      .home-teaser > :nth-child(n + 5) {
+        display: none;
+      }
+      /* a pair's title keeps two lines, as on the archive's page, so the years of a row stand level */
+      .home-teaser .plate-title {
+        min-height: 2.6em;
+      }
+    }
+    /* The archive's heading, and at the row's far end the way to all of it. */
+    .home-arc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--s4);
+      margin-bottom: var(--s5);
+    }
+    .home-arc-head > .link {
+      --tap: 12px;
+      padding-block: var(--tap);
+      margin-block: calc(var(--tap) * -1);
+      font-size: var(--fs-small);
+      color: var(--fg-mute);
+    }
+  }
+</style>

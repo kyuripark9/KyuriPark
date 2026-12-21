@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.dev.log
+.scaffold-ready
+.tools/
+
+# Copied from ../assets by scripts/sync-assets.mjs (npm run sync; also before dev and build).
+# public/v (the re-encoded videos) is committed: Netlify's build has no ffmpeg.
+public/fonts/
+public/prototypes/
+public/locked/
+public/legacy/
+public/icons/
+public/Kyuri-Park-Resume.pdf
+public/og.png

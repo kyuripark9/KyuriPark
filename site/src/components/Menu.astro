@@ -1,0 +1,48 @@
+---
+// The phone's menu: the whole window, on the ground, the destinations in display type.
+// A dialog in behaviour (focus held inside it and the header, Esc and the button close it, the page
+// behind is inert and does not scroll): src/scripts/site/menu.ts, in one function, setMenu().
+import { getSite } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+
+const site = await getSite();
+const path = Astro.url.pathname;
+/** As in the header: "page" on the section's own page (`at`, where it is not the link's own
+    address), "true" on a page inside it. Work goes to the plates, after Home's story. */
+const current = (href: string, inside?: string) =>
+  path === href ? 'page' : inside && path.startsWith(inside) ? 'true' : undefined;
+const rows: { label: string; href: string; at?: string; inside?: string; out?: boolean; file?: boolean }[] = [
+  { label: 'Work', href: '/#work', at: '/', inside: '/work/' },
+  { label: 'Archive', href: '/archive/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Resume', href: assetUrl(site.resume), out: true, file: true },
+  { label: 'Email', href: `mailto:${site.email}`, out: true },
+];
+---
+
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <nav aria-label="Main">
+    <ul role="list">
+      {
+        rows.map((row) => (
+          <li>
+            <a
+              class="menu-a"
+              href={row.href}
+              aria-current={current(row.at ?? row.href, row.inside)}
+              data-astro-reload={row.file}
+              data-astro-prefetch={row.file ? 'false' : undefined}
+            >
+              <span class="dot">{row.label}</span>
+              {row.out && <span class="menu-go" aria-hidden="true">↗</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p class="menu-foot">
+    <a href={site.linkedin} rel="noopener">LinkedIn ↗</a>
+    <a href={site.github} rel="noopener">GitHub ↗</a>
+  </p>
+</div>

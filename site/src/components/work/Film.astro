@@ -1,0 +1,33 @@
+---
+// A "video" block: a film across the measure, its "bar" line as the caption on a rule, its alt
+// word for word. A block that says "loop" plays silently while in view; any other is a player
+// with the browser's controls and sound (its Play button says how long it is). A player whose
+// block says "autoplay" starts by itself, muted, while in view, from its "start" still.
+import Vid from '@/components/Vid.astro';
+import { mediaPath, type Project, type VideoBlock } from '@/lib/content';
+
+interface Props {
+  project: Project;
+  block: VideoBlock;
+}
+
+const { project, block } = Astro.props;
+const film = mediaPath(project, block.src);
+---
+
+<section class="section wrap">
+  <figure class="plate">
+    <Vid
+      mode={block.loop ? 'loop' : 'controls'}
+      autoplay={block.autoplay}
+      start={block.start && mediaPath(project, block.start)}
+      src={film}
+      poster={mediaPath(project, block.poster)}
+      alt={block.alt}
+      sizes="94vw"
+    />
+    <figcaption class="plate-cap">
+      <p class="plate-title">{block.bar}</p>
+    </figcaption>
+  </figure>
+</section>

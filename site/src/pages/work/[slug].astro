@@ -1,0 +1,94 @@
+---
+// A case study: /work/<slug>/, one template for the five works. Top to bottom: the hero (title,
+// one-liner, the stage), the facts at a glance, the statement and intro, the work's bespoke
+// piece, how it grew, the content's blocks in their order, then the lock (NBCUniversal) or the
+// wall (the Editorial Collection), and the next work.
+//
+// Slots left for others: Bespoke (src/components/bespoke/<Name>.astro), LockSlot, Prototype
+// and Milestones. A collection's wall opens in the archive's viewer, mounted here.
+import { getImage } from 'astro:assets';
+import Bespoke from '@/components/work/Bespoke.astro';
+import Cells from '@/components/work/Cells.astro';
+import Film from '@/components/work/Film.astro';
+import Glance from '@/components/work/Glance.astro';
+import Hero from '@/components/work/Hero.astro';
+import Lede from '@/components/work/Lede.astro';
+import LockSlot from '@/components/work/LockSlot.astro';
+import Milestones from '@/components/work/Milestones.astro';
+import Next from '@/components/work/Next.astro';
+import Notes from '@/components/work/Notes.astro';
+import Prototype from '@/components/work/Prototype.astro';
+import Wall from '@/components/work/Wall.astro';
+import Viewer from '@/components/archive/Viewer.astro';
+import { describe, stageOf } from '@/components/work/lib';
+import Base from '@/layouts/Base.astro';
+import { getNextProject, getProjects, mediaPath, type Project } from '@/lib/content';
+import { img } from '@/lib/media';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const next = await getNextProject(project.slug);
+
+// The share picture: the work's own where it has one, else its stage's still (the plate's picture
+// for a stage in two halves), cut to 1200 × 630. Its words are the plate's: they say what a still
+// shows, where the hero's describe a film.
+const stage = stageOf(project);
+const [part] = stage.parts;
+const still = stage.parts.length === 1 && part?.stills.length === 1 ? part.stills[0] : undefined;
+const share = project.og
+  ? { src: mediaPath(project, project.og.src), alt: project.og.alt }
+  : { src: still ?? project.plate.image, alt: project.plate.alt };
+const picture = await img(share.src);
+const og = await getImage({
+  src: picture,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  // An upright picture loses most of its height: keep what the eye goes to. A wide one keeps its middle.
+  position: picture.width < picture.height ? 'attention' : 'centre',
+  format: 'jpg',
+});
+---
+
+<Base
+  title={project.title}
+  description={describe(project)}
+  ground={project.ground}
+  ogImage={og.src}
+  ogImageAlt={share.alt}
+>
+  <article class="cs" data-work={project.slug}>
+    <Hero project={project} />
+    <Glance project={project} />
+    <Lede project={project} />
+    <Bespoke project={project} />
+    {project.milestones.length > 0 && <Milestones project={project} />}
+    {
+      project.blocks.map((block, index) => {
+        // TypeLab's closer look is left out, to see the page without it (the user's ask of
+        // 2026-12-20). Its cells stay in the content and its walk in bespoke/typelab: this line
+        // alone brings it back.
+        if (block.type === 'cells' && project.slug === 'typelab') return null;
+        if (block.type === 'cells') return <Cells project={project} block={block} id={`look-${index}`} />;
+        if (block.type === 'notes') return <Notes block={block} id={`notes-${index}`} />;
+        if (block.type === 'video') return <Film project={project} block={block} />;
+        return <Prototype block={block} />;
+      })
+    }
+    {project.locked && <LockSlot project={project} />}
+    {project.collection && <Wall project={project} />}
+    <Next project={next} />
+  </article>
+  {project.collection && <Viewer />}
+</Base>

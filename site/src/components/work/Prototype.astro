@@ -1,0 +1,30 @@
+---
+// A "prototype" block. A work whose own piece shows its prototype takes the block over, and
+// nothing is written here for it, so the block's words stand on the page once:
+//
+//   Light Life    components/bespoke/LightLife.astro (drag the sun: the lamp and the app)
+//
+// Any other prototype gets its line and a plain link to it, until it has a piece of its own.
+import type { PrototypeBlock } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+
+interface Props {
+  block: PrototypeBlock;
+}
+
+const { block } = Astro.props;
+const TAKEN = ['assets/prototypes/light-life'];
+---
+
+{
+  !TAKEN.includes(block.src) && (
+    <section class="section wrap">
+      <div class="plate-cap">
+        <p class="plate-title">{block.bar}</p>
+        <a class="more t-label" href={`${assetUrl(block.src)}/index.html`}>
+          Open the prototype <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  )
+}

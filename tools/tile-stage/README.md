@@ -284,7 +284,11 @@ marked `"room": "day"` in content/projects.json, so its band is that warm white,
   factor: Chrome draws a layer turned in 3D (the iMac's screen leaning back, the MacBook's lid) at
   one pixel per CSS px whatever the device's scale and stretches it, so a sharp capture still came
   out soft. The tiles' own loops (TypeLab's, Clack's) were made before that and are as they were
-  until remade.
+  until remade. TypeLab's tile was remade on 2026-12-20 (the user's ask: its tile on Work was
+  blurry) from `stage-desktop.jpg` and `.mp4` themselves, not a new capture (TypeLab's `cdp.mjs`
+  wasn't on that machine): each put back in its full 2160 × 3000 frame (500 px of black above,
+  the same below) and scaled by 2/3 to the tile's 1440 × 2000, the loop at crf 22. The same
+  drag, framing and timing as before, its screen sharp. Clack's tile is still the soft one.
 - **TypeLab's Export, on an iPad on its page** (`tablet.py`; since 2026-12-13, the user's asks, of
   the Export band, a bare window on black: "같은 형태의 모니터 안에 있도록"; of the hero's iMac
   drawn round it, "모니터가 정면으로 보이는 아이패드로"): `stage.html`'s tablet, an iPad on its side,

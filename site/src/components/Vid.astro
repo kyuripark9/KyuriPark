@@ -1,0 +1,116 @@
+---
+// A film on its poster. The poster is a Pic, always there: it is the picture the page is measured
+// by (LCP). A loop's poster carries the alt text; a player's <video> does (aria-label), and its
+// posters are alt="", so a screen reader hears it once. The <video> gets its files only when first wanted.
+//
+//   mode="loop"      muted, loops, plays while at least half in view; a small Pause button the
+//                    keyboard can reach. Never plays under reduced motion or Save-Data.
+//   mode="controls"  a player the visitor starts: the poster and a Play button, then the browser's
+//                    own controls, with sound. With "autoplay" it starts by itself, muted, while
+//                    half in view, from its "start" still (the film's first frame); where it will
+//                    not start (reduced motion, Save-Data, no script) it shows the poster instead.
+//
+//   <Vid src="clack/cell-panel.mp4" poster="clack/cell-panel.jpg" alt={cell.alt} sizes="..." />
+//
+// One script runs every film on a page: src/scripts/site/media.ts.
+import Pic from './Pic.astro';
+import { img, video } from '@/lib/media';
+
+interface Props {
+  /** The video, relative to assets/images ("typelab/stage.mp4"). */
+  src: string;
+  /** Its still, relative to assets/images. */
+  poster: string;
+  alt: string;
+  mode?: 'loop' | 'controls';
+  /** A player that starts by itself, muted, while in view. */
+  autoplay?: boolean;
+  /** For such a player: the still it starts from, relative to assets/images. Left out, the poster. */
+  start?: string;
+  /** "host": play while the nearest [data-vid-host] is hovered or focused (the plates). */
+  trigger?: 'view' | 'host';
+  /** The frame's shape, "16 / 9". By default the film's own; "inherit" leaves --ratio to the parent. */
+  ratio?: string;
+  sizes?: string;
+  widths?: number[];
+  position?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  style?: string;
+  [data: `data-${string}`]: string | boolean | undefined;
+}
+
+const {
+  src,
+  poster,
+  alt,
+  mode = 'loop',
+  autoplay = false,
+  start,
+  trigger = 'view',
+  ratio,
+  sizes,
+  widths,
+  position,
+  loading,
+  fetchpriority,
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+
+const film = video(src);
+let shape = ratio;
+if (!shape) {
+  const still = film.width && film.height ? film : await img(poster);
+  shape = `${still.width} / ${still.height}`;
+}
+const vars = [shape !== 'inherit' && `--ratio:${shape}`, position && `--pos:${position}`, style]
+  .filter(Boolean)
+  .join(';');
+const loop = mode === 'loop';
+const auto = !loop && autoplay;
+const length = film.duration
+  ? `${Math.floor(film.duration / 60)}:${String(Math.round(film.duration % 60)).padStart(2, '0')}`
+  : '';
+---
+
+{/* A loop is described by its poster (the film is aria-hidden); a player by its film, which is
+    in the page from the start: its posters are then only its look. */}
+<div
+  class:list={['frame', className]}
+  data-vid={mode}
+  data-trigger={trigger}
+  data-src={film.src}
+  data-av1={film.av1 || undefined}
+  data-cursor={loop ? undefined : 'play'}
+  data-autoplay={auto ? '' : undefined}
+  style={vars || undefined}
+  {...rest}
+>
+  {
+    auto && start && (
+      <Pic class="vid-start" src={start} alt="" sizes={sizes} widths={widths} loading={loading} fetchpriority={fetchpriority} />
+    )
+  }
+  <Pic
+    class={auto && start ? 'vid-cover' : undefined}
+    src={poster}
+    alt={loop ? alt : ''}
+    sizes={sizes}
+    widths={widths}
+    loading={loading}
+    fetchpriority={fetchpriority}
+  />
+  {
+    loop ? (
+      <video preload="none" playsinline muted loop disableRemotePlayback tabindex="-1" aria-hidden="true" />
+    ) : (
+      <video preload="none" playsinline aria-label={alt} />
+    )
+  }
+  <button class="vid-btn" type="button" hidden>
+    {loop ? 'Pause' : `Play${length ? ` ${length}` : ''}`}
+  </button>
+</div>

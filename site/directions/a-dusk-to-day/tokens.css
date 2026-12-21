@@ -1,0 +1,100 @@
+/* Direction A, "Dusk to day": the direction the site is built in. These are the values of
+   site/src/styles/tokens.css, under the same names, so this board is a record of what was built.
+   The site opens at night, the persimmon's POP brings daylight, and the pages sit on warm paper.
+   A project page keeps its own ground (TypeLab's is dark). */
+[data-direction="a"] {
+  /* palette */
+  --paper: #faf9f6;
+  --ink: #121211;
+  --night: #050505;
+  --persimmon: #ff7c32;
+  --ripe: #e2481b;
+  --calyx: #2e3a24;
+  --stage: #000000; /* the black the stage pictures are shot on */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* type: three families */
+  --font-display: "DM Serif Display", Georgia, serif;
+  --font-text: "Libre Franklin", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.015em;
+  --display-leading: 0.98;
+  --text-weight: 400;
+  --text-leading: 1.45;
+  --label-tracking: 0.08em;
+  --fs-hero: clamp(2.625rem, 1rem + 5.3vw, 7.5rem);
+  --fs-display: clamp(2.125rem, 1rem + 3.5vw, 4.75rem);
+  --fs-title: clamp(1.75rem, 0.75rem + 2.2vw, 3rem);
+  --fs-head: clamp(1.375rem, 0.5rem + 1.35vw, 1.875rem);
+  --fs-lead: clamp(1.125rem, 0.75rem + 0.6vw, 1.375rem);
+  --fs-text: 0.9375rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.6875rem;
+  --fs-micro: 0.625rem;
+  --fs-case: var(--fs-hero);
+
+  /* grid: 12 columns, one-pixel ink rules */
+  --margin: clamp(16px, 2.8vw, 48px);
+  --gutter: clamp(16px, 1.7vw, 28px);
+  --row: clamp(40px, 5vw, 72px);
+  --section: clamp(96px, 12vw, 180px);
+  --rule-w: 1px;
+
+  /* motion: ripe, not rushed */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* the dots, and the pictures' light */
+  --dot-filter: none;
+  --glow-size: 0px;
+  --glow-mix: 0%;
+  --glow-mix-hover: 0%;
+
+  /* the intro sketch: night, then the POP floods the frame with paper */
+  --sk-from: #050505;
+  --sk-to: #faf9f6;
+  --sk-ink-from: #faf9f6;
+  --sk-ink-to: #121211;
+  --sk-bird-dark: #6c727c;
+  --sk-bird-light: #f4f1ea;
+  --sk-unripe: #a9ad4a;
+  --sk-calyx-from: #56713f;
+  --sk-calyx-to: #2e3a24;
+  --sk-glow: 0.6;
+  --sk-bounce: 0;
+  --sk-pop: flood;
+}
+
+/* Grounds, as the site has them: a page or a section sets data-ground. */
+[data-direction="a"],
+[data-direction="a"] [data-ground="paper"] {
+  --bg: var(--paper);
+  --bg-quiet: #f0eee8;
+  --fg: var(--ink);
+  --fg-mute: #6b6964;
+  --rule: var(--ink);
+  --accent: var(--persimmon);
+  --accent-text: var(--ripe);
+  --focus: var(--ripe);
+  --frame: #eceae5;
+  --cell-paper: #eceae5;
+  --stage-fade: 0%;
+  --bg-image: var(--grain);
+  color-scheme: light;
+}
+[data-direction="a"] [data-ground="dark"] {
+  --bg: var(--night);
+  --bg-quiet: #131312;
+  --fg: var(--paper);
+  --fg-mute: #a5a29b;
+  --rule: var(--paper);
+  --accent: var(--persimmon);
+  --accent-text: var(--persimmon);
+  --focus: var(--persimmon);
+  --frame: #131312;
+  --cell-paper: var(--paper);
+  --stage-fade: 9%;
+  --bg-image: none;
+  color-scheme: dark;
+}

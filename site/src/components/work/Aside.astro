@@ -1,0 +1,41 @@
+---
+// A label and a few sentences: the Editorial Collection's intro and its two notes between works.
+// Until Kyuri writes them the content holds "[PLACEHOLDER: ...]": then nothing is rendered in a
+// production build, and in dev a dashed note says what to ask her for.
+import { isPlaceholder, type Labelled } from '@/lib/content';
+import { ask } from './lib';
+
+interface Props {
+  note: Labelled;
+  /** Where it stands, for the dev note: "The collection's intro". */
+  where: string;
+  /** The label's heading level: 2 for a section of the page, 3 inside one. */
+  level?: 2 | 3;
+  class?: string;
+}
+
+const { note, where, level = 3, class: className } = Astro.props;
+const missing = isPlaceholder(note.label) || isPlaceholder(note.body);
+const Label = `h${level}` as 'h2';
+---
+
+{
+  missing ? (
+    import.meta.env.DEV && (
+      <aside class:list={['cs-aside t-small mute', className]}>
+        <div style="padding:16px;border:1px dashed">
+          <p class="t-label">{where} · shown in dev only</p>
+          <p>{ask(note.label)}</p>
+          <p>{ask(note.body)}</p>
+        </div>
+      </aside>
+    )
+  ) : (
+    <div class:list={['cs-aside', className]}>
+      <div class="cs-lede grid">
+        <Label class="t-title">{note.label}</Label>
+        <p class="t-lead">{note.body}</p>
+      </div>
+    </div>
+  )
+}

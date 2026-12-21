@@ -1,0 +1,252 @@
+{
+  "clack/cell-materials.mp4": {
+    "src": "/v/clack/cell-materials.0c8d202d.mp4",
+    "width": 1080,
+    "height": 1742,
+    "duration": 12,
+    "bytes": 1809366,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/cell-menubar.mp4": {
+    "src": "/v/clack/cell-menubar.d4534bb8.mp4",
+    "width": 1080,
+    "height": 1742,
+    "duration": 10.3,
+    "bytes": 235413,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/cell-panel.mp4": {
+    "src": "/v/clack/cell-panel.71fa80c9.mp4",
+    "width": 1080,
+    "height": 1742,
+    "duration": 10.5,
+    "bytes": 220867,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/chat.mp4": {
+    "src": "/v/clack/chat.7ae7998d.mp4",
+    "width": 1920,
+    "height": 1080,
+    "duration": 22.5,
+    "bytes": 2191452,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/stage-page.mp4": {
+    "src": "/v/clack/stage-page.7310baa4.mp4",
+    "width": 1920,
+    "height": 1334,
+    "duration": 6,
+    "bytes": 1961341,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/stage.mp4": {
+    "src": "/v/clack/stage.d9fbd7ff.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 6,
+    "bytes": 935204,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "light-life/sky.mp4": {
+    "src": "/v/light-life/sky.edd79410.mp4",
+    "av1": "/v/light-life/sky.53ebb80f.av1.mp4",
+    "width": 1920,
+    "height": 1080,
+    "duration": 6,
+    "bytes": 255763,
+    "av1Bytes": 157997,
+    "hasAudio": false
+  },
+  "light-life/stage.mp4": {
+    "src": "/v/light-life/stage.ed621c24.mp4",
+    "av1": "/v/light-life/stage.70b693a1.av1.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 6,
+    "bytes": 459638,
+    "av1Bytes": 248330,
+    "hasAudio": false
+  },
+  "nbcuniversal/stage.mp4": {
+    "src": "/v/nbcuniversal/stage.92472efd.mp4",
+    "width": 922,
+    "height": 1280,
+    "duration": 24,
+    "bytes": 2557437,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "pieces/editorial-1-still.mp4": {
+    "src": "/v/pieces/editorial-1-still.59d1e920.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 3.46,
+    "bytes": 411640,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "pieces/editorial-2.mp4": {
+    "src": "/v/pieces/editorial-2.fa076e05.mp4",
+    "av1": "/v/pieces/editorial-2.8456bf0e.av1.mp4",
+    "width": 1358,
+    "height": 1920,
+    "duration": 4.13,
+    "bytes": 1042934,
+    "av1Bytes": 451683,
+    "hasAudio": false
+  },
+  "pieces/editorial-3-still.mp4": {
+    "src": "/v/pieces/editorial-3-still.18c4b13b.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 3.38,
+    "bytes": 387691,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "pieces/editorial-book.mp4": {
+    "src": "/v/pieces/editorial-book.be082130.mp4",
+    "width": 1920,
+    "height": 1334,
+    "duration": 6,
+    "bytes": 545746,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "pieces/editorial-dots-cell.mp4": {
+    "src": "/v/pieces/editorial-dots-cell.5dd03f82.mp4",
+    "av1": "/v/pieces/editorial-dots-cell.d852be21.av1.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 4.3,
+    "bytes": 461168,
+    "av1Bytes": 291868,
+    "hasAudio": false
+  },
+  "pieces/editorial-dots.mp4": {
+    "src": "/v/pieces/editorial-dots.1ecee4d5.mp4",
+    "av1": "/v/pieces/editorial-dots.55d30449.av1.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 4.3,
+    "bytes": 402350,
+    "av1Bytes": 296670,
+    "hasAudio": false
+  },
+  "pieces/editorial-mock-proper.mp4": {
+    "src": "/v/pieces/editorial-mock-proper.a1c51e0c.mp4",
+    "width": 1534,
+    "height": 1920,
+    "duration": 8,
+    "bytes": 1999313,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "pieces/editorial-pattern-book.mp4": {
+    "src": "/v/pieces/editorial-pattern-book.27883020.mp4",
+    "av1": "/v/pieces/editorial-pattern-book.cc45d3b4.av1.mp4",
+    "width": 1920,
+    "height": 1334,
+    "duration": 10,
+    "bytes": 1337692,
+    "av1Bytes": 1058423,
+    "hasAudio": false
+  },
+  "pieces/editorial-posters.mp4": {
+    "src": "/v/pieces/editorial-posters.a4792d73.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 3.6,
+    "bytes": 1101775,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "pieces/editorial-stage.mp4": {
+    "src": "/v/pieces/editorial-stage.7ee4f134.mp4",
+    "width": 720,
+    "height": 1000,
+    "duration": 6,
+    "bytes": 366111,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/demo.mp4": {
+    "src": "/v/typelab/demo.7e893748.mp4",
+    "width": 1920,
+    "height": 1080,
+    "duration": 56.5,
+    "bytes": 3541647,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/stage-desktop.mp4": {
+    "src": "/v/typelab/stage-desktop.954360f4.mp4",
+    "width": 1920,
+    "height": 1778,
+    "duration": 6,
+    "bytes": 372321,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/stage-phone-circle.mp4": {
+    "src": "/v/typelab/stage-phone-circle.7314fc28.mp4",
+    "width": 1080,
+    "height": 1500,
+    "duration": 6,
+    "bytes": 273370,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/stage.mp4": {
+    "src": "/v/typelab/stage.4fc57a52.mp4",
+    "width": 1382,
+    "height": 1920,
+    "duration": 6,
+    "bytes": 262372,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/tall-export.mp4": {
+    "src": "/v/typelab/tall-export.abfa2237.mp4",
+    "width": 960,
+    "height": 1548,
+    "duration": 5.6,
+    "bytes": 136979,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/tall-points.mp4": {
+    "src": "/v/typelab/tall-points.2f706d2a.mp4",
+    "width": 960,
+    "height": 1548,
+    "duration": 5.8,
+    "bytes": 128482,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  }
+}

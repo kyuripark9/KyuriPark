@@ -1,0 +1,150 @@
+---
+// The second half of TypeLab's piece (brief, 5.4): its cells, told as one short film. One frame,
+// one size for every step, plays the six steps in about ten seconds and goes round again; under
+// it, on its rule, stands only the name of the step being shown, and a persimmon line runs along
+// the rule for the whole round. The user's asks of 2026-12-20: smooth, quick, the whole
+// experience in one single-sized thing, and less text at a time.
+//
+// It is the plates grid itself, laid out again: work/Cells.astro renders this component inside
+// a .cs-cells[data-walk] whose cells carry their index (--i) and their count (--n), and nothing
+// is written twice. Every name and every alt text is on the page once, in either layout.
+//
+// The layout is CSS alone, decided before the first paint (with scripts on and motion allowed),
+// so nothing moves when the script arrives; until it does, the first step is the one shown.
+// With reduced motion, or without scripts, the cells stay the grid.
+//
+//   .cs-cells        one grid area, a container (cqw) as wide as a 4 : 5 frame the window can
+//                    hold whole with its caption, centred; --steps: 1 for the script
+//   .cs-cell         all six in that area, one over another
+//   .frame           every one the same box on the frame's mat: a paper window contained with
+//                    air round it, a phone on the stage's black, that black lightened into the
+//                    mat so the box never changes. The current step's frame fades in over the
+//                    one before it (data-was) as its picture settles from 2.5% closer.
+//   .plate-cap       the six captions on one rule: only the current step's name shows, rising in
+//   [data-walk-toggle]  the round's one Pause button, in the frame's corner as every loop's is;
+//                    each film's own is hidden here
+//
+// The script (src/scripts/bespoke/typelab/walk.ts) writes data-on and data-was, data-auto while
+// the round plays, and --p, how far round it is.
+---
+
+<script>
+  import '@/scripts/bespoke/typelab/walk';
+</script>
+
+<style is:global>
+  @layer components {
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      .cs-cells[data-walk] {
+        --steps: 1;
+        /* 4 : 5, as wide as the page allows and no taller than the window leaves with a caption */
+        width: min(100%, max(18rem, (100svh - var(--header) - 11rem) * 0.8));
+        margin-inline: auto;
+        container-type: inline-size;
+        position: relative;
+        grid-template: auto / 100%;
+      }
+      .cs-cells[data-walk] > .cs-cell {
+        grid-area: 1 / 1;
+        --pad: 0;
+      }
+      [data-walk] > .cs-mat {
+        --pad: 5%;
+      }
+      .cs-cells[data-walk] .frame {
+        --fh: 125cqw;
+        background: var(--frame);
+        isolation: isolate;
+        opacity: 0;
+      }
+      /* the stage's black, lightened into the mat: one box for every step */
+      [data-walk] > .cs-stg .frame :is(img, video) {
+        mix-blend-mode: lighten;
+      }
+      [data-walk] .cs-cell .vid-btn:not([data-walk-toggle]) {
+        display: none;
+      }
+      [data-walk] > [data-was] {
+        z-index: 1;
+      }
+      [data-walk] > [data-on] {
+        z-index: 2;
+      }
+      [data-walk] > [data-was] .frame,
+      [data-walk] > [data-on] .frame,
+      [data-walk]:not(:has([data-on])) > :first-child .frame {
+        opacity: 1;
+      }
+      [data-walk] > [data-on] .frame {
+        animation: tl-walk-in 420ms var(--ease) both;
+      }
+      [data-walk] > [data-on] .frame :is(img, video) {
+        animation: tl-walk-settle 900ms var(--ease) both;
+      }
+      /* the captions lie on one rule: only the current name shows */
+      [data-walk] .plate-cap {
+        margin-top: 14px;
+      }
+      [data-walk] .plate-title {
+        font: 400 var(--fs-head) / 1.1 var(--font-display);
+        opacity: 0;
+      }
+      [data-walk] > [data-on] .plate-title,
+      [data-walk]:not(:has([data-on])) > :first-child .plate-title {
+        opacity: 1;
+      }
+      [data-walk] > [data-on] .plate-title {
+        animation: tl-walk-name 380ms var(--ease) both;
+      }
+      /* how far round, along the rule */
+      [data-walk] .plate-cap::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--accent);
+        transform: scaleX(var(--p, 0));
+        transform-origin: left;
+      }
+      [data-walk] .plate-cap {
+        position: relative;
+      }
+      [data-walk] > :not([data-on]) .plate-cap::before {
+        visibility: hidden;
+      }
+      /* the round's Pause, in the frame's corner */
+      [data-walk] > [data-walk-toggle] {
+        top: calc(125cqw - var(--s2));
+        bottom: auto;
+        z-index: 3;
+        transform: translateY(-100%);
+      }
+      [data-walk]:hover > [data-walk-toggle] {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        [data-walk] > [data-walk-toggle] {
+          opacity: 0.85;
+        }
+      }
+    }
+    @keyframes tl-walk-in {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes tl-walk-settle {
+      from {
+        transform: scale(1.025);
+      }
+    }
+    @keyframes tl-walk-name {
+      from {
+        opacity: 0;
+        transform: translateY(0.3em);
+      }
+    }
+  }
+</style>

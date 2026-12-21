@@ -1,0 +1,701 @@
+<Rive version="1" kind="fragment">
+    <!-- Written by site/rive/tools/build.mjs from scene.template.xml and scene.config.mjs. Do not edit: edit those and build again. -->
+    <!-- magpie-mark: the header logo. The dot magpie of assets/logo/magpie-dots-small.svg, 60 dots,
+         still at rest and exactly the SVG that src/components/Logo.astro draws.
+
+         The artboard is 22 x 14 grid units (10 artboard units to one): the logo's 20 x 9 box
+         (viewBox "0 1 20 9") lies at 1, 3 on it, so in artboard units the still is the rectangle
+         10, 30, 200, 90 (mountRive's box). The room round it is for row 0's wingtips and the hop
+         above, the downstroke below. No background: the page shows through.
+
+         View model "Scene":  hover (boolean)  a wingbeat, and another every 2.1 s while it stays true
+                              press (trigger)  a hop; pressed again in the air, it hops again from there
+                              ink (colour)     the dots' colour: the page's text colour
+         State machine "Main", three layers that never key the same property:
+           Wings  hover          the dots' widths (on and off), and the Shape's y (the beat's bob)
+           Life   by itself      the head's rotation (a tilt), the node "tail flick"'s (a flick)
+           Press  press          the hop's y, the tail's and the wing's rotation
+         Every moving state is a one-shot that ends on the rest pose, and is left at its end or
+         for a state that keys all of the same things from its first frame (the hop, for the hop
+         again), so the resting states key nothing: they share two empty timelines, "Rest" and
+         "Wait". -->
+    <Artboard defaultStateMachineId="1:98" viewModelId="1:118" viewModelInstanceId="1:122" styleId="1:2" width="220" height="140" name="magpie-mark" id="1:1">
+        <LayoutComponentStyle name="Artboard Style" id="1:2"/>
+
+        <!-- The press moves this Node. The wingbeat's bob moves the Shape inside it (the generator
+             keys @bird's y), so the two add up. -->
+        <Node name="hop" id="1:3">
+            <!-- One Shape, one Fill: the dots are its paths, in a Node per group. Turn a group's
+                 Node and it turns about its own origin: the neck, the shoulder, the root of the tail. -->
+            <Shape x="10" y="20" name="magpie" id="1:4">
+                <!-- dots: begin. Written by node site/rive/magpie-mark/dots.mjs --write (see that file): do not edit by hand. -->
+                <Node x="150" y="70" name="head" id="1:5">
+                    <Ellipse x="5" y="-15" width="8.8" height="8.8" id="1:6"/>
+                    <Ellipse x="15" y="-15" width="8.8" height="8.8" id="1:7"/>
+                    <Ellipse x="5" y="-5" width="8.8" height="8.8" id="1:8"/>
+                    <Ellipse x="15" y="-5" width="8.8" height="8.8" id="1:9"/>
+                    <Ellipse x="25" y="-5" width="8.8" height="8.8" id="1:10"/>
+                    <Ellipse x="35" y="-5" width="8.8" height="8.8" id="1:11"/>
+                </Node>
+                <Node x="125" y="55" name="wing" id="1:12">
+                    <Ellipse x="-80" y="-50" width="8.8" height="8.8" id="1:13"/>
+                    <Ellipse x="-60" y="-50" width="8.8" height="8.8" id="1:14"/>
+                    <Ellipse x="-40" y="-50" width="8.8" height="8.8" id="1:15"/>
+                    <Ellipse x="-70" y="-40" width="8.8" height="8.8" id="1:16"/>
+                    <Ellipse x="-50" y="-40" width="8.8" height="8.8" id="1:17"/>
+                    <Ellipse x="-30" y="-40" width="8.8" height="8.8" id="1:18"/>
+                    <Ellipse x="-60" y="-30" width="8.8" height="8.8" id="1:19"/>
+                    <Ellipse x="-50" y="-30" width="8.8" height="8.8" id="1:20"/>
+                    <Ellipse x="-40" y="-30" width="8.8" height="8.8" id="1:21"/>
+                    <Ellipse x="-30" y="-30" width="8.8" height="8.8" id="1:22"/>
+                    <Ellipse x="-20" y="-30" width="8.8" height="8.8" id="1:23"/>
+                    <Ellipse x="-90" y="-20" width="0" height="8.8" id="1:24"/>
+                    <Ellipse x="-70" y="-20" width="0" height="8.8" id="1:25"/>
+                    <Ellipse x="-50" y="-20" width="8.8" height="8.8" id="1:26"/>
+                    <Ellipse x="-40" y="-20" width="8.8" height="8.8" id="1:27"/>
+                    <Ellipse x="-30" y="-20" width="8.8" height="8.8" id="1:28"/>
+                    <Ellipse x="-20" y="-20" width="8.8" height="8.8" id="1:29"/>
+                    <Ellipse x="-10" y="-20" width="8.8" height="8.8" id="1:30"/>
+                    <Ellipse x="-90" y="-10" width="0" height="8.8" id="1:31"/>
+                    <Ellipse x="-80" y="-10" width="0" height="8.8" id="1:32"/>
+                    <Ellipse x="-70" y="-10" width="0" height="8.8" id="1:33"/>
+                    <Ellipse x="-60" y="-10" width="0" height="8.8" id="1:34"/>
+                    <Ellipse x="-50" y="-10" width="0" height="8.8" id="1:35"/>
+                    <Ellipse x="-40" y="-10" width="8.8" height="8.8" id="1:36"/>
+                    <Ellipse x="-30" y="-10" width="8.8" height="8.8" id="1:37"/>
+                    <Ellipse x="-20" y="-10" width="8.8" height="8.8" id="1:38"/>
+                    <Ellipse x="-10" y="-10" width="8.8" height="8.8" id="1:39"/>
+                    <Ellipse x="0" y="-10" width="8.8" height="8.8" id="1:40"/>
+                    <Ellipse x="-80" y="0" width="0" height="8.8" id="1:41"/>
+                    <Ellipse x="-70" y="0" width="0" height="8.8" id="1:42"/>
+                    <Ellipse x="-60" y="0" width="0" height="8.8" id="1:43"/>
+                    <Ellipse x="-50" y="0" width="0" height="8.8" id="1:44"/>
+                    <Ellipse x="-40" y="0" width="0" height="8.8" id="1:45"/>
+                    <Ellipse x="-30" y="0" width="8.8" height="8.8" id="1:46"/>
+                    <Ellipse x="-20" y="0" width="8.8" height="8.8" id="1:47"/>
+                    <Ellipse x="-10" y="0" width="8.8" height="8.8" id="1:48"/>
+                    <Ellipse x="0" y="0" width="8.8" height="8.8" id="1:49"/>
+                    <Ellipse x="-30" y="30" width="0" height="8.8" id="1:50"/>
+                    <Ellipse x="-50" y="40" width="0" height="8.8" id="1:51"/>
+                    <Ellipse x="-40" y="40" width="0" height="8.8" id="1:52"/>
+                    <Ellipse x="-30" y="40" width="0" height="8.8" id="1:53"/>
+                    <Ellipse x="-20" y="40" width="0" height="8.8" id="1:54"/>
+                    <Ellipse x="-10" y="40" width="0" height="8.8" id="1:55"/>
+                    <Ellipse x="0" y="40" width="0" height="8.8" id="1:56"/>
+                    <Ellipse x="-70" y="50" width="0" height="8.8" id="1:57"/>
+                    <Ellipse x="-60" y="50" width="0" height="8.8" id="1:58"/>
+                    <Ellipse x="-50" y="50" width="0" height="8.8" id="1:59"/>
+                    <Ellipse x="-40" y="50" width="0" height="8.8" id="1:60"/>
+                    <Ellipse x="-30" y="50" width="0" height="8.8" id="1:61"/>
+                    <Ellipse x="-20" y="50" width="0" height="8.8" id="1:62"/>
+                    <Ellipse x="-80" y="60" width="0" height="8.8" id="1:63"/>
+                    <Ellipse x="-60" y="60" width="0" height="8.8" id="1:64"/>
+                    <Ellipse x="-40" y="60" width="0" height="8.8" id="1:65"/>
+                </Node>
+                <Node x="80" y="75" name="tail" id="1:66">
+                <Node name="tail flick" id="1:67">
+                    <Ellipse x="-75" y="0" width="8.8" height="8.8" id="1:68"/>
+                    <Ellipse x="-65" y="0" width="8.8" height="8.8" id="1:69"/>
+                    <Ellipse x="-55" y="0" width="8.8" height="8.8" id="1:70"/>
+                    <Ellipse x="-45" y="0" width="8.8" height="8.8" id="1:71"/>
+                    <Ellipse x="-35" y="0" width="8.8" height="8.8" id="1:72"/>
+                    <Ellipse x="-25" y="0" width="8.8" height="8.8" id="1:73"/>
+                    <Ellipse x="-15" y="0" width="8.8" height="8.8" id="1:74"/>
+                    <Ellipse x="-5" y="0" width="8.8" height="8.8" id="1:75"/>
+                </Node>
+                </Node>
+                <Node name="body" id="1:76">
+                    <Ellipse x="85" y="65" width="8.8" height="8.8" id="1:77"/>
+                    <Ellipse x="95" y="65" width="8.8" height="8.8" id="1:78"/>
+                    <Ellipse x="105" y="65" width="8.8" height="8.8" id="1:79"/>
+                    <Ellipse x="115" y="65" width="8.8" height="8.8" id="1:80"/>
+                    <Ellipse x="125" y="65" width="8.8" height="8.8" id="1:81"/>
+                    <Ellipse x="135" y="65" width="8.8" height="8.8" id="1:82"/>
+                    <Ellipse x="145" y="65" width="8.8" height="8.8" id="1:83"/>
+                    <Ellipse x="85" y="75" width="8.8" height="8.8" id="1:84"/>
+                    <Ellipse x="95" y="75" width="8.8" height="8.8" id="1:85"/>
+                    <Ellipse x="105" y="75" width="8.8" height="8.8" id="1:86"/>
+                    <Ellipse x="115" y="75" width="8.8" height="8.8" id="1:87"/>
+                    <Ellipse x="125" y="75" width="8.8" height="8.8" id="1:88"/>
+                    <Ellipse x="135" y="75" width="8.8" height="8.8" id="1:89"/>
+                    <Ellipse x="145" y="75" width="8.8" height="8.8" id="1:90"/>
+                    <Ellipse x="155" y="75" width="8.8" height="8.8" id="1:91"/>
+                    <Ellipse x="165" y="75" width="8.8" height="8.8" id="1:92"/>
+                    <Ellipse x="105" y="85" width="8.8" height="8.8" id="1:93"/>
+                    <Ellipse x="115" y="85" width="8.8" height="8.8" id="1:94"/>
+                    <Ellipse x="125" y="85" width="8.8" height="8.8" id="1:95"/>
+                    <Ellipse x="135" y="85" width="8.8" height="8.8" id="1:96"/>
+                    <Ellipse x="145" y="85" width="8.8" height="8.8" id="1:97"/>
+                </Node>
+                <!-- dots: end -->
+                <Fill name="ink">
+                    <SolidColor colorValue="FF121211" name="ink">
+                        <DataBindContext sourcePathIds="1:118-1:121" propertyKey="37"/>
+                    </SolidColor>
+                </Fill>
+            </Shape>
+        </Node>
+
+        <StateMachine name="Main" id="1:98">
+            <!-- hover: one beat at once, then perched; while hover stays true, another beat after
+                 1.6 s perched (one every 2.1 s). A beat is never cut: it is left only at its end,
+                 which is the rest pose. -->
+            <StateMachineLayer name="Wings" id="1:99">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="1:100"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="1:112" stateName="Idle" id="1:100">
+                    <StateTransition stateToId="1:101">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="1:118-1:119" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="360" y="0" animationId="1:114" stateName="Beat" reset="true" id="1:101">
+                    <StateTransition stateToId="1:102" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="560" y="0" animationId="1:113" stateName="Perch" reset="true" id="1:102">
+                    <StateTransition stateToId="1:100">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="1:118-1:119" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="1:101" enableExitTime="true" exitTime="1600"/>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- By itself: after 7 or 9.5 seconds of rest, a tilt of the head (three times in five) or
+                 a flick of the tail, then rest again. The two rests and the two signs are picked at
+                 random, so it never settles into a loop. (There was a blink: one dot of the head
+                 going out for a fifth of a second. The bird is one colour, so it has no eye to
+                 see, and at the header's size it read as a dropped dot.) -->
+            <StateMachineLayer name="Life" id="1:103">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="1:104"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="1:113" stateName="Rest 7 s" random="true" reset="true" id="1:104">
+                    <StateTransition stateToId="1:106" enableExitTime="true" exitTime="7000" randomWeight="3"/>
+                    <StateTransition stateToId="1:107" enableExitTime="true" exitTime="7000" randomWeight="2"/>
+                </AnimationState>
+                <AnimationState x="160" y="160" animationId="1:113" stateName="Rest 9.5 s" random="true" reset="true" id="1:105">
+                    <StateTransition stateToId="1:106" enableExitTime="true" exitTime="9500" randomWeight="3"/>
+                    <StateTransition stateToId="1:107" enableExitTime="true" exitTime="9500" randomWeight="2"/>
+                </AnimationState>
+                <AnimationState x="460" y="0" animationId="1:116" stateName="Tilt" random="true" reset="true" id="1:106">
+                    <StateTransition stateToId="1:104" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                    <StateTransition stateToId="1:105" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="460" y="160" animationId="1:115" stateName="Flick" random="true" reset="true" id="1:107">
+                    <StateTransition stateToId="1:104" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                    <StateTransition stateToId="1:105" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- press: a hop. A press while it is in the air hops again from where it is, with a
+                 blend of 80 ms: two states that play the same timeline, since a state cannot be
+                 left for itself. -->
+            <StateMachineLayer name="Press" id="1:108">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="1:109"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="1:112" stateName="Still" id="1:109">
+                    <StateTransition stateToId="1:110">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="1:118-1:120" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="360" y="0" animationId="1:117" stateName="Hop" reset="true" id="1:110">
+                    <StateTransition stateToId="1:111" duration="80" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="1:118-1:120" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="1:109" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="560" y="0" animationId="1:117" stateName="Hop again" reset="true" id="1:111">
+                    <StateTransition stateToId="1:110" duration="80" enableEarlyExit="true">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="1:118-1:120" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="1:109" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- The resting states key nothing. "Rest" is for a state that stays until it is told to
+             leave (Idle, Still). "Wait" is for a state that leaves by itself after an exit time, in
+             milliseconds on the state (Perch, the two rests of Life): it loops, so that a runtime
+             keeps the clock running while the state waits. Their length matters to nothing else. -->
+        <LinearAnimation duration="60" name="Rest" id="1:112"/>
+        <LinearAnimation duration="60" loopValue="loop" name="Wait" id="1:113"/>
+
+        <!-- The source's wingbeat (assets/logo/magpie-dots-small-flap.json), from its frame 1 round
+             to its frame 0: 6 frames at 12 fps, stepped. Written by the generator. -->
+        <LinearAnimation fps="12" duration="6" quantize="true" name="Wingbeat" id="1:114">
+            <KeyedObject objectId="1:4">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="20"/>
+                    <KeyFrameDouble value="15" frame="1"/>
+                    <KeyFrameDouble value="10" frame="2"/>
+                    <KeyFrameDouble value="15" frame="3"/>
+                    <KeyFrameDouble value="20" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:13">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:14">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:15">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:16">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:17">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:18">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:19">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:20">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:21">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:22">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:23">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:26">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:27">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:28">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:29">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:30">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:36">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:37">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:38">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:39">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:40">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="5"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:46">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:47">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:48">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:49">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:24">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:25">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:32">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:33">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:34">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:35">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="1"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                    <KeyFrameDouble value="0" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:43">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                    <KeyFrameDouble value="0" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:44">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                    <KeyFrameDouble value="0" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:45">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="8.8"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                    <KeyFrameDouble value="8.8" frame="3"/>
+                    <KeyFrameDouble value="0" frame="4"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:31">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="1"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:41">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="1"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:42">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="1"/>
+                    <KeyFrameDouble value="0" frame="2"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:50">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:51">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:52">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:53">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:54">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:55">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:56">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:57">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:58">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:59">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:60">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:61">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:62">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:63">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:64">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:65">
+                <KeyedProperty property="width">
+                    <KeyFrameDouble value="0"/>
+                    <KeyFrameDouble value="8.8" frame="2"/>
+                    <KeyFrameDouble value="0" frame="3"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- A flick of the tail, 0.63 s: up 13 degrees in 100 ms, half way down, up again a little
+             less, and down to rest (the tail's tip rises a dot and three quarters: 5 px at the
+             header's size). It turns the node "tail flick", inside the tail's own. -->
+        <LinearAnimation duration="38" name="Flick" id="1:115">
+            <KeyedObject objectId="1:67">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.22" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.07" frame="13" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.17" frame="19" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="37"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- A tilt of the head, 1.3 s: the beak lifts 15 degrees in 150 ms, the head holds for
+             three quarters of a second, and comes back in 370 ms. Rotation is in radians. -->
+        <LinearAnimation duration="78" name="Tilt" id="1:116">
+            <KeyedObject objectId="1:5">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.26" frame="9"/>
+                    <KeyFrameDouble value="-0.26" frame="54" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="76"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- A hop, 550 ms: up two rows in 167 ms and down in 200 on a thrown arc (the two curves are
+             the halves of a parabola: fastest at the ground, still at the top), a small give on
+             landing, and still. The tail trails the body (down as it leaves, up as it falls); the
+             wing gives one short push. Everything ends on its rest value. -->
+        <LinearAnimation duration="33" name="Hop" id="1:117">
+            <KeyedObject objectId="1:3">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.3333" y1="0.6667" x2="0.6667" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-20" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.3333" y1="0" x2="0.6667" y2="0.3333"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.5" frame="22" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.7" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="32"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:66">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.3" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.14" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.14" frame="17" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.05" frame="26" interpolationType="cubic"><CubicEaseInterpolator x1="0.3" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="33"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="1:12">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.12" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="18"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="1:122" name="Scene" id="1:118">
+        <ViewModelPropertyBoolean name="hover" id="1:119"/>
+        <ViewModelPropertyTrigger name="press" id="1:120"/>
+        <ViewModelPropertyColor name="ink" id="1:121"/>
+        <ViewModelInstance exports="true" name="Default" id="1:122">
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="1:119"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="1:120"/>
+            <ViewModelInstanceColor propertyValue="FF121211" viewModelPropertyId="1:121"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

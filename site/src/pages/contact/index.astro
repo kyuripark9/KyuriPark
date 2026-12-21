@@ -1,0 +1,38 @@
+---
+// /contact/ was a page of the old site's menu; its links now live at the end of About. The old
+// site sent this address on to /about/#contact (build.py, REDIRECTS; templates/redirect.html),
+// and so does this: a refresh at 0 seconds, the canonical address, and a plain link for anything
+// that follows neither. There are no server redirects (static hosting, no rules of our own).
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { getSite } from '@/lib/content';
+
+const site = await getSite();
+const target = '/about/#contact';
+// As on every page: a canonical address only once the site's own address is known.
+const canonical = Astro.site ? new URL('/about/', Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="en" data-ground="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* On night, as every page: no white flash on the way through. */}
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050505" />
+    <title>{`Contact — ${site.name}`}</title>
+    <meta name="description" content={site.description} />
+    <meta name="robots" content="noindex" />
+    {/* As on every page, or the browser asks for /favicon.ico, which there is not. */}
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <main class="wrap" style="padding-block:var(--s8)">
+      <p><a href={target}>Go to Contact <span aria-hidden="true">→</span></a></p>
+    </main>
+  </body>
+</html>
+

@@ -1,18 +1,16 @@
 ---
 // Home, on night: the story first (the magpie, the persimmon, POP!, and the portrait it develops
 // into: components/about/Story.astro), then straight away the work screen (brief, 6.1; reference:
-// redesign/work-screen/): the five works as plates in a 2 + 3 rhythm (#work), the four scales,
-// and a look into the archive. The work screen's statement is the story's two leads.
+// redesign/work-screen/): the five works as plates in a 2 + 3 rhythm (#work), and a look into the
+// archive. The work screen's statement is the story's two leads. The plates need no label over
+// them, and the four scales are About's (the design pass of 2026-12-21: Home's strip said them a
+// second time, in a four-column row).
 import Plate from '@/components/Plate.astro';
 import Story from '@/components/about/Story.astro';
 import Base from '@/layouts/Base.astro';
 import { getArchive, getProjects, getSite } from '@/lib/content';
-import { scalesOf } from '@/lib/scales';
 
 const [site, projects, archive] = await Promise.all([getSite(), getProjects(), getArchive()]);
-
-const years = projects.flatMap((project) => project.years.match(/\d{4}/g) ?? []).map(Number);
-const span = `${Math.min(...years)} – ${Math.max(...years)}`;
 
 // The 2 + 3 rhythm: two leads, then thirds; the last is the tail (full width between 640 and 999 px).
 const place = (index: number) => (index < 2 ? 'lead' : index === projects.length - 1 ? 'tail' : undefined);
@@ -25,10 +23,6 @@ const SIZES = {
   tail: `${ONE_X} (min-width: 1000px) 47vw, ${ONE_X} (min-width: 640px) 140vw, (min-width: 1000px) 31vw, 94vw`,
   third: `${ONE_X} (min-width: 1000px) 47vw, ${ONE_X} (min-width: 640px) 70vw, (min-width: 1000px) 31vw, (min-width: 640px) 46vw, 94vw`,
 };
-
-// The four scales, by their About names. A scale's works are the ones that carry its tag.
-const scales = scalesOf(site, projects);
-const [reached = '', wanted = ''] = site.scalesDrawing.legend;
 
 const thumbs = archive.slice(0, 6);
 
@@ -50,10 +44,7 @@ const person = {
   <Story />
   <div class="home wrap">
     <section class="home-work" id="work" aria-labelledby="work-title">
-      <div class="label-row">
-        <h2 id="work-title">Selected work</h2>
-        <span>{span}</span>
-      </div>
+      <h2 class="sr-only" id="work-title">Work</h2>
       <div class="plates">
         {
           projects.map((project, index) => {
@@ -72,43 +63,10 @@ const person = {
       </div>
     </section>
 
-    <section class="home-scales" aria-labelledby="scales">
-      <div class="label-row">
-        <h2 id="scales">{site.scalesDrawing.title}</h2>
-        <span class="home-legend"><span>{reached}</span><span>{wanted}</span></span>
-      </div>
-      <ul class="cols" style="--lg:4;--md:2" role="list">
-        {
-          scales.map((scale) => (
-            <li class="home-scale" data-scale={scale.tag} data-unreached={scale.unreached ? '' : undefined}>
-              <h3 class="t-head dot">
-                {scale.name}
-                {scale.works.length > 0 && <span class="count">({scale.works.length})</span>}
-              </h3>
-              <p class="t-micro">{scale.field}</p>
-              <p class="home-note">
-                {scale.note}
-                {scale.unreached && <em> {scale.unreached}</em>}
-              </p>
-              {scale.works.length > 0 && (
-                <p class="home-works">
-                  {scale.works.map((work) => (
-                    <a class="link" href={work.href}>
-                      {work.title}
-                    </a>
-                  ))}
-                </p>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
     <section class="section" aria-labelledby="archive">
-      <div class="label-row">
-        <h2 id="archive">Archive <span>({archive.length})</span></h2>
-        <a class="link" href="/archive/">See all <span aria-hidden="true">→</span></a>
+      <div class="home-arc-head">
+        <h2 class="t-head" id="archive">Archive</h2>
+        <a class="link" href="/archive/">See all {archive.length} <span aria-hidden="true">→</span></a>
       </div>
       <div class="cols home-teaser" style="--lg:6;--md:3;--sm:2">
         {
@@ -138,68 +96,9 @@ const person = {
 <style is:global>
   @layer components {
     /* The work comes straight after the story, a row's space under it (outside its box, so a
-       jump to #work lands with its label row under the header, as any anchor does). */
+       jump to #work lands with the plates under the header, as any anchor does). */
     .home-work {
       margin-top: var(--row);
-    }
-    /* the four scales: four captions on four rules, the unreached one dashed */
-    .home-scale {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-content: start;
-      align-items: baseline;
-      gap: var(--s1) 10px;
-      padding-top: var(--s3);
-      border-top: 1px solid var(--rule);
-    }
-    .home-scale > h3 {
-      display: flex;
-      gap: 0.3em;
-    }
-    .home-scale > h3::before {
-      left: -12px;
-    }
-    .home-scale > .t-micro,
-    .home-note {
-      color: var(--fg-mute);
-    }
-    .home-note,
-    .home-works {
-      grid-column: 1 / -1;
-      font-size: var(--fs-small);
-    }
-    .home-works {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px var(--s4);
-      margin-top: var(--s2);
-    }
-    /* on touch, each work's name is a place 44 px tall to press, and the rows keep clear of each other */
-    @media (pointer: coarse) {
-      .home-works {
-        row-gap: 0;
-        margin-block: calc(var(--s2) - 12px) -12px;
-      }
-      .home-works .link {
-        --tap: 12px;
-        padding-block: var(--tap);
-      }
-    }
-    .home-scale[data-unreached],
-    .home-legend > :last-child::before {
-      border-top-style: dashed;
-    }
-    .home-legend {
-      display: flex;
-      gap: var(--s5);
-    }
-    .home-legend > ::before {
-      content: "";
-      display: inline-block;
-      width: 20px;
-      margin-right: var(--s2);
-      border-top: 1px solid var(--rule);
-      vertical-align: 0.3em;
     }
     /* The archive's thumbs are small plates: the title has the caption's width and the year goes
        under it, as on the archive's own page, so a row's titles stand level. A phone shows four:
@@ -219,27 +118,20 @@ const person = {
         min-height: 2.6em;
       }
     }
-    /* The strip hangs from the plates, a row's distance under them: it is their key, and with a
-       scale under the pointer its works in row two are in the window with it. */
-    .home-scales {
-      margin-top: var(--row);
+    /* The archive's heading, and at the row's far end the way to all of it. */
+    .home-arc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--s4);
+      margin-bottom: var(--s5);
     }
-    .home-scales > .label-row {
-      flex-wrap: wrap;
-      row-gap: var(--s1);
+    .home-arc-head > .link {
+      --tap: 12px;
+      padding-block: var(--tap);
+      margin-block: calc(var(--tap) * -1);
+      font-size: var(--fs-small);
+      color: var(--fg-mute);
     }
-    /* A scale, hovered or focused, lights its works: their plates above take the whole hover state
-       (dot, arrow, the picture 3.5% closer), and their names here are underlined, where the eye is. */
-    .home-scale:is(:hover, :focus-within),
-    .home:has([data-scale="Object"]:is(:hover, :focus-within)) [data-tags~="Object"],
-    .home:has([data-scale="Digital"]:is(:hover, :focus-within)) [data-tags~="Digital"],
-    .home:has([data-scale="Brand"]:is(:hover, :focus-within)) [data-tags~="Brand"] {
-      --lit: 1;
-      --on: 1;
-    }
-  }
-  /* Outside the layers: .link's rule is a utility, and utilities come after components. */
-  .home-scale:is(:hover, :focus-within) .link::after {
-    transform: scaleX(1);
   }
 </style>

@@ -26,10 +26,8 @@ const screen = to === 'Screen';
 ---
 
 <section class="section wrap" aria-labelledby="grew" data-milestones>
-  <div class="label-row">
-    <h2 id="grew">How it grew</h2>
-    {scale && <span>{scale}</span>}
-  </div>
+  {/* The line says what the words "Object → Screen" said: it starts as the lamp and ends as a phone. */}
+  <h2 class="sr-only" id="grew">{scale ? `How it grew, from ${scale.replace('→', 'to')}` : 'How it grew'}</h2>
   <svg
     width="100%"
     height="48"

@@ -24,7 +24,7 @@ import { assetUrl } from '@/lib/media';
 const site = await getSite();
 ---
 
-<footer class="ft">
+<footer class="ft" id="contact">
   <div class="ft-in">
     <p class="ft-welcome">{site.footer.welcome}</p>
     <a class="ft-mail" href={`mailto:${site.email}`} data-copy={site.email}>
@@ -38,7 +38,6 @@ const site = await getSite();
       <li><a class="link" href={assetUrl(site.resume)} data-astro-reload data-astro-prefetch="false">Resume ↗</a></li>
     </ul>
     <div class="ft-end t-label">
-      <p>{site.name} · {site.role}</p>
       {/* Off until the visitor turns it on. The one sound is a soft pop (src/scripts/site/sound.ts).
           Its name is "Sound" and aria-pressed says the rest; the word after it is for the eye, held
           to the name by a no-break space so the label never breaks in two. */}

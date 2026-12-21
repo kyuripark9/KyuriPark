@@ -2,7 +2,7 @@
   "name": "Kyuri Park",
   "role": "Product Designer",
   "title": "Kyuri Park — Product Designer",
-  "description": "Kyuri Park designs where digital meets everyday life.",
+  "description": "Kyuri Park, product designer in Chicago: apps, brands and objects.",
   "siteUrl": "",
   "ogImage": {
     "src": "assets/images/og.png",
@@ -28,26 +28,25 @@
   "work": {
     "statement": "Hi, I'm Kyuri.\nI'll make your products POP!",
     "pop": "I'll make your products",
-    "positioning": "Product designer in Chicago. Apps, brands and objects, where digital meets everyday life."
+    "positioning": "Product designer in Chicago. Apps, brands and objects."
   },
 
   "about": {
     "headline": [
-      "*Kyuri designs* where",
-      "digital meets",
-      "everyday life"
+      "*Different scales,*",
+      "same subject."
     ],
     "paragraphs": [
-      "An app, a brand, or an object: different scales, same subject.",
-      "I connect them, and use AI to rework the design process itself."
+      "I design apps, brands and objects. Working at every scale, I can design one experience across them: [Light Life](/work/light-life/)'s app suggests the light you need, and its lamp gives it.",
+      "I use AI at Clayco and in my own projects, like [TypeLab](/work/typelab/) and [Clack](/work/clack/), to rework the design process itself."
     ],
     "portrait": "assets/images/about/portrait.webp",
     "portraitAlt": "Kyuri Park in a black-and-white photo, blurred by movement",
     "story": [
       {
         "figure": "magpie",
-        "lead": "Hi, I'm Kyuri. I grew up in a village full of magpies.",
-        "text": ["Kkachiul, Korea", "Back home, they bring good luck."]
+        "lead": "Hi, I'm Kyuri. I grew up in Kkachiul, a village full of magpies.",
+        "text": "Back home in Korea, they bring good luck."
       },
       {
         "figure": "persimmon",

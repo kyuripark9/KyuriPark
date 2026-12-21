@@ -56,17 +56,13 @@ const items = await Promise.all(
 <Base title="Archive" description={description}>
   <div class="wrap">
     <header class="arc-head">
-      <h1>Archive<span class="count">({pieces.length})</span></h1>
+      <h1>Archive</h1>
       {site.archive.statement && <p class="t-lead measure">{site.archive.statement}</p>}
     </header>
 
-    <div class="label-row arc-row">
-      <p>{scales.map((scale) => `${scale.name} ${scale.count}`).join(' · ')}</p>
-      <span>{from} – {to}</span>
-    </div>
     <ul class="plates pair-sm arc-grid" role="list" data-viewer="archive" data-viewer-label="Archive">
       {
-        items.map(({ piece, scale, credit, first, print, viewer }, index) => (
+        items.map(({ piece, credit, first, print, viewer }, index) => (
           <li id={`piece-${piece.id}`} {...viewer}>
             <Plate
               class={print ? 'arc-print' : undefined}
@@ -75,7 +71,6 @@ const items = await Promise.all(
               caption={piece.caption}
               date={piece.date}
               note={credit}
-              scale={scale}
               position={piece.focus}
               href={viewer['data-full']}
               sizes={`(min-width: 640px) 31vw, ${first ? 94 : 46}vw`}
@@ -111,16 +106,8 @@ const items = await Promise.all(
   .arc-head {
     padding-block: clamp(32px, 6vh, 88px) clamp(32px, 5vh, 64px);
   }
-  .arc-head .count {
-    margin: 0.5em 0 0 0.4em;
-    font-size: var(--fs-small);
-  }
   .arc-head p {
     margin-top: var(--s5);
-  }
-  .arc-row {
-    flex-wrap: wrap;
-    row-gap: var(--s1);
   }
   /* Three across from 640 px: fifteen is five full rows. */
   @media (min-width: 640px) and (max-width: 999px) {
@@ -128,21 +115,14 @@ const items = await Promise.all(
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  /* A narrow plate stacks its caption: the title has the whole width, the year and the scale
-     share the line under it, and a credit comes last. */
+  /* A narrow plate stacks its caption: the title has the whole width, the year under it, and a
+     credit comes last. */
   @media (max-width: 999px) {
     .arc-grid .plate-title {
       grid-column: 1 / -1;
     }
     .arc-grid .plate-meta {
       text-align: left;
-    }
-    .arc-grid .plate-sub {
-      display: contents;
-    }
-    .arc-grid .plate-sub > :first-child {
-      grid-column: 1 / -1;
-      order: 1;
     }
   }
   /* Two across on a phone, under the first piece at full width: one and seven pairs. A pair's
@@ -171,9 +151,7 @@ const items = await Promise.all(
      as halftone and resolve instead, where motion is welcome (scripts/dots/halftone.ts, by the
      plates' data-halftone); a picture that resolve lets go of mid-way finishes on this fade. */
   .arc-grid img {
-    transition:
-      transform var(--t-zoom) var(--ease),
-      opacity 300ms;
+    transition: opacity 300ms;
   }
   .arc-grid img[data-fade] {
     opacity: 0;

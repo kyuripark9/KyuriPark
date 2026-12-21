@@ -52,13 +52,9 @@ const hint = await getImage({ src: await img(project.plate.image), width: 48, fo
     data-lock-slot={project.slug}
     aria-labelledby="lock-heading"
   >
-    <div class="label-row">
-      <h2 id="lock-heading">On request</h2>
-      <span>Locked</span>
-    </div>
     <div class="frame nb-veil" style={`--nb-pic:url(${hint.src})`}>
       <div class="nb-panel">
-        <p class="t-head">I share this work on request.</p>
+        <h2 class="t-head" id="lock-heading">I share this work on request.</h2>
         <p><a class="more" href={ask}>Ask me for the password</a></p>
         <form class="lock-form" hidden>
           <label class="t-label mute" for="lock-password">Password</label>
@@ -72,9 +68,9 @@ const hint = await getImage({ src: await img(project.plate.image), width: 48, fo
               spellcheck="false"
               required
             />
-            <button class="lock-open t-label dot" type="submit">Open</button>
+            <button class="lock-open t-label" type="submit">Open</button>
           </div>
-          <p class="lock-status t-small dot" role="status" aria-live="polite" style="min-height:1.45em"></p>
+          <p class="lock-status t-small" role="status" aria-live="polite" style="min-height:1.45em"></p>
         </form>
       </div>
     </div>
@@ -137,26 +133,20 @@ const hint = await getImage({ src: await img(project.plate.image), width: 48, fo
       border-radius: 0;
       background: none;
     }
-    /* the persimmon dot is on the button at the site's own size, and grows when it is meant */
     .lock-open {
-      padding: 0 var(--s4) 0 28px;
+      padding: 0 var(--s5);
       background: var(--fg);
       color: var(--bg);
-      --lit: 0.5;
     }
-    .dot.lock-open::before {
-      left: 14px;
+    .lock-open:is(:hover, :focus-visible) {
+      background: var(--accent);
+      color: var(--ink);
     }
-    .lock-open:is(:hover, :focus-visible),
-    .is-wrong .lock-status,
     .deck-row > summary:is(:hover, :focus-visible) {
       --lit: 1;
     }
     .lock-open:disabled {
       opacity: 0.5;
-    }
-    .is-wrong .lock-status {
-      padding-left: 14px;
     }
 
     /* ── lock.js's waiting screen (laid out by wait.ts): its states ── */

@@ -53,7 +53,7 @@
   .hd-nav:last-of-type {
     justify-content: flex-end;
   }
-  /* a count, set small and high after a word: Work (5) */
+  /* a count, set small and high after a word: Editorial Collection (7) */
   .count {
     align-self: flex-start;
     margin: 0.3em 0 0 2px;
@@ -213,15 +213,12 @@
   }
   .ft-copy,
   .ft-sound {
-    position: relative;
-    padding-left: 14px;
     color: var(--fg-mute);
   }
-  /* the persimmon dot: lit by hover, focus, or a state that is on */
-  .ft-copy::before,
-  .ft-sound::before,
-  .plate-num::before,
-  .toast::before,
+  .ft-mail:hover .ft-copy {
+    color: var(--fg);
+  }
+  /* the persimmon dot: the phone menu's mark for the page the visitor is on */
   .dot::before {
     content: "";
     position: absolute;
@@ -235,11 +232,6 @@
     transform: scale(var(--lit, 0));
     transition: transform 500ms var(--ease);
   }
-  .ft-mail:hover,
-  .ft-mail:focus-visible,
-  .ft-sound[aria-pressed="true"] {
-    --lit: 1;
-  }
   .ft-links {
     grid-area: links;
     display: flex;
@@ -248,7 +240,7 @@
     margin-top: 18px;
     font-size: var(--fs-small);
   }
-  /* who this is, and (once there is a sound to turn on) the sound toggle */
+  /* the sound toggle */
   .ft-end {
     grid-area: end;
     display: flex;
@@ -307,17 +299,13 @@
     left: 50%;
     bottom: var(--s5);
     z-index: var(--z-toast);
-    padding: 10px 14px 9px 28px;
+    padding: 10px 14px 9px;
     background: var(--fg);
     color: var(--bg);
-    --lit: 1;
     translate: -50% 8px;
     visibility: hidden;
     opacity: 0;
     transition: opacity 200ms, translate 400ms var(--ease), visibility 0s 200ms;
-  }
-  .toast::before {
-    left: 14px;
   }
   .toast.is-on {
     translate: -50% 0;
@@ -474,7 +462,7 @@
   .frame.is-playing > video {
     opacity: 1;
   }
-  /* Its type is written here, not taken from .t-micro: a utility would win over the player's
+  /* Its type is written here, not taken from a utility: a utility would win over the player's
      larger size below. */
   .vid-btn {
     position: absolute;
@@ -484,9 +472,7 @@
     padding: 8px 9px 7px;
     background: var(--night);
     color: var(--paper);
-    font: 400 var(--fs-micro) / 1.3 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 400 var(--fs-label) / 1.3 var(--font-text);
     opacity: 0;
     transition: opacity var(--t-fb);
   }
@@ -524,8 +510,8 @@
     }
   }
   [data-vid="controls"] > .vid-btn {
-    padding: 11px 12px 10px;
-    font-size: var(--fs-label);
+    padding: 10px 12px;
+    font-size: var(--fs-small);
   }
 
   /* ── plate: a picture in a frame on the ground, one caption on one rule ── */
@@ -543,15 +529,8 @@
     padding-top: var(--s3);
     border-top: 1px solid var(--rule);
   }
-  .plate-cap:has(.plate-num) {
-    grid-template-columns: 3.2em 1fr auto;
-  }
-  .plate-num,
   .dot {
     position: relative;
-  }
-  .plate-num::before {
-    left: -12px;
   }
   .plate-title {
     font: 500 var(--fs-text) / 1.3 var(--font-text);
@@ -565,7 +544,7 @@
   }
   /* A work's title: 22 px up to 1280, where a third of the row is narrow, then on to 30. Held
      there, "Editorial Collection (7)" keeps to one line and the three captions of a row stand level. */
-  .plate-num ~ .plate-title {
+  .is-work .plate-title {
     font: 400 clamp(1.375rem, 3.4vw - 1.345rem, 1.875rem) / 1.05 var(--font-display);
   }
   .plate-link {
@@ -602,48 +581,20 @@
   }
   .plate-sub {
     grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--s3);
     font-size: var(--fs-small);
     color: var(--fg-mute);
   }
-  .plate-num ~ .plate-sub {
-    grid-column: 2 / -1;
+  /* "Locked": a word after the one-liner, not a boxed tag */
+  .plate-badge::before {
+    content: " · ";
   }
-  .plate-tags {
-    margin-left: auto;
-    white-space: nowrap;
-  }
-  /* a small boxed tag: Locked. Its own type, so its line-height holds (a utility's would win). */
-  .plate-badge {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 3px 5px 2px;
-    border: 1px solid;
-    vertical-align: 2px;
-    font: 400 var(--fs-micro) / 1 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  /* hover and focus: the picture comes 3.5% closer, the dot lights, the arrow slides in.
-     --lit lights the dot alone; --on is the rest of the state. A scale on Home sets both on its
-     works' plates. */
+  /* Hover and focus: the arrow slides in after the title, and a plate with a loop plays it.
+     The picture stays where it is. --on is the state. */
   .is-link:is(:hover, :has(a:focus-visible)) {
-    --lit: 1;
     --on: 1;
-  }
-  .plate .frame :is(img, video) {
-    transform: scale(calc(1 + var(--on, 0) * 0.035));
   }
   .plate:has(a:focus-visible) .frame {
     outline: 2px solid var(--focus);
     outline-offset: 4px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .plate .frame :is(img, video) {
-      transform: none;
-    }
   }
 }

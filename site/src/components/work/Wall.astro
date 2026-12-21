@@ -27,7 +27,6 @@ interface Props {
 
 const { project } = Astro.props;
 const POSTER = 18 / 25; // the posters' shape: 1440 × 2000
-const count = project.gallery.length;
 
 const works = await Promise.all(
   project.gallery.map(async (work, index) => {
@@ -51,7 +50,6 @@ const works = await Promise.all(
         caption: work.caption,
         video: work.motion && mediaPath(project, work.motion),
       }),
-      at: `${index + 1} / ${count}`,
     };
   }),
 );
@@ -81,13 +79,10 @@ const sizes = (index: number, over: number) =>
 ---
 
 <section class="section wrap" aria-labelledby="works">
-  <div class="label-row">
-    <h2 id="works">Works <span>({count})</span></h2>
-    <span>{project.years}</span>
-  </div>
+  <h2 class="sr-only" id="works">Works</h2>
   <div class="cs-wall" data-viewer={project.slug} data-viewer-label={project.title} data-viewer-mode="stack">
     {
-      works.map(({ work, still, film, wide, crop, over, viewer, at }, index) => (
+      works.map(({ work, still, film, wide, crop, over, viewer }, index) => (
         <Fragment>
           <div
             class:list={['cs-work', wide && 'cs-wide']}
@@ -100,7 +95,6 @@ const sizes = (index: number, over: number) =>
               video={film}
               alt={work.alt}
               caption={work.caption}
-              meta={at}
               href={viewer['data-full']}
               sizes={sizes(index, wide ? 1 : over)}
             />

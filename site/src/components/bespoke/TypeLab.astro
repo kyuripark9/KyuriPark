@@ -55,10 +55,10 @@ const css = {
 ---
 
 <section class="section wrap tl" aria-labelledby="tl-title" data-tl={word} style="accent-color:var(--accent)">
-  <div class="label-row">
-    <h2 id="tl-title">Try it</h2>
+  <h2 class="sr-only" id="tl-title">Try it</h2>
+  <p class="label-row" style="justify-content:flex-end">
     <label style={css.tap}><input type="checkbox" data-tl-lines /> Construction lines</label>
-  </div>
+  </p>
   <div class="tl-stage" style={css.stage}>
     <p class="tl-word" style={`${css.word};font-family:"${face.family}",var(${face.fallback});${setting}`}>
       <span style={css.base} aria-hidden="true">
@@ -124,7 +124,7 @@ const css = {
             aria-valuetext={wordOf(axis, axis.start)}
             aria-describedby={`tl-${axis.tag}-ends`}
           />
-          <p class="tl-ends t-num" id={`tl-${axis.tag}-ends`} style={css.ends}>
+          <p class="tl-ends t-small mute" id={`tl-${axis.tag}-ends`} style={css.ends}>
             <span>{axis.ends[0]}</span>
             <span class="sr-only"> to </span>
             <span>{axis.ends[1]}</span>
@@ -152,8 +152,9 @@ const css = {
   @layer components {
     /* Every line, then every name: a name stands on its own line at the band's right end and
        interrupts whatever other line passes behind it. --v and --c: shown, and drawn from the
-       left, while the pointer is on the band, a slider has the keyboard's focus, or
-       "Construction lines" is ticked. */
+       left, while the pointer is on the band, a slider has the keyboard's focus, "Construction
+       lines" is ticked, or the tour plays (data-tl-tour: the script's opening, the sliders moving
+       by themselves). */
     .tl-line,
     .tl-name {
       position: absolute;
@@ -177,11 +178,13 @@ const css = {
       padding-inline: 0.5em;
       background: var(--bg);
     }
+    .tl[data-tl-tour],
     .tl:has(.tl-stage:hover, [data-tl-lines]:checked, [type="range"]:focus-visible) {
       --v: 1;
       --c: 0;
     }
-    /* The slider: the site's rule, and a persimmon dot on it. */
+    /* The slider: the site's rule, and a persimmon dot on it. Held, by the visitor or by the tour
+       (data-tl-held), a ring of the dot's colour round it. */
     .tl-ctl [type="range"] {
       appearance: none;
       height: 28px;
@@ -194,10 +197,18 @@ const css = {
       height: 1em;
       border-radius: 50%;
       background: var(--accent);
+      transition: box-shadow 0.2s;
     }
     .tl-ctl ::-moz-range-thumb {
       border: 0;
       background: var(--accent);
+      transition: box-shadow 0.2s;
+    }
+    .tl-ctl :is(:active, [data-tl-held])::-webkit-slider-thumb {
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .tl-ctl :is(:active, [data-tl-held])::-moz-range-thumb {
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent);
     }
   }
 </style>

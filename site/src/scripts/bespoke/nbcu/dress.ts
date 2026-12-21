@@ -6,12 +6,12 @@
 // each old block is given the classes the other case studies are built from (.section, .wrap,
 // .plates, .plate, .frame, .plate-cap, .label-row, .cs-parts, the type utilities), and what those
 // cannot say is in LockSlot.astro's small stylesheet. Nothing is added but the site's own
-// interface words ("A closer look", a count) and nothing sealed is changed or left out.
+// interface words ("A closer look") and nothing sealed is changed or left out.
 //
 // Old markup → new look (build.py's function in brackets):
 //   .media-picks > .picks-row > figure.pick > img + figcaption.cell-bar > .cell-name   [picks_block]
-//       → a section headed "A closer look (n)"; each pick a plate: its picture whole in a frame of
-//         its own shape, the name on one rule with "i / n"; a row's frames one height
+//       → a section headed "A closer look"; each pick a plate: its picture whole in a frame of
+//         its own shape, the name on one rule; a row's frames one height
 //   .project-notes > .note > h2.note-label + .note-body > p                             [notes_block]
 //   .row > .row-text > h2.row-heading + .row-body > p                                   [text_block → row_block]
 //       → .cs-parts, as Challenge and Process on the open pages: a mono label on a rule, lead text
@@ -53,31 +53,29 @@ function frame(img: HTMLImageElement): HTMLElement {
   return box;
 }
 
-function labelRow(text: string, count: number): HTMLElement {
+/** A heading on its label row, with no count beside it (the user's ask of 2026-12-20). */
+function labelRow(text: string): HTMLElement {
   const row = make('div', 'label-row');
-  const heading = make('h2', '', `${text} `);
-  heading.append(make('span', '', `(${count})`));
-  row.append(heading);
+  row.append(make('h2', '', text));
   return row;
 }
 
 function picks(el: HTMLElement): void {
   const figures = all(el, '.pick');
-  el.prepend(labelRow('A closer look', figures.length));
+  el.prepend(labelRow('A closer look'));
   // A row: its pictures whole and one height, each as wide as its shape makes it (--r, its width
   // over its height, is on the figure). Where the row is narrower than 38rem (a phone) the basis
   // turns huge and each picture takes a row of its own. Rows stand a plate row apart, as everywhere.
   all(el, '.picks-row').forEach((row, index) => {
     row.style.cssText = `display:flex;flex-wrap:wrap;gap:var(--row) var(--gutter)${index ? ';margin-top:var(--row)' : ''}`;
   });
-  figures.forEach((figure, index) => {
+  figures.forEach((figure) => {
     add(figure, 'plate');
     figure.style.flex = 'var(--r) 1 calc((38rem - 100%) * 999)';
     all<HTMLImageElement>(figure, 'img').forEach(frame);
     const cap = figure.querySelector('figcaption');
     add(cap, 'plate-cap');
     add(cap?.querySelector('.cell-name'), 'plate-title');
-    cap?.append(make('span', 'plate-meta t-num', `${index + 1} / ${figures.length}`));
   });
 }
 

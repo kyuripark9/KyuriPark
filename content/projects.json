@@ -302,7 +302,6 @@
     ],
     "team": "UP&E PD: Jinkyung Kim",
     "timeline": "2025, Seoul",
-    "statement": "Translating market insights into collaborative brand experiences.",
     "ground": "dark",
     "plate": {
       "alt": "The Universal globe, lit in the dark"
@@ -360,7 +359,7 @@
       {"year": 2024, "note": "Lamp and website redesign · graduation show, Sejong University"},
       {"year": 2026, "note": "App rebuilt"}
     ],
-    "statement": "Lighting designed to restore natural sleep rhythms.",
+    "statement": "A lamp that follows the sun.",
     "outcome": "Won a business competition at Temple University in 2023, then shown at Sejong University's graduation show in 2024.",
     "ground": "dark",
     "plate": {
@@ -380,7 +379,7 @@
     "meta": {
       "link": null
     },
-    "intro": "Many people struggle to wake up or wind down due to seasonal changes, jet lag, or limited daylight exposure. Light Life addresses this by recreating the rhythm of sunlight indoors.",
+    "intro": "Winter, jet lag and rooms with little daylight make it hard to wake up and to wind down. Light Life brings the rhythm of sunlight indoors.",
     "hero": {
       "type": "video",
       "src": "sky.mp4",
@@ -451,7 +450,7 @@
             "body": [
               "Tell it your day and your city, and it suggests the light you need.",
               "The lamp's sunlight faces you, so you get the daylight your body needs, even indoors.",
-              "Its color light turns toward any wall, bringing color and life into your room, whatever the weather or the hour."
+              "Its color light turns toward any wall, whatever the weather or the hour."
             ]
           }
         ]

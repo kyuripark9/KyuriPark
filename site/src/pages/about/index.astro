@@ -1,31 +1,21 @@
 ---
 // About (brief, section 6), on night: the headline, the portrait and two paragraphs, the four
-// scales, the six answers, the resume and contact. The story's chapters are Home's opening now
-// (components/about/Story.astro).
+// scales and the six answers. The story's chapters are Home's opening now
+// (components/about/Story.astro). The resume, the email, LinkedIn and GitHub are the footer's,
+// on every page: a contact block here said them a second time, a screen above the footer
+// (the design pass of 2026-12-21). The footer is #contact, where /contact/ sends a visitor.
 import Plate from '@/components/Plate.astro';
 import Qa from '@/components/about/Qa.astro';
 import Scales from '@/components/about/Scales.astro';
 import Base from '@/layouts/Base.astro';
 import { getSite } from '@/lib/content';
-import { assetUrl } from '@/lib/media';
 import { plain, rich } from '@/lib/rich';
 
 const site = await getSite();
 const { about } = site;
-
-const resume = assetUrl(site.resume);
-/** An address as it is read: no scheme, no www, no closing slash. */
-const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-const contact = [
-  { label: 'Resume', text: `${resume.slice(resume.lastIndexOf('/') + 1)} ↗`, href: resume, file: true },
-  { label: 'Email', text: site.email, href: `mailto:${site.email}` },
-  { label: 'LinkedIn', text: `${bare(site.linkedin)} ↗`, href: site.linkedin, rel: 'noopener' },
-  { label: 'GitHub', text: `${bare(site.github)} ↗`, href: site.github, rel: 'noopener' },
-];
 ---
 
 <Base title="About" description={about.paragraphs.map(plain).join(' ')} ground="dark">
-
   <section class="who wrap grid">
     {/* a space after each line, so the headline reads as one sentence wherever its text is taken from */}
     <h1>{about.headline.map((line) => <Fragment><span set:html={rich(line)} />{' '}</Fragment>)}</h1>
@@ -37,7 +27,6 @@ const contact = [
       image={about.portrait}
       alt={about.portraitAlt}
       name={site.name}
-      meta={site.role}
       position="52% 50%"
       sizes="(min-width: 1000px) 90vw, 220vw"
       widths={[800, 1200, 1600, 2400]}
@@ -46,28 +35,6 @@ const contact = [
 
   <Scales />
   <Qa />
-
-  <section class="reach wrap" aria-labelledby="contact">
-    <div class="label-row"><h2 id="contact">Contact</h2></div>
-    <ul class="cols" style="--lg:4;--md:2" role="list">
-      {
-        contact.map((item) => (
-          <li>
-            <span class="t-micro mute">{item.label}</span>
-            <a
-              class="link"
-              href={item.href}
-              rel={item.rel}
-              data-astro-reload={item.file}
-              data-astro-prefetch={item.file ? 'false' : undefined}
-            >
-              {item.text}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 </Base>
 
 <style is:global>
@@ -106,23 +73,5 @@ const contact = [
     .who > .who-pic {
       grid-area: 1 / 1 / 3 / 6;
     }
-  }
-
-  /* resume and contact: four plain captions on four rules. The room the answers keep stands in
-     for part of a section's space; a row's distance keeps the label clear of the tallest answer. */
-  .reach {
-    margin-top: var(--row);
-  }
-  .reach li {
-    display: grid;
-    gap: var(--s2);
-    justify-items: start;
-    padding-top: var(--s3);
-    border-top: 1px solid var(--rule);
-  }
-  .reach a {
-    --tap: 12px;
-    padding-block: var(--tap);
-    margin-block: calc(var(--tap) * -1);
   }
 </style>

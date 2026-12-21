@@ -2,7 +2,7 @@
 // The first pop is the story's own (src/scripts/about/story.ts), which marks the word
 // data-pop="still" once it has played; in the still story the word simply stands. This one is
 // played on top of either, so it always finishes and never restarts the first. One POP a page:
-// in the scrubbed story it waits for the first to have played.
+// in the film it waits for the first to have played.
 import { onPage, reducedMotion } from '../lifecycle';
 
 onPage(() => {

@@ -387,3 +387,7 @@ Still open:
 For Kyuri or the director to confirm, built as described in their rows: the sixth answer's last words as pills (C8); the plates' years (C13); the works each scale lists (C11); the archive's stories in the viewer, and under the plates only where no script runs (C5).
 
 Run again on the fix round's build, two of section 8's programs: `parity.py` finds every leaf where its row says, but for the Editorial year on Home's plate (C13, as before); `alts.py` finds all 70 alts word for word, 85 `<img>` and none without an alt attribute, and one alt that is not the content's (C7). The picture comparison, the links and the head checks of section 8 were not run again.
+
+## Design pass, 2026-12-21
+
+Fields no page shows any more, each said elsewhere (DECISIONS.md, the design pass): `scalesDrawing.title` (About's headline says it, from `about.headline`), `scalesDrawing.center`, `.middle`, `.legend`, `.ways`, `.key` (its sentences are `about.paragraphs` now); `qaPoster.big`, `.after`, `.kid.rows`, `.chicago.places`, `.fields.names`, `.ai.works`, `.next.pills`, `.lightLife.image` (each answer is printed whole from `about.qa`); the works' `tags` as visible text (kept as data-tags); `archive[].scale` as visible text. About's contact block is the footer's (`email`, `linkedin`, `github`, `resume`). NBCUniversal has no `statement`.

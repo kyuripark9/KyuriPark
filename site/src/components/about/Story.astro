@@ -1,27 +1,29 @@
 ---
 // Home's opening: the story in three chapters (site.json, about.story), the magpie, the persimmon
-// and POP!, and under the last one Kyuri's portrait. Each line is printed as the content has it.
-// A line with no full stop is a place ("Kkachiul, Korea") and stands above the lead as a label;
-// a line that is only a link is where to go next (on Home, "/" is the work: #work). The first
-// chapter's lead is the page's one h1; the last's, with POP! said in dots, is the h2 the
-// portrait and the positioning stand under. The work screen's statement ("Hi, I'm Kyuri. / I'll
-// make your products POP!") is these two leads, so it is not printed again.
+// and POP!, and Kyuri's portrait in dots. Each line is printed as the content has it. A line
+// with no full stop is a place ("Kkachiul, Korea"); a line that is only a link is where to go
+// next (on Home, "/" is the work: #work). The first chapter's lead is the page's one h1; the
+// last's, with POP! said in dots, is the h2.
 //
 // Two forms of the same markup:
-//   still     three sections down the page, each with its figure (an inline SVG; the last one
-//             the portrait). The page with no script, with reduced motion, with Save-Data, in a
-//             window too low for the stage, and when the Dot Field cannot start. It is also what
-//             is read aloud in every case: the lines are these elements, in this order, once.
-//   scrubbed  html[data-story]: the chapters lie over each other in one stage that stays put for
-//             2.3 screens of scroll. Scroll is the playhead, and a click, a tap, Enter or Space
-//             on the stage goes on to the next chapter (src/scripts/about/story.ts). The last
-//             one plays by itself: she types her line, the persimmon bursts into POP!, the word
-//             flies to the end of the line, and the portrait fades in where the fruit was. The
-//             gate under the markup decides, before the first paint, so the page never changes
-//             form under the visitor.
+//   still     three sections down the page, each with its figure (an inline SVG of dots; the
+//             last one the portrait). The page with no script, with reduced motion, with
+//             Save-Data, in a window too low for the film, and when the Dot Field cannot start.
+//             It is also what is read aloud in every case: the lines are these elements, in this
+//             order, once.
+//   film      html[data-story], in the original opening's manner (assets/js/opening.js): one
+//             screen under the header, night, the figure in the middle of it and one line of
+//             words at a time under it, as a film's subtitles. It plays by itself, in about 15 s
+//             (src/scripts/about/story.ts, timeline.ts): the magpie lights up and turns into the
+//             persimmon, which bursts into POP!, and the word lands at the end of her last line;
+//             her portrait unfurls out of it, and the links come up. A click, a tap, Enter or
+//             Space on it goes on to the next line. It holds while out of sight. The chapters'
+//             lines are read aloud and kept out of sight; the subtitles are their sentences again,
+//             for the eye only. The gate under the markup decides, before the first paint, so the
+//             page never changes form under the visitor.
 import pop from '../../../../assets/about/pop-dots.json';
 import Chapter from './Chapter.astro';
-import Plate from '@/components/Plate.astro';
+import DotFigure from './DotFigure.astro';
 import { getSite, lines } from '@/lib/content';
 import { rich } from '@/lib/rich';
 
@@ -30,6 +32,8 @@ const { about } = site;
 
 const isLink = (line: string) => /^\[[^\]]+\]\([^)]+\)$/.test(line);
 const isSentence = (line: string) => /[.!?]["”']?$/.test(line);
+/** A line of the content in sentences, one subtitle each. */
+const sentences = (line: string) => line.split(/(?<=[.!?]["”']?)\s+(?=\S)/).filter(Boolean);
 
 const chapters = about.story.map((chapter) => {
   const rest = lines(chapter.text);
@@ -42,6 +46,9 @@ const chapters = about.story.map((chapter) => {
 });
 const [first, second, last] = chapters;
 if (!first || !second || !last) throw new Error('Story: about.story has three chapters: the magpie, the persimmon and POP!');
+
+// The film's subtitles: the first two chapters, a sentence at a time.
+const subtitles = [first, second].flatMap((chapter, i) => [chapter.lead, ...chapter.sentences].flatMap(sentences).map((text) => ({ text, chapter: i })));
 
 // On Home the work is right under the story: a link to "/" goes there.
 const link = (line: string) => rich(line).replace('<a ', '<a class="more" ').replace('href="/"', 'href="#work"');
@@ -57,9 +64,9 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
 ---
 
 <div class="story">
-  <div class="story-pin">
-    <a class="story-skip t-label" href="#work">Skip to the work <span aria-hidden="true">↓</span></a>
-    <div class="story-stage wrap" tabindex="0">
+  <a class="story-skip t-label" href="#work">Skip to the work <span aria-hidden="true">↓</span></a>
+  <div class="story-stage" tabindex="0">
+    <div class="wrap story-chapters">
       <Chapter figure="magpie" data-chapter="magpie">
         <h1 class="chap-lead t-title">{first.lead}</h1>
         {first.labels.map((line) => <p class="chap-label t-label mute">{line}</p>)}
@@ -81,37 +88,31 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
           }
         </h2>
         <div class="story-pic" slot="figure">
-          <Plate
-            image={about.portrait}
-            alt={about.portraitAlt}
-            name={site.name}
-            meta={site.role}
-            ratio="1 / 1"
-            position="52% 50%"
-            sizes="(min-width: 1000px) 80vw, 195vw"
-            widths={[800, 1200, 1600, 2400]}
-            fetchpriority="low"
-          />
+          <DotFigure figure="kyuri" label={`${site.name} in dots: long dark hair, and a bow at her neck`} />
           <span class="story-glow" aria-hidden="true"></span>
         </div>
         <Fragment slot="after">
-          <p class="t-lead mute">{site.work.positioning}</p>
+          <p class="story-what t-lead mute">{site.work.positioning}</p>
           <p class="story-go">
             {last.links.map((line) => <span set:html={link(line)} />)}
             <a class="more" href="/about/">About me <span aria-hidden="true">→</span></a>
+            <button class="story-replay more" type="button" hidden>Play again <span aria-hidden="true">↺</span></button>
           </p>
         </Fragment>
       </Chapter>
     </div>
-    <span class="story-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="story-subs wrap" aria-hidden="true">
+      {first.labels.map((line) => <p class="story-place t-label">{line}</p>)}
+      {subtitles.map((line) => <p class="story-sub" data-chapter={line.chapter} set:html={rich(line.text)} />)}
+    </div>
   </div>
 </div>
 
 {
-  /* The gate: it chooses the story's form (html[data-story] is the scrubbed one) before anything
-     is painted. Scrubbed, unless the visitor asked for less motion or less data, the page said
-     never ([data-still]: the engine failed), or a line or a figure would not fit the stage:
-     outside it, over the skip link, or a line over its own figure.
+  /* The gate: it chooses the story's form (html[data-story] is the film) before anything is
+     painted. The film, unless the visitor asked for less motion or less data, the page said never
+     ([data-still]: the engine failed), or the window is too low for it: a figure would stand
+     on the line (over it, or beside it in the last frame), or out of the screen.
      It runs as the markup above is parsed, and again after every swap (data-astro-rerun). At
      once it only asks what costs nothing; the measuring waits for the first frame, whose layout
      is then the one that frame needs anyway. Nothing is painted in between. story.ts starts
@@ -130,17 +131,14 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
     root.toggleAttribute('data-story', fits);
     if (!fits || !measure) return fits;
     const box = stage.getBoundingClientRect();
-    const skip = document.querySelector('.story-skip');
-    const floor = Math.min(box.bottom, skip ? skip.getBoundingClientRect().top - 8 : box.bottom) + 1;
-    for (const chapter of stage.children) {
-      const figure = chapter.querySelector('.dotfig svg, .story-pic .frame').getBoundingClientRect();
-      const cap = chapter.querySelector('.story-pic .plate-cap');
-      const low = cap ? cap.getBoundingClientRect().bottom : figure.bottom;
-      if (figure.top < box.top - 1 || low > floor) fits = false;
-      for (const line of chapter.querySelectorAll(':scope > :is(p, h1, h2), .chap-after > *')) {
-        const r = line.getBoundingClientRect();
-        if (r.bottom > floor || (r.bottom > figure.top && r.top < low && r.right > figure.left && r.left < figure.right)) fits = false;
-      }
+    // the figures over the words' band, and the portrait by her line (beside it on a wide screen)
+    const band = stage.querySelector('.story-sub').getBoundingClientRect();
+    const pairs = [...stage.querySelectorAll('.chap > .dotfig')].map((figure) => [figure, band]);
+    pairs.push([stage.querySelector('.story-pic'), stage.querySelector('.is-pop .chap-lead').getBoundingClientRect()]);
+    for (const [figure, line] of pairs) {
+      const r = figure.getBoundingClientRect();
+      const clear = r.right <= line.left || r.left >= line.right || r.bottom <= line.top - 4;
+      if (r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.width > box.width + 1 || !clear) fits = false;
     }
     root.toggleAttribute('data-story', fits);
     return fits;
@@ -186,20 +184,23 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
     flex-wrap: wrap;
     gap: var(--s2) var(--s6);
   }
-  .story-dots,
-  .story-glow {
+  .story-subs,
+  .story-glow,
+  .story-replay {
     display: none;
   }
-  /* the portrait in the figure's place: a square the figure's box (56 of its dots) across */
+  /* the portrait in the figure's place: a square 48 of the figures' dots across (DotFigure's own) */
   .story-pic {
     position: relative;
-    width: calc(var(--dot) * var(--k) * 56);
+    width: calc(var(--dot) * var(--k) * 48);
     max-width: 100%;
+    margin: var(--s6) 0;
   }
   @media (min-width: 1000px) {
     .chap > .story-pic {
       grid-area: 1 / 7 / 6 / -1;
       place-self: center;
+      margin-block: 0;
     }
   }
   /* below 1000 px the label stands over the lead it follows */
@@ -207,79 +208,140 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
     order: -1;
   }
 
-  /* Scrubbed. The stage is one screen under the header, in the small viewport's units, so a
-     phone's address bar coming and going moves nothing; the story is 2.6 screens longer, and
-     that length is the playhead. Under 1000 px the figure stands above its lines, like subtitles,
-     the figure in one place for every chapter (the last, the tallest, centred with its lines);
-     from 1000 px the chapter's own grid has them side by side. The portrait's caption hangs
-     under its frame, so the frame is centred where the persimmon is. */
+  /* The film. One screen under the header, in the small viewport's units, so a phone's address
+     bar coming and going moves nothing. Every figure stands in the middle of the space over the
+     words (--subs, the words' band at the foot), one over the other; the lines stand in that
+     band, one at a time, and the last chapter's lead (her typed line) is the last of them. The
+     figures' size follows the window's both ways, a whole multiple of the site's dot. */
   [data-story] .story {
-    height: calc((100svh - var(--header)) * 3.3);
-  }
-  /* the bloom is wider than the window: it is clipped to the stage, or a phone would zoom out to it */
-  [data-story] .story-pin {
-    position: sticky;
-    top: var(--header);
-    height: calc(100svh - var(--header));
-    overflow: clip;
+    position: relative;
   }
   [data-story] .story-stage {
-    display: grid;
-    height: 100%;
+    --subs: clamp(9rem, 28svh, 14rem);
+    --sub-at: calc(100% - var(--subs) + 2.1rem);
+    --fs-sub: clamp(1.375rem, 0.95rem + 1.2vw, 2.125rem);
+    position: relative;
+    height: calc(100svh - var(--header));
+    overflow: clip;
     cursor: pointer;
     user-select: none;
   }
   [data-story] .story-stage:focus-visible {
     outline-offset: -2px;
   }
-  [data-story] .story-stage a {
+  [data-story] .story-stage a,
+  [data-story] .story-stage button {
     cursor: pointer;
   }
-  [data-story] .chap {
-    grid-area: 1 / 1;
+  [data-story] .story-chapters {
+    position: absolute;
+    inset: 0;
   }
-  /* until the script has the playhead: the first chapter */
-  [data-story] .chap ~ .chap > * {
-    opacity: 0;
+  [data-story] .chap {
+    --k: 2;
+    position: absolute;
+    inset: 0 var(--margin);
+    display: block;
+    padding: 0;
+  }
+  @media (min-width: 640px) and (min-height: 760px) {
+    [data-story] .chap {
+      --k: 3;
+    }
+  }
+  @media (min-width: 1700px) and (min-height: 1040px) {
+    [data-story] .chap {
+      --k: 4;
+    }
+  }
+  [data-story] .chap > :is(.dotfig, .story-pic) {
+    position: absolute;
+    top: calc((100% - var(--subs)) / 2 + 0.5rem);
+    left: 50%;
+    margin: 0;
+    translate: -50% -50%;
   }
   [data-story] .dotfig svg {
     margin: 0;
   }
-  [data-story] .story-skip,
-  [data-story] .story-dots {
+  /* the chapters' lines: read aloud, not seen (the subtitles are seen), all but the last lead and its links */
+  [data-story] .chap:not(.is-pop) > :not(.dotfig),
+  [data-story] .story-what {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* until the script has the clock: nothing of the last chapter, and nothing of the second */
+  [data-story] .chap ~ .chap > * {
+    opacity: 0;
+  }
+  /* the words' band: the place over the line, the line, and (at the end) the links under it */
+  [data-story] .story-subs {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  [data-story] .story-sub,
+  [data-story] .is-pop .chap-lead {
+    position: absolute;
+    top: var(--sub-at);
+    left: 50%;
+    width: min(100% - 2 * var(--margin), 30em);
+    margin: 0;
+    translate: -50% 0;
+    font: 400 var(--fs-sub) / 1.18 var(--font-display);
+    letter-spacing: 0;
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+  }
+  [data-story] .story-place {
+    position: absolute;
+    top: calc(var(--sub-at) - 1.9rem);
+    left: 50%;
+    margin: 0;
+    translate: -50% 0;
+    color: var(--fg-mute);
+    white-space: nowrap;
+    opacity: 0;
+  }
+  [data-story] .is-pop .chap-after {
+    position: absolute;
+    top: calc(var(--sub-at) + var(--fs-sub) * 1.18 + var(--s5));
+    left: 50%;
+    width: max-content;
+    max-width: 100%;
+    margin: 0;
+    translate: -50% 0;
+  }
+  [data-story] .story-go {
+    justify-content: center;
+    gap: var(--s2) var(--s5);
+  }
+  [data-story] .story-replay {
+    display: inline;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+  [data-story] .story-replay[hidden] {
+    display: none;
+  }
+  [data-story] .story-skip {
     position: absolute;
     z-index: 1;
+    left: var(--margin);
     bottom: var(--s4);
     margin: 0;
   }
-  [data-story] .story-skip {
-    left: var(--margin);
-  }
   [data-story] .story-skip:focus-visible {
     opacity: 1 !important;
-  }
-  [data-story] .story-dots {
-    right: var(--margin);
-    display: flex;
-    gap: 10px;
-    padding-block: var(--s3) calc(var(--s3) + 3px);
-  }
-  .story-dots i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--fg-mute);
-    opacity: 0.5;
-    transition: background-color 300ms var(--ease), opacity 300ms var(--ease), scale 500ms var(--ease);
-  }
-  .story-dots .is-on {
-    background: var(--accent);
-    opacity: 1;
-    scale: 1.4;
-  }
-  [data-story] .story-pic .plate-cap {
-    position: absolute;
-    inset: 100% 0 auto;
   }
   /* Her line as she types it (story.ts): a letter a span, the caret after the last one typed,
      and the ellipsis after the line's last letter, out of its flow, where POP! will stand. */
@@ -308,8 +370,8 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
     left: -0.04em;
   }
   /* The light: a bloom from where the fruit burst, wider than the frame. It is light (screen),
-     and warm, so nothing on the page goes white: the night stays night round the frame. It has
-     gone before the portrait fades in. */
+     and warm, so nothing on the page goes white: the night stays night round it. It has gone
+     before the portrait comes. */
   [data-story] .story-glow {
     position: absolute;
     display: block;
@@ -320,27 +382,101 @@ const dots = (pop.cells as [number, number, number][]).map(([col, row, size]) =>
     border-radius: 50%;
     background: radial-gradient(closest-side, #fff1df, rgb(255 216 172 / 0.86) 10%, rgb(255 178 112 / 0.56) 26%, rgb(255 140 70 / 0.28) 44%, rgb(255 124 50 / 0.1) 66%, transparent);
   }
+  /* The last frame on a wide screen is the landing's hero, and it stays: her line large, over two
+     lines, who she is under it, then the links, as one block on the left and in the
+     middle of the stage; her portrait on the right, as large as the stage is high, standing on its
+     foot (her shoulders end where the screen does) against the margin as the header's Resume is
+     (2026-12-21, the user's asks). Its side is a whole number of half its 72 dots, so they are a
+     whole device pixel apart on a screen of two. The film's other figures stay over the words' band. --x is the line's and the
+     links' translate (story.ts): here they are not centred. */
+  /* Under 1000 px the persimmon fills the top while she types, so her line stays at the foot, but
+     larger, in two lines on a phone; her portrait, where the fruit was, as wide as the column or
+     the room over the words allows. */
   @media (max-width: 999px) {
-    /* --y: the last chapter (the figure, the caption and its lines, about 17rem) centred in the
-       stage over the skip link's row; every chapter's figure stands where that one's does */
-    [data-story] .chap {
-      --f: calc(var(--dot) * var(--k) * 56);
-      --y: max(0px, (100svh - var(--header) - var(--f) - 17rem - 44px) / 2);
-      align-content: start;
-      padding-top: calc(var(--y) + var(--f) + var(--s2));
-    }
     [data-story] .is-pop {
-      padding-top: calc(var(--y) + var(--f) + 4rem);
+      --fs-last: var(--fs-display);
+      --last-lines: 1;
     }
-    [data-story] .chap-after {
-      margin-top: var(--s4);
+    [data-story] .is-pop > .story-pic {
+      width: calc(var(--dot) * var(--k) * 48);
+      width: round(down, min(100%, 100svh - var(--header) - var(--subs) - var(--s6)), 36px);
     }
-    [data-story] .chap > :is(.dotfig, .story-pic) {
-      position: absolute;
-      top: calc(var(--y) + var(--f) / 2);
-      left: 50%;
-      margin: 0;
-      translate: -50% -50%;
+    [data-story] .is-pop .story-pic .dotfig {
+      width: 100%;
+    }
+    [data-story] .is-pop .chap-lead {
+      font-size: var(--fs-last);
+      line-height: 1.08;
+    }
+    [data-story] .is-pop .chap-after {
+      top: calc(var(--sub-at) + var(--fs-last) * 1.08 * var(--last-lines) + var(--s5));
+    }
+  }
+  @media (max-width: 639px) {
+    [data-story] .is-pop {
+      --fs-last: min(2.25rem, 9vw);
+      --last-lines: 2;
+    }
+  }
+  @media (min-width: 1000px) {
+    [data-story] .is-pop {
+      --side: min(100svh - var(--header) - var(--s7), 48vw, 792px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: 1fr auto auto 1fr;
+      column-gap: var(--s8);
+    }
+    [data-story] .is-pop > .story-pic {
+      position: relative;
+      grid-area: 1 / 2 / -1 / 3;
+      align-self: end;
+      top: auto;
+      left: auto;
+      width: var(--side);
+      width: round(down, var(--side), 36px);
+      max-width: none;
+      translate: none;
+    }
+    [data-story] .is-pop .story-pic .dotfig {
+      width: 100%;
+    }
+    [data-story] .is-pop .chap-lead,
+    [data-story] .is-pop .chap-after {
+      --x: 0;
+      position: relative;
+      top: auto;
+      left: auto;
+      width: auto;
+      translate: 0 0;
+      text-align: left;
+    }
+    /* She types it while the persimmon still stands in the middle: its first line ("I'll make
+       your", six of its ems) ends short of the fruit's left edge as it swells to burst (22 of its
+       dots left of the middle, by 1.36: figure.ts's SWOLLEN). POP! lands after it has burst. */
+    [data-story] .is-pop .chap-lead {
+      grid-area: 2 / 1;
+      max-width: 9em;
+      font: 400 min(var(--fs-hero), (50vw - var(--dot) * var(--k) * 31 - var(--margin) - var(--s6)) / 6) / 1.02 var(--font-display);
+      letter-spacing: -0.01em;
+    }
+    [data-story] .is-pop .chap-after {
+      grid-area: 3 / 1;
+      margin-top: var(--s6);
+    }
+    [data-story] .is-pop .story-what {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      max-width: 30em;
+    }
+    [data-story] .is-pop .story-go {
+      justify-content: flex-start;
+      margin-top: var(--s6);
+      font-size: var(--fs-lead);
+      gap: var(--s2) var(--s6);
     }
   }
 </style>

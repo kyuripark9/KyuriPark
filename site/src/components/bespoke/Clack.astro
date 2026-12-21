@@ -76,9 +76,7 @@ const fallback = await getImage({ src: tall, width: 716, format: 'jpg' });
 <section class="section wrap" aria-labelledby="ck-idea" data-clack={playable} data-state="rest">
   <div class="grid ck">
     <div>
-      <div class="label-row">
-        <h2 id="ck-idea">The idea in ten seconds</h2>
-      </div>
+      <h2 class="sr-only" id="ck-idea">The idea in ten seconds</h2>
       <p class="t-lead" id="ck-will">{will}</p>
     </div>
     <p class="ck-answer t-num" data-ck="answer" aria-hidden="true"><span></span><span class="mute"></span></p>
@@ -103,7 +101,7 @@ const fallback = await getImage({ src: tall, width: 716, format: 'jpg' });
       </button>
     </div>
     <div class="plate-cap">
-      <p class="t-num t-small" id="ck-say" hidden>
+      <p class="t-small" id="ck-say" hidden>
         <span
           role="status"
           data-ck="say"

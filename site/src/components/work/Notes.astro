@@ -1,15 +1,16 @@
 ---
 // A "notes" block, in one of two forms.
 //
-// One note that is a list (Design decisions): the editorial centre of the page. A ruled, numbered
-// list across the grid; each decision's opening sentence is its headline and the rest its text.
-// The split is presentation only: the words stay as written, in their order.
+// One note that is a list (Design decisions): the editorial centre of the page. A ruled list
+// across the grid, in order but not numbered (the user's ask of 2026-12-20); each decision's
+// opening sentence is its headline and the rest its text. The split is presentation only: the
+// words stay as written, in their order.
 //
 // Several notes (Challenge and Process; Who it's for, The lamp, The app): one passage in parts,
 // side by side, each on its own rule. A part's share of the twelve columns follows its length
 // (lib.ts, shares), so the parts end near each other and no half stands empty.
 import { lines, type NotesBlock } from '@/lib/content';
-import { lead, shares, two } from './lib';
+import { lead, shares } from './lib';
 
 interface Props {
   block: NotesBlock;
@@ -28,16 +29,13 @@ const spans = shares(parts.map((part) => part.body.join(' ').length));
   points && first ? (
     <section class="section wrap" aria-labelledby={id}>
       <div class="label-row">
-        <h2 id={id}>
-          {first.label} <span>({points.length})</span>
-        </h2>
+        <h2 id={id}>{first.label}</h2>
       </div>
       <ol class="cs-points" role="list">
-        {points.map((point, index) => {
+        {points.map((point) => {
           const [head, rest] = lead(point);
           return (
             <li class="grid">
-              <span class="t-num mute">{two(index + 1)}</span>
               <h3 class="t-title">{head}</h3>
               {rest && <p class="t-lead">{rest}</p>}
             </li>
@@ -87,11 +85,8 @@ const spans = shares(parts.map((part) => part.body.join(' ').length));
       margin-top: 0.7em;
     }
     @media (min-width: 1000px) {
-      .cs-points span {
-        grid-column: 1;
-      }
       .cs-points h3 {
-        grid-column: 2 / 8;
+        grid-column: 1 / 7;
       }
       .cs-points p {
         grid-column: 8 / -1;

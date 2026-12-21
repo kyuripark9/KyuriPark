@@ -1,6 +1,6 @@
 ---
-// A case study's first screen: its number and scales, its title, its one-liner (and the way to
-// the live thing, where there is one), and the stage, the page's one picture that runs from edge
+// A case study's first screen: its title, its one-liner (and the way to the live thing, where
+// there is one), and the stage, the page's one picture that runs from edge
 // to edge. The stage's frame carries the transition name "plate-<slug>", the name the work's
 // plate carries on Home, so the plate morphs into it.
 //
@@ -47,17 +47,15 @@ const sizes = whole ? fitted(100) : `(min-width: 640px) 100vw, ${Math.ceil(shape
 ---
 
 <header class="cs-head wrap">
-  <p class="label-row">
-    <span class="dot cs-num" style="--lit:1">{project.number}</span>
-    <span>{project.tags.join(' · ')}</span>
-  </p>
+  {/* No number and no scales over the title (the user's ask of 2026-12-20; the design pass of
+      2026-12-21): the scales are said on About, and a locked work's gate says it is locked. */}
   <div class="grid">
     <h1>
       {project.title}{project.collection && <span class="count">({project.count})</span>}
     </h1>
     <div class="cs-sub">
       <p class="t-lead">
-        {project.oneLiner}{project.locked && <span class="plate-badge">Locked</span>}
+        {project.oneLiner}
       </p>
       {
         project.link && (
@@ -130,14 +128,11 @@ const sizes = whole ? fitted(100) : `(min-width: 640px) 100vw, ${Math.ceil(shape
 <style is:global>
   @layer components {
     .cs-head {
-      padding-block: clamp(28px, 5vh, 56px) clamp(20px, 3vw, 36px);
+      padding-block: clamp(40px, 7vh, 84px) clamp(20px, 3vw, 36px);
     }
     .cs-head .grid {
       align-items: baseline;
       row-gap: var(--s2);
-    }
-    .cs-num {
-      padding-left: 14px;
     }
     /* the one-liner, and at the line's other end the way to the live thing */
     .cs-sub {

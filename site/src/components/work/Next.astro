@@ -1,7 +1,7 @@
 ---
 // The way on: the next work in order (the last wraps to the first), as one large card that is
-// one link. A label row says Next and which of the five; under it the work's title at display
-// size with its one-liner, and beside them its picture. The picture's frame carries that work's
+// one link. A row says Next (with no number of five: the user's ask of 2026-12-20); under it the
+// work's title at display size with its one-liner and years, and beside them its picture. The picture's frame carries that work's
 // transition name, so it morphs into the next page's stage.
 //
 // The picture keeps the shape Home gives it: 5 : 4 on eight of the twelve columns where the
@@ -15,11 +15,9 @@ import { hasVideo } from '@/lib/media';
 interface Props {
   /** The next work. */
   project: Project;
-  /** How many works there are. */
-  total: number;
 }
 
-const { project, total } = Astro.props;
+const { project } = Astro.props;
 const { plate } = project;
 const upright = plate.position === undefined;
 const sizes = upright ? '(min-width: 640px) 40vw, 94vw' : '(min-width: 1000px) 62vw, 94vw';
@@ -30,7 +28,7 @@ const frame = [plate.position && `--pos:${plate.position}`, `view-transition-nam
 
 <section class="section wrap" aria-labelledby="next">
   <div class="label-row">
-    <h2 id="next">Next <span class="cs-next-n">{project.number} / {String(total).padStart(3, '0')}</span></h2>
+    <h2 id="next">Next</h2>
     <a class="link" href="/#work">All work <span aria-hidden="true">→</span></a>
   </div>
   <article
@@ -46,10 +44,7 @@ const frame = [plate.position && `--pos:${plate.position}`, `view-transition-nam
       <p class="t-lead mute">
         {project.oneLiner}{project.locked && <span class="plate-badge">Locked</span>}
       </p>
-      <p class="cs-next-meta t-micro mute">
-        <span>{project.tags.join(' · ')}</span>
-        <span class="t-num">{project.years}</span>
-      </p>
+      <p class="cs-next-meta t-num mute">{project.years}</p>
     </div>
     {
       hasVideo(plate.video) ? (
@@ -65,9 +60,6 @@ const frame = [plate.position && `--pos:${plate.position}`, `view-transition-nam
 
 <style is:global>
   @layer components {
-    .cs-next-n {
-      margin-left: var(--s3);
-    }
     /* one column, the words above the picture; side by side where there is the width */
     .plate.cs-next {
       display: grid;
@@ -88,12 +80,8 @@ const frame = [plate.position && `--pos:${plate.position}`, `view-transition-nam
     .cs-next-head .plate-arrow {
       font-size: 0.5em;
     }
-    /* the scales and the years, at the foot of the words: level with the picture's foot */
+    /* the years, at the foot of the words: level with the picture's foot */
     .cs-next-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: var(--s4);
       margin-top: auto;
       padding-top: var(--s4);
     }

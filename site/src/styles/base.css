@@ -240,24 +240,22 @@
 }
 
 @layer utilities {
-  /* Mono labels: small capitals, tracked. */
+  /* A label is a word that names a value or a control (Role, Password, Weight): the text face,
+     small, in sentence case. Mono is kept for numbers (.t-num). No tracked capitals anywhere
+     (the design pass of 2026-12-21). */
   .t-label,
   .t-micro,
   .label-row {
-    font: 400 var(--fs-label) / 1.3 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 400 var(--fs-small) / 1.35 var(--font-text);
+    letter-spacing: 0;
   }
   .label-row > * {
     font: inherit;
     letter-spacing: inherit;
   }
-  .t-micro {
-    font-size: var(--fs-micro);
-  }
   .t-num {
     font: 400 var(--fs-label) / 1 var(--font-mono);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
   .t-lead {
     font-size: var(--fs-lead);

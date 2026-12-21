@@ -1,8 +1,8 @@
 ---
 // At a glance: what a recruiter wants in five seconds, in one row under the stage and inside the
-// first screen. Role, team, timeline and type as mono labels over values, each on its own ink
+// first screen. Role, team, timeline and type as labels over values, each on its own ink
 // rule; at the row's end the outcome, larger, on four of the twelve columns. Under 1000 px the
-// outcome has a row of its own.
+// outcome has a row of its own. The labels are words in the text face, not mono capitals.
 // A fact the content does not have is left out and the row still ends full. So is the type when
 // the line beside the title has just said it (TypeLab, and the Editorial Collection, whose
 // one-liner is its type). The live link stands in the hero, beside the one-liner.
@@ -20,11 +20,14 @@ const facts = [
   { label: 'Type', values: project.type === project.oneLiner ? [] : [project.type] },
 ].filter((fact) => fact.values.length > 0);
 const { outcome } = project;
+// Without an outcome the facts keep a quarter of the row each, however few there are, so one fact
+// (the Editorial Collection's timeline) is a caption, not a rule across the page.
+const columns = outcome ? facts.length : Math.max(facts.length, 4);
 ---
 
 <section class="cs-glance wrap" aria-labelledby="glance">
   <h2 class="sr-only" id="glance">At a glance</h2>
-  <dl class:list={['cs-facts', outcome && 'has-outcome']} style={`--n:${facts.length}`}>
+  <dl class:list={['cs-facts', outcome && 'has-outcome']} style={`--n:${columns}`}>
     {
       facts.map((fact, index) => (
         <div class:list={['cs-fact', index === facts.length - 1 && facts.length % 2 === 1 && 'cs-odd']}>

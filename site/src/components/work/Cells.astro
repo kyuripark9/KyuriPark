@@ -25,8 +25,11 @@
 //
 // TypeLab's cells are also its walk-through (brief, 5.4): there the grid carries data-walk, the
 // count of its cells (--n) and each cell its index (--i), and bespoke/typelab/Walk.astro lays
-// the same cells out again as one pinned frame, from 1000 px with motion allowed. Every other
-// work's cells are written exactly as before.
+// the same cells out again as one frame that plays them all in about ten seconds, with one
+// Pause button for the whole (the user's ask of 2026-12-20). Every other work's cells are
+// written exactly as before.
+//
+// No cell is numbered: the user's ask of 2026-12-20 (no "1 / 6", no counts by the heading).
 import Walk from '@/components/bespoke/typelab/Walk.astro';
 import Plate from '@/components/Plate.astro';
 import { mediaPath, type CellsBlock, type Project } from '@/lib/content';
@@ -129,31 +132,34 @@ const cells = await Promise.all(
         .filter(Boolean)
         .join(';'),
       sizes: `(min-width: 640px) ${Math.ceil(columns * share)}vw, 94vw`,
-      at: `${index + 1} / ${count}`,
     };
   }),
 );
 ---
 
 <section class="section wrap" aria-labelledby={id}>
-  <div class="label-row">
-    <h2 id={id}>A closer look <span>({count})</span></h2>
-  </div>
+  <h2 class="sr-only" id={id}>A closer look</h2>
   <div class="plates cs-cells" style={`--ratio:${shape}${walk ? `;--n:${count}` : ''}`} data-walk={walk ? '' : undefined}>
     {
-      cells.map(({ cell, still, film, place, mat, staged, style, sizes, at }) => (
+      cells.map(({ cell, still, film, place, mat, staged, style, sizes }) => (
         <div class:list={['cs-cell', place === 'full' || place === 'half' ? place : `cs-${place}`, mat && 'cs-mat', staged && 'cs-stg']} style={style}>
           <Plate
             image={still}
             video={film}
             alt={cell.alt}
             name={cell.name}
-            meta={at}
             ground={staged || cell.ground === project.ground ? cell.ground : undefined}
             sizes={sizes}
           />
         </div>
       ))
+    }
+    {
+      walk && (
+        <button class="vid-btn" type="button" data-walk-toggle aria-describedby={id} hidden>
+          Pause
+        </button>
+      )
     }
   </div>
   {walk && <Walk />}

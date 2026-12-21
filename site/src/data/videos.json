@@ -220,11 +220,11 @@
     "av1Tried": true
   },
   "typelab/stage.mp4": {
-    "src": "/v/typelab/stage.fa87077f.mp4",
+    "src": "/v/typelab/stage.4fc57a52.mp4",
     "width": 1382,
     "height": 1920,
     "duration": 6,
-    "bytes": 231544,
+    "bytes": 262372,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

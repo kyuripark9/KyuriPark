@@ -29,16 +29,15 @@ export async function getStaticPaths() {
   const projects = await getProjects();
   return projects.map((project) => ({
     params: { slug: project.slug },
-    props: { project, total: projects.length },
+    props: { project },
   }));
 }
 
 interface Props {
   project: Project;
-  total: number;
 }
 
-const { project, total } = Astro.props;
+const { project } = Astro.props;
 const next = await getNextProject(project.slug);
 
 // The share picture: the work's own where it has one, else its stage's still (the plate's picture
@@ -77,6 +76,10 @@ const og = await getImage({
     {project.milestones.length > 0 && <Milestones project={project} />}
     {
       project.blocks.map((block, index) => {
+        // TypeLab's closer look is left out, to see the page without it (the user's ask of
+        // 2026-12-20). Its cells stay in the content and its walk in bespoke/typelab: this line
+        // alone brings it back.
+        if (block.type === 'cells' && project.slug === 'typelab') return null;
         if (block.type === 'cells') return <Cells project={project} block={block} id={`look-${index}`} />;
         if (block.type === 'notes') return <Notes block={block} id={`notes-${index}`} />;
         if (block.type === 'video') return <Film project={project} block={block} />;
@@ -85,7 +88,7 @@ const og = await getImage({
     }
     {project.locked && <LockSlot project={project} />}
     {project.collection && <Wall project={project} />}
-    <Next project={next} total={total} />
+    <Next project={next} />
   </article>
   {project.collection && <Viewer />}
 </Base>

@@ -10,9 +10,6 @@ export function ratioOf(text: string): number {
   return Number(width) / Number(height);
 }
 
-/** 3 → "03" */
-export const two = (index: number): string => String(index).padStart(2, '0');
-
 /** "[PLACEHOLDER: a short name]" → "[ASK KYURI: a short name]" */
 export const ask = (text: string): string => text.trim().replace(/^\[PLACEHOLDER:?\s*/, '[ASK KYURI: ');
 

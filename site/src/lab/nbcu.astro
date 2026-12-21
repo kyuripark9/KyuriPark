@@ -19,11 +19,10 @@ import Lede from '@/components/work/Lede.astro';
 import LockSlot from '@/components/work/LockSlot.astro';
 import Next from '@/components/work/Next.astro';
 import Base from '@/layouts/Base.astro';
-import { getNextProject, getProject, getProjects } from '@/lib/content';
+import { getNextProject, getProject } from '@/lib/content';
 
 const project = await getProject('nbcuniversal');
 const next = await getNextProject(project.slug);
-const total = (await getProjects()).length;
 ---
 
 <Base title="Lab: the gate" ground={project.ground} noindex>
@@ -37,6 +36,6 @@ const total = (await getProjects()).length;
     <script is:inline data-astro-rerun>
       if (new URLSearchParams(location.search).has('fixture')) document.querySelector('.lock').dataset.lock = '/locked/test/';
     </script>
-    <Next project={next} total={total} />
+    <Next project={next} />
   </article>
 </Base>

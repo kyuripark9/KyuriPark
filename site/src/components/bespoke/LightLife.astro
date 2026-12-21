@@ -87,12 +87,7 @@ const place = ((day.start - FIRST * 60) / ((LAST - FIRST) * 60)).toFixed(4);
       data-rise={day.rise}
       data-set={day.set}
     >
-      <div class="label-row">
-        <h2 id="ll-sun">A day of light</h2>
-        <span>
-          {clock(FIRST * 60)} – {clock(LAST * 60)}
-        </span>
-      </div>
+      <h2 class="sr-only" id="ll-sun">A day of light, {clock(FIRST * 60)} to {clock(LAST * 60)}</h2>
       <div class="grid">
         <div class="ll-t">
           <p class="t-lead">Drag the sun across a day. The lamp and its app follow.</p>

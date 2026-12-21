@@ -1,0 +1,66 @@
+---
+// About's film: the story in lit dots, a window tall, its words as subtitles at the times it was made
+// with (assets/about/film.json). Picture and subtitles are hidden from screen readers, which read
+// the story's steps (Story.astro) instead; those are also what shows where the film cannot play.
+import cues from '../../../../assets/about/film.json';
+import { video } from '@/lib/media';
+
+const film = video('about/film.mp4');
+const STILL = 3.3; // s into the film: the frame it rests on once played, the magpie's wings up
+---
+
+<section
+  class="about-film"
+  aria-label="The story, as a film"
+  data-burn={cues.burn.join()}
+  data-length={cues.duration}
+  data-still={STILL}
+>
+  <video
+    class="film-video"
+    data-src={film.src}
+    data-av1={film.av1}
+    muted
+    playsinline
+    preload="auto"
+    disablepictureinpicture
+    disableRemotePlayback
+    aria-hidden="true"
+    tabindex="-1"></video>
+  <div class="film-subtitles" aria-hidden="true">
+    {
+      cues.lines.map((line) => (
+        <p class:list={['film-line', { 'is-pop': line.pop }]} data-at={line.at} data-to={line.to}>
+          {line.text}
+        </p>
+      ))
+    }
+  </div>
+  <div class="film-controls">
+    <button class="film-play" type="button" aria-label="Replay" data-state="replay">
+      <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2v12l10-6z"></path></svg>
+      <svg class="icon-replay" viewBox="0 0 16 16" aria-hidden="true" focusable="false"
+        ><path
+          d="M2.5 9.4a5.5 5.5 0 1 0 5.5-5.5M11.2.7 8 3.9l3.2 3.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.12"></path></svg
+      >
+    </button>
+  </div>
+  <a class="film-down" href="#qa-heading" aria-label="Q&A">
+    <svg class="icon-down" viewBox="0 0 12 12" aria-hidden="true" focusable="false"
+      ><path d="M6 .5V11M1.75 6.75 6 11l4.25-4.25" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg
+    >
+  </a>
+</section>
+{/* With reduced motion there is no film: decided at once, so the page never shows its black box. */}
+<script is:inline data-astro-rerun>
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelector('.about-film')?.remove();
+    document.querySelector('.page-about')?.classList.remove('is-film');
+  }
+</script>
+<script>
+  import '@/scripts/about/film';
+</script>

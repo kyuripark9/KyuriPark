@@ -1,0 +1,69 @@
+---
+// The black stage of a work's cover: its loop in the middle, as large as the band lets it be. The
+// numbers are shares of the band's height, for styles/project.css (.stage).
+import Film from '@/components/Film.astro';
+import { mediaPath, type Project, type StageHero } from '@/lib/content';
+import { video } from '@/lib/media';
+import { round } from '@/lib/rows';
+
+interface Props {
+  project: Project;
+  hero: StageHero;
+}
+const { project, hero } = Astro.props;
+
+let span = 0;
+let spanCrop = 0;
+const loops = hero.loops.map((loop) => {
+  const src = mediaPath(project, loop.src);
+  const { width = 1, height = 1 } = video(src);
+  const tall = loop.height ?? 1;
+  const ratio = width / height;
+  const top = loop.cropTop ?? 0;
+  const bottom = loop.cropBottom ?? 0;
+  const left = 1 - top - bottom; // of its height, once cropped
+  const cropped = left < 1;
+  span += tall * ratio;
+  spanCrop += (tall * ratio) / left;
+  const style = [`--h: ${tall}`, `--ratio: ${round(ratio)}`];
+  if (cropped) {
+    style.push(
+      `--ratio-crop: ${round(ratio / left)}`,
+      `--crop-y: ${round((100 * top) / (top + bottom))}%`,
+      `--crop-lift: ${round(top / left)}`,
+      `--crop-rest: ${round((1 - top) / left)}`,
+    );
+  }
+  return { src, poster: mediaPath(project, loop.poster), cropped, fade: loop.fade === true, style: style.join('; ') };
+});
+const crop = spanCrop > span;
+const style = [
+  `--span: ${round(span)}`,
+  `--span-phone: ${round(span)}`,
+  hero.phoneZoom && `--phone-zoom: ${hero.phoneZoom}`,
+  hero.scale && `--stage-scale: ${hero.scale}`,
+  crop && `--span-crop: ${round(spanCrop)}`,
+]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<div class="cover-media is-stage is-dark">
+  <div
+    class:list={['stage', { 'has-phone-zoom': hero.phoneZoom, 'has-crop': crop }]}
+    style={style}
+    role="img"
+    aria-label={hero.alt}
+  >
+    {
+      loops.map((loop) => (
+        <Film
+          class={['stage-loop', loop.cropped && 'is-crop', loop.fade && 'is-fade'].filter(Boolean).join(' ')}
+          src={loop.src}
+          poster={loop.poster}
+          style={loop.style}
+        />
+      ))
+    }
+  </div>
+</div>

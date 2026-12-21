@@ -1,0 +1,61 @@
+---
+// Home's opening: the film, over everything, once a visit. The words are the film's subtitles, at
+// the times it was made with (assets/images/opening/opening.json). The small script here only
+// decides, at once, before the page is painted; scripts/opening.ts plays it.
+import cues from '../../../assets/images/opening/opening.json';
+import { video } from '@/lib/media';
+
+const film = video('opening/opening.mp4');
+---
+
+<div class="opening" aria-hidden="true" data-burst={cues.burst} data-burn={cues.burn.join()}>
+  <video
+    class="opening-film"
+    data-src={film.src}
+    data-av1={film.av1}
+    muted
+    playsinline
+    preload="auto"
+    disablepictureinpicture
+    disableRemotePlayback></video>
+  <div class="film-subtitles">
+    {
+      cues.lines.map((line) => (
+        <p class:list={['film-line', { 'is-pop': line.pop }]} data-at={line.at} data-to={line.to}>
+          {line.text}
+        </p>
+      ))
+    }
+  </div>
+</div>
+<script is:inline data-astro-rerun>
+  (() => {
+    const root = document.documentElement;
+    const cover = document.querySelector('.opening');
+    if (!cover) return;
+    let seen = true;
+    try {
+      seen = sessionStorage.getItem('opening-seen') === '1';
+      sessionStorage.setItem('opening-seen', '1');
+    } catch {
+      /* storage blocked: no opening */
+    }
+    const again = new URLSearchParams(location.search).has('opening');
+    if ((seen && !again) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cover.remove();
+      root.classList.add('opening-done');
+      return;
+    }
+    root.classList.add('opening-on');
+    document.body.append(cover); // out of main, which moves as the page develops
+    // If its script never comes, the page still does.
+    setTimeout(() => {
+      if (!cover.isConnected || cover.dataset.taken) return;
+      cover.remove();
+      root.classList.replace('opening-on', 'opening-done');
+    }, 6000);
+  })();
+</script>
+<script>
+  import '@/scripts/opening';
+</script>

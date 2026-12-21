@@ -1,0 +1,48 @@
+/* Home's opening film (components/Opening.astro, scripts/opening.ts). The page is held out of sight until it has decided whether to play. */
+
+.opening {
+  display: none;
+}
+
+.js:not(.opening-done):not(.opening-developing) body:has(.opening) :is(.site-header, main) {
+  visibility: hidden;
+}
+
+.opening-on,
+.opening-on body {
+  overflow: hidden;
+}
+
+.opening-on:not(.opening-developing) {
+  background: #000;
+}
+
+.opening-on .opening {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  color: #eeeee8;
+}
+
+.opening-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.opening-developing .opening {
+  pointer-events: none;
+}
+
+.opening-light {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: var(--color-bg);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}

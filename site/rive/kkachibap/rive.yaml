@@ -1,9 +1,0 @@
-name: kkachibap
-logs:
-  file: build/rive.log
-  problems: build/problems.log
-
-# The scene's still picture and the script that writes it: not sources of the .riv.
-exclude:
-  - still.svg
-  - still.mjs

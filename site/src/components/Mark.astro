@@ -1,0 +1,20 @@
+---
+// One of the site's marks as inline SVG. With a mouse, hovering what it stands in plays its frames
+// (scripts/flap.ts).
+import type { Mark } from '@/lib/marks';
+
+interface Props {
+  mark: Mark;
+  class: string;
+}
+const { mark, class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox={mark.viewBox}
+  fill="currentColor"
+  style={`aspect-ratio: ${mark.ratio}`}
+  aria-hidden="true"
+  focusable="false"
+  data-flap={mark.flap}>{mark.paths.map((path) => <path fill={path.fill} d={path.d} />)}</svg>

@@ -1,99 +1,31 @@
 ---
-// A "notes" block, in one of two forms.
-//
-// One note that is a list (Design decisions): the editorial centre of the page. A ruled list
-// across the grid, in order but not numbered (the user's ask of 2026-12-20); each decision's
-// opening sentence is its headline and the rest its text. The split is presentation only: the
-// words stay as written, in their order.
-//
-// Several notes (Challenge and Process; Who it's for, The lamp, The app): one passage in parts,
-// side by side, each on its own rule. A part's share of the twelve columns follows its length
-// (lib.ts, shares), so the parts end near each other and no half stands empty.
-import { lines, type NotesBlock } from '@/lib/content';
-import { lead, shares } from './lib';
+// Notes in the page: a label on the left, its words from the middle. Text not written yet is shown
+// marked in dev and left out of a build.
+import { isPlaceholder, lines } from '@/lib/content';
 
 interface Props {
-  block: NotesBlock;
-  /** For the section's heading: unique on the page. */
-  id: string;
+  items: { label: string; body: string | string[] }[];
 }
-
-const { block, id } = Astro.props;
-const [first] = block.items;
-const points = block.items.length === 1 && first && lines(first.body).length > 1 ? lines(first.body) : null;
-const parts = block.items.map((item) => ({ label: item.label, body: lines(item.body) }));
-const spans = shares(parts.map((part) => part.body.join(' ').length));
+const { items } = Astro.props;
+const waiting = (text: string): boolean => isPlaceholder(text);
+const shown = import.meta.env.DEV
+  ? items
+  : items.filter(({ label, body }) => ![label, ...lines(body)].some(waiting));
 ---
 
 {
-  points && first ? (
-    <section class="section wrap" aria-labelledby={id}>
-      <div class="label-row">
-        <h2 id={id}>{first.label}</h2>
-      </div>
-      <ol class="cs-points" role="list">
-        {points.map((point) => {
-          const [head, rest] = lead(point);
-          return (
-            <li class="grid">
-              <h3 class="t-title">{head}</h3>
-              {rest && <p class="t-lead">{rest}</p>}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  ) : (
-    <section class="section wrap grid cs-parts">
-      {parts.map((part, index) => (
-        <div class="cs-part" style={`--span:${spans[index]}`}>
-          <h2 class="t-label mute">{part.label}</h2>
-          {part.body.map((paragraph) => (
-            <p class="t-lead">{paragraph}</p>
-          ))}
+  shown.length > 0 && (
+    <div class="project-notes">
+      {shown.map(({ label, body }) => (
+        <div class="note">
+          <h2 class="note-label">{waiting(label) ? <mark class="placeholder">{label}</mark> : label}</h2>
+          <div class="note-body">
+            {lines(body).map((text) => (
+              <p>{waiting(text) ? <mark class="placeholder">{text}</mark> : text}</p>
+            ))}
+          </div>
         </div>
       ))}
-    </section>
+    </div>
   )
 }
-
-<style is:global>
-  @layer components {
-    .cs-points li {
-      align-items: baseline;
-      row-gap: var(--s3);
-      padding-block: var(--s3) var(--s7);
-      border-top: 1px solid var(--rule);
-    }
-    .cs-points li:last-child {
-      padding-bottom: 0;
-    }
-    .cs-parts {
-      row-gap: var(--s7);
-    }
-    .cs-part {
-      padding-top: var(--s3);
-      border-top: 1px solid var(--rule);
-    }
-    .cs-part h2 {
-      margin-bottom: var(--s4);
-    }
-    .cs-part p {
-      max-width: 34em;
-    }
-    .cs-part p + p {
-      margin-top: 0.7em;
-    }
-    @media (min-width: 1000px) {
-      .cs-points h3 {
-        grid-column: 1 / 7;
-      }
-      .cs-points p {
-        grid-column: 8 / -1;
-      }
-      .cs-part {
-        grid-column: span var(--span);
-      }
-    }
-  }
-</style>

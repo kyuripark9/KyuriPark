@@ -1,77 +1,22 @@
 ---
-// About (brief, section 6), on night: the headline, the portrait and two paragraphs, the four
-// scales and the six answers. The story's chapters are Home's opening now
-// (components/about/Story.astro). The resume, the email, LinkedIn and GitHub are the footer's,
-// on every page: a contact block here said them a second time, a screen above the footer
-// (the design pass of 2026-12-21). The footer is #contact, where /contact/ sends a visitor.
-import Plate from '@/components/Plate.astro';
+// About: the story as a film (or in steps), then the Q&A.
+import Film from '@/components/about/Film.astro';
 import Qa from '@/components/about/Qa.astro';
-import Scales from '@/components/about/Scales.astro';
+import Story from '@/components/about/Story.astro';
 import Base from '@/layouts/Base.astro';
 import { getSite } from '@/lib/content';
-import { plain, rich } from '@/lib/rich';
+import { plain } from '@/lib/rich';
 
-const site = await getSite();
-const { about } = site;
+const { about } = await getSite();
 ---
 
-<Base title="About" description={about.paragraphs.map(plain).join(' ')} ground="dark">
-  <section class="who wrap grid">
-    {/* a space after each line, so the headline reads as one sentence wherever its text is taken from */}
-    <h1>{about.headline.map((line) => <Fragment><span set:html={rich(line)} />{' '}</Fragment>)}</h1>
-    <div class="who-text t-lead">
-      {about.paragraphs.map((paragraph) => <p set:html={rich(paragraph)} />)}
-    </div>
-    <Plate
-      class="who-pic"
-      image={about.portrait}
-      alt={about.portraitAlt}
-      name={site.name}
-      position="52% 50%"
-      sizes="(min-width: 1000px) 90vw, 220vw"
-      widths={[800, 1200, 1600, 2400]}
-    />
-  </section>
-
-  <Scales />
+<Base
+  title="About"
+  description={about.paragraphs.map(plain).join(' ')}
+  page="about"
+  mainClass="page-about is-story is-film"
+>
+  <Film />
+  <Story />
   <Qa />
 </Base>
-
-<style is:global>
-  /* the headline and the two paragraphs, beside the portrait */
-  .who {
-    row-gap: var(--s6);
-    margin-top: var(--row);
-  }
-  .who > h1 > span {
-    display: block;
-  }
-  /* The photograph is wide: square beside the headline and on a phone, wide in between. */
-  .who-pic {
-    --ratio: 1;
-  }
-  @media (min-width: 640px) and (max-width: 999px) {
-    .who-pic {
-      --ratio: 16 / 9;
-    }
-  }
-  .who-text {
-    order: 1;
-    max-width: 30em;
-  }
-  .who-text > * + * {
-    margin-top: 0.6em;
-  }
-  @media (min-width: 1000px) {
-    .who > * {
-      grid-column: 7 / -1;
-    }
-    .who-text {
-      align-self: end;
-      padding-bottom: 54px;
-    }
-    .who > .who-pic {
-      grid-area: 1 / 1 / 3 / 6;
-    }
-  }
-</style>

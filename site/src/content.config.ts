@@ -1,59 +1,18 @@
 // The content lives in ../content/*.json at the repo root (shared with the old site): editing text
 // never needs code. These schemas are strict: a key they do not know fails the build and names the
-// key, so a typo is caught. The old site's layout flags are the one exception: LEGACY lists them,
-// and they are dropped before validation.
+// key, so a typo is caught. The layout flags (how a stage is cropped, which piece is wide) are part of
+// the content too, and typed like the rest.
 import { defineCollection } from 'astro:content';
 import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 type Json = Record<string, unknown>;
 
-const isObject = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** A copy of an object without the named keys. Anything that is not an object passes through. */
-function without(value: unknown, keys: readonly string[]): unknown {
-  if (!isObject(value)) return value;
-  const copy: Json = { ...value };
-  for (const key of keys) delete copy[key];
-  return copy;
-}
-
-const each = (value: unknown, fn: (item: unknown) => unknown): unknown =>
-  Array.isArray(value) ? value.map(fn) : value;
-
-// The old layout's flags: where a picture sat, how it was cropped and graded. A work's "detail"
-// and "motion" named its picture and loop in the old Work grid: the plates take theirs by
-// convention now (src/lib/content.ts), so both are dropped, except for a collection (a work with
-// a "gallery"), where they are the still and the loop of its hero.
-const LEGACY = {
-  project: ['featured', 'grade', 'sheets'],
-  work: ['detail', 'motion'],
-  hero: ['scale', 'phoneZoom'],
-  loop: ['height', 'cropTop', 'cropBottom', 'fade'],
-  galleryItem: ['wide'],
-  opener: ['grade'],
-} as const;
-
 function parseProjects(text: string): Json[] {
   const list: unknown = JSON.parse(text);
   if (!Array.isArray(list)) throw new Error('content/projects.json must be an array of projects');
-  return list.map((raw) => {
-    let project = without(raw, LEGACY.project) as Json;
-    if (project.gallery === undefined) project = without(project, LEGACY.work) as Json;
-    if (isObject(project.hero)) {
-      const hero = without(project.hero, LEGACY.hero) as Json;
-      hero.loops = each(hero.loops, (loop) => without(loop, LEGACY.loop));
-      if (hero.loops === undefined) delete hero.loops;
-      project.hero = hero;
-    }
-    if (project.gallery !== undefined) {
-      project.gallery = each(project.gallery, (item) => without(item, LEGACY.galleryItem));
-    }
-    if (project.opener !== undefined) project.opener = without(project.opener, LEGACY.opener);
-    // The Editorial Collection has no slug: its address is its "page".
-    return { ...project, id: project.slug ?? project.page };
-  });
+  // The Editorial Collection has no slug: its address is its "page".
+  return list.map((raw: Json) => ({ ...raw, id: raw.slug ?? raw.page }));
 }
 
 function parseArchive(text: string): Json[] {
@@ -72,6 +31,9 @@ const pair = z.tuple([text, text]);
 const link = z.strictObject({ label: text, url: z.url() });
 const labelled = z.strictObject({ label: text, body: text });
 const ground = z.enum(['dark', 'paper']);
+/** How much of the paper a tile's picture takes on: "clean" none, "grain" its grain only. */
+const grade = z.enum(['light', 'clean', 'grain']);
+const still = z.strictObject({ src: text });
 const picture = z.strictObject({ src: text, alt: text });
 
 // ── projects.json ───────────────────────────────────────────────────────────────────────────────
@@ -79,7 +41,25 @@ const hero = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('stage'),
     alt: text,
-    loops: z.array(z.strictObject({ src: text, poster: text })).min(1),
+    /** From 768px, the loop this many times the size the stage would give it. */
+    scale: z.number().positive().optional(),
+    /** On a phone, this many times as large, past the window's sides if need be. */
+    phoneZoom: z.number().positive().optional(),
+    loops: z
+      .array(
+        z.strictObject({
+          src: text,
+          poster: text,
+          /** In stage heights; more than 1 crops the black over and under it. */
+          height: z.number().positive().optional(),
+          /** Shares of its height cut off on a landscape window. */
+          cropTop: z.number().min(0).max(0.5).optional(),
+          cropBottom: z.number().min(0).max(0.5).optional(),
+          /** Its sides fade into the black. */
+          fade: z.boolean().optional(),
+        }),
+      )
+      .min(1),
   }),
   z.strictObject({
     type: z.literal('video'),
@@ -152,6 +132,10 @@ const projects = defineCollection({
       milestones: z.array(z.strictObject({ year: z.number().int(), note: text })).optional(),
       statement: text.optional(),
       outcome: text.optional(),
+      /** Not used by this design: every work is on Home, and every page is sheets. */
+      featured: z.boolean().optional(),
+      sheets: z.boolean().optional(),
+      grade: grade.optional(),
       ground,
       plate: z.strictObject({ alt: text, position: text.optional() }),
       cover: picture.optional(),
@@ -168,18 +152,22 @@ const projects = defineCollection({
             motion: text.optional(),
             cell: text.optional(),
             cellMotion: text.optional(),
+            /** Two columns wide. */
+            wide: z.boolean().optional(),
             caption: text,
             alt: text,
             after: labelled.optional(),
           }),
         )
         .optional(),
-      detail: z.array(z.strictObject({ src: text })).min(1).optional(),
-      motion: z.strictObject({ src: text }).optional(),
+      /** Its tile on Home: a still and the loop over it. */
+      detail: z.union([still, z.array(still).min(1)]),
+      motion: still.optional(),
       opener: z
         .strictObject({
-          detail: z.array(z.strictObject({ src: text })).min(1),
-          motion: z.strictObject({ src: text }),
+          detail: z.array(still).min(1),
+          motion: still,
+          grade: grade.optional(),
         })
         .optional(),
       alt: text.optional(),

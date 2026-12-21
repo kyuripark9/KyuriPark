@@ -1,71 +1,48 @@
 ---
-// Work · Archive · the magpie · About · Resume ↗. Sticky, on its own ground, one rule.
-// Work goes to the plates (/#work): Home opens with the story, and the work comes after it.
-// Under 640 px: the magpie on the left and a Menu button on the right (see Menu.astro).
-// Menu.astro marks the current page by the same rule as here: keep the two in step.
-//
-// The magpie is the still svg at first paint; the script below asks for its Rive scene
-// (magpie-mark: a wingbeat on hover, a hop on a press) once the window has loaded, and the
-// loader holds the runtime back further still (src/scripts/rive/mark.ts). Only the logo's link
-// is kept across pages (transition:persist), not the header: the links' aria-current is the
-// page's own, and a kept header would keep the last page's. So the scene is mounted once a
-// visit, and a hop begun by the press that navigates plays on through the navigation. The link
-// is its own layer in a page transition (the styles below), shown live from the first frame:
-// part of the header's snapshot, a frozen frame of the hop would fade out over the live one.
-import Logo from './Logo.astro';
-import { getSite } from '@/lib/content';
+// The header: Work and Archive, the magpie, About and the resume. scripts/header/ makes its words
+// black or white by what is under them.
+import type { Page } from '@/layouts/Base.astro';
+import Mark from '@/components/Mark.astro';
+import { getArchive, getProjects, getSite } from '@/lib/content';
+import { MAGPIE } from '@/lib/marks';
 import { assetUrl } from '@/lib/media';
 
-const site = await getSite();
-const path = Astro.url.pathname;
-/** "page" on the section's own page, "true" on a page inside it, nothing elsewhere. */
-const current = (href: string, inside?: string) =>
-  path === href ? 'page' : inside && path.startsWith(inside) ? 'true' : undefined;
+interface Props {
+  page: Page;
+}
+const { page } = Astro.props;
+const [site, projects, archive] = await Promise.all([getSite(), getProjects(), getArchive()]);
+const here = (is: Page) => (page === is ? 'page' : undefined);
 ---
 
-<header class="hd">
-  <nav class="hd-nav" aria-label="Work and archive">
-    <a class="link" href="/#work" aria-current={current('/', '/work/')}>Work</a>
-    <a class="link" href="/archive/" aria-current={current('/archive/')}>Archive</a>
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <ul class="site-menu menu-start">
+      <li>
+        <a href="/" aria-current={page === 'project' ? 'true' : here('work')}
+          >Work<span class="menu-count" aria-hidden="true">({projects.length})</span><span class="visually-hidden"
+            >, {projects.length} projects</span
+          ></a
+        >
+      </li>
+      <li>
+        <a href="/archive/" aria-current={here('archive')}
+          >Archive<span class="menu-count" aria-hidden="true">({archive.length})</span><span class="visually-hidden"
+            >, {archive.length} images</span
+          ></a
+        >
+      </li>
+    </ul>
+    <a class="identity" href="/"
+      ><Mark mark={MAGPIE} class="site-logo is-magpie-dots-small" /><span class="visually-hidden">{site.name}</span></a
+    >
+    <ul class="site-menu menu-end">
+      <li><a href="/about/" aria-current={here('about')}>About</a></li>
+      <li>
+        <a href={assetUrl(site.resume)} target="_blank" rel="noopener noreferrer"
+          ><span class="link-end">Resume</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a
+        >
+      </li>
+    </ul>
   </nav>
-  <a class="hd-logo" href="/" aria-label={`${site.name}, home`} transition:persist="logo">
-    <span data-dot-target="logo"><Logo /></span>
-  </a>
-  <nav class="hd-nav" aria-label="About and resume">
-    <a class="link" href="/about/" aria-current={current('/about/')}>About</a>
-    <a class="link" href={assetUrl(site.resume)} data-astro-reload data-astro-prefetch="false">Resume ↗</a>
-  </nav>
-  {/* The phone's way in. Beside the two navs, not inside one: on a phone both are hidden, and the
-      menu it opens holds the navigation. */}
-  <button class="hd-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
-
-<script>
-  import { onPage } from '@/scripts/lifecycle';
-  import { later } from '@/scripts/rive/later';
-
-  // The link is kept across pages, so this finds the same link on every page: mountMark then
-  // returns the scene it already has.
-  // Only where a pointer hovers: on a phone the logo is the still (and the Dot Field's nod), and
-  // the runtime's 405 KB are spent on the footer's scene alone, when it comes near.
-  onPage(() => {
-    const link = document.querySelector<HTMLElement>('.hd-logo');
-    if (link && matchMedia('(hover: hover)').matches) return later(() => void import('@/scripts/rive/mark').then(({ mountMark }) => mountMark(link)));
-  });
-</script>
-
-<style is:global>
-  .hd-logo {
-    view-transition-name: logo;
-  }
-  /* the scene's host: a box of its own for the canvas to stand in */
-  .hd-logo > span {
-    display: block;
-  }
-  ::view-transition-old(logo) {
-    display: none;
-  }
-  ::view-transition-new(logo) {
-    animation: none;
-  }
-</style>

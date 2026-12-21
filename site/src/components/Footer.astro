@@ -1,94 +1,35 @@
 ---
-// Every page ends here: the welcome line, the big email (it copies itself; without a clipboard it
-// is a plain mailto link), the three links, the kkachibap scene (the branch and the last persimmon:
-// the magpie comes when the pointer does, and pecks when the email is copied; on night its ink is
-// the dim one, so its white feathers read as white), and a last line
-// that says whose site this is, with the sound toggle. Scripts: src/scripts/site/footer.ts.
-//
-// The scene's box holds its still, the scene's first frame (site/rive/kkachibap/still.svg, 40 x 26
-// dots of 6 px), at its bottom right; footer.ts mounts the Rive scene over it. The canvas reaches
-// 84 px to the left of the still and above it, 12 px to its right and 6 px under it, so:
-//   - from 800 px the box (240 x 160) stands right of the welcome line and the email, and the
-//     canvas goes up over the footer's rule into the room above it;
-//   - under 800 px the box is the persimmon's width and the 36 px its bits fly to the left of it
-//     (144 x 148; narrower on the narrowest phones, so the welcome line keeps to three lines),
-//     at the right of the welcome line, which stands under the branch, and the email has its
-//     own row below: the sitting magpie's head is 19 px under the footer's rule (a hop stays
-//     under it), and what flies goes over the rule;
-//   - the email and the links are stacked above the canvas, which takes no pointer events.
-// The rest of the footer's styles are in src/styles/components.css.
-import still from '../../rive/kkachibap/still.svg?raw';
+// The footer: the mail, set large, three links, and the persimmon in dots.
+import Mark from '@/components/Mark.astro';
 import { getSite } from '@/lib/content';
+import { PERSIMMON } from '@/lib/marks';
 import { assetUrl } from '@/lib/media';
 
 const site = await getSite();
+const links = [
+  { label: 'LinkedIn', href: site.linkedin, note: 'opens in a new tab' },
+  { label: 'GitHub', href: site.github, note: 'opens in a new tab' },
+  { label: 'Resume', href: assetUrl(site.resume), note: 'PDF, opens in a new tab' },
+];
 ---
 
-<footer class="ft" id="contact">
-  <div class="ft-in">
-    <p class="ft-welcome">{site.footer.welcome}</p>
-    <a class="ft-mail" href={`mailto:${site.email}`} data-copy={site.email}>
-      <span class="ft-addr">{site.email}</span>{' '}
-      <span class="ft-copy t-label" data-copy-label hidden>Copy</span>
-    </a>
-    <div class="ft-scene" data-scene="kkachibap" set:html={still.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')} />
-    <ul class="ft-links" role="list">
-      <li><a class="link" href={site.linkedin} rel="noopener">LinkedIn ↗</a></li>
-      <li><a class="link" href={site.github} rel="noopener">GitHub ↗</a></li>
-      <li><a class="link" href={assetUrl(site.resume)} data-astro-reload data-astro-prefetch="false">Resume ↗</a></li>
-    </ul>
-    <div class="ft-end t-label">
-      {/* Off until the visitor turns it on. The one sound is a soft pop (src/scripts/site/sound.ts).
-          Its name is "Sound" and aria-pressed says the rest; the word after it is for the eye, held
-          to the name by a no-break space so the label never breaks in two. */}
-      <button class="ft-sound t-label" type="button" aria-pressed="false" data-sound>
-        Sound<span aria-hidden="true">&nbsp;<span data-sound-state>off</span></span>
-      </button>
+<footer class="site-footer" id="contact">
+  <h2 class="visually-hidden">Contact</h2>
+  <div class="footer-lists has-mail">
+    <div class="footer-contact">
+      <p class="footer-mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <ul class="footer-links">
+        {
+          links.map(({ label, href, note }) => (
+            <li>
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                <span class="link-end">{label}</span><span class="visually-hidden"> ({note})</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
+  <Mark mark={PERSIMMON} class="footer-logo is-pair" />
 </footer>
-
-<style is:global>
-  /* the still: 40 x 26 dots of 6 px (twice --dot), whatever the box's width */
-  .ft-scene > svg {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 240px;
-    height: 156px;
-    max-width: none;
-    pointer-events: none;
-  }
-  /* On night the pied magpie is the other way about, as About's is: its ink (the branch's too)
-     is the dim dots, so its white feathers (the scene's own pale grey) read as the white. The
-     scene and the still both take this colour. */
-  [data-ground="dark"] .ft-scene {
-    color: color-mix(in srgb, var(--fg) 42%, var(--bg));
-  }
-  /* what is read and pressed stands above the canvas */
-  .ft-mail,
-  .ft-links {
-    position: relative;
-    z-index: 1;
-  }
-  @media (max-width: 799px) {
-    .ft-in {
-      grid-template: "welcome scene" "mail mail" "links links" "end end" / minmax(0, 1fr) auto;
-    }
-    .ft-scene {
-      width: min(144px, 37vw);
-      height: 148px;
-    }
-  }
-  /* The last row runs under the scene, across both columns: the scene's column stays the scene's width. */
-  @media (min-width: 800px) {
-    .ft-links,
-    .ft-end {
-      grid-column: 1 / -1;
-      justify-self: start;
-    }
-    .ft-end {
-      justify-self: end;
-    }
-  }
-</style>

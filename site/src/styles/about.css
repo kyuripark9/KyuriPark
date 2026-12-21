@@ -1,0 +1,123 @@
+/* About's Q&A. */
+
+.page-about {
+  padding-top: 0;
+}
+
+.page-about::before {
+  content: "";
+  position: fixed;
+  top: var(--header-h);
+  bottom: 0;
+  left: 0;
+  z-index: 15;
+  width: var(--gutter);
+  background: var(--holes);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .page-about::before {
+    content: none;
+  }
+}
+
+.qa {
+  padding-inline: var(--step-3) var(--gutter);
+}
+
+@media (min-width: 768px) {
+  .qa {
+    padding-left: var(--gutter);
+  }
+}
+
+.qa {
+  margin-top: calc(var(--step-2) * -1 + 4px);
+}
+
+.qa {
+  counter-reset: qa;
+}
+
+.qa-item {
+  counter-increment: qa;
+}
+
+.qa-item + .qa-item {
+  border-top: var(--trace-rule);
+}
+
+.qa-q {
+  display: flex;
+  align-items: baseline;
+  gap: var(--step-3);
+  padding-block: var(--step-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--fade);
+}
+
+.qa-q::before {
+  content: counter(qa, decimal-leading-zero);
+  flex: none;
+  min-width: 1.6em;
+  font-family: var(--font);
+  font-size: var(--size-label);
+  letter-spacing: 0;
+}
+
+.qa-q::-webkit-details-marker {
+  display: none;
+}
+
+.qa-q::after {
+  content: "+";
+  margin-left: auto;
+  padding-left: var(--step-2);
+  color: var(--color-subtle);
+  font-family: var(--font);
+  font-size: var(--size-label);
+}
+
+.qa-item[open] > .qa-q::after {
+  content: "\2212";
+}
+
+.qa-q:hover {
+  color: var(--color-muted);
+}
+
+.qa-a {
+  max-width: var(--measure-lead);
+  padding-block: 0 var(--step-3);
+  padding-left: calc(var(--size-label) * 1.2 + var(--step-3));
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  text-transform: none;
+  text-wrap: pretty;
+}
+
+.qa-a > * + * {
+  margin-top: var(--step-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qa-item[open] > .qa-a {
+    animation: qa-fade var(--fade);
+  }
+}
+
+@keyframes qa-fade {
+  from {
+    opacity: 0;
+  }
+}

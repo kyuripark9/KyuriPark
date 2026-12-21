@@ -1,32 +1,24 @@
 ---
-// The 404: "This page flew off." The dot magpie and the way to the work (the plates on Home,
-// under its story). The title says what happened; nothing explains it again.
-// The bird is the still SVG; where motion is welcome the Dot Field takes it over while the
-// pointer is near (scripts/dots/scatter.ts, found by data-dot-figure="magpie-404"): its dots
-// part round the pointer and close again, a tap does the same, and a press makes it beat its
-// wings once where it has the room.
-import Chapter from '@/components/about/Chapter.astro';
+// The 404: the magpie flying in place in lit dots on black, small, and the way back.
 import Base from '@/layouts/Base.astro';
+import flight from '../../../assets/logo/magpie-flight.json?url&no-inline';
 ---
 
-<Base title="Page not found" description="This page flew off." noindex>
-  <div class="wrap">
-    <Chapter figure="magpie" name="magpie-404">
-      <h1 class="chap-lead">This page flew off.</h1>
-      <Fragment slot="after">
-        <p class="t-lead"><a class="more" href="/#work">See my work <span aria-hidden="true">→</span></a></p>
-      </Fragment>
-    </Chapter>
+<Base title="Page not found" description="This page doesn't exist." page="not-found" mainClass="page-not-found" noindex>
+  <div class="not-found-box">
+    <canvas class="flight" data-flight={flight} width="62" height="57" aria-hidden="true"></canvas>
+    <h1 class="not-found-code">404<span class="visually-hidden">: this page doesn't exist.</span></h1>
+    <a class="not-found-back" href="/">Back to work</a>
   </div>
 </Base>
+<script>
+  import { siteFlight } from '@/scripts/flight.js';
+  import { onPage } from '@/scripts/lifecycle';
 
-<style is:global>
-  /* Beside the lines the bird keeps the whole grid its wings sweep (the still leaves rows empty
-     above and below it), so a wingbeat never crosses the header or the text. Stacked, on a
-     narrower window, it stays as close to the lines as About's. */
-  @media (min-width: 1000px) {
-    .dotfig[data-dot-figure='magpie-404'] svg {
-      margin-block: 0;
-    }
-  }
-</style>
+  onPage(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('.page-not-found .flight');
+    if (!canvas) return;
+    const bird = siteFlight(canvas);
+    return () => bird.stop();
+  });
+</script>

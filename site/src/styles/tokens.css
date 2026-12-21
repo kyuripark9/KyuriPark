@@ -1,109 +1,125 @@
-/* Tokens for direction A, on night: every page stands on the night ground (2026-12-20); paper is
-   kept for a page or a section that opts in. Every colour, font, size, space and easing on the
-   site comes from here. Layer order is declared first (and again, inline, at the top of <head>). */
-@layer reset, tokens, base, layout, components, utilities;
+/* Every size, color and curve of the design, at its four widths: phones, 768, 1200 and 1440 px (type again at 1920). */
 
-@font-face { font-family: "DM Serif Display"; src: url("/fonts/dm-serif-display-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Libre Franklin"; src: url("/fonts/libre-franklin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Libre Franklin"; src: url("/fonts/libre-franklin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Libre Franklin"; src: url("/fonts/libre-franklin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-/* The swap moves nothing (measured in Chrome, 2026-12-19). Display: Georgia sets 0.13% wider than
-   DM Serif Display, and Menlo and Courier New share IBM Plex Mono's 0.6 em advance, so they stand
-   in as they are. Text: Arial, cut to Libre Franklin's measure. Latin only, so an arrow the web
-   font lacks goes on to the system's face, not to Arial's. Every line-height on the site is a
-   number, so a fallback's own ascent never changes a line's height. */
-@font-face { font-family: "Text Fallback"; src: local("Arial"); unicode-range: U+0-2FF, U+2000-206F; size-adjust: 103.34%; ascent-override: 93.48%; descent-override: 23.8%; line-gap-override: 0%; }
+:root {
+  --block-gap: var(--step-5);
+  color-scheme: light;
+  --paper-rgb: 255 255 255;
+  --color-bg: rgb(var(--paper-rgb));
+  --color-text: #161616;
+  --color-muted: #585753;
+  --color-subtle: #666561;
+  --color-rule: var(--color-text);
+  --color-header: var(--vellum);
+  --color-trace: rgb(22 22 22 / 0.3);
+  --color-fill: #ebebeb;
+  --color-mark: #e2e2e2;
+  --vellum: rgb(var(--paper-rgb) / 0.72);
+  --vellum-blur: 16px;
+  --vellum-thick-blur: 24px;
+  --grain-strength: 0.3;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .15 .15 .15 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --ink: rgb(22 22 22 / 0.88);
+  --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8.45 8.45' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M.425 8.025 7.85.6M1.84.6h6.01v6.01'/%3E%3C/svg%3E");
+  --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0.5 6h10.5M6.75 1.75 11 6l-4.25 4.25'/%3E%3C/svg%3E");
+  --cursor-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M10 10l12 12M22 10 10 22' stroke='%23161616' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, pointer;
+  --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
+  --weight-label: 200;
+  --weight-label-small: 300;
+  --weight-display: 400;
+  --size-display: min(2.5625rem, 12vw);
+  --size-title: min(1.125rem, 5.5vw);
+  --size-body: 1rem;
+  --size-name: 0.8125rem;
+  --size-label: 0.8125rem;
+  --size-count: 0.625rem;
+  --size-menu: var(--size-label);
+  --leading-display: 1.05;
+  --leading-title: 0.93;
+  --leading-body: 1.5;
+  --leading-name: 1.5;
+  --leading-label: calc(16 / 13);
+  --tracking-display: 0;
+  --tracking-title: 0;
+  --tracking-body: 0;
+  --measure-lead: 30em;
+  --tracking-name: 0;
+  --tracking-label: 0;
+  --step-1: 8px;
+  --step-2: 16px;
+  --step-3: 24px;
+  --step-4: 32px;
+  --step-5: 40px;
+  --step-6: 48px;
+  --step-8: 64px;
+  --step-12: 96px;
+  --step-16: 128px;
+  --space-1: 16px;
+  --space-2: 32px;
+  --space-3: var(--step-12);
+  --page-max: 1600px;
+  --gutter: var(--step-2);
+  --header-pad: var(--step-2);
+  --logo-h: 30px;
+  --header-y: 7px;
+  --header-h: calc(2px + 2 * var(--header-y) + var(--logo-h));
+  --page-top: calc(var(--space-3) - var(--header-pad));
+  --col-gap: var(--step-3);
+  --section-gap: var(--step-8);
+  --media-gap: 12px;
+  --tile-ratio: 18 / 25;
+  --rule: 1px solid var(--color-rule);
+  --trace-rule: 1px solid var(--color-trace);
+  --mark: 15px;
+  --hole-d: 14px;
+  --holes: radial-gradient(circle, var(--color-text) calc(var(--hole-d) / 2 - 0.5px), transparent calc(var(--hole-d) / 2)) center / 100% calc(100% / 3) repeat-y;
+  --mark-cross: linear-gradient(var(--color-rule), var(--color-rule)) center / 1px 100% no-repeat, linear-gradient(var(--color-rule), var(--color-rule)) center / 100% 1px no-repeat;
+  --event-dot: 7px;
+  --fade: 200ms ease;
+  --grow: 250ms ease;
+  --pull: 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-@layer tokens {
+@media (min-width: 768px) {
   :root {
-    /* colour: the palette. Components read the semantic tokens below, never these. */
-    --paper: #faf9f6;
-    --ink: #121211;
-    --night: #050505;
-    --persimmon: #ff7c32;
-    --ripe: #e2481b;
-    --calyx: #2e3a24;
-    /* For the Dot Field's figures: the persimmon before it ripens (green-gold), and the magpie's
-       white feathers on paper. Nothing on a page reads them yet; the intro will. */
-    --unripe: #b0a243;
-    --dot-light: #bdbcb7;
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-
-    /* type */
-    --font-display: "DM Serif Display", Georgia, serif;
-    --font-text: "Libre Franklin", "Text Fallback", system-ui, sans-serif;
-    --font-mono: "IBM Plex Mono", Menlo, "Courier New", monospace;
-    --fs-hero: clamp(2.625rem, 0.25rem + 6vw, 7.5rem);
-    --fs-display: clamp(2.125rem, 1rem + 3.5vw, 4.75rem);
-    --fs-title: clamp(1.75rem, 0.75rem + 2.2vw, 3rem);
-    --fs-head: clamp(1.375rem, 0.5rem + 1.35vw, 1.875rem);
-    --fs-lead: clamp(1.125rem, 0.75rem + 0.6vw, 1.375rem);
-    --fs-text: 0.9375rem;
-    --fs-small: 0.875rem;
-    --fs-label: 0.6875rem;
-    --fs-micro: 0.625rem;
-
-    /* space */
-    --margin: clamp(16px, 2.8vw, 48px);
-    --gutter: clamp(16px, 1.7vw, 28px);
-    --row: clamp(40px, 5vw, 72px);
-    --section: clamp(96px, 12vw, 180px);
-    --s1: 4px;
-    --s2: 8px;
-    --s3: 12px;
-    --s4: 16px;
-    --s5: 24px;
-    --s6: 32px;
-    --s7: 48px;
-    --s8: 64px;
-    --header: 64px;
-
-    /* the dot: the header logo's pitch. Every dot on the site is drawn at it, or a whole multiple. */
-    --dot: 3px;
-
-    /* motion: ripe, not rushed */
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --t-in: 600ms;
-    --t-fb: 150ms;
-    --t-zoom: 1100ms;
-
-    --z-menu: 40;
-    --z-header: 50;
-    --z-toast: 60;
-    --z-dots: 100;
+    --gutter: var(--step-3);
+    --space-3: var(--step-16);
+    --header-pad: var(--step-3);
+    --logo-h: 40px;
+    --header-y: var(--step-1);
+    --col-gap: var(--step-4);
+    --section-gap: var(--step-12);
+    --size-title: 1.4375rem;
   }
+}
 
-  /* Grounds. A page (on <html>) or a section sets data-ground; everything inside reads these.
-     Night is the default. */
-  :root,
-  [data-ground="dark"] {
-    --bg: var(--night);
-    --fg: var(--paper);
-    --fg-mute: #a5a29b;
-    --rule: var(--paper);
-    --accent: var(--persimmon);
-    --accent-text: var(--persimmon);
-    --focus: var(--persimmon);
-    --frame: #131312;
-    --bg-image: none;
-    color-scheme: dark;
+@media (min-width: 1200px) {
+  :root {
+    --gutter: var(--step-4);
+    --section-gap: var(--step-16);
+    --size-display: 3.1875rem;
+    --size-title: 1.8125rem;
   }
-  [data-ground="paper"] {
-    --bg: var(--paper);
-    --fg: var(--ink);
-    --fg-mute: #6b6964;
-    --rule: var(--ink);
-    --accent: var(--persimmon);
-    --accent-text: var(--ripe);
-    --focus: var(--ripe);
-    --frame: #eceae5;
-    --bg-image: var(--grain);
-    color-scheme: light;
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --size-display: 4rem;
+    --size-title: 2.25rem;
   }
-  @media (max-width: 639px) {
-    :root {
-      --header: 56px;
-    }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --size-body: 1.125rem;
+    --size-name: 0.875rem;
+    --size-label: 0.875rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --block-gap: var(--step-8);
   }
 }

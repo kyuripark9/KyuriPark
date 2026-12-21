@@ -1,0 +1,26 @@
+---
+// The works before and after this one, on a rule at the page's foot. The arrow hangs on the word it
+// points from, so it never wraps alone.
+import { getNeighbours } from '@/lib/content';
+
+interface Props {
+  slug: string;
+}
+const { previous, next } = await getNeighbours(Astro.props.slug);
+const [head = '', ...tail] = previous.title.split(' ');
+const words = next.title.split(' ');
+const last = words.pop() ?? '';
+---
+
+<nav class="project-nav" aria-label="More projects">
+  <a class="project-nav-prev" href={previous.href} rel="prev">
+    <span class="visually-hidden">Previous: </span><span class="project-nav-title"
+      ><span class="project-nav-end">{head}</span>{tail.length > 0 && ` ${tail.join(' ')}`}</span
+    >
+  </a>
+  <a class="project-nav-next" href={next.href} rel="next">
+    <span class="visually-hidden">Next: </span><span class="project-nav-title"
+      >{words.length > 0 && `${words.join(' ')} `}<span class="project-nav-end">{last}</span></span
+    >
+  </a>
+</nav>

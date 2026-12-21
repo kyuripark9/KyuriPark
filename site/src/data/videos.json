@@ -1,4 +1,14 @@
 {
+  "about/film.mp4": {
+    "src": "/v/about/film.48248322.mp4",
+    "av1": "/v/about/film.4f53af79.av1.mp4",
+    "width": 1920,
+    "height": 1200,
+    "duration": 19.67,
+    "bytes": 1212422,
+    "av1Bytes": 1283941,
+    "hasAudio": false
+  },
   "clack/cell-materials.mp4": {
     "src": "/v/clack/cell-materials.0c8d202d.mp4",
     "width": 1080,
@@ -89,6 +99,16 @@
     "hasAudio": false,
     "av1Tried": true
   },
+  "opening/opening.mp4": {
+    "src": "/v/opening/opening.b6bc0a7a.mp4",
+    "av1": "/v/opening/opening.8da7d46e.av1.mp4",
+    "width": 1920,
+    "height": 1200,
+    "duration": 5.5,
+    "bytes": 883668,
+    "av1Bytes": 921445,
+    "hasAudio": false
+  },
   "pieces/editorial-1-still.mp4": {
     "src": "/v/pieces/editorial-1-still.59d1e920.mp4",
     "width": 1382,
@@ -175,16 +195,6 @@
     "height": 1920,
     "duration": 3.6,
     "bytes": 1101775,
-    "av1Bytes": 0,
-    "hasAudio": false,
-    "av1Tried": true
-  },
-  "pieces/editorial-stage.mp4": {
-    "src": "/v/pieces/editorial-stage.7ee4f134.mp4",
-    "width": 720,
-    "height": 1000,
-    "duration": 6,
-    "bytes": 366111,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

@@ -23,17 +23,6 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# The Rive runtime's wasm carries its version in its name; the scenes (.riv) keep theirs, so a month.
-[[headers]]
-  for = "/rive/*.wasm"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/rive/*.riv"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
 # Fonts keep their names, so they get a month, not a year.
 [[headers]]
   for = "/fonts/*"

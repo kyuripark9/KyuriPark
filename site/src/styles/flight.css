@@ -1,0 +1,152 @@
+/* The magpie flying in dots: the 404 and the screen while a sealed page opens (scripts/flight.js). */
+
+.page-not-found {
+  --color-text: rgb(var(--paper-rgb));
+  --color-rule: rgb(var(--paper-rgb));
+  --color-muted: rgb(var(--paper-rgb) / 0.62);
+  --color-subtle: rgb(var(--paper-rgb) / 0.62);
+  --rule: 1px solid var(--color-rule);
+  display: flex;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  padding-top: 0;
+  padding-bottom: var(--header-h);
+  overflow-x: clip;
+  background: #000;
+  color: var(--color-text);
+}
+
+.page-not-found + .site-footer {
+  margin-top: 0;
+}
+
+.not-found-box {
+  width: var(--flight-w);
+  margin: auto;
+}
+
+.not-found-box .flight {
+  margin-bottom: calc(var(--step-2) - 100% * var(--flight-ry, 0));
+}
+
+.not-found-code {
+  font-size: var(--size-title);
+  line-height: 1;
+  text-align: center;
+}
+
+.not-found-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  width: fit-content;
+  margin: var(--step-1) auto 0;
+  padding: var(--step-1);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  color: rgb(var(--paper-rgb));
+  text-decoration: none;
+  transition: color var(--fade);
+}
+
+.not-found-back::before {
+  content: "";
+  width: 0.85em;
+  height: 0.85em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
+  mask: var(--icon-arrow-right) center / contain no-repeat;
+  transform: scaleX(-1);
+}
+
+.not-found-back:hover {
+  color: var(--color-muted);
+}
+
+.not-found-back:focus-visible {
+  outline: 1px solid rgb(var(--paper-rgb));
+  outline-offset: 3px;
+}
+
+.flight {
+  display: block;
+  width: calc(100% * (1 + 2 * var(--flight-rx, 0)));
+  height: auto;
+  margin: calc(-100% * var(--flight-ry, 0)) calc(-100% * var(--flight-rx, 0));
+  color: rgb(var(--paper-rgb));
+}
+
+:root {
+  --flight-w: calc(62 * var(--logo-dot));
+}
+
+.flight-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  color: rgb(var(--paper-rgb));
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.flight-screen.is-in {
+  opacity: 1;
+}
+
+.flight-screen-box {
+  width: var(--flight-w);
+}
+
+.flight-screen .flight {
+  margin-bottom: calc(var(--step-2) - 100% * var(--flight-ry, 0));
+}
+
+.flight-progress {
+  display: grid;
+  grid-template-columns: repeat(var(--bar, 23), 1fr);
+  width: calc(100% * var(--bar, 23) / var(--across, 35));
+  margin-inline: auto;
+}
+
+.flight-progress > span {
+  position: relative;
+  width: 88%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: rgb(var(--paper-rgb) / 0.22);
+  transition: background-color 120ms linear, box-shadow 120ms linear;
+}
+
+.flight-progress > .is-lit {
+  background: radial-gradient(circle closest-side, #fff 50%, rgb(var(--paper-rgb)) 92%);
+  box-shadow: 0 0 2px rgb(var(--paper-rgb) / 0.6), 0 0 9px rgb(var(--paper-rgb) / 0.3);
+}
+
+.flight-progress > span::after {
+  content: "";
+  position: absolute;
+  inset: 15% -300%;
+  background: radial-gradient(closest-side, rgb(var(--paper-rgb) / 0.22), transparent);
+  opacity: 0;
+  transition: opacity 120ms linear;
+  pointer-events: none;
+}
+
+.flight-progress > .is-lit::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-screen,
+  .flight-progress > span,
+  .flight-progress > span::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,134 @@
+---
+// The top of a work's page: the window-high picture with the title laid on it, then the paper that
+// rises over it with the intro and the facts.
+import Film from '@/components/Film.astro';
+import Pic from '@/components/Pic.astro';
+import Stage from '@/components/work/Stage.astro';
+import { mediaPath, type Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { hero, opener, milestones, link } = project;
+
+/** "Kyuri Park, CDO" → the name, and the role set lighter. */
+const people = project.team.map((line) => {
+  const at = line.lastIndexOf(', ');
+  return at === -1 ? { name: line } : { name: line.slice(0, at), role: line.slice(at + 2) };
+});
+/** "Lamp · business competition win" → what, and what of it. */
+const steps = milestones.map(({ year, note }) => {
+  const [what = '', sub] = note.split(' · ');
+  return { year, what, sub: sub && sub.charAt(0).toUpperCase() + sub.slice(1) };
+});
+---
+
+<div class="cover">
+  {hero?.type === 'stage' && <Stage project={project} hero={hero} />}
+  {
+    hero?.type === 'video' && (
+      <div class="cover-media">
+        <Film src={mediaPath(project, hero.src)} poster={mediaPath(project, hero.poster)} alt={hero.alt} />
+      </div>
+    )
+  }
+  {
+    opener && (
+      <div class="collection-opener" data-grade={opener.grade}>
+        <span class="work-media" data-pair data-grade={opener.grade}>
+          {opener.detail.map((half) => (
+            <span>
+              <Pic src={mediaPath(project, half.src)} alt="" sizes="50vw" loading="eager" />
+            </span>
+          ))}
+          {opener.motion && <Film class="tile-motion" src={mediaPath(project, opener.motion.src)} />}
+        </span>
+      </div>
+    )
+  }
+</div>
+
+<header class="cover-layer">
+  <div class="cover-paper">
+    <div class="cover-bar">
+      <h1 class="project-title" style={`--chars: ${project.title.length}`}>{project.title}</h1>
+      <p class="cover-kind"><span>{project.type}</span><span>{project.timeline}</span></p>
+    </div>
+    {
+      !project.collection && (
+        <div class="cover-sheet">
+          <div class="project-intro">
+            <div class="project-about">
+              {project.intro && (
+                <div class="project-lede">
+                  <p class="project-intro-text">{project.intro}</p>
+                </div>
+              )}
+              <dl class="project-facts">
+                <div>
+                  <dt>Role</dt>
+                  <dd>
+                    <ul class="sheet-list">
+                      {project.roles.map((role) => (
+                        <li>{role}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Team</dt>
+                  <dd>
+                    {people.length > 1 ? (
+                      <ul class="sheet-list">
+                        {people.map(({ name, role }) => (
+                          <li>
+                            {name}
+                            {role && (
+                              <Fragment>
+                                <span class="visually-hidden">,</span> <span class="sheet-sub">{role}</span>
+                              </Fragment>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      project.team[0]
+                    )}
+                  </dd>
+                </div>
+                {steps.length > 0 && (
+                  <div>
+                    <dt>Timeline</dt>
+                    <dd>
+                      <ol class="timeline" style={`--events: ${steps.length}`}>
+                        {steps.map(({ year, what, sub }) => (
+                          <li>
+                            <span class="timeline-year">{year}</span>
+                            <span class="timeline-what">{what}</span>
+                            {sub && <span class="sheet-sub">{sub}</span>}
+                          </li>
+                        ))}
+                      </ol>
+                    </dd>
+                  </div>
+                )}
+                {link && (
+                  <div>
+                    <dt>Site</dt>
+                    <dd>
+                      <a href={link.url} target="_blank" rel="noopener">
+                        <span class="link-end">{link.label.split(/(?<=\/)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</span>
+                        <span class="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</header>

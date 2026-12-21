@@ -1,0 +1,112 @@
+// Every film on a page (components/Film.astro) and the figures that rise in as they are reached.
+//
+// A film has no address until it is wanted: a loop when it nears the window, so a visit downloads
+// only what it comes to. It plays while a quarter of it is in view and holds its frame otherwise.
+//   data-film="loop"      muted, over its still
+//   data-film="autoplay"  a player that starts by itself, muted, with the browser's controls; one the
+//                         visitor paused stays paused
+// With reduced motion or Save-Data nothing starts: loops are stills, players wait for a click.
+import { onPage, reducedMotion, saveData } from './lifecycle';
+
+const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
+
+/** Give a film its files: AV1 where the browser plays it, else H.264. Safe to call again. */
+export function attach(video: HTMLVideoElement): void {
+  const { src, av1 } = video.dataset;
+  if (!src || video.childElementCount > 0) return;
+  for (const [url, type] of [
+    [av1, AV1],
+    [src, 'video/mp4'],
+  ] as const) {
+    if (!url) continue;
+    const source = document.createElement('source');
+    source.src = url;
+    source.type = type;
+    video.append(source);
+  }
+  video.load();
+}
+
+const VISIBLE = 0.25;
+const RISE = '.project-blocks .media, details.qa-item'; // not the Q&A's unseen copy (.qa-ghost)
+
+onPage(() => {
+  const still = reducedMotion() || saveData();
+  const films = [...document.querySelectorAll<HTMLVideoElement>('video[data-film]')];
+  const watchers: IntersectionObserver[] = [];
+
+  if (still) {
+    for (const film of films) {
+      if (film.dataset.film !== 'autoplay') continue;
+      if (film.dataset.still) film.poster = film.dataset.still;
+      attach(film); // preload="none": nothing is fetched before Play is pressed
+    }
+    return;
+  }
+
+  // A film of the first screen starts at once; the others once within half a window of it.
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        attach(target as HTMLVideoElement);
+        near.unobserve(target);
+      }
+    },
+    { rootMargin: '50% 0px' },
+  );
+  const wanted = new WeakSet<HTMLVideoElement>(films);
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const film = target as HTMLVideoElement;
+        if (isIntersecting) {
+          attach(film);
+          if (wanted.has(film)) {
+            film.play().catch((error: DOMException) => {
+              if (error.name === 'NotAllowedError' && film.dataset.still) film.poster = film.dataset.still;
+            });
+          }
+        } else if (film.played.length > 0) {
+          // A player the visitor paused is not started again when it comes back.
+          if (film.dataset.film === 'autoplay' && film.paused) wanted.delete(film);
+          else wanted.add(film);
+          film.pause();
+        }
+      }
+    },
+    { threshold: VISIBLE },
+  );
+  for (const film of films) {
+    film.muted = true;
+    near.observe(film);
+    seen.observe(film);
+  }
+  watchers.push(near, seen);
+
+  const rise = new IntersectionObserver(
+    (entries) => {
+      let n = 0;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        const figure = target as HTMLElement;
+        if (figure.matches('details')) figure.style.setProperty('--reveal-delay', `${90 * n++}ms`);
+        figure.classList.add('is-visible');
+        rise.unobserve(figure);
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+  for (const figure of document.querySelectorAll<HTMLElement>(RISE)) {
+    if (figure.getBoundingClientRect().top < innerHeight) continue; // on screen already
+    if (figure.matches('.is-sheets > .project-blocks > *')) continue; // a sheet covers what is behind it
+    figure.classList.add('reveal');
+    rise.observe(figure);
+  }
+  watchers.push(rise);
+
+  return () => {
+    for (const watcher of watchers) watcher.disconnect();
+    for (const film of films) film.pause();
+  };
+});

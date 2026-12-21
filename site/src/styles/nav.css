@@ -1,0 +1,42 @@
+/* Figures that rise in as they are reached, and the previous and next work. */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--step-3));
+  transition: opacity 700ms var(--ease-out) var(--reveal-delay, 0ms), transform 700ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.project-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--step-3) var(--col-gap);
+  margin-top: var(--section-gap);
+  padding-top: var(--step-3);
+}
+
+.project-nav a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-1);
+}
+
+.project-nav-next {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-sub {
+  font-weight: var(--weight-label);
+}

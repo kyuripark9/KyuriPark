@@ -1,0 +1,33 @@
+/* How a page arrives, and the switch that stills everything. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.is-arrived, .opening-on) :is(.page-work .work-grid, .page-archive .archive-grid) {
+    animation: arrive-in 800ms cubic-bezier(0.33, 0, 0.2, 1) 100ms both;
+  }
+}
+
+@keyframes arrive-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

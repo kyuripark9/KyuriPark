@@ -1,0 +1,226 @@
+/* The header: clear, over everything. Its words and logo are black or white by what is under them: scripts/header/tone.js cuts a white copy (.site-nav-light) to the dark parts and lays a halo (.site-nav-halo) under the black. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-block: 1px solid transparent;
+  background: var(--color-header);
+  -webkit-backdrop-filter: blur(var(--vellum-blur));
+  backdrop-filter: blur(var(--vellum-blur));
+  color: var(--color-text);
+}
+
+.js .site-header {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.js body:has(.is-sheets > .cover > :is(.cover-media.is-dark, .collection-opener)) .site-header:not(.can-tone) {
+  --ink: var(--color-bg);
+  --ink-hover: rgb(var(--paper-rgb) / 0.62);
+  background: #000;
+}
+
+.site-header.can-tone::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0;
+  z-index: -1;
+  background-color: #000;
+  opacity: var(--dark, 0);
+  clip-path: inset(0 0 var(--dark-to, 0px) 0);
+  pointer-events: none;
+}
+
+.site-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding-block: var(--header-y);
+}
+
+.site-menu {
+  display: flex;
+  gap: var(--step-2);
+  font-size: var(--size-menu);
+  letter-spacing: var(--tracking-name);
+  white-space: nowrap;
+}
+
+.menu-start {
+  padding-left: var(--gutter);
+}
+
+.menu-end {
+  justify-content: flex-end;
+  padding-right: var(--gutter);
+}
+
+@media (max-width: 359px) {
+  .site-menu {
+    gap: var(--media-gap);
+  }
+}
+
+.identity {
+  display: block;
+  justify-self: center;
+  padding-inline: var(--step-1);
+}
+
+.site-logo {
+  display: block;
+  width: auto;
+  height: var(--logo-h);
+  overflow: visible;
+}
+
+.site-logo path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The magpie's nine rows of dots, centered where the logo's height puts it. */
+.site-logo.is-magpie-dots-small {
+  --dots-h: calc(9 * var(--logo-dot));
+  height: var(--dots-h);
+  margin-block: calc((var(--logo-h) - var(--dots-h)) / 2);
+}
+
+:root {
+  --logo-dot: calc(24px / 9);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --logo-dot: calc(30px / 9);
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --logo-dot: calc(20px / 9);
+  }
+}
+
+@media (hover: hover) {
+  .identity:has(.is-kr) {
+    position: relative;
+  }
+
+  .identity:has(.is-kr):hover::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--logo-h) * -981 / 1265) 0 0;
+  }
+}
+
+.menu-count {
+  display: none;
+  margin-left: 2px;
+  font-family: var(--font);
+  font-size: var(--size-count);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  vertical-align: -0.45em;
+}
+
+@media (min-width: 768px) {
+  .site-nav {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .site-menu {
+    gap: 0;
+  }
+
+  .site-menu > li {
+    flex: 0 0 calc(100% / 3);
+  }
+
+  .menu-start {
+    padding-left: 0;
+  }
+
+  .menu-start > li {
+    padding-left: var(--gutter);
+  }
+
+  .menu-end {
+    padding-right: 0;
+  }
+
+  .menu-end > li {
+    padding-right: var(--gutter);
+    text-align: right;
+  }
+
+  .menu-count {
+    display: inline;
+  }
+}
+
+.site-header .identity,
+.site-header .site-menu a {
+  color: var(--ink, inherit);
+  transition: color var(--fade);
+}
+
+.site-header .site-menu a:hover,
+.site-header .site-menu a:focus-visible,
+.site-header .site-menu a:is(.is-hover, .is-focus) {
+  color: var(--ink-hover, var(--color-muted));
+}
+
+.site-header .identity:is(:hover, .is-hover) {
+  color: var(--ink-hover, var(--color-subtle));
+}
+
+.site-nav-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.site-nav-halo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.site-header .site-nav-halo :is(.site-menu a, .identity) {
+  --ink: var(--halo, transparent);
+  --ink-hover: var(--halo, transparent);
+  color: var(--halo, transparent);
+  transition: none;
+  filter: drop-shadow(0 0 1px var(--halo, transparent)) drop-shadow(0 0 2px var(--halo, transparent)) drop-shadow(0 0 3px var(--halo, transparent));
+}
+
+.site-header .site-nav-halo :is(.site-menu a, .identity) * {
+  color: inherit;
+}
+
+.under-header {
+  -webkit-mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px), #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;
+  mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px), #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;
+  mask-clip: no-clip;
+}
+
+.site-nav-light,
+.site-header .is-light {
+  --ink: var(--color-bg);
+  --ink-hover: rgb(var(--paper-rgb) / 0.62);
+}
+
+.site-header .identity:has(.is-kr):is(:hover, .is-hover) {
+  color: var(--ink, inherit);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .site-header .identity:has(.site-logo:is([data-flap], [data-peck])):is(:hover, .is-hover) {
+    color: var(--ink, inherit);
+  }
+}

@@ -1,0 +1,54 @@
+---
+// A film, as a bare <video> the layout can place like a picture. It has no address yet, only
+// data-src and data-av1: scripts/media.ts gives it its files when it nears the window.
+//
+//   mode "loop"      muted, over its still, hidden from screen readers (its box says what it shows)
+//   mode "autoplay"  a player with the browser's controls that starts by itself, muted; "alt" names it
+//   mode "still"     plays only where a script asks (the lightbox)
+import { getImage } from 'astro:assets';
+import { img, video } from '@/lib/media';
+
+interface Props {
+  /** Relative to assets/images ("typelab/stage.mp4"). */
+  src: string;
+  /** Its still, relative to assets/images. */
+  poster?: string;
+  /** For a player: the still shown where it will not start by itself. */
+  still?: string;
+  mode?: 'loop' | 'autoplay' | 'still';
+  alt?: string;
+  class?: string;
+  style?: string;
+}
+
+const { src, poster, still, mode = 'loop', alt, class: className, style } = Astro.props;
+const film = video(src);
+/** A poster at the film's own size at most: a <video> takes one file for every screen. */
+const posterUrl = async (path: string | undefined): Promise<string | undefined> => {
+  if (!path) return undefined;
+  const picture = await img(path);
+  const width = Math.min(picture.width, 2000);
+  return (await getImage({ src: picture, width, format: 'webp', quality: 82 })).src;
+};
+const player = mode === 'autoplay';
+---
+
+<video
+  class={className}
+  style={style}
+  data-film={mode === 'still' ? undefined : mode}
+  data-src={film.src}
+  data-av1={film.av1}
+  data-autoplay={player ? '' : undefined}
+  data-still={await posterUrl(still)}
+  poster={await posterUrl(poster)}
+  width={film.width}
+  height={film.height}
+  muted
+  loop
+  playsinline
+  controls={player}
+  preload="none"
+  aria-label={alt}
+  aria-hidden={alt ? undefined : 'true'}
+  tabindex={player ? undefined : '-1'}></video>

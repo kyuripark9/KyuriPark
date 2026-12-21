@@ -1,0 +1,80 @@
+---
+// A collection's pieces: cells edge to edge, 2 across on phones and 3 from 768px, each opening in the
+// lightbox. A piece with a note after it ("after") ends its group, and the note follows.
+import Film from '@/components/Film.astro';
+import Tile from '@/components/Tile.astro';
+import Notes from '@/components/work/Notes.astro';
+import { mediaPath, type GalleryItem, type Project } from '@/lib/content';
+import { img, video } from '@/lib/media';
+import { cell, cellSizes, place } from '@/lib/rows';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const SHAPE = 18 / 25; // every row's: a column's width over its height
+
+const groups: GalleryItem[][] = [[]];
+project.gallery.forEach((item, i) => {
+  groups.at(-1)?.push(item);
+  if (item.after && i < project.gallery.length - 1) groups.push([]);
+});
+
+let first = 3; // the pieces of the first screen
+const runs = await Promise.all(
+  groups.map(async (items) => {
+    const wide = items.map((item) => item.wide === true);
+    const phone = place(wide, 2);
+    const desktop = place(wide, 3);
+    const pieces = await Promise.all(
+      items.map(async (item, i) => {
+        const at = { phone: phone.cells[i]!, desktop: desktop.cells[i]! };
+        const shown = mediaPath(project, item.cell ?? item.src);
+        const motion = item.cellMotion ?? item.motion;
+        return {
+          ...item,
+          href: (await img(mediaPath(project, item.src))).src,
+          whole: item.motion && mediaPath(project, item.motion),
+          shown,
+          film: motion && mediaPath(project, motion),
+          classes: cell(at.phone, at.desktop),
+          sizes: cellSizes(await img(shown), at.phone, at.desktop, SHAPE),
+          eager: first-- > 0,
+        };
+      }),
+    );
+    return { pieces, rest: { 'rest-phone-1': phone.rest === 1, 'rest-desktop-1': desktop.rest === 1, 'rest-desktop-2': desktop.rest === 2 }, after: items.at(-1)?.after };
+  }),
+);
+for (const { pieces } of runs) for (const { whole } of pieces) if (whole) video(whole); // named in a build if missing
+---
+
+{project.introNote && <Notes items={[project.introNote]} />}
+{
+  runs.map(({ pieces, rest, after }) => (
+    <Fragment>
+      <ol class:list={['archive-grid is-flow is-collection', rest]} style="--cols-phone: 2; --cols-desktop: 3">
+        {pieces.map((piece) => (
+          <li class:list={[piece.classes]} style={`--row-phone: ${SHAPE}; --row-desktop: ${SHAPE}`}>
+            <a class="archive-tile" href={piece.href} data-item data-astro-reload aria-haspopup="dialog">
+              <span class="archive-media">
+                <Tile image={piece.shown} film={piece.film} alt={piece.alt} sizes={piece.sizes} eager={piece.eager} />
+              </span>
+              <span class="visually-hidden">{piece.caption}</span>
+            </a>
+            <p class="archive-text">
+              <span class="archive-name" data-lightbox-name>{piece.caption}</span>
+              <span class="archive-date" data-lightbox-meta>{`${project.type} · ${project.timeline}`}</span>
+            </p>
+            {piece.whole && (
+              <template>
+                <Film mode="still" src={piece.whole} poster={mediaPath(project, piece.src)} alt={piece.alt} />
+              </template>
+            )}
+          </li>
+        ))}
+      </ol>
+      {after && <Notes items={[after]} />}
+    </Fragment>
+  ))
+}

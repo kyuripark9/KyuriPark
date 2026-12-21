@@ -1,0 +1,127 @@
+/* The site's pointer, the site's own marks in the logo's dots: written by tools/cursor/make.py,
+   which says what each is; scripts/cursor.js turns it on (html.site-cursor, on a mouse). Light rules
+   first, then the same for dark (html.cursor-dark), which win over them. */
+
+html.site-cursor,
+html.site-cursor body {
+  cursor: url("/cursors/default-light.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
+}
+
+html.site-cursor .lightbox,
+html.site-cursor .lightbox-close {
+  cursor: url("/cursors/close-light.png") 12 12, auto;
+  cursor: -webkit-image-set(url("/cursors/close-light.png") 1x, url("/cursors/close-light@2x.png") 2x) 12 12, auto;
+  cursor: image-set(url("/cursors/close-light.png") 1x, url("/cursors/close-light@2x.png") 2x) 12 12, auto;
+}
+
+html.site-cursor .lightbox .lightbox-arrow,
+html.site-cursor .lightbox a {
+  cursor: url("/cursors/link-light.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
+}
+
+html.site-cursor a[href],
+html.site-cursor button:not(:disabled),
+html.site-cursor [role="button"],
+html.site-cursor summary,
+html.site-cursor label[for],
+html.site-cursor select,
+html.site-cursor .sound-toggle,
+html.site-cursor .ring-object,
+html.site-cursor .chapter-open,
+html.site-cursor .play-pick,
+html.site-cursor .qa-q,
+html.site-cursor .film-play,
+html.site-cursor input[type="checkbox"],
+html.site-cursor input[type="radio"],
+html.site-cursor input[type="submit"],
+html.site-cursor input[type="button"] {
+  cursor: url("/cursors/link-light.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
+}
+
+html.site-cursor .work-tab[aria-pressed="true"],
+html.site-cursor .work-view[aria-pressed="true"],
+html.site-cursor .globe-key [data-lit],
+html.site-cursor .lightbox img,
+html.site-cursor .lightbox video,
+html.site-cursor .lightbox .lightbox-caption,
+html.site-cursor .lightbox .lightbox-story {
+  cursor: url("/cursors/default-light.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
+}
+
+html.site-cursor input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
+html.site-cursor textarea,
+html.site-cursor .cursor-text {
+  cursor: url("/cursors/text-light.png") 15 15, text !important;
+  cursor: -webkit-image-set(url("/cursors/text-light.png") 1x, url("/cursors/text-light@2x.png") 2x) 15 15, text !important;
+  cursor: image-set(url("/cursors/text-light.png") 1x, url("/cursors/text-light@2x.png") 2x) 15 15, text !important;
+}
+
+html.site-cursor.cursor-dark,
+html.site-cursor.cursor-dark body {
+  cursor: url("/cursors/default-dark.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
+}
+
+html.site-cursor.cursor-dark .lightbox,
+html.site-cursor.cursor-dark .lightbox-close {
+  cursor: url("/cursors/close-dark.png") 12 12, auto;
+  cursor: -webkit-image-set(url("/cursors/close-dark.png") 1x, url("/cursors/close-dark@2x.png") 2x) 12 12, auto;
+  cursor: image-set(url("/cursors/close-dark.png") 1x, url("/cursors/close-dark@2x.png") 2x) 12 12, auto;
+}
+
+html.site-cursor.cursor-dark .lightbox .lightbox-arrow,
+html.site-cursor.cursor-dark .lightbox a {
+  cursor: url("/cursors/link-dark.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
+}
+
+html.site-cursor.cursor-dark a[href],
+html.site-cursor.cursor-dark button:not(:disabled),
+html.site-cursor.cursor-dark [role="button"],
+html.site-cursor.cursor-dark summary,
+html.site-cursor.cursor-dark label[for],
+html.site-cursor.cursor-dark select,
+html.site-cursor.cursor-dark .sound-toggle,
+html.site-cursor.cursor-dark .ring-object,
+html.site-cursor.cursor-dark .chapter-open,
+html.site-cursor.cursor-dark .play-pick,
+html.site-cursor.cursor-dark .qa-q,
+html.site-cursor.cursor-dark .film-play,
+html.site-cursor.cursor-dark input[type="checkbox"],
+html.site-cursor.cursor-dark input[type="radio"],
+html.site-cursor.cursor-dark input[type="submit"],
+html.site-cursor.cursor-dark input[type="button"] {
+  cursor: url("/cursors/link-dark.png") 15 15, pointer;
+  cursor: -webkit-image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
+  cursor: image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
+}
+
+html.site-cursor.cursor-dark .work-tab[aria-pressed="true"],
+html.site-cursor.cursor-dark .work-view[aria-pressed="true"],
+html.site-cursor.cursor-dark .globe-key [data-lit],
+html.site-cursor.cursor-dark .lightbox img,
+html.site-cursor.cursor-dark .lightbox video,
+html.site-cursor.cursor-dark .lightbox .lightbox-caption,
+html.site-cursor.cursor-dark .lightbox .lightbox-story {
+  cursor: url("/cursors/default-dark.png") 15 15, auto;
+  cursor: -webkit-image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
+  cursor: image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
+}
+
+html.site-cursor.cursor-dark input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
+html.site-cursor.cursor-dark textarea,
+html.site-cursor.cursor-dark .cursor-text {
+  cursor: url("/cursors/text-dark.png") 15 15, text !important;
+  cursor: -webkit-image-set(url("/cursors/text-dark.png") 1x, url("/cursors/text-dark@2x.png") 2x) 15 15, text !important;
+  cursor: image-set(url("/cursors/text-dark.png") 1x, url("/cursors/text-dark@2x.png") 2x) 15 15, text !important;
+}

@@ -1,0 +1,47 @@
+---
+// The gate of a sealed work. The mechanism is unchanged: /legacy/lock.js (byte for byte) opens the
+// files in /locked/<slug>/ in the browser with a password. scripts/lock.ts lets it live under the
+// router. Without scripts or Web Crypto the form stays hidden: the sentence and the mail are all.
+import { getSite, type Project } from '@/lib/content';
+import flight from '../../../../assets/logo/magpie-flight.json?url&no-inline';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const site = await getSite();
+const ask = `mailto:${site.email}?subject=${encodeURIComponent(`Password for ${project.title}`)}`;
+---
+
+<section
+  class="project-notes lock"
+  data-lock={`/locked/${project.slug}/`}
+  data-flight={flight}
+  aria-labelledby="lock-heading"
+>
+  <div class="note">
+    <h2 class="note-label" id="lock-heading">On request</h2>
+    <div class="note-body">
+      <p>I share this work on request. <a href={ask}>Ask me for the password</a>.</p>
+      <form class="lock-form" hidden>
+        <label class="lock-label" for="lock-password">Password</label>
+        <div class="lock-field">
+          <input
+            id="lock-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+          />
+          <button class="lock-open" type="submit">Open</button>
+        </div>
+        <p class="lock-status" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+<script>
+  import '@/scripts/lock';
+</script>

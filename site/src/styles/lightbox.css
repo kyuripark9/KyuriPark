@@ -1,0 +1,199 @@
+/* The lightbox (components/Lightbox.astro, scripts/lightbox.ts). */
+
+.lightbox {
+  --lightbox-band: calc(var(--step-2) + var(--arrow-hit) + 28px + var(--step-3));
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: var(--lightbox-band) minmax(0, 1fr) var(--lightbox-band);
+  background: var(--vellum);
+  -webkit-backdrop-filter: blur(var(--vellum-thick-blur));
+  backdrop-filter: blur(var(--vellum-thick-blur));
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+}
+
+.lightbox:focus {
+  outline: none;
+}
+
+.lightbox-open {
+  overflow: hidden;
+}
+
+.lightbox-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: var(--step-3);
+}
+
+.lightbox {
+  cursor: var(--cursor-close);
+}
+
+.lightbox :is(img, video, .lightbox-caption, .lightbox-story) {
+  cursor: auto;
+}
+
+.lightbox :is(.lightbox-arrow, a) {
+  cursor: pointer;
+}
+
+.lightbox-close {
+  margin: calc(-1 * var(--step-1));
+  padding: var(--step-1);
+  cursor: inherit;
+  opacity: 0;
+}
+
+.lightbox-close:focus-visible {
+  opacity: 1;
+}
+
+.lightbox-stage {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+}
+
+.lightbox-stage:focus-visible {
+  outline-offset: -2px;
+}
+
+.lightbox-images {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--media-gap);
+  min-height: 100%;
+}
+
+.lightbox-images :is(img, video) {
+  width: auto;
+  max-height: 100cqh;
+  background: var(--color-fill);
+}
+
+.lightbox-images [style*="--ratio"] {
+  --fit: 100cqh;
+  width: calc(var(--fit) * min(1, var(--ratio)));
+  max-width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .lightbox-images [style*="--ratio"] {
+    --fit: min(100cqh, max(44cqw, 600px));
+  }
+}
+
+.lightbox-bar {
+  display: grid;
+  grid-template-columns: var(--arrow-hit) minmax(0, 1fr) var(--arrow-hit);
+  grid-template-rows: var(--arrow-hit) auto;
+  align-content: start;
+  align-items: center;
+  column-gap: var(--step-1);
+  padding-top: var(--step-2);
+}
+
+.lightbox {
+  --arrow-hit: 44px;
+}
+
+.lightbox-arrow {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  width: var(--arrow-hit);
+  height: var(--arrow-hit);
+}
+
+.lightbox-arrow[data-step="1"] {
+  justify-items: end;
+}
+
+.lightbox-arrow svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.lightbox-caption {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: var(--step-2);
+  align-self: start;
+  padding-top: calc((var(--arrow-hit) - 20px) / 2);
+}
+
+.lightbox-name,
+.lightbox-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lightbox-meta {
+  flex: none;
+  max-width: 60%;
+  font-weight: var(--weight-label-small);
+}
+
+.lightbox-meta:empty {
+  display: none;
+}
+
+.lightbox-story {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 34em;
+  margin-top: 6px;
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: var(--weight-label-small);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.lightbox-story:empty {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .lightbox-caption:has(.lightbox-meta a) {
+    flex-direction: column;
+    align-items: center;
+    row-gap: var(--step-1);
+    text-align: center;
+  }
+
+  .lightbox-caption:has(.lightbox-meta a) :is(.lightbox-name, .lightbox-meta) {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 768px) {
+  .lightbox-top {
+    padding-block: var(--step-4);
+  }
+
+  .lightbox-bar {
+    padding-bottom: var(--step-4);
+  }
+}

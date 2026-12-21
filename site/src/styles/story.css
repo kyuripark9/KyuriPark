@@ -1,0 +1,243 @@
+/* About's story in steps: what the page shows when the film cannot play or motion is not wanted. */
+
+.page-about.is-story {
+  --story-stage-h: calc(100svh - var(--header-h));
+  --story-words-top: var(--header-h);
+  --story-words-h: var(--story-stage-h);
+  padding-top: 0;
+}
+
+html:has(.page-about.is-story) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--story-words-top-root, var(--header-h));
+}
+
+.page-about.is-story::before {
+  content: none;
+}
+
+.about-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--col-gap);
+  padding-inline: var(--gutter);
+}
+
+.story-stage {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: var(--header-h);
+  height: var(--story-stage-h);
+}
+
+.story-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text);
+  --dot-light: #bdbcb7;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.story-canvas.is-drawn {
+  opacity: 1;
+}
+
+.story-steps {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.story-step {
+  min-height: calc(var(--story-words-h) * 1.5);
+  scroll-snap-align: start;
+  scroll-margin-bottom: calc(var(--story-words-h) * -0.5);
+}
+
+.story-words {
+  position: sticky;
+  top: var(--story-words-top);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--step-3);
+  min-height: var(--story-words-h);
+  padding-block: var(--step-4);
+}
+
+.js .story-step {
+  opacity: 0.18;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.js .story-step.is-reading {
+  opacity: 1;
+}
+
+.story-lead {
+  max-width: 15em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+
+.story-text {
+  max-width: 30em;
+  font-weight: var(--weight-label);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+.story-lead + .story-text {
+  margin-top: var(--step-1);
+}
+
+.story-text + .story-text {
+  margin-top: calc(var(--step-3) * -1 + var(--step-1));
+}
+
+.story-text a {
+  color: var(--color-text);
+  font-weight: 500;
+  transition: color var(--fade);
+}
+
+.story-text a:hover {
+  color: var(--color-muted);
+}
+
+.about-faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--col-gap);
+  align-items: start;
+  padding: var(--space-3) var(--gutter) var(--space-3);
+}
+
+.faq-heading {
+  grid-column: 1;
+  padding-top: var(--step-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-title);
+}
+
+.about-faq .qa {
+  grid-column: 2;
+  margin-top: 0;
+  padding-inline: 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.about-faq .qa-item {
+  border-top: 1px solid var(--color-rule);
+}
+
+.about-faq .qa-q {
+  align-items: baseline;
+  padding-block: var(--step-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: var(--weight-display);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-title);
+}
+
+.about-faq .qa-q::before {
+  min-width: 2.4em;
+  color: var(--color-subtle);
+}
+
+.about-faq .qa-q::after {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.about-faq .qa-a {
+  max-width: 34em;
+  padding-bottom: var(--step-4);
+  padding-left: calc(var(--size-label) * 2.4 + var(--step-3));
+  color: var(--color-text);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+}
+
+.faq-list {
+  display: grid;
+  grid-column: 2;
+  overflow-anchor: none;
+}
+
+.about-faq .faq-list > .qa {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.qa-ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.qa-room {
+  display: grid;
+}
+
+.qa-room > .qa-a {
+  grid-area: 1 / 1;
+}
+
+@media (max-width: 767px) {
+  .about-story,
+  .about-faq {
+    grid-template-columns: 1fr;
+  }
+
+  .story-stage {
+    grid-column: 1;
+    z-index: 1;
+    height: 44svh;
+    background: var(--color-bg);
+  }
+
+  .story-steps {
+    grid-row: 2;
+  }
+
+  .page-about.is-story {
+    --story-words-top: calc(var(--header-h) + 44svh);
+    --story-words-h: calc(56svh - var(--header-h));
+  }
+
+  html:has(.page-about.is-story) {
+    --story-words-top-root: calc(var(--header-h) + 44svh);
+  }
+
+  .story-words {
+    padding-block: var(--step-3);
+  }
+
+  .faq-heading,
+  .faq-list {
+    grid-column: 1;
+  }
+
+  .faq-heading {
+    padding: 0 0 var(--step-4);
+  }
+
+  .about-faq .qa-q::before {
+    min-width: 2em;
+  }
+
+  .about-faq .qa-a {
+    padding-left: 0;
+  }
+}

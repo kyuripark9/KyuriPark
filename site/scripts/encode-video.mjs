@@ -20,13 +20,15 @@ const MAX_SIDE = 1920, MAX_FPS = 30, CRF = 24, AV1_CRF = 36, AV1_PRESET = 7;
 // The exceptions, each with its reason. crop is in fractions of the source: [width, height, x, y].
 // After changing one, delete that file under public/v (an output newer than its source is skipped).
 const SPECIAL = {
-  // The Editorial plate's still (editorial-stage-left.jpg) is the left poster alone; the loop holds
-  // two posters side by side. Its left half is the still's own shape, so the loop fades in in place.
-  'pieces/editorial-stage.mp4': { crop: [0.5, 1, 0, 0] },
   // One full turn of the globe in 24 s: it cannot be cut to 6 s like the other plates' loops without
   // a jump, and it is fine metal on black, which costs bits. Smaller and a little softer instead:
   // 2.6 MB against 6.1 MB, and the same to the eye at the sizes it is shown.
   'nbcuniversal/stage.mp4': { maxSide: 1280, crf: 30 },
+  // The two films fill the window and are drawn in small dots, so 1920 px shows as softness on a
+  // 2x screen. Their AV1 version is made from the source itself, at 2880 px and in 10 bits (the
+  // fades to black and white band in 8): the opening is 0.9 MB against its source's 2.2 MB.
+  'opening/opening.mp4': { av1: { maxSide: 2880, crf: 34 } },
+  'about/film.mp4': { av1: { maxSide: 2880, crf: 34 } },
 };
 const args = process.argv.slice(2);
 const force = args.includes('--force');
@@ -57,7 +59,6 @@ for (const p of projects) {
     }
   };
   walk(p, {});
-  add(p.gallery ? 'pieces/editorial-stage.mp4' : at('stage.mp4'));
 }
 for (const a of archive) {
   for (const f of [a.src, a.cell, ...(a.cycle ?? [])].filter(Boolean)) {
@@ -65,6 +66,9 @@ for (const a of archive) {
     for (const cand of [f, `${base}.mp4`]) if (cand.endsWith('.mp4') && existsSync(join(SRC, 'archive', cand))) add(`archive/${cand}`);
   }
 }
+// The films the pages name themselves (Opening.astro, about/Film.astro).
+add('opening/opening.mp4');
+add('about/film.mp4');
 for (const e of extra) add(e);
 
 // ---- 2. helpers ----
@@ -155,9 +159,12 @@ for (const key of keys) {
     const tried = prev && upToDate && (prev.av1 || prev.av1Tried);
     if (!fav1 && !tried) {
       const tmp = join(OUT, `${stem}.tmp.av1.mp4`);
-      run('ffmpeg', ['-y', '-v', 'error', '-i', f264, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0', '-c:a', 'copy'] : ['-an']),
-        '-c:v', 'libsvtav1', '-preset', String(AV1_PRESET), '-crf', String(AV1_CRF), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
-      if (statSync(tmp).size <= statSync(f264).size * 0.8) fav1 = tmp; else rmSync(tmp);
+      const own = special.av1; // from the source, larger and in 10 bits: kept whatever its size
+      const scale = own && Math.min(1, own.maxSide / Math.max(info.width, info.height));
+      run('ffmpeg', ['-y', '-v', 'error', '-i', own ? src : f264, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0', '-c:a', 'copy'] : ['-an']),
+        ...(own ? ['-vf', `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`, '-svtav1-params', 'tune=0'] : []),
+        '-c:v', 'libsvtav1', '-preset', String(AV1_PRESET), '-crf', String(own?.crf ?? AV1_CRF), '-pix_fmt', own ? 'yuv420p10le' : 'yuv420p', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
+      if (own || statSync(tmp).size <= statSync(f264).size * 0.8) fav1 = tmp; else rmSync(tmp);
     }
     if (fav1) fav1 = named(fav1, stem, '.av1.mp4');
     const out = probe(f264);

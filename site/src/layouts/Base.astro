@@ -1,59 +1,44 @@
 ---
-// The page shell: head, skip link, header, <main>, footer, the toast's live region and the Dot
-// Field's canvas. Every page is wrapped in it:
+// The page shell: head, skip link, header, <main>, footer. Every page is wrapped in it:
 //
-//   <Base title="TypeLab" description={project.statement} ground={project.ground} ogImage={og.src}>
-//     <Fragment slot="head"> ...extra tags for <head>... </Fragment>
-//     ...the page, inside <main id="main">...
-//   </Base>
+//   <Base title="TypeLab" page="work" mainClass="page-project is-cover"> ...the page... </Base>
 import { ClientRouter } from 'astro:transitions';
-import '@/styles/tokens.css';
-import '@/styles/base.css';
-import '@/styles/components.css';
+import '@/styles/index.css';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
-import Menu from '@/components/Menu.astro';
-import { getSite, type Ground } from '@/lib/content';
+import { getSite } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
+
+export type Page = 'work' | 'project' | 'archive' | 'about' | 'not-found';
 
 interface Props {
   /** The page's own name: "TypeLab" becomes "TypeLab — Kyuri Park". Left out: the site's title. */
   title?: string;
-  /** Left out: the site's description. */
   description?: string;
-  /** The page's ground: "dark" (the default: the site stands on night) or "paper". */
-  ground?: Ground;
-  /** The share picture's URL ("/og.png", or one from getImage()). Left out: the site's. */
+  page: Page;
+  /** The classes of <main>: the styles read the kind of page from them. */
+  mainClass: string;
+  /** The share picture's URL. Left out: the site's. */
   ogImage?: string;
   ogImageAlt?: string;
-  /** Keep the page out of search engines. */
   noindex?: boolean;
 }
 
 const site = await getSite();
-const { title, description = site.description, ground = 'dark', ogImage, ogImageAlt, noindex = false } = Astro.props;
+const { title, description = site.description, page, mainClass, ogImage, ogImageAlt, noindex = false } = Astro.props;
 
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const image = ogImage ?? assetUrl(site.ogImage.src);
 const imageUrl = Astro.site ? new URL(image, Astro.site).href : image;
 const imageAlt = ogImageAlt ?? (ogImage ? undefined : site.ogImage.alt);
-// The browser's own chrome takes the ground's colour: --paper and --night, as in tokens.css. The
-// colour scheme is said in the head too, so the window is dark before the stylesheets arrive and
-// between pages that reload: no white flash.
-const themeColor = ground === 'dark' ? '#050505' : '#faf9f6';
-const scheme = ground === 'dark' ? 'dark' : 'light';
 ---
 
 <!doctype html>
-<html lang="en" data-ground={ground}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content={scheme} />
-    <style is:inline>
-      @layer reset, tokens, base, layout, components, utilities;
-    </style>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -66,35 +51,32 @@ const scheme = ground === 'dark' ? 'dark' : 'light';
     <meta property="og:image" content={imageUrl} />
     {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={imageUrl} />
-    {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
-    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    {/* "js" says the scripts run: without it the page stands still and whole. The router writes
+        the arriving page's own attributes on <html>, so it is said again after every swap. */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+    </script>
     <link rel="preload" href="/fonts/dm-serif-display-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/libre-franklin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/libre-franklin-500.woff2" as="font" type="font/woff2" crossorigin />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
-    {/* Where the browser has no view transitions the pages still swap, with no animation. */}
     <ClientRouter fallback="swap" />
     <slot name="head" />
   </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <Menu />
-    <main id="main" tabindex="-1">
+  <body data-page={page}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header page={page} />
+    <main id="main" class={mainClass}>
       <slot />
     </main>
     <Footer />
-    <div class="toast t-label" id="toast" role="status" aria-live="polite"></div>
-    <canvas id="dotfield" aria-hidden="true" transition:persist="dotfield"></canvas>
+    <slot name="after" />
     <script>
-      import '@/scripts/site/index';
-      import '@/scripts/intro/index';
-      import '@/scripts/dots/boot';
+      import '@/scripts/site';
     </script>
   </body>
 </html>

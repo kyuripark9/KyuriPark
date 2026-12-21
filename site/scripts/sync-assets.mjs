@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies what the site serves as it is from ../assets into public/ (all of it git-ignored):
 // the fonts, the prototypes, NBCUniversal's sealed files, lock.js, the icons, the
-// resume and the default share image. Incremental: a file whose size and modified time match is
+// pointer's drawings, the resume and the default share image. Incremental: a file whose size and modified time match is
 // left alone. A synced folder holds only what this script puts there: anything else in it is removed.
 //
 //   npm run sync          (also runs before dev and build)
@@ -20,26 +20,20 @@ const quiet = process.argv.includes('--quiet');
 
 /** Single files: [from, relative to assets] → [to, relative to public]. */
 const FILES = [
-  // The site's three families (REDESIGN-PLAN §4), and nothing else.
+  // The site's two families.
   ['fonts/dm-serif-display-400.woff2', 'fonts/dm-serif-display-400.woff2'],
+  ['fonts/libre-franklin-light.woff2', 'fonts/libre-franklin-light.woff2'],
   ['fonts/libre-franklin-400.woff2', 'fonts/libre-franklin-400.woff2'],
   ['fonts/libre-franklin-500.woff2', 'fonts/libre-franklin-500.woff2'],
   ['fonts/libre-franklin-400-italic.woff2', 'fonts/libre-franklin-400-italic.woff2'],
-  ['fonts/ibm-plex-mono-latin.woff2', 'fonts/ibm-plex-mono-latin.woff2'],
-  // TypeLab's live specimen only.
-  ['fonts/switzer-var.woff2', 'fonts/specimen/switzer-var.woff2'],
-  ['fonts/bodoni-moda-var.woff2', 'fonts/specimen/bodoni-moda-var.woff2'],
   // The Light Life prototype asks for ../../fonts/switzer-var.woff2 (and dm-serif-display-400,
   // above), and prototypes are served as they are: the same file, at the address it expects.
   ['fonts/switzer-var.woff2', 'fonts/switzer-var.woff2'],
   // Their licences travel with them.
   ['fonts/LICENSE-dm-serif-display.txt', 'fonts/LICENSE-dm-serif-display.txt'],
   ['fonts/LICENSE-libre-franklin.txt', 'fonts/LICENSE-libre-franklin.txt'],
-  ['fonts/LICENSE-ibm-plex-mono.txt', 'fonts/LICENSE-ibm-plex-mono.txt'],
   ['fonts/LICENSE-switzer.txt', 'fonts/LICENSE-switzer.txt'],
-  ['fonts/LICENSE-bodoni-moda.txt', 'fonts/LICENSE-bodoni-moda.txt'],
-  // The lock, kept exactly as it works now. Its waiting screen's bird (window.siteFlight) is drawn by
-  // src/scripts/bespoke/nbcu/wait.ts, so the old flight.js and magpie-flight.json are not shipped.
+  // The lock, kept exactly as it works now. Its waiting screen's bird is src/scripts/flight.js.
   ['js/lock.js', 'legacy/lock.js'],
   ['Kyuri-Park-Resume.pdf', 'Kyuri-Park-Resume.pdf'],
   ['images/og.png', 'og.png'],
@@ -50,10 +44,12 @@ const FOLDERS = [
   ['prototypes', 'prototypes'],
   ['locked/nbcuniversal', 'locked/nbcuniversal'],
   ['icons', 'icons'],
+  // The pointer's drawings: scripts/cursor.js reads a file's state and tone from its name.
+  ['cursors', 'cursors'],
 ];
 
 /** Folders under public/ that hold nothing but synced files: strays in them are removed. */
-const OWNED = ['fonts', 'prototypes', 'locked', 'legacy', 'icons'];
+const OWNED = ['fonts', 'prototypes', 'locked', 'legacy', 'icons', 'cursors'];
 
 const skip = (name) => name === '.DS_Store' || name === 'Thumbs.db';
 

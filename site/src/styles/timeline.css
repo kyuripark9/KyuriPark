@@ -1,0 +1,78 @@
+/* A row of dated steps on a line (Light Life's facts). */
+
+.timeline {
+  --year-h: calc(var(--leading-label) * var(--size-label));
+  --dot-y: calc(var(--year-h) / 2);
+  display: grid;
+  row-gap: var(--step-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--step-3);
+}
+
+.timeline-year,
+.timeline-what,
+.timeline .sheet-sub {
+  display: block;
+}
+
+.timeline-year {
+  margin-bottom: calc(var(--step-1) / 2);
+  font-family: var(--font);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.timeline li::before,
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--color-rule);
+}
+
+.timeline li::before {
+  top: calc(var(--dot-y) - var(--event-dot) / 2);
+  left: 0;
+  width: var(--event-dot);
+  height: var(--event-dot);
+  border-radius: 50%;
+}
+
+.timeline li:not(:last-child)::after {
+  top: var(--dot-y);
+  bottom: calc(-1 * (var(--step-3) + var(--dot-y)));
+  left: calc((var(--event-dot) - 1px) / 2);
+  width: 1px;
+}
+
+@container (min-width: 640px) {
+  .timeline {
+    --dot-y: calc(var(--year-h) + var(--step-4) / 2);
+    grid-template-columns: repeat(var(--events), minmax(0, 1fr));
+  }
+
+  .timeline li {
+    padding: 0 var(--step-3) 0 0;
+  }
+
+  .timeline-year {
+    margin-bottom: var(--step-4);
+  }
+
+  .timeline li:not(:last-child)::after {
+    top: calc(var(--dot-y) - 0.5px);
+    bottom: auto;
+    left: calc(var(--event-dot) / 2);
+    right: 0;
+    width: auto;
+    height: 1px;
+  }
+}

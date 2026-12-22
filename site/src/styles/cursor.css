@@ -1,9 +1,10 @@
 /* The site's pointer, the site's own marks in the logo's dots: written by tools/cursor/make.py,
-   which says what each is; scripts/cursor.js turns it on (html.site-cursor, on a mouse). Light rules
-   first, then the same for dark (html.cursor-dark), which win over them. */
+   which says what each is; scripts/cursor.js puts them under the pointer (pointer.css), on a
+   mouse. The cursors are for a browser that cannot turn the page over behind them. */
 
 html.site-cursor,
 html.site-cursor body {
+  --mark: default 15 15;
   cursor: url("/cursors/default-light.png") 15 15, auto;
   cursor: -webkit-image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
   cursor: image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
@@ -11,6 +12,7 @@ html.site-cursor body {
 
 html.site-cursor .lightbox,
 html.site-cursor .lightbox-close {
+  --mark: close 12 12;
   cursor: url("/cursors/close-light.png") 12 12, auto;
   cursor: -webkit-image-set(url("/cursors/close-light.png") 1x, url("/cursors/close-light@2x.png") 2x) 12 12, auto;
   cursor: image-set(url("/cursors/close-light.png") 1x, url("/cursors/close-light@2x.png") 2x) 12 12, auto;
@@ -18,6 +20,7 @@ html.site-cursor .lightbox-close {
 
 html.site-cursor .lightbox .lightbox-arrow,
 html.site-cursor .lightbox a {
+  --mark: link 15 15;
   cursor: url("/cursors/link-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
@@ -42,144 +45,168 @@ html.site-cursor input[type="button"],
 html.site-cursor label:has(input),
 html.site-cursor input[type="range"],
 html.site-cursor .day-line {
+  --mark: link 15 15;
   cursor: url("/cursors/link-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="typelab"] {
+  --mark: typelab 18 18;
   cursor: url("/cursors/typelab-light.png") 18 18, pointer;
   cursor: -webkit-image-set(url("/cursors/typelab-light.png") 1x, url("/cursors/typelab-light@2x.png") 2x) 18 18, pointer;
   cursor: image-set(url("/cursors/typelab-light.png") 1x, url("/cursors/typelab-light@2x.png") 2x) 18 18, pointer;
 }
 
 html.site-cursor a[data-mark="light-life"] {
+  --mark: lightlife 15 18;
   cursor: url("/cursors/lightlife-light.png") 15 18, pointer;
   cursor: -webkit-image-set(url("/cursors/lightlife-light.png") 1x, url("/cursors/lightlife-light@2x.png") 2x) 15 18, pointer;
   cursor: image-set(url("/cursors/lightlife-light.png") 1x, url("/cursors/lightlife-light@2x.png") 2x) 15 18, pointer;
 }
 
 html.site-cursor a[data-mark="clack"] {
+  --mark: clack 18 18;
   cursor: url("/cursors/clack-light.png") 18 18, pointer;
   cursor: -webkit-image-set(url("/cursors/clack-light.png") 1x, url("/cursors/clack-light@2x.png") 2x) 18 18, pointer;
   cursor: image-set(url("/cursors/clack-light.png") 1x, url("/cursors/clack-light@2x.png") 2x) 18 18, pointer;
 }
 
 html.site-cursor a[data-mark="editorial"] {
+  --mark: editorial 18 15;
   cursor: url("/cursors/editorial-light.png") 18 15, pointer;
   cursor: -webkit-image-set(url("/cursors/editorial-light.png") 1x, url("/cursors/editorial-light@2x.png") 2x) 18 15, pointer;
   cursor: image-set(url("/cursors/editorial-light.png") 1x, url("/cursors/editorial-light@2x.png") 2x) 18 15, pointer;
 }
 
 html.site-cursor a[data-mark="nbcuniversal"] {
+  --mark: nbcuniversal 18 18;
   cursor: url("/cursors/nbcuniversal-light.png") 18 18, pointer;
   cursor: -webkit-image-set(url("/cursors/nbcuniversal-light.png") 1x, url("/cursors/nbcuniversal-light@2x.png") 2x) 18 18, pointer;
   cursor: image-set(url("/cursors/nbcuniversal-light.png") 1x, url("/cursors/nbcuniversal-light@2x.png") 2x) 18 18, pointer;
 }
 
 html.site-cursor a[data-mark="a027"] {
+  --mark: a027 15 15;
   cursor: url("/cursors/a027-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a027-light.png") 1x, url("/cursors/a027-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a027-light.png") 1x, url("/cursors/a027-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a029"] {
+  --mark: a029 15 15;
   cursor: url("/cursors/a029-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a029-light.png") 1x, url("/cursors/a029-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a029-light.png") 1x, url("/cursors/a029-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a018"] {
+  --mark: a018 15 15;
   cursor: url("/cursors/a018-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a018-light.png") 1x, url("/cursors/a018-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a018-light.png") 1x, url("/cursors/a018-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a028"] {
+  --mark: a028 15 15;
   cursor: url("/cursors/a028-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a028-light.png") 1x, url("/cursors/a028-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a028-light.png") 1x, url("/cursors/a028-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a006"] {
+  --mark: a006 15 15;
   cursor: url("/cursors/a006-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a006-light.png") 1x, url("/cursors/a006-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a006-light.png") 1x, url("/cursors/a006-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a001"] {
+  --mark: a001 15 15;
   cursor: url("/cursors/a001-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a001-light.png") 1x, url("/cursors/a001-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a001-light.png") 1x, url("/cursors/a001-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a030"] {
+  --mark: a030 15 15;
   cursor: url("/cursors/a030-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a030-light.png") 1x, url("/cursors/a030-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a030-light.png") 1x, url("/cursors/a030-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a015"] {
+  --mark: a015 15 15;
   cursor: url("/cursors/a015-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a015-light.png") 1x, url("/cursors/a015-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a015-light.png") 1x, url("/cursors/a015-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a009"] {
+  --mark: a009 15 15;
   cursor: url("/cursors/a009-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a009-light.png") 1x, url("/cursors/a009-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a009-light.png") 1x, url("/cursors/a009-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a007"] {
+  --mark: a007 15 15;
   cursor: url("/cursors/a007-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a007-light.png") 1x, url("/cursors/a007-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a007-light.png") 1x, url("/cursors/a007-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a034"] {
+  --mark: a034 15 15;
   cursor: url("/cursors/a034-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a034-light.png") 1x, url("/cursors/a034-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a034-light.png") 1x, url("/cursors/a034-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a033"] {
+  --mark: a033 15 15;
   cursor: url("/cursors/a033-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a033-light.png") 1x, url("/cursors/a033-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a033-light.png") 1x, url("/cursors/a033-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a035"] {
+  --mark: a035 15 15;
   cursor: url("/cursors/a035-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a035-light.png") 1x, url("/cursors/a035-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a035-light.png") 1x, url("/cursors/a035-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a002"] {
+  --mark: a002 15 15;
   cursor: url("/cursors/a002-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a002-light.png") 1x, url("/cursors/a002-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a002-light.png") 1x, url("/cursors/a002-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor a[data-mark="a032"] {
+  --mark: a032 15 15;
   cursor: url("/cursors/a032-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/a032-light.png") 1x, url("/cursors/a032-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/a032-light.png") 1x, url("/cursors/a032-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor .is-collection a.archive-tile {
+  --mark: cview 15 15;
   cursor: url("/cursors/cview-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/cview-light.png") 1x, url("/cursors/cview-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/cview-light.png") 1x, url("/cursors/cview-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor .lightbox .lightbox-arrow[data-step="-1"] {
+  --mark: cprev 15 15;
   cursor: url("/cursors/cprev-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/cprev-light.png") 1x, url("/cursors/cprev-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/cprev-light.png") 1x, url("/cursors/cprev-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor .lightbox .lightbox-arrow[data-step="1"] {
+  --mark: cnext 15 15;
   cursor: url("/cursors/cnext-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/cnext-light.png") 1x, url("/cursors/cnext-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/cnext-light.png") 1x, url("/cursors/cnext-light@2x.png") 2x) 15 15, pointer;
@@ -187,12 +214,14 @@ html.site-cursor .lightbox .lightbox-arrow[data-step="1"] {
 
 html.site-cursor input[type="range"],
 html.site-cursor .day-line {
+  --mark: cdrag 15 15;
   cursor: url("/cursors/cdrag-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/cdrag-light.png") 1x, url("/cursors/cdrag-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/cdrag-light.png") 1x, url("/cursors/cdrag-light@2x.png") 2x) 15 15, pointer;
 }
 
 html.site-cursor button.lock-open:not(:disabled) {
+  --mark: clock 15 15;
   cursor: url("/cursors/clock-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/clock-light.png") 1x, url("/cursors/clock-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/clock-light.png") 1x, url("/cursors/clock-light@2x.png") 2x) 15 15, pointer;
@@ -205,6 +234,7 @@ html.site-cursor .lightbox img,
 html.site-cursor .lightbox video,
 html.site-cursor .lightbox .lightbox-caption,
 html.site-cursor .lightbox .lightbox-story {
+  --mark: default 15 15;
   cursor: url("/cursors/default-light.png") 15 15, auto;
   cursor: -webkit-image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
   cursor: image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
@@ -213,223 +243,8 @@ html.site-cursor .lightbox .lightbox-story {
 html.site-cursor input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"]),
 html.site-cursor textarea,
 html.site-cursor .cursor-text {
+  --mark: text 15 15 !important;
   cursor: url("/cursors/text-light.png") 15 15, text !important;
   cursor: -webkit-image-set(url("/cursors/text-light.png") 1x, url("/cursors/text-light@2x.png") 2x) 15 15, text !important;
   cursor: image-set(url("/cursors/text-light.png") 1x, url("/cursors/text-light@2x.png") 2x) 15 15, text !important;
-}
-
-html.site-cursor.cursor-dark,
-html.site-cursor.cursor-dark body {
-  cursor: url("/cursors/default-dark.png") 15 15, auto;
-  cursor: -webkit-image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
-  cursor: image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
-}
-
-html.site-cursor.cursor-dark .lightbox,
-html.site-cursor.cursor-dark .lightbox-close {
-  cursor: url("/cursors/close-dark.png") 12 12, auto;
-  cursor: -webkit-image-set(url("/cursors/close-dark.png") 1x, url("/cursors/close-dark@2x.png") 2x) 12 12, auto;
-  cursor: image-set(url("/cursors/close-dark.png") 1x, url("/cursors/close-dark@2x.png") 2x) 12 12, auto;
-}
-
-html.site-cursor.cursor-dark .lightbox .lightbox-arrow,
-html.site-cursor.cursor-dark .lightbox a {
-  cursor: url("/cursors/link-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[href],
-html.site-cursor.cursor-dark button:not(:disabled),
-html.site-cursor.cursor-dark [role="button"],
-html.site-cursor.cursor-dark summary,
-html.site-cursor.cursor-dark label[for],
-html.site-cursor.cursor-dark select,
-html.site-cursor.cursor-dark .sound-toggle,
-html.site-cursor.cursor-dark .ring-object,
-html.site-cursor.cursor-dark .chapter-open,
-html.site-cursor.cursor-dark .play-pick,
-html.site-cursor.cursor-dark .qa-q,
-html.site-cursor.cursor-dark .film-play,
-html.site-cursor.cursor-dark input[type="checkbox"],
-html.site-cursor.cursor-dark input[type="radio"],
-html.site-cursor.cursor-dark input[type="submit"],
-html.site-cursor.cursor-dark input[type="button"],
-html.site-cursor.cursor-dark label:has(input),
-html.site-cursor.cursor-dark input[type="range"],
-html.site-cursor.cursor-dark .day-line {
-  cursor: url("/cursors/link-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="typelab"] {
-  cursor: url("/cursors/typelab-dark.png") 18 18, pointer;
-  cursor: -webkit-image-set(url("/cursors/typelab-dark.png") 1x, url("/cursors/typelab-dark@2x.png") 2x) 18 18, pointer;
-  cursor: image-set(url("/cursors/typelab-dark.png") 1x, url("/cursors/typelab-dark@2x.png") 2x) 18 18, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="light-life"] {
-  cursor: url("/cursors/lightlife-dark.png") 15 18, pointer;
-  cursor: -webkit-image-set(url("/cursors/lightlife-dark.png") 1x, url("/cursors/lightlife-dark@2x.png") 2x) 15 18, pointer;
-  cursor: image-set(url("/cursors/lightlife-dark.png") 1x, url("/cursors/lightlife-dark@2x.png") 2x) 15 18, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="clack"] {
-  cursor: url("/cursors/clack-dark.png") 18 18, pointer;
-  cursor: -webkit-image-set(url("/cursors/clack-dark.png") 1x, url("/cursors/clack-dark@2x.png") 2x) 18 18, pointer;
-  cursor: image-set(url("/cursors/clack-dark.png") 1x, url("/cursors/clack-dark@2x.png") 2x) 18 18, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="editorial"] {
-  cursor: url("/cursors/editorial-dark.png") 18 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/editorial-dark.png") 1x, url("/cursors/editorial-dark@2x.png") 2x) 18 15, pointer;
-  cursor: image-set(url("/cursors/editorial-dark.png") 1x, url("/cursors/editorial-dark@2x.png") 2x) 18 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="nbcuniversal"] {
-  cursor: url("/cursors/nbcuniversal-dark.png") 18 18, pointer;
-  cursor: -webkit-image-set(url("/cursors/nbcuniversal-dark.png") 1x, url("/cursors/nbcuniversal-dark@2x.png") 2x) 18 18, pointer;
-  cursor: image-set(url("/cursors/nbcuniversal-dark.png") 1x, url("/cursors/nbcuniversal-dark@2x.png") 2x) 18 18, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a027"] {
-  cursor: url("/cursors/a027-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a027-dark.png") 1x, url("/cursors/a027-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a027-dark.png") 1x, url("/cursors/a027-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a029"] {
-  cursor: url("/cursors/a029-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a029-dark.png") 1x, url("/cursors/a029-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a029-dark.png") 1x, url("/cursors/a029-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a018"] {
-  cursor: url("/cursors/a018-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a018-dark.png") 1x, url("/cursors/a018-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a018-dark.png") 1x, url("/cursors/a018-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a028"] {
-  cursor: url("/cursors/a028-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a028-dark.png") 1x, url("/cursors/a028-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a028-dark.png") 1x, url("/cursors/a028-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a006"] {
-  cursor: url("/cursors/a006-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a006-dark.png") 1x, url("/cursors/a006-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a006-dark.png") 1x, url("/cursors/a006-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a001"] {
-  cursor: url("/cursors/a001-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a001-dark.png") 1x, url("/cursors/a001-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a001-dark.png") 1x, url("/cursors/a001-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a030"] {
-  cursor: url("/cursors/a030-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a030-dark.png") 1x, url("/cursors/a030-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a030-dark.png") 1x, url("/cursors/a030-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a015"] {
-  cursor: url("/cursors/a015-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a015-dark.png") 1x, url("/cursors/a015-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a015-dark.png") 1x, url("/cursors/a015-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a009"] {
-  cursor: url("/cursors/a009-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a009-dark.png") 1x, url("/cursors/a009-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a009-dark.png") 1x, url("/cursors/a009-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a007"] {
-  cursor: url("/cursors/a007-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a007-dark.png") 1x, url("/cursors/a007-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a007-dark.png") 1x, url("/cursors/a007-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a034"] {
-  cursor: url("/cursors/a034-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a034-dark.png") 1x, url("/cursors/a034-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a034-dark.png") 1x, url("/cursors/a034-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a033"] {
-  cursor: url("/cursors/a033-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a033-dark.png") 1x, url("/cursors/a033-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a033-dark.png") 1x, url("/cursors/a033-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a035"] {
-  cursor: url("/cursors/a035-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a035-dark.png") 1x, url("/cursors/a035-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a035-dark.png") 1x, url("/cursors/a035-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a002"] {
-  cursor: url("/cursors/a002-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a002-dark.png") 1x, url("/cursors/a002-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a002-dark.png") 1x, url("/cursors/a002-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark a[data-mark="a032"] {
-  cursor: url("/cursors/a032-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/a032-dark.png") 1x, url("/cursors/a032-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/a032-dark.png") 1x, url("/cursors/a032-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark .is-collection a.archive-tile {
-  cursor: url("/cursors/cview-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/cview-dark.png") 1x, url("/cursors/cview-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/cview-dark.png") 1x, url("/cursors/cview-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark .lightbox .lightbox-arrow[data-step="-1"] {
-  cursor: url("/cursors/cprev-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/cprev-dark.png") 1x, url("/cursors/cprev-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/cprev-dark.png") 1x, url("/cursors/cprev-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark .lightbox .lightbox-arrow[data-step="1"] {
-  cursor: url("/cursors/cnext-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/cnext-dark.png") 1x, url("/cursors/cnext-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/cnext-dark.png") 1x, url("/cursors/cnext-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark input[type="range"],
-html.site-cursor.cursor-dark .day-line {
-  cursor: url("/cursors/cdrag-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/cdrag-dark.png") 1x, url("/cursors/cdrag-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/cdrag-dark.png") 1x, url("/cursors/cdrag-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark button.lock-open:not(:disabled) {
-  cursor: url("/cursors/clock-dark.png") 15 15, pointer;
-  cursor: -webkit-image-set(url("/cursors/clock-dark.png") 1x, url("/cursors/clock-dark@2x.png") 2x) 15 15, pointer;
-  cursor: image-set(url("/cursors/clock-dark.png") 1x, url("/cursors/clock-dark@2x.png") 2x) 15 15, pointer;
-}
-
-html.site-cursor.cursor-dark .work-tab[aria-pressed="true"],
-html.site-cursor.cursor-dark .work-view[aria-pressed="true"],
-html.site-cursor.cursor-dark .globe-key [data-lit],
-html.site-cursor.cursor-dark .lightbox img,
-html.site-cursor.cursor-dark .lightbox video,
-html.site-cursor.cursor-dark .lightbox .lightbox-caption,
-html.site-cursor.cursor-dark .lightbox .lightbox-story {
-  cursor: url("/cursors/default-dark.png") 15 15, auto;
-  cursor: -webkit-image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
-  cursor: image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
-}
-
-html.site-cursor.cursor-dark input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"]),
-html.site-cursor.cursor-dark textarea,
-html.site-cursor.cursor-dark .cursor-text {
-  cursor: url("/cursors/text-dark.png") 15 15, text !important;
-  cursor: -webkit-image-set(url("/cursors/text-dark.png") 1x, url("/cursors/text-dark@2x.png") 2x) 15 15, text !important;
-  cursor: image-set(url("/cursors/text-dark.png") 1x, url("/cursors/text-dark@2x.png") 2x) 15 15, text !important;
 }

@@ -158,8 +158,15 @@ def main():
     with open(CSS, "w") as f:
         f.write(head + "\n\n".join(rules) + "\n")
     with open(SITE_CSS, "w") as f:
-        f.write((head.replace("; cursor.js", "; scripts/cursor.js") + "\n\n".join(rules) + "\n")
-                .replace("/assets/cursors/", "/cursors/"))
+        # version 3 turns its pointer over against the page itself (styles/pointer.css): one tone, and
+        # each rule says its mark (--mark: its name, and the point it points with) for scripts/cursor.js
+        site = "\n\n".join(rules[:len(rules) // 2]).replace("/assets/cursors/", "/cursors/")
+        site = re.sub(r'  cursor: url\("/cursors/(\w+)-light\.png"\) (\d+) (\d+), \w+( !important)?;',
+                      lambda m: f"  --mark: {m[1]} {m[2]} {m[3]}{m[4] or ''};\n{m[0]}", site)
+        f.write("/* The site's pointer, the site's own marks in the logo's dots: written by tools/cursor/make.py,\n"
+                "   which says what each is; scripts/cursor.js puts them under the pointer (pointer.css), on a\n"
+                "   mouse. The cursors are for a browser that cannot turn the page over behind them. */\n\n"
+                + site + "\n")
     print(f"wrote {len(os.listdir(OUT))} files into {OUT}, {CSS} and {SITE_CSS}")
 
 

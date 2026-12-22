@@ -1,0 +1,59 @@
+/* The site's pointer (scripts/cursor.js): what is drawn behind it, softened by a pixel, in gray, cut
+   to black or white where the two stand out alike (luminance .18), and turned over; the mark is cut
+   out of that. Its marks are cursor.css's. */
+
+.pointer {
+  position: fixed;
+  z-index: 2147483647;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  -webkit-mask: var(--cut) no-repeat 0 0 / 100% 100%;
+  mask: var(--cut) no-repeat 0 0 / 100% 100%;
+  -webkit-backdrop-filter: blur(1px) grayscale(1) brightness(1.1) contrast(1000) invert(1);
+  backdrop-filter: blur(1px) grayscale(1) brightness(1.1) contrast(1000) invert(1);
+  will-change: transform;
+}
+
+.pointer[hidden] {
+  display: none;
+}
+
+html.cursor-drawn,
+html.cursor-drawn * {
+  cursor: none !important;
+}
+
+/* While one page becomes the next, what is behind it is a picture of the page, which no
+   backdrop-filter reaches: it is turned over by blending instead. (Its mark is then cut out of a
+   layer inside it: Safari's picture of an element leaves the element's own mask out.) */
+[data-nav] .pointer {
+  view-transition-name: pointer;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+[data-nav] .pointer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: var(--cut) no-repeat 0 0 / 100% 100%;
+  mask: var(--cut) no-repeat 0 0 / 100% 100%;
+}
+
+::view-transition-group(pointer) {
+  z-index: 9;
+  mix-blend-mode: difference;
+  animation: none;
+}
+
+::view-transition-old(pointer) {
+  display: none;
+}
+
+::view-transition-new(pointer) {
+  animation: none;
+}

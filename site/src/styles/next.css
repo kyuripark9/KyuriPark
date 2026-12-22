@@ -1,47 +1,24 @@
-/* The way on to the next work (components/work/Neighbours.astro). */
+/* The work before and the next, two halves made alike (components/work/Neighbours.astro). */
 
-.project-next {
+.project-ways {
   display: grid;
-  grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
-  column-gap: var(--gutter);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid var(--color-text);
 }
 
-.next-link {
-  grid-column: 2 / 6;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: stretch;
-  padding-block: var(--gutter);
-}
-
-.next-words {
-  grid-column: 1 / 3;
+.way {
   display: flex;
   flex-direction: column;
+  padding: var(--gutter);
 }
 
-.next-label,
-.next-type,
-.next-back {
-  font-size: var(--size-label);
-  line-height: var(--leading-label);
+.way.is-next {
+  /* The line between, drawn inside: a border would make this half's cover narrower. */
+  box-shadow: inset 1px 0 var(--color-text);
+  text-align: right;
 }
 
-.next-type {
-  margin-top: auto;
-  font-weight: var(--weight-label);
-}
-
-.next-title {
-  margin-top: var(--step-1);
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  line-height: 1.1;
-}
-
-.next-cover {
-  grid-column: 3 / 5;
+.way-cover {
   position: relative;
   display: flex;
   justify-content: center;
@@ -50,52 +27,79 @@
   background: #000;
 }
 
-.next-cover img {
+.way-cover img {
   flex: 0 1 auto;
   min-width: 0;
   width: auto;
   height: 100%;
   object-fit: contain;
-  opacity: 0.6;
-  transition: opacity var(--pull);
 }
 
-.next-cover.is-scene img {
+/* A still whose floor runs to its sides ("fade", as on its cover): they go into the ground. */
+.way-cover.is-fade img {
+  -webkit-mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+.way-cover.is-scene img {
   width: 100%;
   object-fit: cover;
 }
 
-.next-link:focus-visible img {
-  opacity: 1;
+.way-label {
+  margin-top: var(--step-2);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
 }
 
-@media (hover: hover) {
-  .next-link:hover img {
-    opacity: 1;
-  }
-}
-
-.next-back {
-  grid-column: 2 / 6;
-  justify-self: start;
-  padding-block: var(--step-2);
-}
-
-.next-back::before {
+/* The arrow stands on the side it points to. */
+.way.is-prev .way-label::before,
+.way.is-next .way-label::after {
   content: "";
   display: inline-block;
   width: 0.8em;
   height: 0.8em;
-  margin-right: 0.4em;
   background-color: currentColor;
   -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
   mask: var(--icon-arrow-right) center / contain no-repeat;
-  transform: scaleX(-1);
   vertical-align: -0.08em;
+  transform: translateX(var(--nudge, 0)) scaleX(var(--way, 1));
+  transition: transform var(--pull);
 }
 
-@media (min-width: 768px) {
-  .next-cover {
-    grid-column: 4 / 5;
+.way.is-prev .way-label::before {
+  --way: -1;
+  margin-right: 0.4em;
+}
+
+.way.is-next .way-label::after {
+  margin-left: 0.4em;
+}
+
+.way-title {
+  margin-top: var(--step-1);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  line-height: 1.1;
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 0.15em;
+  transition: text-decoration-color var(--fade);
+}
+
+.way:focus-visible .way-title {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .way:hover .way-title {
+    text-decoration-color: currentColor;
+  }
+
+  .way.is-prev:hover {
+    --nudge: -4px;
+  }
+
+  .way.is-next:hover {
+    --nudge: 4px;
   }
 }

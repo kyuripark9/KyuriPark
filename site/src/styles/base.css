@@ -217,6 +217,14 @@ button {
   white-space: nowrap;
 }
 
+/* A mark in the logo's dots (components/Dots.astro), at the logo's own size. */
+.dots {
+  display: block;
+  width: calc(var(--wide) * var(--logo-dot));
+  max-width: none;
+  height: calc(var(--high) * var(--logo-dot));
+}
+
 .link-on {
   white-space: nowrap;
 }

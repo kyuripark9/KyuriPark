@@ -1,6 +1,7 @@
 // The footer's mail: a click copies the address, and the copy sign beside it turns into a check for
-// a moment. Where the browser can't copy, it stays the mailto link it is in the HTML, with no sign.
+// a moment, with a small POP! (pop.ts). Where the browser can't copy, it stays the mailto link it is in the HTML, with no sign.
 import { onPage } from './lifecycle';
+import { pop } from './pop';
 
 onPage(() => {
   const mail = document.querySelector<HTMLAnchorElement>('.footer-mail a[data-copy]');
@@ -25,6 +26,7 @@ onPage(() => {
     if (signal.aborted) return;
     copied.textContent = 'Copied'; // for screen readers
     mail.classList.add('is-copied');
+    if (event instanceof MouseEvent && event.detail > 0) pop(event.clientX, event.clientY); // not from the keyboard
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       copied.textContent = '';

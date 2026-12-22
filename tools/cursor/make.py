@@ -6,6 +6,14 @@ ink, or in white where white stands out more (html.cursor-dark, which cursor.js 
            link, into the site and out of it
   text     an I, 9 dots tall, over words (over a letter's own box only, .cursor-text, cursor.js)
   close    an x, 7 dots across, over the lightbox's paper
+  a work   its own mark, over every link to it (data-mark="<name>"): the five works' on Home and at
+           a work's end, and the Archive's fifteen
+  a doing  a link's corners round what a press does (DOES): view, before, next, drag, unlock.
+           Not over the mail: it hid the big letters, and the sign beside them says it already
+
+The marks are assets/logo/pixel-marks.json, picked on 2026-12-21 from redesign/pixel-marks/: one
+drawing each, every line one dot wide (thicker ones looked heavier than the rest). The works' look
+one size, so they aren't one height: a round one 11 dots, a square one less.
 
 Its dots are the logo's (since 2026-12-15, the user's ask: "커서의 픽셀 크기를 로고의 픽셀 크기와
 같게 해줘"): the header's magpie, 9 rows in 30px from 768px (style.css, .is-magpie-dots-small), so
@@ -21,19 +29,23 @@ gone once it was picked ("커서 모양을 정했으니 이 선택지는 안보�
 for every state (solid lines mixed with dots looked cheap); geometric marks only (a pointing hand
 didn't sit with them); over a link no bigger than the + (a bigger ring hid the words under it).
 
-Writes, into assets/cursors/, <state>-<tone>.png at the CSS pixel and @2x, and assets/css/cursor.css,
-the rules that put them on the page while html.site-cursor says it's on (cursor.js, on a mouse).
+Writes, into assets/cursors/, <state>-<tone>.png at the CSS pixel and @2x, and the rules that put
+them on the page while html.site-cursor says it's on (cursor.js, on a mouse): assets/css/cursor.css,
+and version 3's own, site/src/styles/cursor.css (its files are at /cursors/).
 
     python3 tools/cursor/make.py
 """
+import json
 import math
 import os
+import re
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "assets", "cursors")
 CSS = os.path.join(ROOT, "assets", "css", "cursor.css")
+SITE_CSS = os.path.join(ROOT, "site", "src", "styles", "cursor.css")
 TONES = {"light": (22, 22, 22), "dark": (255, 255, 255)}  # the ink, or white on dark
 SS = 8  # supersampling
 LOGO_H, LOGO_ROWS, LOGO_R = 30, 9, 0.44  # the header's magpie from 768px: px tall, its rows,
@@ -63,6 +75,18 @@ STATES = {  # state -> its rows (its hotspot the middle dot's middle, hotspot())
     "text": marked(M, [(4, i) for i in range(M)] + [(x, y) for x in (2, 3, 5, 6) for y in (0, M - 1)]),
     "close": CROSS,
 }
+MARKS = json.load(open(os.path.join(ROOT, "assets", "logo", "pixel-marks.json")))  # name -> rows
+name = lambda mark: mark.replace("-", "")  # a state's: cursor.js reads letters and numbers only
+WORKS = ["typelab", "light-life", "clack", "editorial", "nbcuniversal"]
+ARCHIVE = [mark for mark in MARKS if re.fullmatch(r"a\d+", mark)]
+DOES = {  # what a press does there: a link's corners round a sign of it -> where
+    "c-view": [".is-collection a.archive-tile"],
+    "c-prev": ['.lightbox .lightbox-arrow[data-step="-1"]'],
+    "c-next": ['.lightbox .lightbox-arrow[data-step="1"]'],
+    "c-drag": ['input[type="range"]', ".day-line"],
+    "c-lock": ["button.lock-open:not(:disabled)"],
+}
+STATES.update({name(mark): MARKS[mark] for mark in [*WORKS, *ARCHIVE, *DOES]})
 
 
 def hotspot(rows):  # the middle dot's middle, CSS px, to the nearest (a hotspot is whole)
@@ -87,7 +111,7 @@ def render(name, rows, color):
 def value(state, tone):
     x, y = hotspot(STATES[state])
     u = f"/assets/cursors/{state}-{tone}"
-    fallback = "pointer" if state == "link" else "text" if state == "text" else "auto"
+    fallback = "text" if state == "text" else "auto" if state in ("default", "close") else "pointer"
     return (f'cursor: url("{u}.png") {x} {y}, {fallback};\n'
             f'  cursor: -webkit-image-set(url("{u}.png") 1x, url("{u}@2x.png") 2x) {x} {y}, {fallback};\n'
             f'  cursor: image-set(url("{u}.png") 1x, url("{u}@2x.png") 2x) {x} {y}, {fallback};')
@@ -124,13 +148,19 @@ def main():
         rules += [f"{h},\n{h} body {{\n  {value('default', tone)}\n}}",
                   rule([".lightbox", ".lightbox-close"], "close"),
                   rule([".lightbox .lightbox-arrow", ".lightbox a"], "link"),
-                  rule(LINK, "link"), rule(REST, "default"), rule(TEXT, "text", important=True)]
+                  rule(LINK, "link"),
+                  *[rule([f'a[data-mark="{mark}"]'], name(mark)) for mark in [*WORKS, *ARCHIVE]],
+                  *[rule(sels, name(mark)) for mark, sels in DOES.items()],
+                  rule(REST, "default"), rule(TEXT, "text", important=True)]
     head = ("/* The site's pointer, the site's own marks in the logo's dots: written by tools/cursor/make.py,\n"
             "   which says what each is; cursor.js turns it on (html.site-cursor, on a mouse). Light rules\n"
             "   first, then the same for dark (html.cursor-dark), which win over them. */\n\n")
     with open(CSS, "w") as f:
         f.write(head + "\n\n".join(rules) + "\n")
-    print(f"wrote {len(os.listdir(OUT))} files into {OUT} and {CSS}")
+    with open(SITE_CSS, "w") as f:
+        f.write((head.replace("; cursor.js", "; scripts/cursor.js") + "\n\n".join(rules) + "\n")
+                .replace("/assets/cursors/", "/cursors/"))
+    print(f"wrote {len(os.listdir(OUT))} files into {OUT}, {CSS} and {SITE_CSS}")
 
 
 if __name__ == "__main__":

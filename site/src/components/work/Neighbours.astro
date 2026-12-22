@@ -1,8 +1,9 @@
 ---
 // The ways on, at a work's end: the work before and the next, as two halves made alike. Each half
 // is one link, all of it: the work's cover, which grows into that page's own when it is pressed
-// (scripts/transitions.ts), then which way it goes and its name. Every cover is one size on one
+// (scripts/transitions.ts), then an arrow the way it goes and its name. Every cover is one size on one
 // black ground.
+import Dots from '@/components/Dots.astro';
 import Pic from '@/components/Pic.astro';
 import { getNeighbours, mediaPath, type Project } from '@/lib/content';
 
@@ -22,21 +23,21 @@ function stillsOf(project: Project): { files: string[]; scene?: boolean; fade?: 
   return { files: opener?.detail.map(({ src }) => src) ?? [] };
 }
 const ways = [
-  { rel: 'prev', label: 'Previous', project: previous, ...stillsOf(previous) },
-  { rel: 'next', label: 'Next', project: next, ...stillsOf(next) },
+  { rel: 'prev', label: 'Previous', to: 'left' as const, project: previous, ...stillsOf(previous) },
+  { rel: 'next', label: 'Next', to: 'right' as const, project: next, ...stillsOf(next) },
 ];
 ---
 
 <nav class="project-ways" aria-label="More projects">
   {
-    ways.map(({ rel, label, project, files, scene, fade }) => (
-      <a class:list={['way', `is-${rel}`]} href={project.href} rel={rel}>
+    ways.map(({ rel, label, to, project, files, scene, fade }) => (
+      <a class:list={['way', `is-${rel}`]} href={project.href} rel={rel} data-mark={project.slug}>
         <span class:list={['way-cover', { 'is-scene': scene, 'is-fade': fade }]} data-morph={project.slug}>
           {files.map((file) => (
             <Pic src={mediaPath(project, file)} alt="" sizes="50vw" widths={[480, 800, 1200, 1600]} />
           ))}
         </span>
-        <span class="way-label">{label}</span>
+        <span class="way-arrow"><Dots mark={to} /><span class="visually-hidden">{label}: </span></span>
         <span class="way-title">{project.title}</span>
       </a>
     ))

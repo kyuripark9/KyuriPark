@@ -33,7 +33,7 @@ const items = archive.map((item, i) => ({
     {
       items.map((item, i) => (
         <li class:list={[item.classes]} style={item.style}>
-          <a class="archive-tile" href={item.href} data-item data-astro-reload aria-haspopup="dialog">
+          <a class="archive-tile" href={item.href} data-mark={`a${item.id}`} data-item data-astro-reload aria-haspopup="dialog">
             <span class="archive-media">
               <Pic
                 src={`archive/${item.src}`}

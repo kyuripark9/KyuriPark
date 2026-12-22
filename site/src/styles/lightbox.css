@@ -124,12 +124,6 @@
   justify-items: end;
 }
 
-.lightbox-arrow svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
-}
-
 .lightbox-caption {
   display: flex;
   justify-content: center;

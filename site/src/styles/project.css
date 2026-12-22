@@ -29,6 +29,10 @@
   border-top: 0;
 }
 
+.lock-mark {
+  margin-top: var(--step-2);
+}
+
 .lock-form {
   max-width: 26rem;
   margin-top: var(--step-4);

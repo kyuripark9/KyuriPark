@@ -3,6 +3,7 @@
 // with (assets/about/film.json). Picture and subtitles are hidden from screen readers, which read
 // the story's steps (Story.astro) instead; those are also what shows where the film cannot play.
 import cues from '../../../../assets/about/film.json';
+import Dots from '@/components/Dots.astro';
 import { poster, video } from '@/lib/media';
 
 const film = video('about/film.mp4');
@@ -42,20 +43,12 @@ const STILL = 3.3; // s into the film: the frame it rests on once played, the ma
   </div>
   <div class="film-controls">
     <button class="film-play" type="button" aria-label="Replay" data-state="replay">
-      <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2v12l10-6z"></path></svg>
-      <svg class="icon-replay" viewBox="0 0 16 16" aria-hidden="true" focusable="false"
-        ><path
-          d="M2.5 9.4a5.5 5.5 0 1 0 5.5-5.5M11.2.7 8 3.9l3.2 3.2"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.12"></path></svg
-      >
+      <Dots mark="play" class="icon-play" />
+      <Dots mark="replay" class="icon-replay" />
     </button>
   </div>
   <a class="film-down" href="#qa-heading" aria-label="Q&A">
-    <svg class="icon-down" viewBox="0 0 12 12" aria-hidden="true" focusable="false"
-      ><path d="M6 .5V11M1.75 6.75 6 11l4.25-4.25" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg
-    >
+    <Dots mark="down" class="icon-down" />
   </a>
 </section>
 {/* With reduced motion there is no film: decided at once, so the page never shows its black box. */}

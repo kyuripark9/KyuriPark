@@ -1,5 +1,6 @@
 // The site's pointer: the site's own marks in the logo's dots (+ at rest, a square's corners round a
-// dot over a link, an I over words, x over the lightbox's paper), drawn by tools/cursor/make.py into
+// dot over a link, a work's own mark over a link to it, the corners round what a press does, an I over words, x over the lightbox's
+// paper), drawn by tools/cursor/make.py into
 // assets/cursors/ with their rules in cursor.css; on with a mouse (html.site-cursor), the system's
 // pointer on touch. Picked from a trial on 2026-12-14; its switch and ?cursor= are gone since
 // ("커서 모양을 정했으니 이 선택지는 안보여줘도 돼").
@@ -280,7 +281,7 @@ const start = () => {
 
   // The rules' cursor on an element, as [its drawings' folder, its state, its hotspot], or null
   // where it isn't one of the site's (the cursor files are make.py's <state>-<tone>(@2x).png).
-  const FILE = /url\("?([^")]*\/)([a-z]+)-(?:light|dark)(?:@2x)?\.png"?\)/;
+  const FILE = /url\("?([^")]*\/)([a-z0-9]+)-(?:light|dark)(?:@2x)?\.png"?\)/;
   const SPOT = /\)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*(?:,|$)/;
   const ruleOf = (el) => {
     const c = getComputedStyle(el).cursor;
@@ -384,7 +385,7 @@ const start = () => {
       return maker.canvas.toDataURL("image/png");
     });
     const [hx, hy] = shape.hot;
-    const fallback = shape.state === "link" ? "pointer" : shape.state === "text" ? "text" : "auto";
+    const fallback = { default: "auto", close: "auto", text: "text" }[shape.state] ?? "pointer";
     value = SET ? `${SET}(url("${urls[0]}") 1x, url("${urls[1]}") 2x) ${hx} ${hy}, ${fallback}`
       : `url("${urls[0]}") ${hx} ${hy}, ${fallback}`;
     if (made.size > 120) made.delete(made.keys().next().value);

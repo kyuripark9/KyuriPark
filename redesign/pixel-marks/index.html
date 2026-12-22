@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel marks</title>
+<meta name="claude:search" content="An icon set and custom cursors for a portfolio site, all drawn in round dots on a 9 by 9 grid: pointers, arrows, interface signs and one symbol per project. Point at a mark to see it large and try it as the cursor; sample tiles show each project's symbol as the pointer. Black dots on white paper, with a serif display face. Also: pixel icon sheet, dot-matrix icon family, cursor set.">
+<style>
+@font-face{font-family:"DM Serif Display";src:url(fonts/dm-serif-display-400.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-light.woff2) format("woff2");font-weight:100 300}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-500.woff2) format("woff2");font-weight:500}
+:root{color-scheme:light;--ink:#161616;--soft:#585753;--kam:#ff7c32;--line:1px solid var(--ink);--g:clamp(16px,2.3vw,32px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 15px/1.55 "Libre Franklin","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,p,figure{margin:0;font-weight:400}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;line-height:1.05}
+h1{font-size:clamp(34px,4.4vw,60px)}h2{font-size:clamp(28px,2.8vw,40px)}
+h3{font-size:15px;font-weight:500}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--kam);outline-offset:-2px}
+svg{display:block;fill:currentColor}
+.sign{display:inline-block;vertical-align:middle;flex:none}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px var(--g);font-size:13px}
+header nav{display:flex;gap:clamp(20px,9vw,130px)}header nav:last-child{justify-content:flex-end}
+header img{height:30px;display:block}
+.go{display:inline-flex;align-items:center;gap:6px}
+/* the sheet: a big mark that stays, and all of them */
+.sheet{display:grid;grid-template-columns:minmax(300px,5fr) 8fr;border-block:var(--line)}
+.stage{border-right:var(--line)}
+.stick{position:sticky;top:0;height:min(100vh,860px);display:flex;flex-direction:column;justify-content:space-between;padding:var(--g)}
+.stick p{margin-top:12px;color:var(--soft);max-width:34em}
+#big{width:min(100%,46vh,400px);aspect-ratio:1;margin:auto;overflow:visible}
+#big circle{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .25s}
+.say{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;min-height:52px}
+.say b{display:block;font:400 26px/1.1 "DM Serif Display",Georgia,"Apple SD Gothic Neo",serif}
+.say span{color:var(--soft);font-size:14px}
+.set+.set{border-top:var(--line)}
+.set>div:first-child{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;padding:18px var(--g) 0}
+.set>div:first-child p{color:var(--soft);font-size:14px}
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));padding:10px calc(var(--g) - 12px) 18px}
+.marks button{padding:18px 12px 12px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;font-size:13px;line-height:1.3}
+.marks i{display:flex;align-items:flex-end}
+.marks.five{grid-template-columns:repeat(5,1fr)}
+.marks button.on{background:var(--ink);color:#fff}
+/* on the site */
+.use>h2{padding:clamp(48px,7vw,96px) var(--g) 10px}
+.use>p{padding:0 var(--g) 28px;color:var(--soft);max-width:44em}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);background:var(--ink);gap:1px;border-block:var(--line)}
+.tiles a{grid-column:span 2;background:#000;color:#fff;position:relative;display:block}
+.tiles a:nth-child(-n+2){grid-column:span 3}
+.tiles img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.tiles a:nth-child(-n+2) img{aspect-ratio:7/5}
+.tiles span{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);padding:10px var(--g);min-height:60px;border-top:var(--line);font-size:14px}
+.ways{display:grid;grid-template-columns:1fr 1fr;border-bottom:var(--line)}
+.ways a{padding:clamp(28px,4vw,56px) var(--g);display:flex;flex-direction:column;gap:14px}
+.ways a+a{border-left:var(--line);align-items:flex-end;text-align:right}
+.ways b{font:400 clamp(26px,3.4vw,46px)/1.05 "DM Serif Display",Georgia,serif}
+.bits{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:var(--line)}
+.bits>div{padding:24px var(--g) 28px}.bits>div+div{border-left:var(--line)}
+.bits .q,.bits .row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:44px}
+.bits .a{color:var(--soft);padding-top:4px}
+.day{position:relative;height:44px;touch-action:none}
+.day::before{content:"";position:absolute;inset:21px 0 auto;border-top:var(--line)}
+.day i{position:absolute;top:17px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+.line{fill:none;stroke:currentColor;stroke-width:1.2;flex:none}[aria-expanded=true] .v{display:none}
+#copied{font:400 clamp(24px,2.4vw,34px)/1.1 "DM Serif Display",Georgia,serif}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g);padding:clamp(40px,5vw,72px) var(--g) clamp(56px,7vw,96px);row-gap:0;align-items:start}
+.rules>div{display:grid;grid-template-rows:subgrid;grid-row:span 3;justify-items:start}.rules>div>:first-child{align-self:end}
+.rules p{color:var(--soft);margin-top:4px}.rules svg,.rules img{margin-bottom:20px;height:auto}
+.rules .plain{color:var(--ink);font-size:13px;margin:0 0 20px;display:flex;align-items:center;gap:6px}.rules .plain svg{margin:0}
+.pop{position:fixed;z-index:9;width:3px;height:3px;border-radius:50%;background:var(--kam);pointer-events:none}
+@media(max-width:860px){
+.sheet{grid-template-columns:1fr}.stage{border-right:0;border-bottom:var(--line)}
+.stick{position:static;height:auto;gap:28px}#big{width:min(56vw,260px)}
+.bits{grid-template-columns:1fr}.bits>div+div{border-left:0;border-top:var(--line)}
+}
+@media(max-width:560px){
+.marks.five{grid-template-columns:repeat(3,1fr)}.marks:not(.five){grid-template-columns:repeat(3,1fr)}
+.tiles a,.tiles a:nth-child(-n+2){grid-column:span 6}.rules{grid-template-columns:1fr}.rules>div+div{margin-top:36px}header nav{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){#big circle{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="#sheet">Work</a><a href="#use">Archive</a></nav>
+  <img src="img/magpie.svg" alt="까치 로고">
+  <nav><a href="#use">About</a><a class="go" href="#sheet">Resume <svg class="line" viewBox="0 0 8.45 8.45" width="8.45" aria-hidden="true"><path d="M.425 8.025 7.85.6M1.84.6h6.01v6.01"/></svg></a></nav>
+</header>
+
+<main>
+<section class="sheet" id="sheet">
+  <div class="stage"><div class="stick">
+    <div><h1>Pixel marks</h1><p>로고의 점 하나로 그린 커서, 화살표, 아이콘입니다. 마크 위에 커서를 올리면 크게 보이고, 커서도 그 모양이 됩니다.</p></div>
+    <svg id="big" viewBox="0 0 11 11" aria-hidden="true"></svg>
+    <div class="say" aria-live="polite"><div><b id="name"></b><span id="note"></span></div></div>
+  </div></div>
+  <div id="sets"></div>
+</section>
+
+<section class="use" id="use">
+  <h2>On the site</h2>
+  <p>사진 위에 커서를 올려 보세요. 링크 커서 대신 그 작품의 마크가 커서가 됩니다. 같은 마크가 제목 옆에도 섭니다.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="ways">
+    <a href="#use" data-cur="c-prev"><i class="sign" data-m="left"></i><b>TypeLab</b></a>
+    <a href="#use" data-cur="c-next"><i class="sign" data-m="right"></i><b>Light Life</b></a>
+  </div>
+  <div class="bits">
+    <div><h3>Q&amp;A</h3><button class="q" id="q" aria-expanded="false">What brought you to Chicago? <svg class="line" viewBox="0 0 12 12" width="12" aria-hidden="true"><path d="M0 6h12"/><path class="v" d="M6 0v12"/></svg></button><p class="a" id="a" hidden>A fresh start, and the buildings.</p></div>
+    <div><h3>이메일 복사</h3><button class="row" id="copy" data-cur="c-copy"><span id="copied">Copy email</span><i class="sign" data-m="copy"></i></button></div>
+    <div><h3>Light Life의 하루</h3><div class="day" id="day" data-cur="c-drag" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i style="left:40%"></i></div></div>
+  </div>
+  <div class="rules">
+    <div><i class="sign" data-m="light-life"></i><h3>픽셀은 한 크기, 점 간격 3.33px</h3><p>로고, 커서, 작품 마크, 화살표 버튼이 모두 같은 점입니다. 확대도 축소도 하지 않습니다.</p></div>
+    <div><img src="img/persimmon.svg" width="123" alt="점으로 그린 감"><h3>푸터의 감도 같은 점</h3><p>점을 키우는 대신 점의 수를 늘려 크게 그립니다.</p></div>
+    <div><p class="plain">Resume <svg class="line" viewBox="0 0 8.45 8.45" width="8.45" aria-hidden="true"><path d="M.425 8.025 7.85.6M1.84.6h6.01v6.01"/></svg></p><h3>작은 글자 옆에는 픽셀을 쓰지 않습니다</h3><p>Resume, LinkedIn, Q&amp;A 옆은 지금의 가는 선 기호를 그대로 둡니다.</p></div>
+  </div>
+</section>
+</main>
+
+<script src="marks.js"></script>
+<script src="tones.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),P=10/3,R=.44,NS='http://www.w3.org/2000/svg';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots=rows=>rows.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='#'?[[x,y]]:[]));
+const svg=rows=>`<svg viewBox="0 0 ${rows[0].length} ${rows.length}" width="${rows[0].length*P}" height="${rows.length*P}" aria-hidden="true">${dots(rows).map(([x,y])=>`<circle cx="${x+.5}" cy="${y+.5}" r="${R}"/>`).join('')}</svg>`;
+const sign=(el,id)=>{el.dataset.m=id;el.innerHTML=svg(MARKS[id].rows)};
+
+/* A mark as a cursor: ink, or white on dark. Its hotspot is its middle. */
+const made={};
+const SET=['image-set','-webkit-image-set'].find(f=>CSS.supports('cursor',`${f}(url("a.png") 1x) 1 1, auto`));
+const cursor=(id,white)=>made[id+!!white]??=(()=>{
+  const rows=MARKS[id].rows,w=rows[0].length*P,h=rows.length*P;
+  const url=k=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.round(w*k);c.height=Math.round(h*k);g.fillStyle=white?'#fff':'#161616';
+    for(const[x,y]of dots(rows)){g.beginPath();g.arc((x+.5)*P*k,(y+.5)*P*k,R*P*k,0,7);g.fill()}return c.toDataURL()};
+  const at=`${Math.round(w/2)} ${Math.round(h/2)}, auto`;
+  return SET?`${SET}(url("${url(1)}") 1x, url("${url(2)}") 2x) ${at}`:`url("${url(1)}") ${at}`})();
+
+const pro=['typelab','clack','nbcuniversal','light-life','editorial'];
+const arch=Object.keys(MARKS).filter(k=>/^a\d/.test(k));
+const SETS=[
+['작품','모두 한 줄 선, 눈에 같은 크기',pro,'five'],
+['커서','네 모서리는 늘 링크. 가운데가 할 일을 말합니다',['rest','link','text','close','c-next','c-prev','c-view','c-play','c-pause','c-drag','c-copy','c-done','c-lock']],
+['화살표와 기호','버튼으로 설 때만 씁니다',['right','left','up','down','x','play','pause','replay','copy','check']],
+['메뉴와 스케일','네 메뉴와 Archive의 네 스케일',['work','archive','about','resume','object','page','screen','space']],
+['Archive','열다섯 작품에 하나씩',arch]];
+$('#sets').innerHTML=SETS.map(([t,p,ids,c=''])=>`<div class="set"><div><h3>${t}</h3><p>${p}</p></div><div class="marks ${c}">${ids.map(id=>`<button data-id="${id}"><i style="height:${Math.max(...ids.map(k=>MARKS[k].rows.length))*P}px">${svg(MARKS[id].rows)}</i><span>${MARKS[id].name}</span></button>`).join('')}</div></div>`).join('');
+$('#tiles').innerHTML=pro.map(id=>`<a href="#use" data-tile="${id}"><img src="img/${id}.jpg" alt=""><span><i class="sign" data-m="${id}"></i>${MARKS[id].name}</span></a>`).join('');
+document.querySelectorAll('.sign').forEach(el=>sign(el,el.dataset.m));
+
+/* The big mark: one set of dots that moves from drawing to drawing, each to the nearest free place. */
+const big=$('#big'),MAX=Math.max(...Object.values(MARKS).map(m=>dots(m.rows).length));
+const pool=Array.from({length:MAX},()=>{const el=document.createElementNS(NS,'circle');el.setAttribute('r',R);big.append(el);return{el,x:5,y:5}});
+const draw=rows=>{
+  const ox=(11-rows[0].length)/2,oy=(11-rows.length)/2,free=new Set(pool);
+  for(const[x,y]of dots(rows)){let best,far=1e9;for(const d of free){const q=(d.x-x-ox)**2+(d.y-y-oy)**2;if(q<far)[far,best]=[q,d]}
+    free.delete(best);best.x=x+ox;best.y=y+oy;best.on=1}
+  for(const d of free)d.on=0;
+  for(const d of pool){d.el.style.transform=`translate(${d.x+.5}px,${d.y+.5}px)`;d.el.style.opacity=d.on?1:0}};
+
+let id;
+const show=k=>{if(k===id)return;id=k;draw(MARKS[k].rows);$('#name').textContent=MARKS[k].name;$('#note').textContent=MARKS[k].note;
+  document.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===k))};
+
+/* The page's cursors. */
+const root=document.documentElement,rule=document.head.appendChild(document.createElement('style'));
+rule.textContent=`html{cursor:${cursor('rest')}}a,button{cursor:${cursor('link')}}h1,h2,h3,p{cursor:${cursor('text')}}`
+ +[...document.querySelectorAll('[data-cur]')].map(e=>`[data-cur="${e.dataset.cur}"]{cursor:${cursor(e.dataset.cur)}}`).join('');
+const marks=[...document.querySelectorAll('[data-id]')],tiles=[...document.querySelectorAll('[data-tile]')];
+marks.forEach(b=>{b.style.cursor=cursor(b.dataset.id,true);
+  b.addEventListener('pointerenter',()=>show(b.dataset.id));b.addEventListener('focus',()=>show(b.dataset.id));b.addEventListener('click',()=>show(b.dataset.id))});
+/* Is the picture (cropped to cover its box) dark at the pointer? */
+const darkAt=(t,e)=>{const b=t.querySelector('img').getBoundingClientRect(),m=TONES[t.dataset.tile],w=m[0].length,h=m.length,k=Math.max(b.width/w,b.height/h);
+  const x=Math.floor((e.clientX-b.left-(b.width-w*k)/2)/k),y=Math.floor((e.clientY-b.top-(b.height-h*k)/2)/k);return m[y]?.[x]!=='1'};
+const dress=t=>{t.querySelector('img').style.cursor=cursor(t.dataset.tile,t.dark);t.querySelector('span').style.cursor=cursor(t.dataset.tile)};
+tiles.forEach(t=>{t.dark=true;dress(t);t.addEventListener('pointermove',e=>{const d=darkAt(t,e);if(d!==t.dark){t.dark=d;dress(t)}})});
+show('typelab');
+
+/* POP: a press bursts the cursor's dots, in persimmon. */
+if(!still)addEventListener('pointerdown',e=>{for(let i=0;i<8;i++){const d=document.createElement('i'),a=i*Math.PI/4;d.className='pop';d.style.cssText=`left:${e.clientX-1.5}px;top:${e.clientY-1.5}px`;document.body.append(d);
+  d.animate([{transform:`translate(${Math.cos(a)*14}px,${Math.sin(a)*14}px)`},{transform:`translate(${Math.cos(a)*32}px,${Math.sin(a)*32}px) scale(.3)`,opacity:.2}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'}).finished.finally(()=>d.remove())}});
+
+document.querySelectorAll('.tiles a,.ways a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+$('#q').addEventListener('click',()=>{const open=$('#a').hidden;$('#a').hidden=!open;$('#q').setAttribute('aria-expanded',open)});
+let t;$('#copy').addEventListener('click',()=>{const c=$('#copy'),set=(m,w,k)=>{sign(c.querySelector('.sign'),m);$('#copied').textContent=w;c.style.cursor=k?cursor(k):''};set('check','Copied','c-done');clearTimeout(t);t=setTimeout(()=>set('copy','Copy email'),1800)});
+const day=$('#day'),to=v=>{v=Math.max(0,Math.min(100,v));day.setAttribute('aria-valuenow',Math.round(v));day.firstElementChild.style.left=v+'%'};
+const drag=e=>{const b=day.getBoundingClientRect();to((e.clientX-b.left)/b.width*100)};
+day.addEventListener('pointerdown',e=>{day.setPointerCapture(e.pointerId);drag(e)});
+day.addEventListener('pointermove',e=>{if(day.hasPointerCapture(e.pointerId))drag(e)});
+day.addEventListener('keydown',e=>{const s={ArrowLeft:-5,ArrowRight:5}[e.key];if(s){e.preventDefault();to(+day.getAttribute('aria-valuenow')+s)}});
+}
+</script>
+</body>
+</html>

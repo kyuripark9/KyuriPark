@@ -1,0 +1,23 @@
+---
+// One of the site's marks in the logo's dots (assets/logo/pixel-marks.json), always at the logo's own
+// size, for where it stands by itself, as a button does. Beside small words the signs stay drawn
+// lines (--icon-arrow-*, styles/tokens.css): there the dots don't suit.
+import marks from '../../../assets/logo/pixel-marks.json';
+
+interface Props {
+  mark: keyof typeof marks;
+  class?: string;
+}
+const { mark, class: className } = Astro.props;
+const rows: string[] = marks[mark];
+const wide = rows[0]?.length ?? 0;
+const dots = rows.flatMap((line, y) => [...line].flatMap((dot, x) => (dot === '#' ? [{ x, y }] : [])));
+---
+
+<svg
+  class:list={['dots', className]}
+  style={`--wide: ${wide}; --high: ${rows.length}`}
+  viewBox={`0 0 ${wide} ${rows.length}`}
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false">{dots.map(({ x, y }) => <circle cx={x + 0.5} cy={y + 0.5} r="0.44" />)}</svg>

@@ -242,13 +242,9 @@ html:not(.js) :is(.try-controls, .try-check) {
 .day-play {
   width: 32px;
   height: 32px;
-  margin-left: -9px;
-  padding: 9px;
-}
-
-.day-play svg {
-  width: 100%;
-  fill: currentColor;
+  display: grid;
+  place-items: center;
+  margin-left: -8px; /* its dots start where the words over it do */
 }
 
 .day-play[data-playing] .is-play,

@@ -3,6 +3,7 @@
 // the line under them can be taken and moved to any hour (scripts/bespoke/day.ts). They are the real
 // prototypes (assets/prototypes), loaded as the page nears them. Without scripts they play their
 // own demo.
+import Dots from '@/components/Dots.astro';
 import type { PrototypeBlock } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
 import { clock, FIRST, LAST, START } from '@/scripts/bespoke/hours';
@@ -35,9 +36,8 @@ const hours = Array.from({ length: (LAST - FIRST) / 60 + 1 }, (_, i) => FIRST + 
   <div class="media-bar"><span>{block.bar}</span></div>
   <div class="day" hidden>
     <button class="day-play" type="button" aria-label="Pause the day" data-playing>
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"
-        ><path class="is-pause" d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z"></path><path class="is-play" d="M4 2v12l10-6z"></path></svg
-      >
+      <Dots mark="pause" class="is-pause" />
+      <Dots mark="play" class="is-play" />
     </button>
     <p class="day-time" data-day-time>{clock(START)}</p>
     <div

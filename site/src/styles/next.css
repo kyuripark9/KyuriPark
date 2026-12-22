@@ -46,34 +46,18 @@
   object-fit: cover;
 }
 
-.way-label {
+/* The arrow, in the logo's dots, stands on the side it points to. */
+.way-arrow {
   margin-top: var(--step-2);
-  font-size: var(--size-label);
-  line-height: var(--leading-label);
 }
 
-/* The arrow stands on the side it points to. */
-.way.is-prev .way-label::before,
-.way.is-next .way-label::after {
-  content: "";
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  background-color: currentColor;
-  -webkit-mask: var(--icon-arrow-right) center / contain no-repeat;
-  mask: var(--icon-arrow-right) center / contain no-repeat;
-  vertical-align: -0.08em;
-  transform: translateX(var(--nudge, 0)) scaleX(var(--way, 1));
+.way-arrow .dots {
+  transform: translateX(var(--nudge, 0));
   transition: transform var(--pull);
 }
 
-.way.is-prev .way-label::before {
-  --way: -1;
-  margin-right: 0.4em;
-}
-
-.way.is-next .way-label::after {
-  margin-left: 0.4em;
+.way.is-next .dots {
+  margin-left: auto;
 }
 
 .way-title {

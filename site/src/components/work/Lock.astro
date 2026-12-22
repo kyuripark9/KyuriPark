@@ -2,6 +2,7 @@
 // The gate of a sealed work. The mechanism is unchanged: /legacy/lock.js (byte for byte) opens the
 // files in /locked/<slug>/ in the browser with a password. scripts/lock.ts lets it live under the
 // router. Without scripts or Web Crypto the form stays hidden: the sentence and the mail are all.
+import Dots from '@/components/Dots.astro';
 import { getSite, type Project } from '@/lib/content';
 import flight from '../../../../assets/logo/magpie-flight.json?url&no-inline';
 
@@ -20,7 +21,7 @@ const ask = `mailto:${site.email}?subject=${encodeURIComponent(`Password for ${p
   aria-labelledby="lock-heading"
 >
   <div class="note">
-    <h2 class="note-label" id="lock-heading">On request</h2>
+    <h2 class="note-label" id="lock-heading">On request<Dots mark="lock" class="lock-mark" /></h2>
     <div class="note-body">
       <p>I share this work on request. <a href={ask}>Ask me for the password</a>.</p>
       <form class="lock-form" hidden>

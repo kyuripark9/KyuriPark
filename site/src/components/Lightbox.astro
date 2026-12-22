@@ -1,5 +1,6 @@
 ---
 // The lightbox, once on each page that opens pictures (scripts/lightbox.ts).
+import Dots from '@/components/Dots.astro';
 ---
 
 <div
@@ -19,18 +20,14 @@
   </div>
   <div class="lightbox-bar wrap">
     <button class="lightbox-arrow" type="button" aria-label="Previous item" data-step="-1">
-      <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true" focusable="false"
-        ><path d="M11.5 6H1M5.25 1.75 1 6l4.25 4.25"></path></svg
-      >
+      <Dots mark="left" />
     </button>
     <div class="lightbox-caption" aria-live="polite">
       <h2 class="lightbox-name" id="lightbox-title"></h2>
       <p class="lightbox-meta"></p>
     </div>
     <button class="lightbox-arrow" type="button" aria-label="Next item" data-step="1">
-      <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true" focusable="false"
-        ><path d="M.5 6H11M6.75 1.75 11 6l-4.25 4.25"></path></svg
-      >
+      <Dots mark="right" />
     </button>
   </div>
 </div>

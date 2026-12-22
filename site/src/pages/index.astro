@@ -16,7 +16,7 @@ const projects = await getProjects();
       {
         projects.map((project, n) => (
           <li>
-            <a class="work-card" href={project.href}>
+            <a class="work-card" href={project.href} data-mark={project.slug}>
               <span class="work-caption">
                 <span class="work-name">{project.title}</span>
               </span>

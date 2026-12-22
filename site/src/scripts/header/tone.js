@@ -63,6 +63,8 @@
 // them, drew a dark outline where a white letter reaches a little onto the light, as it does by
 // its smoothing; tried and left out.) Each word is read HALO px round its
 // letters, as far as the halo reaches, so it never ends in a line where the dark begins.
+import { filmFrame, filmMoves } from "../film-frame.js";
+
 const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, "
   + ".page-not-found";  // (the 404, black since 2026-12-12)
 const TONE_REACH = 2;
@@ -172,14 +174,13 @@ export function headerTone(siteHeader, signal) {
   // a picture's pixels as it shows them, copied small (FRAME pixels at most on its long side,
   // about one to a CSS pixel), as RGBA (d), none where it isn't drawn (a contained one's bars),
   // with where it is shown now; or null if it has none yet. Copied once (the last KEEP pictures
-  // read are kept), and again when it has changed: a still when its file does, a video when its
-  // frame has and READ_AGAIN ms have gone by, a canvas every READ_AGAIN ms (four times that while
-  // the page scrolls: each copy waits for the GPU, a millisecond or two); the scroll reads the
-  // copy. A still whole, drawn into a canvas kept in memory and read; of a video's frame or a
-  // canvas only the band of it by the header (BAND px over and under it; again at once when the
-  // scroll has carried it off), drawn into a canvas the GPU draws, which is never read itself
-  // (read, Chrome moves it into memory, and then turns each whole video frame over there
-  // first, 5 to 7 ms a time), then copied into one in memory and read there.
+  // read are kept); and again when it has changed: a still when its file does, a
+  // film when film-frame.js has a newer frame of it (every READ_AGAIN ms, four times that while
+  // the page scrolls), a canvas as often (each copy waits for the GPU, a millisecond or two); the scroll reads the copy. A still or a film's frame
+  // whole, drawn into a canvas kept in memory and read; of a canvas only the band of it by the
+  // header (BAND px over and under it; again at once when the scroll has carried it off), drawn
+  // into a canvas the GPU draws, which is never read itself (read, Chrome moves it into memory),
+  // then copied into one in memory and read there.
   const FRAME = 1024;
   const KEEP = 8;
   const BAND = 160;
@@ -197,12 +198,16 @@ export function headerTone(siteHeader, signal) {
   const pixels = (el, s) => {
     if (seen.has(el)) return seen.get(el);
     seen.set(el, null);
-    const nw = el.videoWidth || el.naturalWidth || el.width;
-    const nh = el.videoHeight || el.naturalHeight || el.height;
+    // (`src`: what its pixels are read off, itself or a film's frame, copied by film-frame.js)
+    const often = performance.now() - scrolled < READ_AGAIN ? 4 * READ_AGAIN : READ_AGAIN;
+    const film = el.tagName === "VIDEO" ? filmFrame(el, often) : null;
+    const src = film ? film.from : el;
+    if (src.tagName === "VIDEO") return null;
+    const nw = el.videoWidth || src.naturalWidth || src.width;
+    const nh = el.videoHeight || src.naturalHeight || src.height;
     if (!nw || !nh) return null;
-    const still = el.tagName === "IMG";
-    if (still && !el.complete) return null;
-    if (el.tagName === "VIDEO" && el.readyState < 2) return null;
+    const still = src.tagName === "IMG" || !!film;  // (read whole, when it has changed)
+    if (src.tagName === "IMG" && !src.complete) return null;
     const r = el.getBoundingClientRect();
     let kx = r.width / nw, ky = r.height / nh;  // fill
     if (s.fit === "cover") kx = ky = Math.max(kx, ky);
@@ -220,16 +225,16 @@ export function headerTone(siteHeader, signal) {
     const from = still ? 0 : near(headerTop - 2), to = still ? fh : near(headerBottom + 2) + 1;
     if (to <= from) return null;
     const now = performance.now();
-    const time = still ? el.currentSrc || el.src : el.tagName === "VIDEO" ? el.currentTime : now;
+    const time = film ? film.stamp : still ? el.currentSrc || el.src : now;
     let f = kept.get(el);
     if (!f || f.fw !== fw || f.fh !== fh || from < f.row || to > f.row + f.rows
         || (f.time !== time
-            && (still || el.paused || now - f.at >= (now - scrolled < READ_AGAIN ? 4 : 1) * READ_AGAIN))) {
+            && (still || now - f.at >= (now - scrolled < READ_AGAIN ? 4 : 1) * READ_AGAIN))) {
       const row = still ? 0 : near(headerTop - BAND), rows = still ? fh : near(headerBottom + BAND) + 1 - row;
       try {
         if (still) {
           fitTo(soft, fw, fh);
-          soft.drawImage(el, 0, 0, fw, fh);
+          soft.drawImage(src, 0, 0, fw, fh);
         } else {
           fitTo(hard, fw, rows);
           hard.drawImage(el, 0, (row / fh) * nh, nw, (rows / fh) * nh, 0, 0, fw, rows);
@@ -542,7 +547,7 @@ export function headerTone(siteHeader, signal) {
         }
       } else if (layer.el) {
         const { el, s } = layer;
-        if (el.tagName === "CANVAS" || (el.tagName === "VIDEO" && !el.paused)) live = true;
+        if (el.tagName === "CANVAS" || (el.tagName === "VIDEO" && filmMoves(el))) live = true;
         const p = pixels(el, s);
         if (!p) continue;
         for (let i = 0; i < n; i++) {

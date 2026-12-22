@@ -6,10 +6,11 @@
 // the pages only crossfade. Timings are in styles/transitions.css. With reduced motion, or without
 // view transitions, the pages simply swap.
 //
-// Ready before the click: when the pointer or the keyboard reaches a link to a work, that page is
-// fetched and its cover's picture decoded, so the click has nothing to wait for.
+// Ready before the click: when the pointer or the keyboard reaches a link to a page of the site, it
+// is fetched, and a work's cover decoded; the menu's pages are fetched once this one has rested. The
+// click then uses what was fetched and asks the server for nothing.
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
-import { finePointer, onPage, reducedMotion, saveData } from './lifecycle';
+import { onPage, reducedMotion, saveData } from './lifecycle';
 
 interface Nav {
   /** The work whose picture travels; none, a crossfade. */
@@ -26,7 +27,8 @@ const root = document.documentElement;
 let nav: Nav | undefined;
 /** Decoded pictures, by address, held so the arriving page paints them in its first frame. */
 const pictures = new Map<string, Promise<unknown>>();
-const primed = new Set<string>();
+/** Pages fetched ahead, by path, as text. */
+const pages = new Map<string, Promise<string>>();
 
 const wait = (ms: number): Promise<false> => new Promise((done) => setTimeout(() => done(false), ms));
 const slugOf = (url: URL): string | undefined => /^\/work\/([^/]+)\/$/.exec(url.pathname)?.[1];
@@ -64,27 +66,65 @@ async function decode(frame: Element): Promise<true> {
   return true;
 }
 
-/** On a work's link: its page, and its cover's picture. */
+/** On a link to a page of the site: that page and, for a work, its cover's picture. */
 function prime(target: EventTarget | null): void {
   const link = target instanceof Element ? target.closest('a') : null;
-  if (!link || link.origin !== location.origin || primed.has(link.pathname) || saveData()) return;
+  if (!link || link.origin !== location.origin || !link.pathname.endsWith('/') || saveData()) return;
+  const { pathname } = link;
+  if (pages.has(pathname) || pathname === location.pathname) return;
+  const page = fetch(pathname).then((response) => {
+    if (!response.ok || response.redirected) throw new Error(`${pathname}: ${response.status}`);
+    return response.text();
+  });
+  pages.set(pathname, page);
   const slug = slugOf(new URL(link.href));
-  if (!slug || link.pathname === location.pathname) return;
-  primed.add(link.pathname);
-  fetch(link.href)
-    .then((response) => (response.ok ? response.text() : ''))
-    .then((html) => {
-      const frame = html && frameOf(new DOMParser().parseFromString(html, 'text/html'), slug);
+  page.then(
+    (html) => {
+      const frame = slug && frameOf(new DOMParser().parseFromString(html, 'text/html'), slug);
       if (frame) void decode(frame);
-    })
-    .catch(() => primed.delete(link.pathname));
+    },
+    () => pages.delete(pathname), // the click asks again
+  );
 }
 for (const type of ['pointerover', 'pointerdown', 'focusin']) {
   document.addEventListener(type, (event) => prime(event.target), { passive: true });
 }
-// A finger gives no notice before it taps: there, a work is made ready once most of its picture shows.
+// A page fetched ahead is used as it is. One the router would treat apart (other styles) is left to it.
+document.addEventListener('astro:before-preparation', (e) => {
+  const event = e as TransitionBeforePreparationEvent;
+  const page = event.formData || event.to.search || import.meta.env.DEV ? undefined : pages.get(event.to.pathname);
+  if (!page) return;
+  const load = event.loader;
+  event.loader = async () => {
+    const html = await page.catch(() => '');
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const styled = [...doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((link) =>
+      document.querySelector(`link[rel="stylesheet"][href="${link.getAttribute('href')}"]`),
+    );
+    if (!html || !styled) return load();
+    for (const el of doc.querySelectorAll('noscript')) el.remove(); // as the router does: the parser reads them as markup
+    event.newDocument = doc;
+  };
+});
+
+/** The menu's pages, once this one has loaded and rested. */
+const REST = 1200; // ms
 onPage(() => {
-  if (finePointer()) return;
+  let timer = 0;
+  const rest = (): void => {
+    timer = window.setTimeout(() => document.querySelectorAll('.site-nav:not([inert]) a').forEach(prime), REST);
+  };
+  if (document.readyState === 'complete') rest();
+  else addEventListener('load', rest, { once: true });
+  return () => {
+    clearTimeout(timer);
+    removeEventListener('load', rest);
+  };
+});
+
+// A work is made ready once most of its picture shows: a finger gives no notice before it taps, and a
+// quick hand on a mouse gives little.
+onPage(() => {
   const seen = new IntersectionObserver(
     (entries) => {
       for (const { isIntersecting, target } of entries) {
@@ -95,8 +135,13 @@ onPage(() => {
     },
     { threshold: 0.6 },
   );
-  for (const frame of document.querySelectorAll('a [data-morph]')) seen.observe(frame);
-  return () => seen.disconnect();
+  const start = (): void => document.querySelectorAll('a [data-morph]').forEach((frame) => seen.observe(frame));
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, { once: true });
+  return () => {
+    removeEventListener('load', start);
+    seen.disconnect();
+  };
 });
 
 /** Cut a transition short: it jumps to its end. */

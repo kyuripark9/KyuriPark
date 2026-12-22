@@ -1,15 +1,17 @@
-// Light Life's day (components/work/Prototype.astro). The lamp and the app load as the page nears
-// them and the day plays by itself, over and over, while they are in view. The sun can be taken at
+// Light Life's day (components/work/Prototype.astro). The lamp and the app load once the page has
+// and the visitor is not scrolling (starting them takes a tenth of a second, which a scroll would
+// show), or as the page nears them. The day plays by itself, over and over, while they are in view. The sun can be taken at
 // any time, by pointer or keyboard: the day waits on it and goes on a moment after it is let go.
 // The button holds it. With reduced motion it does not start by itself. If the app cannot be driven
 // (live.ts), its own demo plays in its place and the line is not shown.
-import { onPage, reducedMotion } from '../lifecycle';
+import { onPage, reducedMotion, saveData } from '../lifecycle';
 import { clock, FIRST, LAST, START } from './hours';
 import { load, type Live } from './live';
 
 const DAY = 18000; // ms for the day, first light to night
 const NIGHT = 1200; // ms at its end before it begins again
 const AFTER = 1600; // ms after the sun is let go before the day goes on
+const STILL = 150; // ms without a scroll before the day moves: a scroll has the browser to itself
 const STEP = 1000 / 30; // the app redraws its whole screen: 30 times a second is smooth and leaves room
 
 onPage(() => {
@@ -31,6 +33,8 @@ onPage(() => {
   let resume = 0; // the day waits until then
   let raf = 0;
   let last = 0;
+  let scrolled = 0;
+  let idle = 0;
 
   row.hidden = false;
   const put = (t: number): void => {
@@ -51,7 +55,7 @@ onPage(() => {
     const passed = now - last;
     if (passed < STEP - 2) return;
     last = now;
-    if (held || now < resume) return;
+    if (held || now < resume || now - scrolled < STILL) return;
     if (at >= LAST) return put(FIRST);
     put(at + (Math.min(passed, 100) / DAY) * (LAST - FIRST));
     if (at >= LAST) resume = now + NIGHT;
@@ -135,23 +139,41 @@ onPage(() => {
       frame.prepend(el);
     }
   };
-  const near = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      near.disconnect();
-      load({ frames, at: () => at, signal }).then(
-        (ready) => {
-          if (signal.aborted) return ready.stop();
-          live = ready;
-          live.show(at);
-          go();
-        },
-        () => signal.aborted || demo(),
-      );
-    },
-    { rootMargin: '100% 0px' },
-  );
+  let asked = false;
+  const begin = (): void => {
+    if (asked || signal.aborted) return;
+    asked = true;
+    near.disconnect();
+    clearTimeout(idle);
+    load({ frames, at: () => at, signal }).then(
+      (ready) => {
+        if (signal.aborted) return ready.stop();
+        live = ready;
+        live.show(at);
+        go();
+      },
+      () => signal.aborted || demo(),
+    );
+  };
+  const near = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && begin(), {
+    rootMargin: '50% 0px',
+  });
   near.observe(band);
+  /** Once the page has loaded and rested. */
+  const rest = (): void => {
+    clearTimeout(idle);
+    if (!asked && !saveData()) idle = window.setTimeout(begin, 900);
+  };
+  if (document.readyState === 'complete') rest();
+  else addEventListener('load', rest, { once: true, signal });
+  addEventListener(
+    'scroll',
+    () => {
+      scrolled = performance.now();
+      if (idle) rest();
+    },
+    { passive: true, signal },
+  );
   const seen = new IntersectionObserver(
     ([entry]) => {
       inView = entry?.isIntersecting === true;
@@ -165,6 +187,7 @@ onPage(() => {
     stop.abort();
     near.disconnect();
     seen.disconnect();
+    clearTimeout(idle);
     cancelAnimationFrame(raf);
     live?.stop();
   };

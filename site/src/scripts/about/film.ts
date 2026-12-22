@@ -192,6 +192,7 @@ onPage(() => {
       else if (inView) {
         state = 'loading';
         attach(video);
+        video.currentTime = Number(film.dataset.first); // its still is this frame: the picture does not jump
         video.lastElementChild?.addEventListener('error', off, { signal });
         later(WAIT, off);
         play();

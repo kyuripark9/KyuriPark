@@ -42,11 +42,11 @@ const start = () => {
   });
   const lum = (r, g, b) => 0.2126 * LINEAR[r] + 0.7152 * LINEAR[g] + 0.0722 * LINEAR[b];
   const Y_INK = lum(22, 22, 22), Y_WHITE = 1;
-  const GIVE = 0.12, READ_AGAIN = 200, MAP = 480, CAP = 4.5, SEEN = 3, SOFT = 2, BIG_TEXT = 40;
+  const GIVE = 0.12, READ_AGAIN = 500, MAP = 480, CAP = 4.5, SEEN = 3, SOFT = 2, BIG_TEXT = 40;
   // where to read before the cursor's own dots are known (its drawings loading): round the tip
   const AROUND = [[0, 0], [0, 0], [-9, -9], [0, -9], [9, -9], [-9, 0], [9, 0], [-9, 9], [0, 9], [9, 9]];
   const DARK_BANDS = ".cover-media.is-dark, .collection-opener, .project-blocks > .is-dark, .page-not-found";
-  const LINKS = "a[href], button, [role='button'], summary, label[for], select, input, textarea, "
+  const LINKS = "a[href], button, [role='button'], summary, label, select, input, textarea, .day-line, "
     + ".ring-object, .chapter-open, .play-pick, .qa-q, .film-play, .sound-toggle";
 
   const swatch = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -70,7 +70,10 @@ const start = () => {
   // (a video's or a canvas's for READ_AGAIN ms). Drawn whole, not a piece cut by coordinates: an
   // image from a srcset has its natural size scaled by the density the browser chose, and a piece
   // cut by that size lands in the wrong place in its pixels.
+  // A film's frame is made small on the GPU first (`small`, never read itself): read straight from
+  // the film, the browser moves the whole frame into memory each time.
   const mapper = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const small = document.createElement("canvas").getContext("2d");
   const maps = new WeakMap();
   const posters = new Map();
   const shown = (el) => {  // what a picture shows now: itself, or a video's poster before it plays
@@ -115,7 +118,12 @@ const start = () => {
     mapper.filter = filters(el);
     mapper.imageSmoothingQuality = "high";
     try {
-      mapper.drawImage(src, 0, 0, w, h);
+      if (live) {
+        small.canvas.width = w;
+        small.canvas.height = h;
+        small.drawImage(src, 0, 0, w, h);
+        mapper.drawImage(small.canvas, 0, 0);
+      } else mapper.drawImage(src, 0, 0, w, h);
       const d = mapper.getImageData(0, 0, w, h).data;
       const Y = new Float32Array(w * h), A = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) {
@@ -512,7 +520,11 @@ const start = () => {
     y = e.clientY;
     ask();
   }, { passive: true });
-  addEventListener("scroll", ask, { passive: true });
+  // (not while the page scrolls: what is under it changes every frame. Read once it has stopped.)
+  addEventListener("scroll", () => {
+    clearTimeout(again);
+    again = setTimeout(ask, 120);
+  }, { passive: true });
   addEventListener("click", () => {  // a click can turn what's under it (a tab pressed, the lightbox)
     unpaint();
     ask();

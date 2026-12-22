@@ -77,11 +77,16 @@ onPage(() => {
     },
     { threshold: VISIBLE },
   );
-  for (const film of films) {
-    film.muted = true;
-    near.observe(film);
-    seen.observe(film);
-  }
+  // The stills first: a film's megabytes wait until the page itself has loaded.
+  const roll = (): void => {
+    for (const film of films) {
+      film.muted = true;
+      near.observe(film);
+      seen.observe(film);
+    }
+  };
+  if (document.readyState === 'complete') roll();
+  else addEventListener('load', roll, { once: true });
   watchers.push(near, seen);
 
   const rise = new IntersectionObserver(
@@ -106,6 +111,7 @@ onPage(() => {
   watchers.push(rise);
 
   return () => {
+    removeEventListener('load', roll);
     for (const watcher of watchers) watcher.disconnect();
     for (const film of films) film.pause();
   };

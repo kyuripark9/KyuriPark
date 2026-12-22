@@ -1,16 +1,4 @@
-/* How a page arrives, and the switch that stills everything. */
-
-@media (prefers-reduced-motion: no-preference) {
-  .js:not(.is-arrived, .opening-on) :is(.page-work .work-grid, .page-archive .archive-grid) {
-    animation: arrive-in 800ms cubic-bezier(0.33, 0, 0.2, 1) 100ms both;
-  }
-}
-
-@keyframes arrive-in {
-  from {
-    opacity: 0;
-  }
-}
+/* Page motion, and the switch that stills everything. */
 
 @media (prefers-reduced-motion: no-preference) {
   html {

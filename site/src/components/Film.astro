@@ -5,8 +5,7 @@
 //   mode "loop"      muted, over its still, hidden from screen readers (its box says what it shows)
 //   mode "autoplay"  a player with the browser's controls that starts by itself, muted; "alt" names it
 //   mode "still"     plays only where a script asks (the lightbox)
-import { getImage } from 'astro:assets';
-import { img, video } from '@/lib/media';
+import { poster as posterOf, video } from '@/lib/media';
 
 interface Props {
   /** Relative to assets/images ("typelab/stage.mp4"). */
@@ -23,13 +22,6 @@ interface Props {
 
 const { src, poster, still, mode = 'loop', alt, class: className, style } = Astro.props;
 const film = video(src);
-/** A poster at the film's own size at most: a <video> takes one file for every screen. */
-const posterUrl = async (path: string | undefined): Promise<string | undefined> => {
-  if (!path) return undefined;
-  const picture = await img(path);
-  const width = Math.min(picture.width, 2880);
-  return (await getImage({ src: picture, width, format: 'webp', quality: 82 })).src;
-};
 const player = mode === 'autoplay';
 ---
 
@@ -40,8 +32,8 @@ const player = mode === 'autoplay';
   data-src={film.src}
   data-av1={film.av1}
   data-autoplay={player ? '' : undefined}
-  data-still={await posterUrl(still)}
-  poster={await posterUrl(poster)}
+  data-still={still && (await posterOf(still))}
+  poster={poster && (await posterOf(poster))}
   width={film.width}
   height={film.height}
   muted

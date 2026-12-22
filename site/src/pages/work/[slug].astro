@@ -15,7 +15,7 @@ import Notes from '@/components/work/Notes.astro';
 import Prototype from '@/components/work/Prototype.astro';
 import Base from '@/layouts/Base.astro';
 import { getProjects, mediaPath, type Project } from '@/lib/content';
-import { img } from '@/lib/media';
+import { img, poster } from '@/lib/media';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -28,7 +28,10 @@ interface Props {
 const { project } = Astro.props;
 const share = project.og ?? project.cover;
 const og = share && (await getImage({ src: await img(mediaPath(project, share.src)), width: 1200, format: 'jpg' }));
-const { collection } = project;
+const { collection, hero } = project;
+/** The cover's still, asked for before anything else on the page. */
+const first = hero?.type === 'stage' ? hero.loops[0]?.poster : hero?.type === 'video' ? hero.poster : undefined;
+const still = first && (await poster(mediaPath(project, first)));
 const firstNotes = project.blocks.find((block) => block.type === 'notes');
 ---
 
@@ -40,6 +43,7 @@ const firstNotes = project.blocks.find((block) => block.type === 'notes');
   ogImage={og?.src}
   ogImageAlt={share?.alt}
 >
+  {still && <link slot="head" rel="preload" as="image" type="image/avif" href={still} fetchpriority="high" />}
   <article class:list={[collection ? 'collection' : 'project', 'is-sheets']}>
     <Cover project={project} />
     {collection && <Gallery project={project} />}

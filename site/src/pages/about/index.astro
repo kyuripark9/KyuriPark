@@ -5,9 +5,11 @@ import Qa from '@/components/about/Qa.astro';
 import Story from '@/components/about/Story.astro';
 import Base from '@/layouts/Base.astro';
 import { getSite } from '@/lib/content';
+import { poster } from '@/lib/media';
 import { plain } from '@/lib/rich';
 
 const { about } = await getSite();
+const still = await poster('about/film-first.jpg');
 ---
 
 <Base
@@ -16,6 +18,7 @@ const { about } = await getSite();
   page="about"
   mainClass="page-about is-story is-film"
 >
+  <link slot="head" rel="preload" as="image" type="image/avif" href={still} fetchpriority="high" />
   <Film />
   <Story />
   <Qa />

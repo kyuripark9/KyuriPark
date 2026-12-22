@@ -8,6 +8,7 @@
 // first; Astro deletes the originals it made derivatives of, and the "kyuri" integration in
 // astro.config.mjs deletes the ones no page mentions (see pruneUnusedImages there).
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import videos from '../data/videos.json';
 
 const ROOT = '../../../assets/images/';
@@ -36,6 +37,12 @@ export async function img(path: string): Promise<ImageMetadata> {
     );
   }
   return (await load()).default;
+}
+
+/** A film's still as its poster: one AVIF at the film's own size, as a <video> takes one file for every screen. */
+export async function poster(path: string): Promise<string> {
+  const picture = await img(path);
+  return (await getImage({ src: picture, width: Math.min(picture.width, 2880), format: 'avif', quality: 60 })).src;
 }
 
 /** True when assets/images holds this picture. */

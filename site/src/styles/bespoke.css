@@ -13,7 +13,7 @@
 
 .is-cover .project-blocks > .media.try {
   display: block;
-  margin-top: var(--beat-gap);
+  padding-bottom: var(--section-gap); /* as far from what follows as from the words before it */
 }
 
 .try-title {
@@ -51,7 +51,7 @@
   position: relative;
   overflow: clip;
   margin-inline: var(--gutter);
-  padding-block: 1.5vw 3.5vw;
+  padding-block: 0 3.6vw; /* as much paper over the capitals as under the descenders */
 }
 
 /* --f: the size in hundredths of the band's width, fitted to the word by the script. */
@@ -123,7 +123,7 @@ html:not(.js) :is(.try-controls, .try-check) {
   grid-template-rows: auto 1fr auto;
   gap: var(--step-2);
   min-width: 0;
-  padding: var(--step-2) var(--gutter) var(--step-3);
+  padding: var(--step-2) var(--gutter);
 }
 
 .try-control + .try-control {

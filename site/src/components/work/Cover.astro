@@ -39,7 +39,7 @@ const steps = milestones.map(({ year, note }) => {
         <span class="work-media" data-pair>
           {opener.detail.map((half) => (
             <span>
-              <Pic src={mediaPath(project, half.src)} alt="" sizes="50vw" loading="eager" />
+              <Pic src={mediaPath(project, half.src)} alt="" sizes="50vw" loading="eager" fetchpriority="high" />
             </span>
           ))}
           {opener.motion && <Film class="tile-motion" src={mediaPath(project, opener.motion.src)} />}

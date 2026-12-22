@@ -97,10 +97,11 @@ def value(state, tone):
 # (as lists, each selector at its own weight: a tab at rest over a button)
 LINK = ['a[href]', 'button:not(:disabled)', '[role="button"]', 'summary', 'label[for]', 'select',
         '.sound-toggle', '.ring-object', '.chapter-open', '.play-pick', '.qa-q', '.film-play',
-        'input[type="checkbox"]', 'input[type="radio"]', 'input[type="submit"]', 'input[type="button"]']
+        'input[type="checkbox"]', 'input[type="radio"]', 'input[type="submit"]', 'input[type="button"]',
+        'label:has(input)', 'input[type="range"]', '.day-line']
 REST = ['.work-tab[aria-pressed="true"]', '.work-view[aria-pressed="true"]', '.globe-key [data-lit]',
         '.lightbox img', '.lightbox video', '.lightbox .lightbox-caption', '.lightbox .lightbox-story']
-TEXT = ['input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"])', 'textarea',
+TEXT = ['input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"])', 'textarea',
         '.cursor-text']
 
 

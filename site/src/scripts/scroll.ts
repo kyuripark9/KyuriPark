@@ -39,7 +39,7 @@ onPage(() => {
       if (signal.aborted || lenis || !finePointer() || reducedMotion() || saveData()) return;
       lenis = new Smooth({
         autoRaf: true, // its frames run only while the page is moving
-        lerp: 0.12,
+        lerp: 0.2, // quick to answer the wheel: it settles in about a third of a second
         autoToggle: true, // stops while <html> is overflow hidden, starts again after
         allowNestedScroll: true,
         virtualScroll: () => !root.classList.contains('opening-on') && !locked(),

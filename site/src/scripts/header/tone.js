@@ -395,17 +395,74 @@ export function headerTone(siteHeader, signal) {
     }
     return s;
   };
-  const under = (x, y) => document.elementsFromPoint(x, y).filter((el) => !siteHeader.contains(el));
+  // What could be painted by the header: every picture, ground and dark band, topmost first, with
+  // the boxes that cut each off. Asked of the browser (elementsFromPoint) at some forty points a
+  // frame, this was most of a scroll's work; here the list is made when the page changes, and a
+  // scroll only reads where those few boxes are.
+  let painted = [];
+  let order = new Map();  // (each one's place in it, and each big words' box's)
+  let stale = true;
+  const listPainted = () => {
+    stale = false;
+    const rank = new Map();  // its place in the stack: [z, place in the page] of each layer it is in
+    let n = 0;
+    const list = [];
+    const big = new Set(bigTexts.map(({ el }) => el));
+    for (const el of document.body.querySelectorAll("*")) {
+      if (siteHeader.contains(el)) continue;
+      const st = getComputedStyle(el);
+      if (st.display === "none") continue;
+      const held = st.position !== "static" || st.opacity !== "1" || st.transform !== "none" || st.zIndex !== "auto";
+      const over = rank.get(el.parentElement) || { at: [], cuts: [] };
+      const at = [...over.at, [held ? parseInt(st.zIndex, 10) || 0 : -0.5, n++]];
+      const cuts = st.overflowX !== "visible" || st.overflowY !== "visible" ? [...over.cuts, el] : over.cuts;
+      rank.set(el, { at: held ? at : over.at, cuts });
+      if (big.has(el)) list.push({ el, at, cuts: [], words: true });
+      if (st.pointerEvents === "none" || st.visibility === "hidden") continue;
+      if (el.matches("img, video, canvas") || color(st.backgroundColor)[1] || el.matches(DARK_BANDS)) {
+        list.push({ el, at, cuts: over.cuts });
+      }
+    }
+    const above = (a, b) => {
+      for (let i = 0; i < Math.min(a.at.length, b.at.length); i++) {
+        if (a.at[i][0] !== b.at[i][0]) return b.at[i][0] - a.at[i][0];
+        if (a.at[i][1] !== b.at[i][1]) return b.at[i][1] - a.at[i][1];
+      }
+      return b.at.length - a.at.length;
+    };
+    list.sort(above);
+    order = new Map(list.map(({ el }, i) => [el, i]));
+    painted = list.filter(({ words }) => !words);
+  };
+  let boxes = [];  // (this read's: those by the header, as the window shows them)
+  const placePainted = () => {
+    if (stale) listPainted();
+    boxes = [];
+    for (const { el, cuts } of painted) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= headerTop - HALO || r.top >= headerBottom + HALO || !r.width) continue;
+      const b = { el, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      for (const cut of cuts) {
+        const c = cut.getBoundingClientRect();
+        b.left = Math.max(b.left, c.left);
+        b.top = Math.max(b.top, c.top);
+        b.right = Math.min(b.right, c.right);
+        b.bottom = Math.min(b.bottom, c.bottom);
+      }
+      if (b.right > b.left && b.bottom > b.top) boxes.push(b);
+    }
+  };
+  const under = (x, y) => boxes.filter((b) => x >= b.left && x < b.right && y >= b.top && y < b.bottom);
   const layersAt = (x, y, own) => {
     const layers = own ? [own] : [];
     let left = own ? 1 - own[1] : 1;
     const words = near.filter((t) => x >= t.x0 && x < t.x1 && y >= t.y0 && y < t.y1);
-    for (const el of under(x, y)) {
-      // big words over their box, all it is in and what is in it (their letters reach out
-      // of their box: read where their ink is, not where the box is)
+    for (const { el } of under(x, y)) {
+      // big words over their box and all that is under it (their letters reach out of their
+      // box: read where their ink is, not where the box is)
       for (let k = 0; k < words.length; k++) {
         const t = words[k];
-        if (el === t.el || el.contains(t.el) || t.el.contains(el)) {
+        if (order.get(t.el) <= order.get(el) || t.el.contains(el)) {
           layers.push({ el: t.el, s: look(t.el), text: t });
           words.splice(k--, 1);
         }
@@ -417,8 +474,9 @@ export function headerTone(siteHeader, signal) {
       if (bg) layers.push([s.bg[0], bg, s.bg[2], s.bg[3], s.bg[4]]);
       if (s.band) layers.push([0, 1, 0, 0, 0]);
       left *= s.band ? 0 : 1 - bg;
-      if (left < 0.02) break;
+      if (left < 0.02) return layers;
     }
+    for (const t of words) layers.push({ el: t.el, s: look(t.el), text: t });  // (on the bare page)
     return layers;
   };
   const flat = (layers) => {
@@ -550,21 +608,10 @@ export function headerTone(siteHeader, signal) {
   const read = (box, own, ownTo, rects, halo) => {
     const x0 = box.x, y0 = box.y, x1 = box.x + box.w, y1 = box.y + box.h;
     const xs = [], ys = [ownTo];
-    const seen = new Set();
-    const across = Math.max(2, Math.ceil((x1 - x0) / 80) + 1);
-    const down = y1 - y0 > 20 ? 3 : 2;
-    for (let j = 0; j < down; j++) {
-      const y = y0 + 0.5 + ((y1 - y0 - 1) * j) / (down - 1);
-      for (let i = 0; i < across; i++) {
-        const x = x0 + 0.5 + ((x1 - x0 - 1) * i) / (across - 1);
-        for (const el of under(x, y)) {
-          if (seen.has(el)) continue;
-          seen.add(el);
-          const r = el.getBoundingClientRect();
-          xs.push(r.left, r.right);
-          ys.push(r.top, r.bottom);
-        }
-      }
+    for (const b of boxes) {
+      if (b.left >= x1 || b.right <= x0 || b.top >= y1 || b.bottom <= y0) continue;
+      xs.push(b.left, b.right);
+      ys.push(b.top, b.bottom);
     }
     near.forEach((t) => {  // (and along big words' ink)
       if (t.x1 <= x0 || t.x0 >= x1 || t.y1 <= y0 || t.y0 >= y1) return;
@@ -642,10 +689,11 @@ export function headerTone(siteHeader, signal) {
     const rects = [];
     seen = new Map();
     findNear();
-    const boxes = items.map(boxOf);
+    placePainted();
+    const words = items.map(boxOf);
     // (two side by side, a phone's, each read only to the middle of what is between them, so
     // their dark rects don't overlap: see the nav's clip, below)
-    const across = boxes.filter(Boolean).sort((a, b) => a.x - b.x);
+    const across = words.filter(Boolean).sort((a, b) => a.x - b.x);
     for (let k = 1; k < across.length; k++) {
       const a = across[k - 1], b = across[k];
       if (a.x + a.w <= b.x || a.y >= b.y + b.h || b.y >= a.y + a.h) continue;
@@ -655,10 +703,10 @@ export function headerTone(siteHeader, signal) {
       b.x = mid;
     }
     items.forEach((_, i) => {
-      if (!boxes[i]) return;
+      if (!words[i]) return;
       const halo = [0, 0, 0, 0];
       const before = rects.length;
-      read(boxes[i], own, own ? end + 1 : -Infinity, rects, halo);
+      read(words[i], own, own ? end + 1 : -Infinity, rects, halo);
       // No halo at a page's head, where a cover may still be coming in, nor by anything dark: it
       // is only for black letters over a light picture (the user's ask of 2026-12-21: a page
       // opened with a white glow round its words).
@@ -697,11 +745,20 @@ export function headerTone(siteHeader, signal) {
     requestAnimationFrame(tone);
   };
   if (bands) siteHeader.classList.add("can-tone");
+  let rested = 0;
+  const changed = () => {
+    stale = true;
+    ask();
+  };
   addEventListener("scroll", () => {
     scrolled = performance.now();
     ask();
+    clearTimeout(rested);
+    rested = setTimeout(changed, 200);  // (what a scroll brought in, a figure risen: listed once it rests)
   }, { passive: true, signal });
-  addEventListener("resize", ask, { signal });
+  addEventListener("resize", changed, { signal });
+  const remade = new MutationObserver(changed);
+  remade.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open", "hidden"] });
   document.addEventListener("load", ask, { capture: true, signal });  // a picture loaded
   document.addEventListener("loadeddata", ask, { capture: true, signal });
   document.addEventListener("play", ask, { capture: true, signal });
@@ -715,6 +772,8 @@ export function headerTone(siteHeader, signal) {
   }
   signal.addEventListener("abort", () => {
     redrawn.disconnect();
+    remade.disconnect();
+    clearTimeout(rested);
     clearTimeout(again);
   });
   tone();
@@ -724,6 +783,7 @@ export function headerTone(siteHeader, signal) {
     found(list) {
       bigTexts = list;
       letterSets = new WeakMap();
+      stale = true;
       ask();
     },
   };

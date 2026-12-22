@@ -38,7 +38,10 @@ html.site-cursor .film-play,
 html.site-cursor input[type="checkbox"],
 html.site-cursor input[type="radio"],
 html.site-cursor input[type="submit"],
-html.site-cursor input[type="button"] {
+html.site-cursor input[type="button"],
+html.site-cursor label:has(input),
+html.site-cursor input[type="range"],
+html.site-cursor .day-line {
   cursor: url("/cursors/link-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/link-light.png") 1x, url("/cursors/link-light@2x.png") 2x) 15 15, pointer;
@@ -56,7 +59,7 @@ html.site-cursor .lightbox .lightbox-story {
   cursor: image-set(url("/cursors/default-light.png") 1x, url("/cursors/default-light@2x.png") 2x) 15 15, auto;
 }
 
-html.site-cursor input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
+html.site-cursor input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"]),
 html.site-cursor textarea,
 html.site-cursor .cursor-text {
   cursor: url("/cursors/text-light.png") 15 15, text !important;
@@ -100,7 +103,10 @@ html.site-cursor.cursor-dark .film-play,
 html.site-cursor.cursor-dark input[type="checkbox"],
 html.site-cursor.cursor-dark input[type="radio"],
 html.site-cursor.cursor-dark input[type="submit"],
-html.site-cursor.cursor-dark input[type="button"] {
+html.site-cursor.cursor-dark input[type="button"],
+html.site-cursor.cursor-dark label:has(input),
+html.site-cursor.cursor-dark input[type="range"],
+html.site-cursor.cursor-dark .day-line {
   cursor: url("/cursors/link-dark.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/cursors/link-dark.png") 1x, url("/cursors/link-dark@2x.png") 2x) 15 15, pointer;
@@ -118,7 +124,7 @@ html.site-cursor.cursor-dark .lightbox .lightbox-story {
   cursor: image-set(url("/cursors/default-dark.png") 1x, url("/cursors/default-dark@2x.png") 2x) 15 15, auto;
 }
 
-html.site-cursor.cursor-dark input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
+html.site-cursor.cursor-dark input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"]),
 html.site-cursor.cursor-dark textarea,
 html.site-cursor.cursor-dark .cursor-text {
   cursor: url("/cursors/text-dark.png") 15 15, text !important;

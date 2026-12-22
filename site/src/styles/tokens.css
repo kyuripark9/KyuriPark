@@ -17,8 +17,8 @@
   --vellum-blur: 16px;
   --vellum-thick-blur: 24px;
   /* The paper's own grain: in the ground, never over a picture. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .15 .15 .15 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
-  --paper: var(--grain) var(--color-bg);
+  --grain: url("./grain.png");
+  --paper: var(--grain) 0 0 / 180px 180px var(--color-bg);
   --ink: rgb(22 22 22 / 0.88);
   --icon-arrow-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8.45 8.45' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M.425 8.025 7.85.6M1.84.6h6.01v6.01'/%3E%3C/svg%3E");
   --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0.5 6h10.5M6.75 1.75 11 6l-4.25 4.25'/%3E%3C/svg%3E");

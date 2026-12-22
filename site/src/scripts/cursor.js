@@ -21,7 +21,6 @@ import { arrived } from "./transitions";
 
 const LINKS = "a[href], button, [role='button'], summary, label, select, input, textarea, .day-line, "
   + ".ring-object, .chapter-open, .play-pick, .qa-q, .film-play, .sound-toggle";
-const REST = 700; // ms after the page has loaded, for its marks to be fetched ahead
 
 const start = () => {
   const root = document.documentElement;
@@ -41,6 +40,7 @@ const start = () => {
     let img = marks.get(name);
     if (!img) {
       img = new Image();
+      img.fetchPriority = "low";
       img.src = `/cursors/${name}-light@2x.png`;
       img.onload = () => ask();
       marks.set(name, img);
@@ -133,6 +133,13 @@ const start = () => {
   for (const type of ["pointermove", "pointerover", "pointerdown"]) {
     addEventListener(type, follow, { passive: true, capture: true });
   }
+  // A press that slips a little on a link or a picture is a click, not the start of dragging it away:
+  // while something is dragged the browser tells nothing of where the pointer is, and shows its own.
+  if (drawn) {
+    document.addEventListener("dragstart", (e) => {
+      if (e.target instanceof Element && e.target.closest("a, img, video")) e.preventDefault();
+    });
+  }
   addEventListener("scroll", ask, { passive: true });
   for (const type of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(type, ask);
   addEventListener("click", ask, true); // a click can change what is under it
@@ -148,18 +155,15 @@ const start = () => {
   });
   addEventListener("blur", () => document.activeElement?.tagName === "IFRAME" && gone());
 
-  // The marks this page can show, fetched ahead.
-  let resting = 0;
+  // The marks this page can show, fetched ahead: some 2 KB each.
   const prepare = () => {
-    clearTimeout(resting);
-    resting = setTimeout(() => {
-      const names = new Set(["default", "text"]);
-      for (const el of document.querySelectorAll("a[href], button, input, label, summary")) {
-        names.add(getComputedStyle(el).getPropertyValue("--mark").trim().split(" ")[0]);
-      }
-      names.delete("");
-      if (drawn) names.forEach(markOf);
-    }, REST);
+    if (!drawn) return;
+    const names = new Set(["default", "link", "text"]);
+    for (const el of document.querySelectorAll("a[href], button, input, label, summary")) {
+      names.add(getComputedStyle(el).getPropertyValue("--mark").trim().split(" ")[0]);
+    }
+    names.delete("");
+    names.forEach(markOf);
   };
 
   // The router writes the arriving page's own classes on <html>: say these again.
@@ -174,8 +178,6 @@ const start = () => {
     arrived().then(ask); // (until then every point is on <html>)
     prepare();
   });
-  markOf("default");
-  if (document.readyState === "complete") prepare();
-  else addEventListener("load", prepare, { once: true });
+  prepare();
 };
 start();

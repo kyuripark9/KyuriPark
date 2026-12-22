@@ -29,6 +29,8 @@
 //                     lay half on black and half on white, half of it was lost.
 //   .cursor-text      on the element whose words the pointer is on, over a letter's own box only
 //                     (as the browser's own I-beam), not in a link
+import { filmFrame, filmMoves } from "./film-frame.js";
+
 const start = () => {
   const root = document.documentElement;
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -67,28 +69,16 @@ const start = () => {
   // A picture's map: the whole of what it shows, drawn small (a pixel to every 2 CSS px it shows
   // at, up to MAP on its long side: finer and an edge 3px off read as the other side) through
   // its CSS filters and its ancestors', as luminance and opacity, kept while it shows the same
-  // (a video's or a canvas's for READ_AGAIN ms). Drawn whole, not a piece cut by coordinates: an
+  // (a film's until film-frame.js has a newer one, a canvas's for READ_AGAIN ms). Drawn whole, not a piece cut by coordinates: an
   // image from a srcset has its natural size scaled by the density the browser chose, and a piece
   // cut by that size lands in the wrong place in its pixels.
-  // A film's frame is made small on the GPU first (`small`, never read itself): read straight from
-  // the film, the browser moves the whole frame into memory each time.
+  // A canvas is made small on the GPU first (`small`, never read itself): read straight from it, the
+  // browser moves the whole of it into memory each time.
   const mapper = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const small = document.createElement("canvas").getContext("2d");
   const maps = new WeakMap();
-  const posters = new Map();
-  const shown = (el) => {  // what a picture shows now: itself, or a video's poster before it plays
-    if (el.tagName === "VIDEO") {
-      if (el.poster && (el.readyState < 2 || (el.paused && !el.currentTime))) {
-        if (!posters.has(el.poster)) {
-          const img = new Image();
-          img.src = el.poster;
-          posters.set(el.poster, img);
-        }
-        const img = posters.get(el.poster);
-        return img.complete && img.naturalWidth ? img : null;
-      }
-      return el.readyState >= 2 && el.videoWidth ? el : null;
-    }
+  const shown = (el) => {  // what a picture shows now: itself, or a film's frame (film-frame.js)
+    if (el.tagName === "VIDEO") return filmFrame(el, READ_AGAIN)?.from ?? null;
     if (el.tagName === "IMG") return el.complete && el.naturalWidth ? el : null;
     return el.width && el.height ? el : null;
   };
@@ -103,14 +93,14 @@ const start = () => {
   const mapOf = (el, box) => {
     const src = shown(el);
     if (!src) return null;
-    const live = src.tagName === "VIDEO" || src.tagName === "CANVAS";
-    const key = src.currentSrc || src.src || "";
+    const live = src === el && el.tagName === "CANVAS";
+    const key = el.tagName === "VIDEO" ? filmFrame(el, READ_AGAIN).stamp : src.currentSrc || src.src || "";
     const side = Math.min(MAP, Math.max(32, Math.round(Math.max(box.width, box.height) / 2)));
     const now = performance.now();
     let m = maps.get(el);
     if (m && m.src === src && m.key === key && m.side === side && !(live && now - m.at > READ_AGAIN)) return m;
-    const nw = src.videoWidth || src.naturalWidth || src.width;
-    const nh = src.videoHeight || src.naturalHeight || src.height;
+    const nw = el.videoWidth || src.naturalWidth || src.width;
+    const nh = el.videoHeight || src.naturalHeight || src.height;
     const k = Math.min(1, side / Math.max(nw, nh));
     const w = Math.max(1, Math.round(nw * k)), h = Math.max(1, Math.round(nh * k));
     mapper.canvas.width = w;
@@ -278,7 +268,7 @@ const start = () => {
         if (a && y < boxOf(el, k).bottom + 1 - to) layer(0, a * k.opacity, el);
       }
       if (k.picture) {
-        if (el.tagName !== "IMG") moving = true;
+        if (el.tagName === "CANVAS" || (el.tagName === "VIDEO" && filmMoves(el))) moving = true;
         const p = pictureAt(el, k, x, y);
         if (p) layer(p[0], p[1] * k.opacity, el);
       }

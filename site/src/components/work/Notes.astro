@@ -5,8 +5,10 @@ import { isPlaceholder, lines } from '@/lib/content';
 
 interface Props {
   items: { label: string; body: string | string[] }[];
+  /** Set as the title of the pictures under it. */
+  head?: boolean;
 }
-const { items } = Astro.props;
+const { items, head = false } = Astro.props;
 const waiting = (text: string): boolean => isPlaceholder(text);
 const shown = import.meta.env.DEV
   ? items
@@ -15,10 +17,10 @@ const shown = import.meta.env.DEV
 
 {
   shown.length > 0 && (
-    <div class="project-notes">
+    <div class:list={['project-notes', { 'is-head': head }]}>
       {shown.map(({ label, body }) => (
         <div class="note">
-          <h2 class="note-label">{waiting(label) ? <mark class="placeholder">{label}</mark> : label}</h2>
+          <h2 class:list={['note-label', { 'cell-title': head }]}>{waiting(label) ? <mark class="placeholder">{label}</mark> : label}</h2>
           <div class="note-body">
             {lines(body).map((text) => (
               <p>{waiting(text) ? <mark class="placeholder">{text}</mark> : text}</p>

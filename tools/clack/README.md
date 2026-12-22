@@ -84,3 +84,8 @@ cd ~/Documents/Portfolio/"Ai projects/TypeLab" && CDP_PORT=9391 sh tools/browser
   version filling the screen, 01 to 10, a stroke across each, 1.2 s apiece; 12 s). Each frame on tile-stage's
   MacBook (render.mjs screen, laptop, at 3), whole, across its cell, set in the middle of the cell's shape on the
   stage's own black (`FIT`), 1080 x 1742, crf 22.
+  Since 2026-12-21 (version 3, the user's ask: the laptops wide, two pictures a row, sharp) a laptop's cell takes two
+  of the row's three columns: the screen captured at 2x, the stage at 4, the cell 2560 x 2064 (`WIDE`), crf 18, its
+  poster `cell-*-wide.jpg`. `CLACK_CELLS=laptops` makes these three alone,
+  `CLACK_CELLS=cell-menubar` one. The menu bar's Terminal fills the screen (the user's ask), the loop 11.8 s.
+- **try-still.mjs**: the two stills of version 3's Try it (`try-wide.jpg`, `try-tall.jpg`), from the playable itself.

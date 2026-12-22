@@ -6,6 +6,7 @@
 //
 // The band's height does not depend on the word or its size, so nothing on the page ever moves.
 // Without scripts the word stands in the site's display face and the controls are not shown.
+import Head from '@/components/work/Head.astro';
 import { FACES, heightOf, LINES, valueOf, wordOf } from '@/lib/faces';
 
 interface Props {
@@ -20,8 +21,8 @@ const setting = face.axes.map((axis) => `--${axis.tag}:${valueOf(axis, axis.star
 ---
 
 <section class="media try" aria-labelledby="try-title" data-tl={word}>
+  <Head id="try-title" title="Try it" body="Type your own word, then pull the sliders." />
   <div class="media-bar">
-    <h2 class="try-title" id="try-title">Try it</h2>
     <label class="try-check"><input type="checkbox" data-tl-lines /> Construction lines</label>
   </div>
   <div class="tl-stage">

@@ -1,8 +1,10 @@
 ---
-// Three pictures or loops across, edge to edge, each with its name on a bar under it. Row by row in
-// the markup, three pictures and then their three bars; on a phone --o pairs each with its own.
+// Three columns of pictures or loops, edge to edge, each with its name on a bar under it; a wide one
+// takes two. Row by row in the markup, the pictures and then their bars; on a phone --o pairs each with its own.
+// With heads, a row's title and line stand over it instead, and there are no bars.
 import Film from '@/components/Film.astro';
 import Pic from '@/components/Pic.astro';
+import Head from '@/components/work/Head.astro';
 import { mediaPath, type CellsBlock, type Project } from '@/lib/content';
 
 interface Props {
@@ -10,28 +12,39 @@ interface Props {
   block: CellsBlock;
 }
 const { project, block } = Astro.props;
+const { heads } = block;
 /** "2024 · The lamp": the year goes to the bar's other end. */
 const DATED = /^\d{4} · /;
-const rows = Array.from({ length: Math.ceil(block.items.length / 3) }, (_, r) =>
-  block.items.slice(r * 3, r * 3 + 3).map((item, i) => ({ ...item, n: r * 3 + i })),
-);
+type Item = CellsBlock['items'][number] & { n: number };
+const rows: Item[][] = [];
+let room = 0; // columns left in the row
+block.items.forEach((item, n) => {
+  const span = item.wide ? 2 : 1;
+  if (span > room) {
+    rows.push([]);
+    room = 3;
+  }
+  rows.at(-1)?.push({ ...item, n });
+  room -= span;
+});
 ---
 
-<div class="media media-cells has-bars" style={block.ratio && `--cell-ratio: ${block.ratio}`}>
+<div class:list={['media media-cells', heads ? 'has-heads' : 'has-bars']} style={block.ratio && `--cell-ratio: ${block.ratio}`}>
   {
     rows.map((row, r) => (
       <Fragment>
-        {row.map(({ src, poster, ground = 'paper', fit = 'whole', alt, n }) => (
-          <div class={`cell is-${ground} is-${fit}`} role="img" aria-label={alt} style={`--o: ${2 * n}`}>
+        {heads?.[r] && <Head {...heads[r]} />}
+        {row.map(({ src, poster, ground = 'paper', fit = 'whole', wide, alt, n }) => (
+          <div class:list={['cell', `is-${ground}`, `is-${fit}`, { 'is-double': wide }]} role="img" aria-label={alt} style={`--o: ${2 * n}`}>
             {src.endsWith('.mp4') ? (
               <Film src={mediaPath(project, src)} poster={poster && mediaPath(project, poster)} />
             ) : (
-              <Pic src={mediaPath(project, src)} alt="" sizes="(min-width: 768px) 34vw, 100vw" />
+              <Pic src={mediaPath(project, src)} alt="" sizes={`(min-width: 768px) ${wide ? 67 : 34}vw, 100vw`} />
             )}
           </div>
         ))}
-        {row.map(({ name, pale, n }) => (
-          <p class:list={['cell-bar', { 'is-pale': pale, 'in-pale-row': row.some((item) => item.pale), 'is-last-row': r === rows.length - 1 }]} style={`--o: ${2 * n + 1}`}>
+        {!heads && row.map(({ name = '', pale, wide, n }) => (
+          <p class:list={['cell-bar', { 'is-pale': pale, 'in-pale-row': row.some((item) => item.pale), 'is-last-row': r === rows.length - 1, 'is-double': wide }]} style={`--o: ${2 * n + 1}`}>
             <span class="cell-name">{name.replace(DATED, '')}</span>
             {DATED.test(name) && <span class="cell-year">{name.slice(0, 4)}</span>}
           </p>

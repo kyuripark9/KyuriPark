@@ -72,18 +72,25 @@ const hero = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** A title over what it names, and a line beside it. */
+const head = z.strictObject({ title: text, body: text.optional(), year: text.optional() });
+
 const block = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('cells'),
     ratio: text.optional(),
+    /** A title and a line over each row, in the rows' order; the pictures then have no names under them. */
+    heads: z.array(head).min(1).optional(),
     items: z
       .array(
         z.strictObject({
           src: text,
           poster: text.optional(),
-          name: text,
+          name: text.optional(),
           ground: ground.optional(),
           fit: z.enum(['whole', 'phone']).optional(),
+          /** Two of the row's three columns, for a landscape subject. */
+          wide: z.boolean().optional(),
           pale,
           alt: text,
         }),
@@ -102,7 +109,7 @@ const block = z.discriminatedUnion('type', [
     autoplay: z.boolean().optional(),
     loop: z.boolean().optional(),
     pale,
-    bar: text,
+    head,
     alt: text,
   }),
   z.strictObject({
@@ -111,7 +118,7 @@ const block = z.discriminatedUnion('type', [
     title: text,
     lamp: text,
     lampTitle: text,
-    bar: text,
+    head,
     open: z.boolean(),
   }),
 ]);

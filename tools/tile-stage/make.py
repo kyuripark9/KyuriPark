@@ -26,7 +26,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 NODE = os.environ.get("NODE", os.path.expanduser(
-    "~/Documents/Portfolio/Ai projects/TypeLab/.tools/node/bin/node"))
+    "~/Documents/Career/Portfolio/Ai projects/TypeLab/.tools/node/bin/node"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PORT = int(os.environ.get("CDP_PORT", "9391"))
 N = 180  # frames in a loop: 6 s at 30 fps (a tile's "frames" may make it longer: NBCUniversal's)

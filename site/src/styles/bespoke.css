@@ -16,10 +16,6 @@
   padding-bottom: var(--section-gap); /* as far from what follows as from the words before it */
 }
 
-.try-title {
-  font: inherit;
-}
-
 .try-check,
 .try-faces label {
   display: inline-flex;
@@ -325,5 +321,167 @@ html:not(.js) :is(.try-controls, .try-check) {
 
   .day-hour:nth-of-type(even) {
     display: none;
+  }
+}
+
+/* ── Clack: Try it (components/bespoke/Wait.astro) ── */
+
+/* On the grid of the pictures under it (project.css, .media-cells), as far from them as from any other part. */
+.is-cover .project-blocks > .media.wait {
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  padding-bottom: var(--section-gap);
+}
+
+.is-cover .project-blocks > .media.wait > * {
+  grid-column: auto;
+}
+
+.wait-chat {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  padding: var(--step-2) var(--gutter);
+  border-top: 1px solid var(--color-text);
+}
+
+.wait-title {
+  margin-bottom: var(--step-2);
+}
+
+.wait-chat > p {
+  max-width: 20em;
+  text-wrap: pretty;
+}
+
+.wait-answer {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin-top: var(--step-4);
+}
+
+.wait-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.wait-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #3d55a5;
+  transition: filter 200ms;
+}
+
+.is-cover .project-blocks .wait-frame img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+
+.is-cover .project-blocks .wait-frame .is-desk {
+  display: none;
+}
+
+.wait-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 500ms;
+}
+
+.wait-frame[data-gray] {
+  filter: grayscale(1);
+}
+
+.wait-frame[data-keys]:focus-within {
+  outline: 2px solid var(--color-text);
+  outline-offset: -6px;
+}
+
+/* The whole still starts it. */
+.wait-play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.wait-play[hidden] {
+  display: none;
+}
+
+/* A button on the picture: a mark on a square of the page's white, the other way round under the pointer. */
+.wait-tab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--color-bg);
+}
+
+.wait-play:hover > .wait-tab,
+.wait-mute:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.wait-play:focus-visible {
+  outline-offset: -6px;
+}
+
+/* The sound, in the corner over Clack. */
+.wait-mute {
+  position: absolute;
+  top: var(--step-2);
+  right: var(--step-2);
+  z-index: 2;
+}
+
+.wait-mute[hidden],
+.wait-mute[data-muted] .is-sound,
+.wait-mute:not([data-muted]) .is-muted {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-blocks > .media.wait {
+    --fit-d: calc(100% - 3 * var(--fit-h) * 780 / 1258);
+    grid-template: auto auto / minmax(0, 1fr) minmax(0, 2fr);
+    grid-auto-flow: column;
+    padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
+  }
+
+  .wait-chat {
+    padding-block: var(--step-3) var(--gutter);
+  }
+
+  .wait-answer {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    margin-top: var(--step-8);
+  }
+
+  .wait-frame {
+    aspect-ratio: 1560 / 1258;
+  }
+
+  .is-cover .project-blocks .wait-frame .is-desk {
+    display: block;
+  }
+
+  .is-cover .project-blocks .wait-frame .is-hand {
+    display: none;
+  }
+
+  .is-cover .project-blocks > .media.wait > .wait-bar {
+    border-left: 1px solid var(--color-text);
   }
 }

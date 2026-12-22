@@ -10,31 +10,31 @@
     "hasAudio": false
   },
   "clack/cell-materials.mp4": {
-    "src": "/v/clack/cell-materials.0c8d202d.mp4",
-    "width": 1080,
-    "height": 1742,
-    "duration": 12,
-    "bytes": 1809366,
+    "src": "/v/clack/cell-materials.c23f12af.mp4",
+    "width": 2560,
+    "height": 2064,
+    "duration": 12.0,
+    "bytes": 5198408,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true
   },
   "clack/cell-menubar.mp4": {
-    "src": "/v/clack/cell-menubar.d4534bb8.mp4",
-    "width": 1080,
-    "height": 1742,
-    "duration": 10.3,
-    "bytes": 235413,
-    "av1Bytes": 0,
-    "hasAudio": false,
-    "av1Tried": true
+    "src": "/v/clack/cell-menubar.9b10577a.mp4",
+    "av1": "/v/clack/cell-menubar.259478fa.av1.mp4",
+    "width": 2560,
+    "height": 2064,
+    "duration": 11.3,
+    "bytes": 1203534,
+    "av1Bytes": 940318,
+    "hasAudio": false
   },
   "clack/cell-panel.mp4": {
-    "src": "/v/clack/cell-panel.71fa80c9.mp4",
-    "width": 1080,
-    "height": 1742,
+    "src": "/v/clack/cell-panel.c51d68d6.mp4",
+    "width": 2560,
+    "height": 2064,
     "duration": 10.5,
-    "bytes": 220867,
+    "bytes": 840594,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

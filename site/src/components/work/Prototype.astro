@@ -4,6 +4,7 @@
 // prototypes (assets/prototypes), loaded as the page nears them. Without scripts they play their
 // own demo.
 import Dots from '@/components/Dots.astro';
+import Head from '@/components/work/Head.astro';
 import type { PrototypeBlock } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
 import { clock, FIRST, LAST, START } from '@/scripts/bespoke/hours';
@@ -21,7 +22,8 @@ const place = (t: number): string => `${(((t - FIRST) / (LAST - FIRST)) * 100).t
 const hours = Array.from({ length: (LAST - FIRST) / 60 + 1 }, (_, i) => FIRST + i * 60);
 ---
 
-<figure class="media media-full prototype-band is-pair has-day" data-day>
+<figure class="media media-full prototype-band is-pair has-day has-head" data-day>
+  <Head {...block.head} />
   <div class="prototype is-pair">
     {
       frames.map(({ src, demo, title, product }) => (
@@ -33,7 +35,6 @@ const hours = Array.from({ length: (LAST - FIRST) / 60 + 1 }, (_, i) => FIRST + 
       ))
     }
   </div>
-  <div class="media-bar"><span>{block.bar}</span></div>
   <div class="day" hidden>
     <button class="day-play" type="button" aria-label="Pause the day" data-playing>
       <Dots mark="pause" class="is-pause" />

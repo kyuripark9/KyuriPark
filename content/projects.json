@@ -64,10 +64,19 @@
     "blocks": [
       {
         "type": "cells",
+        "heads": [
+          {
+            "title": "Start from a finished typeface",
+            "body": "Pick one of 22, then reshape its grid or edit its points."
+          },
+          {
+            "title": "Leave with a real font",
+            "body": "Add effects, export .otf files, and keep it in My designs."
+          }
+        ],
         "items": [
           {
             "src": "tall-style.jpg",
-            "name": "Start from 22 typefaces",
             "ground": "paper",
             "pale": true,
             "fit": "whole",
@@ -75,7 +84,6 @@
           },
           {
             "src": "stage-phone-circle.mp4",
-            "name": "Reshape the grid",
             "poster": "stage-phone-circle.jpg",
             "ground": "dark",
             "fit": "phone",
@@ -83,7 +91,6 @@
           },
           {
             "src": "tall-points.mp4",
-            "name": "Edit points",
             "poster": "tall-points.jpg",
             "ground": "paper",
             "pale": true,
@@ -92,14 +99,12 @@
           },
           {
             "src": "stage-phone-pixels.jpg",
-            "name": "Add effects",
             "ground": "dark",
             "fit": "phone",
             "alt": "Add effects like halftone and pixels. On a phone, the sample Amibes Display in Wood Type, its fill set to Pixels"
           },
           {
             "src": "tall-export.mp4",
-            "name": "Export .otf fonts",
             "poster": "tall-export.jpg",
             "ground": "paper",
             "fit": "whole",
@@ -107,7 +112,6 @@
           },
           {
             "src": "stage-phone-library.jpg",
-            "name": "Save to My designs",
             "ground": "dark",
             "fit": "phone",
             "alt": "Keep your fonts in one library. On a phone, My designs with twelve saved fonts as cards, Ink Trap Display and Extended at the top"
@@ -134,7 +138,7 @@
         "start": "demo-start.jpg",
         "poster": "demo-cover.jpg",
         "pale": true,
-        "bar": "One font from start to finish",
+        "head": { "title": "One font from start to finish" },
         "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
       },
       {
@@ -206,49 +210,60 @@
     "blocks": [
       {
         "type": "cells",
+        "heads": [
+          {
+            "title": "It waits beside the chat",
+            "body": "Play in the side panel while AI writes."
+          },
+          {
+            "title": "It lets go when AI is done",
+            "body": "First as a Mac app, now in the browser."
+          },
+          {
+            "title": "Ten materials, each with its own sound",
+            "body": "Back at work, it shows how fast you went."
+          }
+        ],
         "items": [
           {
             "src": "cell-writing.jpg",
-            "name": "While AI writes, you play",
             "ground": "paper",
             "fit": "whole",
             "alt": "Clack alone: one straight cut rising across Soap Cutting's pink, the pointer at its head, CLAUDE.AI WRITING · 0:07 under it"
           },
           {
             "src": "cell-panel.mp4",
-            "poster": "cell-panel.jpg",
-            "name": "Clack opens in the side panel, beside the chat",
+            "poster": "cell-panel-wide.jpg",
             "ground": "dark",
+            "wide": true,
             "fit": "whole",
             "alt": "A MacBook on black: claude.ai writing an answer in Chrome; the pointer clicks Clack's ring in the toolbar, the side panel slides in at the window's right with Clack in it and is played while the answer is written; when it's done Clack fades to gray, is shut, and the pointer goes back to the answer"
           },
           {
             "src": "cell-ready.jpg",
-            "name": "When AI is done, it turns gray and lets you go",
             "ground": "paper",
             "fit": "whole",
             "alt": "Clack gone gray: Sugar Slime raked in five rows, its color let go, CLACK LET GO · YOUR ANSWER IS WAITING under it"
           },
           {
             "src": "cell-menubar.mp4",
-            "poster": "cell-menubar.jpg",
-            "name": "At first a Mac app, in the menu bar beside Claude Code",
+            "poster": "cell-menubar-wide.jpg",
             "ground": "dark",
+            "wide": true,
             "fit": "whole",
             "alt": "A MacBook on black: Claude Code at work in Terminal; the pointer clicks Clack's ring in the menu bar, its window opens under the ring with Chewy Jellies in it and is played; when Claude Code is done the ring fills its dot and Clack fades to gray, the ring is clicked again, and the pointer goes back to Terminal"
           },
           {
             "src": "cell-back.jpg",
-            "name": "Back at work, it shows how fast you went",
             "ground": "paper",
             "fit": "whole",
             "alt": "The next question sent: Clack in color again, a ring of holes burned open in Thocky Keys, BACK IN 6S under it"
           },
           {
             "src": "cell-materials.mp4",
-            "poster": "cell-materials.jpg",
-            "name": "Ten materials, each with its own sound and picture",
+            "poster": "cell-materials-wide.jpg",
             "ground": "dark",
+            "wide": true,
             "fit": "whole",
             "alt": "A MacBook on black filled with Clack's web version: a stroke across each of its ten materials in turn, 01 Crunchy Slime to 10 Sugar Slime"
           }
@@ -274,7 +289,7 @@
         "loop": true,
         "poster": "chat-poster.jpg",
         "pale": true,
-        "bar": "One wait, from question to answer",
+        "head": { "title": "One wait, from question to answer" },
         "alt": "A 22-second loop in Chrome on a Mac: a question typed into claude.ai, What should I do while you write?, and Clack waking in the side panel; the pointer plays in Clack while the answer, about Clack, is written beside it; the answer done, Clack's picture fades to gray, ANSWER READY · GO BACK; the pointer goes back to the chat, reads, sends the next question, Does it read my chats?, and Clack, waiting again, says BACK IN 6S"
       },
       {
@@ -405,42 +420,48 @@
       {
         "type": "cells",
         "ratio": "4 / 5",
+        "heads": [
+          {
+            "title": "A lamp that follows the sun",
+            "body": "Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space.",
+            "year": "2024"
+          },
+          {
+            "title": "An app that plans your light",
+            "body": "Tell it your day and your city, and it suggests the light you need. Follow your sunlight health, or make a light from a place and a time.",
+            "year": "2026"
+          }
+        ],
         "items": [
           {
             "src": "lamp-three.webp",
-            "name": "2024 · The lamp, in three of its lights",
             "fit": "whole",
             "alt": "Three Light Life lamps side by side: a white light over a yellow base, a white light over a blue base, and one with its head tipped back over an orange base"
           },
           {
+            "src": "lamp-lit.webp",
+            "fit": "whole",
+            "alt": "The 2024 Light Life lamp from the side: a brushed-silver rounded-square head round a white light, over a ribbed base glowing yellow"
+          },
+          {
+            "src": "lamp-stacked.webp",
+            "fit": "whole",
+            "alt": "Two Light Life lamps, one stacked on the other, one lit white and yellow, the other pale blue"
+          },
+          {
             "src": "phone-routine.jpg",
-            "name": "2026 · Routines: a work day at home",
             "ground": "dark",
             "fit": "whole",
             "alt": "The Light Life app on a phone on black: the routine Work days at home, Monday to Wednesday, the day from 7:00 AM to 11:00 PM drawn down the screen as close bars of its light, gray for the sunlight and the scene's color after it, each scene named where it begins: Harbor morning, Leaf light, Honey hour, Pink dusk and Deep sleep"
           },
           {
-            "src": "lamp-lit.webp",
-            "name": "2024 · The lamp, for the graduation show",
-            "fit": "whole",
-            "alt": "The 2024 Light Life lamp from the side: a brushed-silver rounded-square head round a white light, over a ribbed base glowing yellow"
-          },
-          {
             "src": "phone-health.jpg",
-            "name": "2026 · Sunlight health: light goals and sleep",
             "ground": "dark",
             "fit": "whole",
             "alt": "The Light Life app on a phone on black: Sunlight health for Sep 23 to 30, a daily light goal of 82, up 40%, over the day's light as close bars to 6:12 PM, a weekly light goal of 75, 7h 39m in bed, and the tip that strong light before bedtime can disrupt your sleep"
           },
           {
-            "src": "lamp-stacked.webp",
-            "name": "2024 · Stack the suns to expand the light",
-            "fit": "whole",
-            "alt": "Two Light Life lamps, one stacked on the other, one lit white and yellow, the other pale blue"
-          },
-          {
             "src": "phone-make.jpg",
-            "name": "2026 · Your own light, from a place and a time",
             "ground": "dark",
             "fit": "whole",
             "alt": "The Light Life app on a phone on black: Holiday in Hawaii, a light made from a sentence, the light of a sunny June afternoon in Honolulu from 2:05 to 8:05 PM, and the lamp it makes, its head at 6,000 lux and its base in Golden hour"
@@ -455,13 +476,8 @@
             "body": "People aged 18 to 35, patients, and parents."
           },
           {
-            "label": "The lamp",
-            "body": "Link it to your time zone, flip it to stack the suns and expand the light, and rotate it to color your space."
-          },
-          {
-            "label": "The app",
+            "label": "The light",
             "body": [
-              "Tell it your day and your city, and it suggests the light you need.",
               "The lamp's sunlight faces you, so you get the daylight your body needs, even indoors.",
               "Its color light turns toward any wall, whatever the weather or the hour."
             ]
@@ -474,7 +490,7 @@
         "title": "Light Life app prototype",
         "lamp": "lamp.html",
         "lampTitle": "The Light Life lamp, lit as the app beside it sets it",
-        "bar": "The app, playing a day",
+        "head": { "title": "Play a day of light", "body": "Take the sun to any hour, and the lamp and the app follow." },
         "open": false
       },
       {

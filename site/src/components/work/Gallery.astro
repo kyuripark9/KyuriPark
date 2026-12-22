@@ -55,7 +55,7 @@ const runs = await Promise.all(
 for (const { pieces } of runs) for (const { whole } of pieces) if (whole) video(whole); // named in a build if missing
 ---
 
-{project.introNote && <Notes items={[project.introNote]} />}
+{project.introNote && <Notes head items={[project.introNote]} />}
 {
   runs.map(({ pieces, rest, after }) => (
     <Fragment>
@@ -80,7 +80,7 @@ for (const { pieces } of runs) for (const { whole } of pieces) if (whole) video(
           </li>
         ))}
       </ol>
-      {after && <Notes items={[after]} />}
+      {after && <Notes head items={[after]} />}
     </Fragment>
   ))
 }

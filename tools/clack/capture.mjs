@@ -19,11 +19,11 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
-import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
+import { openTab, sleep } from '/Users/kaylapark/Documents/Career/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const [which, OUT, ...rest] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
-const CLACK = process.env.CLACK_HTML || resolve(homedir(), 'Documents/Portfolio/Ai projects/Keyboard/index.html');
+const CLACK = process.env.CLACK_HTML || resolve(homedir(), 'Documents/Career/Portfolio/Ai projects/Keyboard/index.html');
 const FPS = 30, SUB = 4;
 export const IDS = ['slime', 'cyano', 'bubble', 'wax', 'thock', 'gummy', 'pudding', 'soap', 'snow', 'sugar'];
 const VCLOCK = `(() => {

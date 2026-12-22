@@ -18,13 +18,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-KEYBOARD = os.path.expanduser("~/Documents/Portfolio/Ai projects/Keyboard")
-NODE = os.path.expanduser("~/Documents/Portfolio/Ai projects/TypeLab/.tools/node/bin/node")
+KEYBOARD = os.path.expanduser("~/Documents/Career/Portfolio/Ai projects/Keyboard")
+NODE = os.path.expanduser("~/Documents/Career/Portfolio/Ai projects/TypeLab/.tools/node/bin/node")
 IDS = ["slime", "cyano", "bubble", "wax", "thock", "gummy", "pudding", "soap", "snow", "sugar"]
 N, C = 210, 12            # the loop's frames (7 s at 30 fps, a round of the stroke), and those crossfaded into its start
 CELL = (480, 560)         # a material's cell on the first screen, in the loop's pixels
@@ -191,15 +192,16 @@ LAPTOPS = [  # (file, its page in clack-chat/, the poster's second, the light it
     ("cell-panel", "?mac&demo=open&panel=360&sound=pudding", 4.0, "205,210,220", 15),  # opened from the toolbar, at
                                                        # the window's right, played until the answer is done and Clack
                                                        # lets go, shut, the pointer back at the answer
-    ("cell-menubar", "menubar.html?demo&sound=gummy", 4.0, "150,165,205", 15),  # the Mac app, its popover under the
+    ("cell-menubar", "menubar.html?demo&sound=gummy", 5.0, "150,165,205", 15),  # the Mac app, its popover under the
                                                                             # menu bar's ring (Chewy Jellies: Sugar
                                                                             # Slime is the gray poster's)
     ("cell-materials", "play.html?demo", 0.9, "200,200,210", 0)]   # the web version, 01 to 10, 1.2 s each
 POSTER = (660, 1064, 2)       # the paper's frame (780 / 1258) and scale: 1320 x 2128
-SCREEN = (1280, 832, 1.25)    # a MacBook Air's screen, at its "larger text" size
-STAGE = 3                     # the stage (720 x 1000) at 3: 2160 x 3000, the laptop's lit box x 99-2060, y 1213-2382
-FIT = (2080, 1797)            # the cell's width on the stage (the laptop 94% of it) and its middle's height there: a
-                              # 2080 x 3355 piece of the stage (780 / 1258), black past its top and foot, at 1080 x 1742
+SCREEN = (1280, 832, 2)       # a MacBook Air's screen, at its "larger text" size, at 2x
+STAGE = 4                     # the stage (720 x 1000) at 4: 2880 x 4000, the laptop's lit box x 132-2747, y 1617-3176
+FIT = (2773, 2396)            # the cell's width on the stage (the laptop 94% of it) and its middle's height there
+WIDE = (2560, 2064)           # the laptop's cell since 2026-12-21: two of the row's three columns, as tall as the paper
+                              # still beside it (1560 / 1258), and sharp there on a 2x screen (1080 x 1742 before)
 
 
 def encode(frames, path, size, crf="20"):
@@ -217,8 +219,9 @@ def encode(frames, path, size, crf="20"):
 
 def cells(capture):
     """The six cells (PAPER, LAPTOPS), captured with --capture in their own headless Chrome (this repo served on
-    127.0.0.1), else from CLACK_FRAMES (a folder with poster-MOMENT/ and lap-NAME/ in it), into assets/images/clack/:
-    the paper's stills, cell-*.jpg, and the laptops' loops, cell-*.mp4 and their posters, cell-*.jpg."""
+    127.0.0.1), else from CLACK_FRAMES (a folder with poster-MOMENT/ and lap-NAME/ in it;
+    CLACK_CELLS=laptops, or a cell-NAME or more, makes those alone), into assets/images/clack/:
+    the paper's stills, cell-*.jpg, and the laptops' loops, cell-*.mp4 and their posters, cell-*-wide.jpg."""
     import functools
     import http.server
     import json
@@ -230,6 +233,10 @@ def cells(capture):
     frames = os.environ.get("CLACK_FRAMES") or os.path.join(work, "frames")
     out = os.path.join(ROOT, "assets/images/clack")
     cap = os.path.join(HERE, "capture.mjs")
+    # only these cells made ("laptops", or names: "cell-menubar"), the others left as they are (each take draws anew)
+    only = os.environ.get("CLACK_CELLS")
+    laptops = [lap for lap in LAPTOPS if only in (None, "laptops") or lap[0] in only.split(",")]
+    more = []
     chrome = stage.start_chrome(work)
     try:
         if capture:
@@ -239,27 +246,38 @@ def cells(capture):
             threading.Thread(target=server.serve_forever, daemon=True).start()
             pages = f"http://127.0.0.1:{server.server_address[1]}/assets/prototypes/clack-chat/"
             try:
-                for _, sound, moment, keep in PAPER:
+                for _, sound, moment, keep in PAPER if not only else []:
                     os.environ.update(LAPTOP_KEEP=str(keep), LAPTOP_Q="100")
                     stage.node(cap, "laptop", os.path.join(frames, f"poster-{moment}"),
                                f"{pages}poster.html?state={moment}&sound={sound}", *map(str, POSTER))
                 for k in ("LAPTOP_KEEP", "LAPTOP_Q"):
                     os.environ.pop(k, None)
-                for base, page, *_ in LAPTOPS:
+                for base, page, *_ in laptops:
                     stage.node(cap, "laptop", os.path.join(frames, "lap-" + base[5:]), pages + page,
                                *map(str, SCREEN))
             finally:
                 server.shutdown()
         # the laptops: each frame on the stage's MacBook
-        for base, _, _, glow, _ in LAPTOPS:
-            stage.node(os.path.join(stage.HERE, "render.mjs"), "screen", os.path.join(frames, "lap-" + base[5:]),
-                       os.path.join(work, base), str(STAGE), glow, "laptop")
+        # (the three at once, each in a Chrome of its own: tabs of one Chrome wait for each other)
+        def put(i):
+            base, _, _, glow, _ = laptops[i]
+            subprocess.run([stage.NODE, os.path.join(stage.HERE, "render.mjs"), "screen",
+                            os.path.join(frames, "lap-" + base[5:]), os.path.join(work, base), str(STAGE), glow, "laptop"],
+                           check=True, env={**os.environ, "CDP_PORT": str(ports[i])})
+        first = int(stage.PORT)
+        ports = [first + i for i in range(len(laptops))]
+        for port in ports[1:]:
+            stage.PORT = port
+            more.append(stage.start_chrome(os.path.join(work, str(port))))
+        with ThreadPoolExecutor(len(laptops)) as pool:
+            list(pool.map(put, range(len(laptops))))
     finally:
-        chrome.kill()
-        chrome.wait()
+        for each in [chrome, *more]:
+            each.kill()
+            each.wait()
     try:
         # on paper: the poster's one frame, whole
-        for base, sound, moment, keep in PAPER:
+        for base, sound, moment, keep in PAPER if not only else []:
             d = os.path.join(frames, f"poster-{moment}")
             shot = sorted(f for f in os.listdir(d) if f.endswith(".jpg"))[-1]
             Image.open(os.path.join(d, shot)).convert("RGB").save(os.path.join(out, base + ".jpg"), quality=90,
@@ -269,8 +287,10 @@ def cells(capture):
         # began (since 2026-12-14 ~9:30pm the side panel's and the menu bar's: the answer there by then) has its last
         # K frames dissolved into its first K, and starts after them, so it runs on without a cut
         w, mid = FIT
-        h = round(w * 1258 / 780)
-        for base, _, poster, _, K in LAPTOPS:
+        h = round(w * WIDE[1] / WIDE[0])
+
+        def finish(lap):
+            base, _, poster, _, K = lap
             d = os.path.join(work, base)
             shots = sorted(f for f in os.listdir(d) if f.endswith(".jpg"))
 
@@ -278,7 +298,7 @@ def cells(capture):
                 im = Image.open(os.path.join(d, shots[i])).convert("RGB")
                 cell = Image.new("RGB", (w, h), (0, 0, 0))
                 cell.paste(im, (round((w - im.width) / 2), round(h / 2 - mid)))
-                return cell.resize((1080, 1742), Image.LANCZOS)
+                return cell.resize(WIDE, Image.LANCZOS)
             n = len(shots)
 
             def looped(n=n, K=K, get=get):
@@ -288,9 +308,12 @@ def cells(capture):
                         a = (i - (n - K) + 1) / (K + 1)
                         im = Image.blend(im, get(i - (n - K)), a * a * (3 - 2 * a))
                     yield im
-            encode(looped(), os.path.join(out, base + ".mp4"), (1080, 1742), "22")
-            get(round(poster * 30)).save(os.path.join(out, base + ".jpg"), quality=88, optimize=True, progressive=True)
+            encode(looped(), os.path.join(out, base + ".mp4"), WIDE, "18")
+            get(round(poster * 30)).save(os.path.join(out, base + "-wide.jpg"), quality=88, optimize=True,
+                                          progressive=True)
             print(base, len(shots), "frames,", os.path.getsize(os.path.join(out, base + ".mp4")) // 1024, "KB")
+        with ThreadPoolExecutor(len(laptops)) as pool:
+            list(pool.map(finish, laptops))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

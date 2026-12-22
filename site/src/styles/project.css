@@ -1784,6 +1784,143 @@ main.is-cover + .site-footer {
   aspect-ratio: var(--cell-ratio, 780 / 1258);
 }
 
+/* A row's title and line, over it, on the pictures' own columns. */
+.is-cover .project-blocks > .media.media-cells.has-heads {
+  row-gap: 0;
+}
+
+.media-cells > .cell-head {
+  grid-column: 1 / -1;
+  display: grid;
+  row-gap: var(--step-1);
+  padding: 0 var(--gutter) var(--step-3);
+}
+
+.media-cells > .cell ~ .cell-head {
+  padding-top: var(--step-12);
+}
+
+.cell-title {
+  font-family: var(--font-display);
+  font-size: max(1.5rem, var(--size-title));
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .media-cells > .cell-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: last baseline;
+    padding-inline: 0;
+    padding-bottom: var(--step-4);
+  }
+
+  .cell-head > * {
+    padding-inline: var(--gutter);
+  }
+
+  .media-cells > .cell ~ .cell-head {
+    padding-top: var(--step-16);
+  }
+}
+
+/* The same head over one wide thing: a film, the day, a piece to try. */
+:is(.has-head, .try) > .cell-head {
+  grid-column: 1 / -1;
+  display: grid;
+  row-gap: var(--step-1);
+  padding: 0 var(--gutter) var(--step-3);
+}
+
+.cell-head > p {
+  max-width: calc(34em + 2 * var(--gutter));
+  text-wrap: pretty;
+}
+
+.cell-when {
+  color: var(--color-subtle);
+}
+
+@media (min-width: 768px) {
+  :is(.has-head, .try) > .cell-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: last baseline;
+    padding-inline: 0;
+    padding-bottom: var(--step-4);
+  }
+
+  .media-cells > .cell-head:has(.cell-when) {
+    grid-template-columns: calc(100% / 3) minmax(0, 1fr) auto;
+  }
+}
+
+/* Alone, a title has the whole width. */
+.cell-head > .cell-title:only-child {
+  grid-column: 1 / -1;
+}
+
+.is-sheets .prototype-band.is-pair.has-head > .cell-head {
+  grid-row: 1;
+}
+
+.is-sheets .prototype-band.is-pair.has-head > .prototype {
+  grid-row: 2;
+}
+
+.is-sheets .prototype-band.is-pair.has-head > .day {
+  grid-row: 3;
+}
+
+.try > .media-bar > .try-check {
+  margin-left: auto;
+}
+
+/* A collection's words, as the head of the pictures under them. */
+.collection.is-sheets > .project-notes.is-head {
+  padding-bottom: var(--step-4);
+}
+
+.is-cover .project-notes.is-head .note-label.cell-title {
+  font-family: var(--font-display);
+  font-size: max(1.5rem, var(--size-title));
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  color: var(--color-text);
+}
+
+@media (min-width: 768px) {
+  .collection.is-sheets > .project-notes.is-head {
+    display: block;
+    padding-inline: 0;
+  }
+
+  .is-cover .project-notes.is-head > .note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: last baseline;
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .is-cover .project-notes.is-head > .note > * {
+    grid-column: auto;
+    margin: 0;
+    padding-inline: var(--gutter);
+  }
+}
+
+/* A landscape subject has two of the three columns, and the height of the picture beside it. */
+.is-cover .project-blocks > .media.media-cells > .cell.is-double {
+  aspect-ratio: calc(2 * (var(--cell-ratio, 780 / 1258)));
+}
+
+@media (min-width: 768px) {
+  .is-cover .project-blocks > .media.media-cells > .is-double {
+    grid-column: span 2;
+  }
+}
+
 .is-sheets .prototype-band.is-pair > .media-bar {
   grid-row: 2;
 }

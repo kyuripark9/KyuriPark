@@ -10,7 +10,7 @@
 import { writeFileSync, readdirSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { openTab } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
+import { openTab } from '/Users/kaylapark/Documents/Career/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [mode, src, out, scale, ...rest] = process.argv.slice(2);

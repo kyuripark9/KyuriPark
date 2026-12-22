@@ -1,0 +1,16 @@
+---
+// A title over what it names, and a line beside it, on the pictures' three columns.
+interface Props {
+  title: string;
+  body?: string;
+  year?: string;
+  id?: string;
+}
+const { title, body, year, id } = Astro.props;
+---
+
+<div class="cell-head">
+  <h2 class="cell-title" id={id}>{title}</h2>
+  {body && <p>{body}</p>}
+  {year && <p class="cell-when">{year}</p>}
+</div>

@@ -16,8 +16,9 @@
    laptop): the ring clicked, the popover played; Claude Code done (the change it made then, cc26be4's own: 7 lines
    added to clack-menubar.swift and 1 removed, and its message), the ring holding still and filling its dot as the
    app's did, Clack letting go; played a moment longer into the gray, the ring clicked again, the pointer back in
-   Terminal (since 2026-12-14 ~9:30pm, the user's ask: "ai로 돌아갈때, 클락에서 돌아가라는 유도가 나오면 돌아가는
-   걸로"; before, it was shut while Claude Code was still thinking). 10.8 s, its last half second dissolved into its
+   Terminal. Terminal fills the screen under the menu bar since 2026-12-21, the user's ask, and stands alone a second
+   longer before the ring is clicked (since 2026-12-14 ~9:30pm, the user's ask: "ai로 돌아갈때, 클락에서 돌아가라는 유도가 나오면 돌아가는
+   걸로"; before, it was shut while Claude Code was still thinking). 11.8 s, its last half second dissolved into its
    first (make.py cells). */
 :root { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --mono: Menlo, "SF Mono", monospace; }
 * { box-sizing: border-box; }
@@ -38,15 +39,14 @@ svg { display: block; }
 .mi.ring svg { width: 18px; height: 18px; }
 
 /* Terminal, in its dark profile, Claude Code in it */
-.term { position: absolute; left: 64px; top: 84px; width: 640px; height: 560px; border-radius: 10px; overflow: hidden; background: #1c1c1e;
-  box-shadow: 0 0 0 .5px rgba(0,0,0,.8), inset 0 0 0 .5px rgba(255,255,255,.14), 0 22px 60px rgba(0,0,0,.45); }
+.term { position: absolute; inset: 26px 0 0; overflow: hidden; background: #1c1c1e; }
 .term .tb { position: relative; height: 28px; display: grid; place-items: center; background: #2b2b2d; color: #a8a8ad; font-size: 12.5px; font-weight: 500; }
 .term .tb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #000; }
 .lights { position: absolute; left: 12px; top: 9px; display: flex; gap: 8px; }
 .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
 .lights i:nth-child(2) { background: #febc2e; }
 .lights i:nth-child(3) { background: #28c840; }
-.tty { padding: 12px 14px; font: 12px/17px var(--mono); color: #e4e4e6; white-space: pre; }
+.tty { padding: 16px 18px; font: 15px/22px var(--mono); color: #e4e4e6; white-space: pre; }
 .tty .dim { color: #8b8b90; }
 .tty .or { color: #d77757; }
 .tty .gr { color: #4eba65; }
@@ -74,7 +74,7 @@ svg { display: block; }
   <span>Mon Dec 14&nbsp;&nbsp;2:14 PM</span></div>
 
 <div class="term" aria-hidden="true">
-  <div class="tb"><div class="lights"><i></i><i></i><i></i></div>Keyboard — claude — 89×31</div>
+  <div class="tb"><div class="lights"><i></i><i></i><i></i></div>Keyboard — claude — 137×35</div>
 <div class="tty"><span class="or">╭─────────────────────────────────────────────────╮</span>
 <span class="or">│</span> <span class="g or">✻</span> Welcome to <b>Claude Code</b>!                       <span class="or">│</span>
 <span class="or">│</span>                                                 <span class="or">│</span>
@@ -83,8 +83,7 @@ svg { display: block; }
 <span class="or">│</span>   <span class="dim">cwd: ~/Keyboard</span>                               <span class="or">│</span>
 <span class="or">╰─────────────────────────────────────────────────╯</span>
 
-<span class="you">&gt; Esc should close the clack popover while I'm playing
-  in it, as it would a menu</span>
+<span class="you">&gt; Esc should close the clack popover while I'm playing in it, as it would a menu</span>
 
 <span class="g">⏺</span> I'll find where the popover takes its keys.
 
@@ -96,9 +95,9 @@ svg { display: block; }
 
 <span id="work"><span class="or"><span class="g" id="spin">✻</span> Thinking…</span> <span class="dim">(esc to interrupt)</span></span>
 
-<span class="dim">╭─────────────────────────────────────────────────╮</span>
-<span class="dim">│</span> &gt;                                               <span class="dim">│</span>
-<span class="dim">╰─────────────────────────────────────────────────╯</span>
+<span class="dim">╭───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮</span>
+<span class="dim">│</span> &gt;                                                                                                                                     <span class="dim">│</span>
+<span class="dim">╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</span>
   <span class="dim">? for shortcuts</span></div>
 </div>
 
@@ -165,17 +164,16 @@ svg { display: block; }
     }
     requestAnimationFrame(tick);
   }
-  // Claude Code done at 5 s: its change and its word, as cc26be4 made it, in place of the spinner; Clack told by the
+  // Claude Code done at 6 s: its change and its word, as cc26be4 made it, in place of the spinner; Clack told by the
   // Stop hook, as the bridge told it
-  const DONE = 5000;
+  const DONE = 6000;
   function finish(now) {
     doneAt = now; ringAtDone = +ringc.getAttribute('stroke-opacity') || 1;
     work.innerHTML = `<span class="g gr">⏺</span> <b>Update</b>(menubar/clack-menubar.swift)
   <span class="g dim">⎿</span><span class="dim">  Updated menubar/clack-menubar.swift with 7 additions and 1 removal</span>
 
-<span class="g">⏺</span> Esc now closes the clack popover while you're playing in
-  it, as it would a menu, and gives the keyboard back to the
-  app you were last in.`;
+<span class="g">⏺</span> Esc now closes the clack popover while you're playing in it, as it would a menu,
+  and gives the keyboard back to the app you were last in.`;
     tell('done', { reason: 'Stop', working: 0, since: 0, prompted: 0 });
   }
   window.demo = { begin() { since = Date.now(); t0 = performance.now(); tell('start', { reason: 'UserPromptSubmit' }); } };
@@ -186,12 +184,12 @@ svg { display: block; }
     const r = ring.getBoundingClientRect(), rc = [r.x + r.width / 2, r.y + r.height / 2], b = pop.getBoundingClientRect();
     const box = { x: parseFloat(pop.style.left), y: 31, w: 420, h: 640 };
     const at = (u, v) => [box.x + u * box.w, box.y + v * box.h], rest = [470, 470];
-    return { T: 10.8, hide: [[1.3, 8.4, box]], clicks: [1.3, 2.15, 8.4], legs: [
-      [0.3, 1.2, [rest, [rc[0] - 240, 160], rc]],
-      [1.5, 2.1, [rc, [rc[0] - 40, 180], at(0.36, 0.42)]],
-      [2.1, 7.6, [at(0.36, 0.42), at(0.66, 0.34), at(0.8, 0.54), at(0.52, 0.66), at(0.22, 0.6), at(0.18, 0.38), at(0.48, 0.28), at(0.76, 0.44), at(0.62, 0.68), at(0.4, 0.58), at(0.3, 0.44), at(0.56, 0.5)]],
-      [7.75, 8.35, [at(0.56, 0.5), [rc[0] + 30, 220], rc]],
-      [8.65, 9.8, [rc, [rc[0] - 260, 250], rest]],
+    return { T: 11.8, hide: [[2.3, 9.4, box]], clicks: [2.3, 3.15, 9.4], legs: [
+      [1.3, 2.2, [rest, [rc[0] - 240, 160], rc]],
+      [2.5, 3.1, [rc, [rc[0] - 40, 180], at(0.36, 0.42)]],
+      [3.1, 8.6, [at(0.36, 0.42), at(0.66, 0.34), at(0.8, 0.54), at(0.52, 0.66), at(0.22, 0.6), at(0.18, 0.38), at(0.48, 0.28), at(0.76, 0.44), at(0.62, 0.68), at(0.4, 0.58), at(0.3, 0.44), at(0.56, 0.5)]],
+      [8.75, 9.35, [at(0.56, 0.5), [rc[0] + 30, 220], rc]],
+      [9.65, 10.8, [rc, [rc[0] - 260, 250], rest]],
     ] };
   };
   requestAnimationFrame(tick);

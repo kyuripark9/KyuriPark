@@ -1,0 +1,75 @@
+---
+// Clack, to be tried: the idea in ten seconds. The real Clack (assets/prototypes/clack, as it is) in a
+// frame, started by a click, and beside it what it sits beside in the browser: a chat, its answer
+// being written. The buttons stand on Clack itself: Play and Play again in its middle, the sound in
+// its corner. Seven seconds on the answer is ready, and Clack lets go as the product does, whether
+// or not the visitor is still playing. Version 2's piece, on the grid of the pictures under it
+// (work/Cells.astro): one column for the chat, two for Clack, a bar under each.
+//
+// The answer is dots at the logo's own pitch and no letters, so no words are put in Claude's mouth.
+// Nothing of the prototype is asked for before the click: the still is a picture of it
+// (tools/clack/try-still.mjs). The script is scripts/bespoke/wait.ts. Without scripts the still and
+// the words stand, with no button.
+import { Picture } from 'astro:assets';
+import Dots from '@/components/Dots.astro';
+import { assetUrl, img } from '@/lib/media';
+
+// In a frame, ?agent=panel is Clack as the side panel holds it: it waits to be told what the chat does.
+const playable = `${assetUrl('assets/prototypes/clack')}/index.html?agent=panel`;
+const wide = await img('clack/try-wide.jpg');
+const tall = await img('clack/try-tall.jpg');
+const stills = [
+  { src: wide, widths: [960, 1440, wide.width], sizes: '67vw', of: 'is-desk' },
+  { src: tall, widths: [480, 800, tall.width], sizes: '100vw', of: 'is-hand' },
+];
+---
+
+<section class="media wait" aria-labelledby="wait-title" data-wait={playable} data-state="rest">
+  <div class="wait-chat">
+    <h2 class="cell-title wait-title" id="wait-title">Try it</h2>
+    <p id="wait-how">Claude takes seven seconds to answer here. Play until it’s done.</p>
+    <canvas class="wait-answer" data-wait-answer aria-hidden="true"></canvas>
+  </div>
+  <div class="media-bar is-pale">
+    <span
+      role="status"
+      data-wait-say
+      data-rest="With sound"
+      data-load="Loading…"
+      data-live="Claude is writing…"
+      data-gone="Your answer is waiting">With sound</span
+    >
+    <span class="wait-time" data-wait-time aria-hidden="true">0:00</span>
+  </div>
+  <div class="wait-frame" data-wait-frame>
+    {
+      stills.map(({ src, widths, sizes, of }) => (
+        <Picture
+          src={src}
+          widths={widths}
+          sizes={sizes}
+          formats={['avif', 'webp']}
+          fallbackFormat="jpeg"
+          alt="Clack's Cyanotype before a stroke: patches of white halftone dots on cobalt blue"
+          loading="lazy"
+          class={of}
+        />
+      ))
+    }
+    <button class="wait-play" type="button" data-wait-play aria-label="Play" aria-describedby="wait-how" hidden>
+      <span class="wait-tab"><Dots mark="play" /></span>
+    </button>
+    <button class="wait-play" type="button" data-wait-again aria-label="Play again" hidden>
+      <span class="wait-tab"><Dots mark="replay" /></span>
+    </button>
+    <button class="wait-tab wait-mute" type="button" data-wait-mute aria-label="Mute" hidden>
+      <Dots mark="sound" class="is-sound" /><Dots mark="mute" class="is-muted" />
+    </button>
+  </div>
+  <div class="media-bar wait-bar">
+    <span data-wait-line data-touch="Drag a finger across it">Move your cursor across it, or type</span>
+  </div>
+</section>
+<script>
+  import '@/scripts/bespoke/wait';
+</script>

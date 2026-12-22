@@ -27,6 +27,10 @@ const SPECIAL = {
   'light-life/sky.mp4': { maxSide: 2880, av1: { maxSide: 3200, crf: 34 } },
   'typelab/stage-desktop.mp4': { maxSide: 2160 },
   'clack/stage-page.mp4': { maxSide: 2160, crf: 25 },
+  // Clack's laptops take two of the row's three columns: their small type is read at up to 2560 px.
+  'clack/cell-panel.mp4': { maxSide: 2560, crf: 22 },
+  'clack/cell-menubar.mp4': { maxSide: 2560, crf: 22 },
+  'clack/cell-materials.mp4': { maxSide: 2560, crf: 27 },
   'pieces/editorial-book.mp4': { maxSide: 2880 },
   // The two films fill the window and are drawn in small dots, so 1920 px shows as softness on a
   // 2x screen. Their AV1 version is made from the source itself, at 2880 px and in 10 bits (the

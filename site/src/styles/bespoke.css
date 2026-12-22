@@ -73,7 +73,7 @@
   position: absolute;
   bottom: calc(var(--m) * 1em);
   opacity: var(--v, 0);
-  transition: opacity 200ms, clip-path 700ms var(--ease-out);
+  transition: opacity 120ms, clip-path 300ms var(--ease-out);
 }
 
 .tl-line {
@@ -176,7 +176,7 @@ html:not(.js) :is(.try-controls, .try-check) {
   height: var(--knob);
   border-radius: 50%;
   background: var(--color-text);
-  transition: transform 200ms;
+  transition: transform 100ms;
 }
 
 .try-control ::-moz-range-thumb {
@@ -184,7 +184,7 @@ html:not(.js) :is(.try-controls, .try-check) {
   height: var(--knob);
   border: 0;
   background: var(--color-text);
-  transition: transform 200ms;
+  transition: transform 100ms;
 }
 
 .try-control :is(:active, [data-tl-held])::-webkit-slider-thumb {

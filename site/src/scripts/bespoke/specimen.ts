@@ -8,8 +8,8 @@
 // The word's size is fitted once per word and typeface, to the width it has at its widest
 // setting, so moving a slider never resizes it; the band's height does not depend on it at all.
 //
-// The fonts are fetched when the piece comes within 300 px of the window (46 KB: there before the
-// visitor is), never before and on no other page: a FontFace handed to the document, display
+// The fonts are fetched when the piece comes within a window's height of the window (46 KB: there
+// before the visitor is), never before and on no other page: a FontFace handed to the document, display
 // swap, under a family name of its own. With Save-Data they wait for the visitor to touch the
 // piece. A face stays in the document once it is there, so coming back costs nothing.
 //
@@ -38,9 +38,10 @@ const NARROW = 640;
 /** The tour: how far each slider goes toward its far end (of 100), and, in seconds, the way
     there, the hold, the way back, and the ring's lead before the sliders move and its stay after.
     Every slider moves at once. */
-const TOUR = { reach: 60, out: 1.2, hold: 0.4, back: 1.2, press: 0.18, release: 0.12 };
-/** It starts once the piece has been in view this long (ms), so a visitor scrolling past is spared. */
-const DWELL = 500;
+const TOUR = { reach: 60, out: 1.2, hold: 0.4, back: 1.2, press: 0.08, release: 0.12 };
+/** It starts once the piece has been in view this long (ms): nearly at once (the user's ask,
+    2026-12-21, it answered too late; 500 before). */
+const DWELL = 80;
 
 /** Slow out of the start, slow into the end, as a hand moves a slider; gentle at its quickest. */
 const easeInOut = (k: number): number => (1 - Math.cos(Math.PI * k)) / 2;
@@ -225,16 +226,23 @@ onPage(() => {
   };
   for (const type of ['pointerdown', 'keydown', 'focusin']) root.addEventListener(type, takeOver, { signal });
 
-  // In view: the word and the sliders under it, all of the piece or, where it is taller than the
-  // window, most of the window. Out of view: most of it gone (a margin between, so a piece at
-  // the edge does not start and stop).
+  // In view: the word and the sliders under it, nearly all of them or, where they are taller than
+  // the window, most of the window. The two are watched, not the section: the empty paper under
+  // the sliders is part of its height, and waiting for that held the tour back. Out of view: most
+  // of them gone (a margin between, so a piece at the edge does not start and stop).
+  const parts = new Map<Element, IntersectionObserverEntry>();
   const watch = new IntersectionObserver(
     (entries) => {
-      const entry = entries[entries.length - 1];
-      if (!entry) return;
-      const tall = entry.boundingClientRect.height > window.innerHeight * 0.85;
-      const shown = tall ? entry.intersectionRect.height >= window.innerHeight * 0.85 : entry.intersectionRatio >= 0.85;
-      const gone = tall ? entry.intersectionRect.height < window.innerHeight * 0.4 : entry.intersectionRatio < 0.4;
+      for (const entry of entries) parts.set(entry.target, entry);
+      let height = 0;
+      let visible = 0;
+      for (const entry of parts.values()) {
+        height += entry.boundingClientRect.height;
+        visible += entry.intersectionRect.height;
+      }
+      const share = visible / Math.max(1, Math.min(height, window.innerHeight));
+      const shown = share >= 0.85;
+      const gone = share < 0.4;
       if (shown && !seen) {
         seen = true;
         clearTimeout(wait);
@@ -247,7 +255,7 @@ onPage(() => {
     },
     { threshold: Array.from({ length: 21 }, (_, index) => index / 20) },
   );
-  watch.observe(root);
+  for (const part of root.querySelectorAll('.tl-stage, .try-controls')) watch.observe(part);
 
   const fetched = (): void => {
     const asked = face;
@@ -319,7 +327,7 @@ onPage(() => {
       near.disconnect();
       begin();
     },
-    { rootMargin: '300px 0px' },
+    { rootMargin: '100% 0px' },
   );
   near.observe(root);
   // A band that changes width (a phone turned) changes the room between the lines.

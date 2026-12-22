@@ -164,7 +164,7 @@ onPage(() => {
   /** Once the page has loaded and rested. */
   const rest = (): void => {
     clearTimeout(idle);
-    if (!asked && !saveData()) idle = window.setTimeout(begin, REST);
+    if (!asked && !saveData()) idle = window.setTimeout(() => (document.querySelector('a:hover') ? rest() : begin()), REST);
   };
   if (document.readyState === 'complete') rest();
   else addEventListener('load', rest, { once: true, signal });
@@ -177,6 +177,9 @@ onPage(() => {
     { passive: true, signal },
   );
   addEventListener('pointermove', () => idle && rest(), { passive: true, signal });
+  // Nor when a press or a click may be taking the visitor away: the page's transition comes first.
+  addEventListener('pointerdown', () => idle && rest(), { passive: true, signal });
+  document.addEventListener('astro:before-preparation', () => idle && rest(), { signal });
   const seen = new IntersectionObserver(
     ([entry]) => {
       inView = entry?.isIntersecting === true;

@@ -11,7 +11,7 @@
 //   each dot's tone   what is painted under it from the top down (elementsFromPoint), a picture by
 //                     its own pixels through its filters (a little softened, SOFT), big words
 //                     (BIG_TEXT px and up: a project's title, the display sentences) by their
-//                     letters' own shapes in their color, the header's black layer, anything else
+//                     letters' own shapes in their color, anything else
 //                     by its background color, down to the window's white. The dots over one thing
 //                     (a picture, a band, the paper, a big word's letters) take one tone together:
 //                     the one that stands out more over them (each dot's contrast with ink and with
@@ -136,7 +136,7 @@ const start = () => {
       const st = getComputedStyle(el);
       k = { st, opacity: parseFloat(st.opacity), hidden: st.visibility === "hidden",
         bg: color(st.backgroundColor), band: el.matches(DARK_BANDS),
-        header: el.matches(".site-header.can-tone"), picture: el.matches("img, video, canvas"), box: null,
+        picture: el.matches("img, video, canvas"), box: null,
         big: parseFloat(st.fontSize) >= BIG_TEXT };
       looks.set(el, k);
     }
@@ -260,14 +260,6 @@ const start = () => {
       }
       if (!k.opacity || k.hidden) continue;
       if (k.band) return [l, thing || el];  // (some drawn by a ::before, unseen here)
-      if (k.header) {  // its black layer over a black band (main.js)
-        if (!k.layer) {
-          k.layer = [parseFloat(getComputedStyle(el, "::before").opacity) || 0,
-            parseFloat(k.st.getPropertyValue("--dark-to")) || 0];
-        }
-        const [a, to] = k.layer;
-        if (a && y < boxOf(el, k).bottom + 1 - to) layer(0, a * k.opacity, el);
-      }
       if (k.picture) {
         if (el.tagName === "CANVAS" || (el.tagName === "VIDEO" && filmMoves(el))) moving = true;
         const p = pictureAt(el, k, x, y);

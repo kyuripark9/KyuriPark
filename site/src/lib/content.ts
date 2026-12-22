@@ -25,6 +25,8 @@ export type Labelled = { label: string; body: string };
 export interface Tile {
   image: string;
   film?: string;
+  /** For a wide cell, where the work has one. */
+  wide?: { image: string; film: string };
 }
 
 export interface Project {
@@ -110,6 +112,9 @@ function normalise(raw: RawProject): Project {
   };
   // Optional keys are left out, not set to undefined, so `"key" in project` tells the truth.
   if (raw.motion !== undefined) project.tile.film = `${mediaDir}/${raw.motion.src}`;
+  if (raw.wide !== undefined) {
+    project.tile.wide = { image: `${mediaDir}/${raw.wide.src}`, film: `${mediaDir}/${raw.wide.motion}` };
+  }
   if (raw.statement !== undefined) project.statement = raw.statement;
   if (typeof raw.intro === 'string') project.intro = raw.intro;
   else if (raw.intro !== undefined) project.introNote = raw.intro;

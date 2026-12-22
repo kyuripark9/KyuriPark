@@ -163,6 +163,8 @@ const projects = defineCollection({
       /** Its tile on Home: a still and the loop over it. */
       detail: z.union([still, z.array(still).min(1)]),
       motion: still.optional(),
+      /** The same for a cell half the window across: Home's first two. */
+      wide: z.strictObject({ src: text, motion: text }).optional(),
       opener: z
         .strictObject({
           detail: z.array(still).min(1),

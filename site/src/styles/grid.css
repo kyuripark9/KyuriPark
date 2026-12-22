@@ -245,6 +245,80 @@
   --mark-cross: none;
 }
 
+/* Home's five works: two, then three, every cell of one height; on a phone the first across, then
+   two by two. */
+.page-work .work-grid > li:nth-child(n) {
+  border-right: var(--trace-rule);
+}
+
+.page-work .work-grid::after,
+.page-work .work-grid > li:nth-child(n)::before,
+.page-work .work-grid > li:nth-child(n)::after {
+  content: none !important;
+}
+
+.tile-tall,
+.tile-wide {
+  position: absolute;
+  inset: 0;
+}
+
+.work-card[data-mark="typelab"] .work-media {
+  background: #000;
+}
+
+@media (max-width: 767px) {
+  .page-work .work-grid > li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .page-work .work-grid > li:nth-child(2n + 1) {
+    border-right: 0;
+  }
+
+  .work-grid > li:first-child .work-media {
+    height: auto;
+    aspect-ratio: 2160 / 2000;
+  }
+
+  .work-grid > li:not(:first-child) .tile-wide {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .page-work .work-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .page-work .work-grid > li {
+    grid-column: span 2;
+  }
+
+  .page-work .work-grid > li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .page-work .work-grid > li:is(:nth-child(2), :nth-child(5)) {
+    border-right: 0;
+  }
+
+  .tile-wide + .tile-tall {
+    display: none;
+  }
+
+  /* The iMac fills its picture's width and the lamp less than half of its own, so side by side the
+     one looked wedged in and the other lost: both brought to seven tenths of the cell's height, on
+     one foot line (2026-12-21). */
+  .work-card[data-mark="typelab"] .tile-wide {
+    transform: scale(0.84);
+  }
+
+  .work-card[data-mark="light-life"] .tile-wide {
+    transform: translateY(-1%) scale(1.1);
+  }
+}
+
 .archive-tile {
   display: block;
   width: 100%;

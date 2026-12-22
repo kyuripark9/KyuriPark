@@ -34,6 +34,10 @@
     "motion": {
       "src": "stage.mp4"
     },
+    "wide": {
+      "src": "stage-desktop.jpg",
+      "motion": "stage-desktop.mp4"
+    },
     "meta": {
       "link": {
         "label": "typelab.ink",
@@ -375,6 +379,10 @@
     },
     "motion": {
       "src": "stage.mp4"
+    },
+    "wide": {
+      "src": "stage-wide.jpg",
+      "motion": "stage-wide.mp4"
     },
     "meta": {
       "link": null

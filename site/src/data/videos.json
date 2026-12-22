@@ -79,6 +79,16 @@
     "av1Bytes": 394301,
     "hasAudio": false
   },
+  "light-life/stage-wide.mp4": {
+    "src": "/v/light-life/stage-wide.96608906.mp4",
+    "av1": "/v/light-life/stage-wide.f3a73de1.av1.mp4",
+    "width": 1920,
+    "height": 1778,
+    "duration": 6,
+    "bytes": 552842,
+    "av1Bytes": 291037,
+    "hasAudio": false
+  },
   "light-life/stage.mp4": {
     "src": "/v/light-life/stage.ed621c24.mp4",
     "av1": "/v/light-life/stage.70b693a1.av1.mp4",

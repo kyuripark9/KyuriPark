@@ -1,9 +1,8 @@
 ---
-// The footer: the mail, set large (a click copies it: scripts/copy.ts), three links, and the opening
-// film's persimmon in its lit dots, hanging from a branch. It swings once when the
-// pointer comes onto the footer (scripts/sway.ts).
+// The footer: the mail, set large (a click copies it: scripts/copy.ts), and three links on the
+// header's columns. Words only, since 2026-12-21 (the user's ask: "푸터는 글자만"); the persimmon is
+// the opening's.
 import { getSite } from '@/lib/content';
-import { PERSIMMON } from '@/lib/marks';
 import { assetUrl } from '@/lib/media';
 
 const site = await getSite();
@@ -12,21 +11,6 @@ const links = [
   { label: 'GitHub', href: site.github, note: 'opens in a new tab' },
   { label: 'Resume', href: assetUrl(site.resume), note: 'PDF, opens in a new tab' },
 ];
-
-// The branch, on the persimmon's grid (a dot a unit): two dots thick along rows 6 and 7, thinning to
-// nothing at both ends, and a twig going up at the right. The stem comes down from it, over the
-// fruit's far edge, to the middle of the calyx, and swings with the fruit. [column, row, diameter]
-type Dot = [number, number, number];
-const TIP = [0.3, 0.45, 0.6, 0.75];
-const branch: Dot[] = [
-  ...Array.from({ length: 62 }, (_, i): Dot => [i, 6, TIP[Math.min(i, 61 - i)] ?? 0.88]),
-  ...Array.from({ length: 52 }, (_, i): Dot => [i + 5, 7, TIP[Math.min(i, 51 - i)] ?? 0.88]),
-  ...[5, 4, 3, 2, 1, 0].flatMap((row): Dot[] => {
-    const col = 57 - row;
-    return row > 1 ? [[col, row, 0.88], [col + 1, row, 0.75]] : [[col, row, row ? 0.7 : 0.45]];
-  }),
-];
-const stem: Dot[] = Array.from({ length: 8 }, (_, i): Dot[] => [[44, i + 8, 0.88], [45, i + 8, 0.88]]).flat();
 
 // Beside the mail: what a click does, and that it is done. In the logo's dots, 7 by 7, as the
 // site's set of marks draws them (redesign/pixel-marks).
@@ -40,38 +24,27 @@ const signs = [
 
 <footer class="site-footer" id="contact">
   <h2 class="visually-hidden">Contact</h2>
-  <div class="footer-lists has-mail">
-    <div class="footer-contact">
-      <p class="footer-mail">
-        <a href={`mailto:${site.email}`} data-copy={site.email}
-          >{site.email}<span class="mail-sign" aria-hidden="true">
-            {signs.map(({ name, dots }) => (
-              <svg class={`is-${name}`} viewBox="0 0 7 7" fill="currentColor" focusable="false">
-                {dots.map(([col, row]) => <circle cx={col + 0.5} cy={row + 0.5} r="0.44" />)}
-              </svg>
-            ))}
-          </span></a
-        >
-        <span class="visually-hidden" role="status" data-copied></span>
-      </p>
-      <ul class="footer-links">
-        {
-          links.map(({ label, href, note }) => (
-            <li>
-              <a href={href} target="_blank" rel="noopener noreferrer">
-                <span class="link-end">{label}</span><span class="visually-hidden"> ({note})</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </div>
-  <svg class="footer-logo is-branch" viewBox="0 0 62 44" fill="currentColor" aria-hidden="true" focusable="false">
-    {branch.map(([col, row, d]) => <circle cx={col + 0.5} cy={row + 0.5} r={d / 2} />)}
-    <g class="footer-fruit" data-sway>
-      <g transform="translate(26 10)" set:html={PERSIMMON} />
-      {stem.map(([col, row, d]) => <circle cx={col + 0.5} cy={row + 0.5} r={d / 2} />)}
-    </g>
-  </svg>
+  <p class="footer-mail">
+    <a href={`mailto:${site.email}`} data-copy={site.email}
+      >{site.email}<span class="mail-sign" aria-hidden="true">
+        {signs.map(({ name, dots }) => (
+          <svg class={`is-${name}`} viewBox="0 0 7 7" fill="currentColor" focusable="false">
+            {dots.map(([col, row]) => <circle cx={col + 0.5} cy={row + 0.5} r="0.44" />)}
+          </svg>
+        ))}
+      </span></a
+    >
+    <span class="visually-hidden" role="status" data-copied></span>
+  </p>
+  <ul class="footer-links">
+    {
+      links.map(({ label, href, note }) => (
+        <li>
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            <span class="link-end">{label}</span><span class="visually-hidden"> ({note})</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </footer>

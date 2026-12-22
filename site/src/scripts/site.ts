@@ -5,7 +5,6 @@ import './arrive';
 import './scroll';
 import './media';
 import './flap';
-import './sway';
 import './copy';
-import './header/index';
+import './header';
 import './cursor.js';

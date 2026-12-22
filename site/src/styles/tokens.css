@@ -9,12 +9,10 @@
   --color-muted: #585753;
   --color-subtle: #666561;
   --color-rule: var(--color-text);
-  --color-header: var(--vellum);
   --color-trace: rgb(22 22 22 / 0.3);
   --color-fill: #ebebeb;
   --color-mark: #e2e2e2;
   --vellum: rgb(var(--paper-rgb) / 0.72);
-  --vellum-blur: 16px;
   --vellum-thick-blur: 24px;
   /* The paper's own grain: in the ground, never over a picture. */
   --grain: url("./grain.png");

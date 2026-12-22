@@ -1,7 +1,6 @@
 // The site's drawn marks, read from ../assets/logo as text so they are inline SVG: sharp at any
 // size, in the text's color. The magpie's wingbeat (frames of path data) is fetched on the first hover.
 import magpie from '../../../assets/logo/magpie-dots-small.svg?raw';
-import persimmon from '../../../assets/logo/persimmon-film.svg?raw';
 import magpieFlap from '../../../assets/logo/magpie-dots-small-flap.json?url&no-inline';
 
 export interface Mark {
@@ -27,5 +26,3 @@ function read(svg: string, flap?: string): Mark {
 }
 
 export const MAGPIE = read(magpie, magpieFlap);
-/** The opening film's persimmon in its lit dots (tools/logo/kam_film.py), 37 by 34: its paths, as they are. */
-export const PERSIMMON = (persimmon.match(/<path\b[^>]*>/g) ?? []).join('');

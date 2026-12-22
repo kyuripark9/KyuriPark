@@ -1,37 +1,30 @@
-/* The header: clear, over everything. Its words and logo are black or white by what is under them: scripts/header/tone.js cuts a white copy (.site-nav-light) to the dark parts and lays a halo (.site-nav-halo) under the black. */
+/* The header: fixed at the window's top on the page's paper, a line under it (since 2026-12-21, the
+   user's ask; until then clear, its words black or white by what was under them). Over a page's
+   opening picture it is the picture's: black with white words on a black one, clear on Light Life's
+   sky until the page moves. scripts/header.ts says when that is past (.is-past). */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
   border-block: 1px solid transparent;
-  background: var(--color-header);
-  -webkit-backdrop-filter: blur(var(--vellum-blur));
-  backdrop-filter: blur(var(--vellum-blur));
+  border-bottom-color: var(--color-rule);
+  background: var(--color-bg);
   color: var(--color-text);
+  transition: background-color var(--fade), border-color var(--fade);
 }
 
-.js .site-header {
+.js body:has(.is-sheets > .cover, .about-film) .site-header:not(.is-past) {
+  border-bottom-color: transparent;
   background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
-.js body:has(.is-sheets > .cover > :is(.cover-media.is-dark, .collection-opener)) .site-header:not(.can-tone) {
+.js body:has(.cover-media.is-dark, .collection-opener, .about-film) .site-header:not(.is-past),
+body:has(.page-not-found) .site-header {
   --ink: var(--color-bg);
   --ink-hover: rgb(var(--paper-rgb) / 0.62);
+  border-bottom-color: transparent;
   background: #000;
-}
-
-.site-header.can-tone::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0;
-  z-index: -1;
-  background-color: #000;
-  opacity: var(--dark, 0);
-  clip-path: inset(0 0 var(--dark-to, 0px) 0);
-  pointer-events: none;
 }
 
 .site-nav {
@@ -161,43 +154,6 @@
 
 .site-header .identity:is(:hover, .is-hover) {
   color: var(--ink-hover, var(--color-subtle));
-}
-
-.site-nav-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.site-nav-halo {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.site-header .site-nav-halo :is(.site-menu a, .identity) {
-  --ink: var(--halo, transparent);
-  --ink-hover: var(--halo, transparent);
-  color: var(--halo, transparent);
-  transition: none;
-  filter: drop-shadow(0 0 1px var(--halo, transparent)) drop-shadow(0 0 2px var(--halo, transparent)) drop-shadow(0 0 3px var(--halo, transparent));
-}
-
-.site-header .site-nav-halo :is(.site-menu a, .identity) * {
-  color: inherit;
-}
-
-.under-header {
-  -webkit-mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px), #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;
-  mask: linear-gradient(to bottom, transparent calc(var(--fade-from) + 40px), #000 calc(var(--fade-to) + 40px)) -40px -40px / calc(100% + 80px) calc(100% + 80px) no-repeat;
-  mask-clip: no-clip;
-}
-
-.site-nav-light,
-.site-header .is-light {
-  --ink: var(--color-bg);
-  --ink-hover: rgb(var(--paper-rgb) / 0.62);
 }
 
 .site-header .identity:has(.is-kr):is(:hover, .is-hover) {

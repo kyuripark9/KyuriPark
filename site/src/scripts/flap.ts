@@ -1,4 +1,4 @@
-// A mark's wingbeat (the header's magpie) or turn (the footer's persimmon): while the pointer is on
+// A mark's wingbeat (the header's magpie): while the pointer is on
 // what it stands in, its paths step through the frames in data-flap, and it always comes round to
 // its rest before it stops. The header's white and halo copies follow (header/tone.js watches "d").
 import { finePointer, onPage, reducedMotion } from './lifecycle';
@@ -27,7 +27,7 @@ onPage(() => {
 
   for (const mark of document.querySelectorAll<SVGElement>('svg[data-flap]')) {
     const src = mark.dataset.flap;
-    const target = mark.closest<HTMLElement>('a, .site-footer');
+    const target = mark.closest<HTMLElement>('a');
     if (!src || !target || mark.closest('.site-nav-light, .site-nav-halo')) continue;
     const shapes = [...mark.querySelectorAll('path')];
     const rest = shapes.map((shape) => shape.getAttribute('d') ?? '');

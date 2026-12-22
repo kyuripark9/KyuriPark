@@ -1,4 +1,5 @@
-/* The footer: the mail, three links, and the persimmon that turns under the pointer. */
+/* The footer: the mail, three links, and the persimmon on its branch, which swings once when
+   the pointer comes onto the footer (scripts/sway.ts). */
 
 .site-footer {
   --footer-logo-h: 80px;
@@ -74,13 +75,20 @@
   vector-effect: non-scaling-stroke;
 }
 
-.footer-logo.is-pair {
-  height: calc(17 * 2 * var(--logo-dot));
+.footer-logo.is-branch {
+  aspect-ratio: 31 / 21;
+  height: calc(21 * 2 * var(--logo-dot));
   margin-block: var(--step-1);
 }
 
+/* It hangs from the branch by its stem. */
+.footer-fruit {
+  transform-box: view-box;
+  transform-origin: 24px 3.5px;
+}
+
 @media (min-width: 768px) {
-  .footer-logo.is-pair {
+  .footer-logo.is-branch {
     margin-block: var(--step-3);
   }
 

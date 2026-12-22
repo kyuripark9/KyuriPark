@@ -1,6 +1,6 @@
 ---
-// The footer: the mail, set large, three links, and the persimmon in dots.
-import Mark from '@/components/Mark.astro';
+// The footer: the mail, set large, three links, and the persimmon in dots, hanging from its branch
+// (version 2's). It swings once when the pointer comes onto the footer (scripts/sway.ts).
 import { getSite } from '@/lib/content';
 import { PERSIMMON } from '@/lib/marks';
 import { assetUrl } from '@/lib/media';
@@ -10,6 +10,16 @@ const links = [
   { label: 'LinkedIn', href: site.linkedin, note: 'opens in a new tab' },
   { label: 'GitHub', href: site.github, note: 'opens in a new tab' },
   { label: 'Resume', href: assetUrl(site.resume), note: 'PDF, opens in a new tab' },
+];
+
+// The branch, on the persimmon's grid (a dot a unit): 31 dots along row 3, thinning to nothing at
+// both ends, and a twig going up at the right. [column, row, diameter]
+const TIP = [0.33, 0.55, 0.77];
+const branch: [number, number, number][] = [
+  ...Array.from({ length: 31 }, (_, i): [number, number, number] => [i, 3, TIP[Math.min(i, 30 - i)] ?? 0.88]),
+  [26, 2, 0.88],
+  [27, 1, 0.66],
+  [28, 0, 0.44],
 ];
 ---
 
@@ -31,5 +41,10 @@ const links = [
       </ul>
     </div>
   </div>
-  <Mark mark={PERSIMMON} class="footer-logo is-pair" />
+  <svg class="footer-logo is-branch" viewBox="0 0 31 21" fill="currentColor" aria-hidden="true" focusable="false">
+    {branch.map(([col, row, d]) => <circle cx={col + 0.5} cy={row + 0.5} r={d / 2} />)}
+    <g class="footer-fruit" data-sway>
+      <g transform="translate(13 4)">{PERSIMMON.paths.map((path) => <path fill={path.fill} d={path.d} />)}</g>
+    </g>
+  </svg>
 </footer>

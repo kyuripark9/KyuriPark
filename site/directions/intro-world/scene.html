@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kkachiul intro preview</title>
+<meta name="claude:search" content="A cinematic intro preview for a designer's portfolio. A magpie drawn in ink lines flaps on a blank page, then spreads out into a geometric Korean landscape of mountains, a palace and a village around a persimmon tree; evening falls as a magpie eats, the drawing fades away until one persimmon is left, and it bursts into the portfolio's hero page, which assembles itself. It plays by itself: hold to fast-forward, skip, or replay. Like a studio title sequence or an interactive WebGL short film.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Franklin:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--paper:#faf9f6;--night:#050505;--mute:#a5a29b;--soft:#d9d6cf;--persimmon:#ff7c32;--blue:#1f275a;--rule:rgba(250,249,246,.16);
+  --display:"DM Serif Display",Georgia,serif;--text:"Libre Franklin",system-ui,sans-serif;--pad:clamp(16px,4vw,56px);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--night);color:var(--paper);font:16px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.film{overflow:hidden;height:100svh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.layer{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#gl{z-index:0;background:#f3f2ee}
+#fx{z-index:5;pointer-events:none}
+body:not(.film) #gl,body:not(.film) #fx{display:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--persimmon);outline-offset:3px}
+
+/* the film's words and controls */
+#film{position:fixed;inset:0;z-index:6;pointer-events:none;color:var(--blue)}
+body:not(.film) #film,body:not(.film) #ctl{display:none}
+/* the story is set on a slip of hanji paper at the foot of the picture, a sentence at a time; her last line too */
+#film{--line:clamp(62px,11.5vh,132px);--say:clamp(25px,2.7vw,44px)}
+#slip{position:absolute;left:0;top:0;width:0;height:0;opacity:0}
+#slip i{position:absolute;inset:0;background:#f8f4ea;box-shadow:0 1px 0 rgba(31,39,90,.1),0 18px 38px -20px rgba(31,39,90,.42)}
+.sub{position:absolute;left:0;right:0;bottom:var(--line);margin:0 auto;width:max-content;max-width:min(84vw,1100px);text-align:center;
+  font:400 var(--say)/1.18 var(--display);letter-spacing:-.004em;text-wrap:balance;opacity:0}
+.sub.first{left:50%;right:auto;top:47%;bottom:auto;width:min(88vw,980px);max-width:none;transform:translateX(-50%);font-size:clamp(52px,8.4vw,132px);line-height:1;letter-spacing:-.01em}
+@media (max-aspect-ratio:1/1){#film{--line:max(84px,12vh);--say:clamp(23px,6.4vw,32px)}.sub.first{top:43%}}
+#typed{position:absolute;left:0;right:0;bottom:var(--line);margin:0;padding:0 5vw;text-align:center;text-wrap:balance;
+  font:400 var(--say)/1.18 var(--display);opacity:0}
+#typed .l,h1 .l{display:inline-block;white-space:pre}
+#typed .li,h1 .li{display:inline-block;transform-origin:0 0}
+#typed .wd{display:inline-block;white-space:nowrap}
+#typed .caret{position:absolute;left:0;top:0;width:.06em;height:.9em;background:currentColor}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:40vh;opacity:0;background:linear-gradient(to top,rgba(247,245,240,.74),rgba(247,245,240,.5) 38%,rgba(247,245,240,0))}
+.place{position:absolute;top:24px;left:var(--pad);display:flex;gap:10px;align-items:center;font:500 13px/1 var(--text);opacity:0}
+.place i{width:7px;height:7px;border-radius:50%;background:var(--persimmon)}
+.bar{position:absolute;left:var(--pad);right:var(--pad);bottom:24px;height:2px;color:var(--blue);background:color-mix(in srgb,currentColor 14%,transparent)}
+.bar b{position:absolute;inset:0 auto 0 0;width:0;background:currentColor}
+.bar i{position:absolute;top:-3px;width:2px;height:8px;background:color-mix(in srgb,currentColor 40%,transparent)}
+.hint{position:absolute;right:var(--pad);bottom:38px;margin:0;font:400 13px/1 var(--text);opacity:0}
+#ctl{position:fixed;top:14px;right:var(--pad);z-index:7;display:flex;gap:8px}
+#ctl button{height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(31,39,90,.2);background:rgba(246,245,241,.62);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--blue);font:500 13px/1 var(--text);cursor:pointer}
+#ctl button:hover{background:rgba(246,245,241,.9)}
+.short #ctl button{border-color:rgba(250,249,246,.2);background:rgba(250,249,246,.05);color:var(--soft)}
+.short #ctl button:hover{background:rgba(250,249,246,.12)}
+
+/* the site */
+#site{position:relative;z-index:2}
+.hd{position:sticky;top:0;z-index:3;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);background:var(--night)}
+.film .hd{background:transparent}
+.hd .rule{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--rule);transform-origin:0 50%}
+.logo{display:block;width:60px;height:27px}
+.logo svg{display:block;width:100%;height:100%;fill:var(--paper)}
+.hd nav{display:flex;gap:clamp(16px,2.6vw,36px)}
+.hd nav a{text-decoration:none;font:500 14px/1 var(--text)}
+.hd nav a:hover{color:var(--persimmon)}
+.hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center;max-width:1440px;margin:0 auto;
+  min-height:calc(100svh - 72px);padding:clamp(24px,5vh,64px) var(--pad) clamp(20px,3.4vh,36px)}
+.copy{grid-column:1/span 7;grid-row:1}
+h1{margin:0 -4vw 0 0;font:400 clamp(50px,6.3vw,108px)/1 var(--display);letter-spacing:-.014em}
+h1 .wd{display:inline-block;white-space:nowrap}
+.popw{display:inline-block;white-space:nowrap}
+.pop{display:inline-block;height:.72em;width:2.16em;vertical-align:-.01em;fill:var(--persimmon);overflow:visible}
+.pitch{max-width:26em;margin:clamp(20px,3.2vh,32px) 0 0;font:400 clamp(16px,1.5vw,22px)/1.45 var(--text);color:var(--soft);text-wrap:balance}
+.proof{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0 0 clamp(40px,7vh,72px);padding:16px 0 0;border-top:1px solid var(--rule)}
+.proof b{display:block;font:500 14px/1.3 var(--text)}
+.proof span{display:block;margin-top:4px;font:400 13px/1.4 var(--text);color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:clamp(26px,4.4vh,44px)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:999px;background:var(--persimmon);color:#160b04;text-decoration:none;font:500 15px/1 var(--text)}
+.btn:hover{background:#ff9150}
+.pic{grid-column:9/span 4;grid-row:1;margin:0}
+#face{display:block;width:100%;aspect-ratio:1;touch-action:pan-y}
+.pic figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font:400 13px/1.4 var(--text);color:var(--mute)}
+.work{max-width:1440px;margin:0 auto;padding:0 var(--pad) 72px}
+.work h2{margin:0 0 20px;padding-top:18px;border-top:1px solid var(--rule);font:500 14px/1 var(--text);color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tile{text-decoration:none;display:block}
+.ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0e0e0e;border-radius:2px}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.tile:hover .ph img{transform:scale(1.03)}
+.ph canvas{position:absolute;inset:0;width:100%;height:100%}
+.tile h3{margin:16px 0 4px;font:400 30px/1.1 var(--display)}
+.tile p{margin:0;font-size:15px;color:var(--mute)}
+.tile .out{margin-top:8px;color:var(--soft)}
+.ft{max-width:1440px;margin:0 auto;padding:22px var(--pad) 44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--rule)}
+.ft p{margin:0;font-size:13px;color:var(--mute)}
+#again{height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(250,249,246,.3);background:none;color:var(--paper);font:500 14px/1 var(--text);cursor:pointer}
+#again:hover{border-color:var(--persimmon);color:var(--persimmon)}
+@media (max-width:900px){
+  .hero{grid-template-columns:repeat(4,minmax(0,1fr));align-content:center}
+  .copy{grid-column:1/-1;grid-row:2}
+  .pic{grid-column:3/-1;grid-row:1;margin-bottom:20px}
+  h1{margin-right:0}
+  .proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles{grid-template-columns:1fr}
+  .hd nav a:nth-child(3){display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="film">
+<canvas id="gl" class="layer" aria-hidden="true"></canvas>
+<div id="site">
+  <header class="hd">
+    <a class="logo" href="#top" aria-label="Kyuri Park, home"><svg viewBox="0 1 20 9" aria-hidden="true"></svg></a>
+    <nav aria-label="Main"><a href="#work">Work</a><a href="#top">About</a><a href="#top">Archive</a><a href="#top">Résumé</a></nav>
+    <i class="rule"></i>
+  </header>
+  <main>
+    <section class="hero" id="top">
+      <div class="copy">
+        <h1 aria-label="I’ll make your products POP!"><span class="words" aria-hidden="true"></span> <span class="popw" aria-hidden="true"><svg class="pop" viewBox="0 0 48 16"></svg></span></h1>
+        <p class="pitch" data-b>Visual storyteller for brands and products.</p>
+        <div class="cta"><a class="btn" data-b href="#work">See my work <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <figure class="pic"><canvas id="face" role="img" aria-label="Kyuri Park, drawn in dots"></canvas><figcaption data-b><span>From Kkachiul to Chicago</span><span>Kyuri Park</span></figcaption></figure>
+    </section>
+    <section class="work" id="work">
+      <ul class="proof">
+        <li data-b><b>Clayco</b><span>Rebrand, with AI speeding up its early stages</span></li>
+        <li data-b><b>NBCUniversal</b><span>Product design internship</span></li>
+        <li data-b><b>TypeLab</b><span>Built in a month; broken designs fell from 149 to 1</span></li>
+        <li data-b><b>Light Life</b><span>Won a business competition at Temple</span></li>
+      </ul>
+      <h2 data-b>Selected work</h2>
+      <div class="tiles">
+        <a class="tile" href="#work"><div class="ph"><img data-cover="typelab" alt="TypeLab’s letter editor in Points mode: a serif R drawn as an outline with its points"><canvas></canvas></div><h3 data-b>TypeLab</h3><p data-b>Font design tool</p><p class="out" data-b>Designed and built in one month with Claude Code. In testing, broken designs fell from 149 to 1.</p></a>
+        <a class="tile" href="#work"><div class="ph"><img data-cover="clack" alt="Clack’s Cyanotype: white halftone dots exposed on cobalt blue where the cursor passed"><canvas></canvas></div><h3 data-b>Clack</h3><p data-b>Browser extension</p><p class="out" data-b>On the Chrome Web Store since November 2026.</p></a>
+        <a class="tile" href="#work"><div class="ph"><img data-cover="lightlife" alt="Light Life poster: the name in a warm yellow glow on black"><canvas></canvas></div><h3 data-b>Light Life</h3><p data-b>Lamp and app</p><p class="out" data-b>Won a business competition at Temple University in 2023, then shown at Sejong University’s graduation show in 2024.</p></a>
+      </div>
+    </section>
+  </main>
+  <footer class="ft"><button id="again" type="button">Play the intro again <span aria-hidden="true">↺</span></button><p>Preview. The scene is drawn live in WebGL; the hero’s copy is a draft from the site’s own facts.</p></footer>
+</div>
+<div id="film" aria-hidden="true">
+  <p class="place"><i></i>Kkachiul, Korea</p>
+    <div id="slip" aria-hidden="true"><i></i></div>
+  <p class="hint">Hold to fast-forward</p>
+  <div class="bar"><b></b></div>
+</div>
+<div id="ctl"><button id="snd" type="button" aria-pressed="false">Sound off</button><button id="skip" type="button">Skip intro</button></div>
+<canvas id="fx" class="layer" aria-hidden="true"></canvas>
+<script>
+/*@SCRIPT*/
+</script>
+</body>
+</html>

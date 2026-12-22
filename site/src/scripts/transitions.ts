@@ -33,6 +33,9 @@ const pages = new Map<string, Promise<string>>();
 const wait = (ms: number): Promise<false> => new Promise((done) => setTimeout(() => done(false), ms));
 const slugOf = (url: URL): string | undefined => /^\/work\/([^/]+)\/$/.exec(url.pathname)?.[1];
 
+/** Once the page on its way has arrived and nothing moves any more; at once, if none is. */
+export const arrived = (): Promise<unknown> => nav?.transition?.finished.catch(() => {}) ?? Promise.resolve();
+
 /** The frame of a work on a page. Its cover comes first: a page never shows its own work twice. */
 const frameOf = (doc: Document, slug?: string): HTMLElement | undefined =>
   (slug && doc.querySelector<HTMLElement>(`[data-morph="${CSS.escape(slug)}"]`)) || undefined;

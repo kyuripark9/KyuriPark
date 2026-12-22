@@ -1,12 +1,12 @@
 {
   "about/film.mp4": {
     "src": "/v/about/film.37764a03.mp4",
-    "av1": "/v/about/film.694d813a.av1.mp4",
+    "av1": "/v/about/film.3ec8b298.av1.mp4",
     "width": 1920,
     "height": 1200,
     "duration": 20.46,
     "bytes": 1236405,
-    "av1Bytes": 1387418,
+    "av1Bytes": 2075071,
     "hasAudio": false
   },
   "clack/cell-materials.mp4": {

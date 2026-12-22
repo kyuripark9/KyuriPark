@@ -1,9 +1,10 @@
-// Light Life's day (components/work/Prototype.astro). The lamp and the app load once the page has
-// and the visitor is not scrolling (starting them takes a tenth of a second, which a scroll would
-// show), or as the page nears them. The day plays by itself, over and over, while they are in view. The sun can be taken at
-// any time, by pointer or keyboard: the day waits on it and goes on a moment after it is let go.
-// The button holds it. With reduced motion it does not start by itself. If the app cannot be driven
-// (live.ts), its own demo plays in its place and the line is not shown.
+// Light Life's day (components/work/Prototype.astro). The lamp and the app load once the page has and
+// the visitor rests, neither scrolling nor pointing (starting them takes a fifth of a second, which
+// either would show), or as the page nears them. The day plays by itself, over and over, while they
+// are in view. The sun can be taken at any time, by pointer or keyboard: the day waits on it and goes
+// on a moment after it is let go. The button holds it. With reduced motion it does not start by
+// itself. If the app cannot be driven (live.ts), its own demo plays in its place and the line is not
+// shown.
 import { onPage, reducedMotion, saveData } from '../lifecycle';
 import { clock, FIRST, LAST, START } from './hours';
 import { load, type Live } from './live';
@@ -12,6 +13,7 @@ const DAY = 18000; // ms for the day, first light to night
 const NIGHT = 1200; // ms at its end before it begins again
 const AFTER = 1600; // ms after the sun is let go before the day goes on
 const STILL = 150; // ms without a scroll before the day moves: a scroll has the browser to itself
+const REST = 1500; // ms without a scroll or a move of the pointer before the two are loaded
 const STEP = 1000 / 30; // the app redraws its whole screen: 30 times a second is smooth and leaves room
 
 onPage(() => {
@@ -162,7 +164,7 @@ onPage(() => {
   /** Once the page has loaded and rested. */
   const rest = (): void => {
     clearTimeout(idle);
-    if (!asked && !saveData()) idle = window.setTimeout(begin, 900);
+    if (!asked && !saveData()) idle = window.setTimeout(begin, REST);
   };
   if (document.readyState === 'complete') rest();
   else addEventListener('load', rest, { once: true, signal });
@@ -174,6 +176,7 @@ onPage(() => {
     },
     { passive: true, signal },
   );
+  addEventListener('pointermove', () => idle && rest(), { passive: true, signal });
   const seen = new IntersectionObserver(
     ([entry]) => {
       inView = entry?.isIntersecting === true;

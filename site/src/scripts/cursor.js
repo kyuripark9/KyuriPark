@@ -31,6 +31,7 @@
 //   .cursor-text      on the element whose words the pointer is on, over a letter's own box only
 //                     (as the browser's own I-beam), not in a link
 import { filmFrame, filmMoves } from "./film-frame.js";
+import { arrived } from "./transitions";
 
 const start = () => {
   const root = document.documentElement;
@@ -345,7 +346,8 @@ const start = () => {
           }
           return { w: ink.width, h: ink.height, ink: ink.data, white: white.data, of };
         });
-        shapes.set(key, { key, state, hot, dots: mids.map(([mx, my]) => [mx - hot[0], my - hot[1]]), drawings });
+        // (files: held, so the browser has the rules' own drawings at hand and never shows its arrow)
+        shapes.set(key, { key, state, hot, files, dots: mids.map(([mx, my]) => [mx - hot[0], my - hot[1]]), drawings });
         ask();
       })
       .catch(() => shapes.set(key, false));  // without them, one tone for the whole cursor
@@ -353,36 +355,39 @@ const start = () => {
   };
 
   // The state's cursor made from both drawings, dot by dot (whites: true where a dot is white),
-  // as a cursor value; kept, as the same few come back along an edge.
+  // as a cursor value; kept, as the same few come back along an edge. In the window's own density
+  // only. Null until the browser has decoded it: set before, it shows the system's pointer first.
   const made = new Map();
   const maker = document.createElement("canvas").getContext("2d");
   const SET = ["image-set", "-webkit-image-set"]
     .find((f) => CSS.supports("cursor", `${f}(url("a.png") 1x, url("b.png") 2x) 1 1, auto`));
   const make = (shape, whites) => {
-    const key = shape.key + whites.map(Number).join("");
-    let value = made.get(key);
-    if (value) return value;
-    const urls = shape.drawings.map(({ w, h, ink, white, of }) => {
-      const out = new ImageData(w, h), d = out.data;
-      for (let p = 0, q = 0; p < of.length; p++, q += 4) {
-        const src = whites[of[p]] ? white : ink;
-        d[q] = src[q];
-        d[q + 1] = src[q + 1];
-        d[q + 2] = src[q + 2];
-        d[q + 3] = src[q + 3];
-      }
+    const fine = devicePixelRatio > 1 && SET ? 1 : 0;
+    const key = shape.key + fine + whites.map(Number).join("");
+    let one = made.get(key);
+    if (!one) {
+      const { w, h, ink, white, of } = shape.drawings[fine];
+      const out = new ImageData(w, h);
+      const from = new Uint32Array(ink.buffer), other = new Uint32Array(white.buffer);
+      const to = new Uint32Array(out.data.buffer);
+      for (let p = 0; p < of.length; p++) to[p] = whites[of[p]] ? other[p] : from[p];
       maker.canvas.width = w;
       maker.canvas.height = h;
       maker.putImageData(out, 0, 0);
-      return maker.canvas.toDataURL("image/png");
-    });
-    const [hx, hy] = shape.hot;
-    const fallback = { default: "auto", close: "auto", text: "text" }[shape.state] ?? "pointer";
-    value = SET ? `${SET}(url("${urls[0]}") 1x, url("${urls[1]}") 2x) ${hx} ${hy}, ${fallback}`
-      : `url("${urls[0]}") ${hx} ${hy}, ${fallback}`;
-    if (made.size > 120) made.delete(made.keys().next().value);
-    made.set(key, value);
-    return value;
+      const img = new Image();
+      img.src = maker.canvas.toDataURL("image/png");
+      const [hx, hy] = shape.hot;
+      const fallback = { default: "auto", close: "auto", text: "text" }[shape.state] ?? "pointer";
+      const url = `url("${img.src}")`;
+      one = { img, value: `${fine ? `${SET}(${url} 2x)` : url} ${hx} ${hy}, ${fallback}`, ready: false };
+      made.set(key, one);
+      if (made.size > 120) made.delete(made.keys().next().value);
+      img.decode().then(() => {
+        one.ready = true;
+        ask();
+      }, () => {});
+    }
+    return one.ready ? one.value : null;
   };
 
   // the letter under a point, if any: its element
@@ -427,6 +432,10 @@ const start = () => {
     paintedValue = value;
   };
 
+  // While the pointer is quick, only what it is on is read (its mark, the words); the tones under its
+  // dots, which take pictures and their pixels, every STRIDE ms and once it slows.
+  const QUICK = 0.5, STRIDE = 90, SLOWED = 60;  // px a ms, ms, ms
+  let quick = false, toned = 0, movedAt = 0;
   let x = -1, y = -1, queued = false, dark = false, words = null, again = 0;
   let tones = new Map();  // the last read's things under the dots: white over each?
   let flips = [], flipsOf = null;  // the last read's dots that took the other tone, of which dots
@@ -446,6 +455,17 @@ const start = () => {
     const hit = document.elementFromPoint(x, y);
     const rule = !hit ? null : hit === painted ? paintedRule : ruleOf(hit);
     const shape = rule && shapeOf(rule);
+    const now = performance.now();
+    if (quick && now - toned < STRIDE) {
+      if (hit !== painted) unpaint();
+      clearTimeout(again);
+      again = setTimeout(() => {
+        quick = false;
+        ask();
+      }, SLOWED);
+      return;
+    }
+    toned = now;
     const spots = shape ? shape.dots : AROUND;
 
     // each dot: what it's over, and how it'd stand out there in ink and in white
@@ -488,9 +508,15 @@ const start = () => {
     const most = whites * 2 === seen ? dark : whites * 2 > seen;
     if (most !== dark) root.classList.toggle("cursor-dark", (dark = most));
     const mixed = shape && whites > 0 && whites < seen;
-    paint(hit, rule, mixed ? make(shape, each.map((t) => (t === null ? most : t))) : "");
+    const value = mixed ? make(shape, each.map((t) => (t === null ? most : t))) : "";
+    if (value !== null) paint(hit, rule, value);
+    else if (hit !== painted) unpaint();  // (being made: what is shown stays till then)
     clearTimeout(again);
-    if (moving) again = setTimeout(ask, READ_AGAIN);
+    if (quick) again = setTimeout(() => {
+      quick = false;
+      ask();
+    }, SLOWED);
+    else if (moving) again = setTimeout(ask, READ_AGAIN);
   };
   const ask = () => {
     if (queued) return;
@@ -499,6 +525,8 @@ const start = () => {
   };
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
+    quick = x >= 0 && Math.hypot(e.clientX - x, e.clientY - y) > QUICK * Math.min(50, e.timeStamp - movedAt);
+    movedAt = e.timeStamp;
     x = e.clientX;
     y = e.clientY;
     ask();
@@ -518,7 +546,31 @@ const start = () => {
     on();
     root.classList.toggle("cursor-dark", dark);
     [painted, words] = [null, null];
-    ask();
+    arrived().then(ask);  // (until then every point is on <html>)
+    prepare();
   });
+  // The drawings of every mark this page can show, once it has rested: a mark's first time is then
+  // as quick as its next.
+  const prepare = () => {
+    clearTimeout(preparing);
+    preparing = setTimeout(() => {
+      const rules = new Map();
+      const add = (el) => {
+        const rule = el && ruleOf(el);
+        if (rule) rules.set(rule.join(), rule);
+      };
+      document.querySelectorAll("body, a[href], button, input, label, summary").forEach(add);
+      const text = document.querySelector("main p:not(.cursor-text)");
+      if (text) {
+        text.classList.add("cursor-text");
+        add(text);
+        text.classList.remove("cursor-text");
+      }
+      [...rules.values()].forEach((rule, i) => setTimeout(shapeOf, 30 * i, rule));
+    }, 700);
+  };
+  let preparing = 0;
+  if (document.readyState === "complete") prepare();
+  else addEventListener("load", prepare, { once: true });
 };
 start();

@@ -156,13 +156,18 @@ export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
   };
   try {
     const pages = await Promise.race([
-      Promise.all(
-        frames.map(async (frame) => {
+      // One after the other: starting both at once holds the page up twice as long.
+      (async () => {
+        const all: HTMLIFrameElement[] = [];
+        for (const frame of frames) {
+          check();
           const el = await page(frame);
           made.push(el);
-          return el;
-        }),
-      ),
+          all.push(el);
+          await wait(60);
+        }
+        return all;
+      })(),
       wait(20000).then(() => {
         throw new Error('light-life: the pages took too long');
       }),

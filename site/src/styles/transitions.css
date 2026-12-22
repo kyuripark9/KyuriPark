@@ -1,11 +1,12 @@
-/* One page becoming the next (scripts/transitions.ts): the work's picture travels, the rest crossfades. */
+/* One page becoming the next (scripts/transitions.ts): the work's picture travels, the rest crossfades.
+   Short, as the arriving page cannot be pointed at until it is over. */
 
 ::view-transition {
   pointer-events: none;
 }
 
 ::view-transition-group(*) {
-  animation-duration: 300ms;
+  animation-duration: 200ms;
 }
 
 /* The header stays over a travelling picture, and the arriving title comes in on it. */
@@ -22,7 +23,7 @@
 }
 
 ::view-transition-new(cover-title) {
-  animation: 260ms ease-out 160ms both cover-title-in;
+  animation: 200ms ease-out 120ms both cover-title-in;
 }
 
 @keyframes cover-title-in {
@@ -34,7 +35,7 @@
 ::view-transition-group(morph) {
   z-index: 1;
   overflow: clip;
-  animation-duration: 480ms;
+  animation-duration: 340ms;
   animation-timing-function: var(--ease-out);
 }
 

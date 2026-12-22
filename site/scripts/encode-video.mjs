@@ -35,8 +35,12 @@ const SPECIAL = {
   // The two films fill the window and are drawn in small dots, so 1920 px shows as softness on a
   // 2x screen. Their AV1 version is made from the source itself, at 2880 px and in 10 bits (the
   // fades to black and white band in 8): the opening is 0.9 MB against its source's 2.2 MB.
+  // About's is sought into by the page, so its frames are kept in order (inOrder; half as heavy again
+  // for the same picture): with frames out of order, Safari holds the whole page still for a second
+  // the first time it needs the picture of a film it has sought in (to read its colors, or for the
+  // page's transition).
   'opening/opening.mp4': { av1: { maxSide: 2880, crf: 34 } },
-  'about/film.mp4': { av1: { maxSide: 2880, crf: 34 } },
+  'about/film.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
 };
 const args = process.argv.slice(2);
 const force = args.includes('--force');
@@ -170,7 +174,7 @@ for (const key of keys) {
       const own = special.av1; // from the source, larger and in 10 bits: kept whatever its size
       const scale = own && Math.min(1, own.maxSide / Math.max(info.width, info.height));
       run('ffmpeg', ['-y', '-v', 'error', '-i', own ? src : f264, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0', '-c:a', 'copy'] : ['-an']),
-        ...(own ? ['-vf', `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`, '-svtav1-params', 'tune=0'] : []),
+        ...(own ? ['-vf', `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`, '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1' : ''}`] : []),
         '-c:v', 'libsvtav1', '-preset', String(AV1_PRESET), '-crf', String(own?.crf ?? AV1_CRF), '-pix_fmt', own ? 'yuv420p10le' : 'yuv420p', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
       if (own || statSync(tmp).size <= statSync(f264).size * 0.8) fav1 = tmp; else rmSync(tmp);
     }

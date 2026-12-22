@@ -7,6 +7,7 @@
 //                         visitor paused stays paused
 // With reduced motion or Save-Data nothing starts: loops are stills, players wait for a click.
 import { onPage, reducedMotion, saveData } from './lifecycle';
+import { arrived } from './transitions';
 
 const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
 
@@ -77,13 +78,17 @@ onPage(() => {
     },
     { threshold: VISIBLE },
   );
-  // The stills first: a film's megabytes wait until the page itself has loaded.
+  // The stills first: a film's megabytes wait until the page itself has loaded, and it moves once the
+  // page has arrived (while films play Chrome draws 30 times a second, the transition's end too).
+  let left = false;
   const roll = (): void => {
     for (const film of films) {
       film.muted = true;
       near.observe(film);
-      seen.observe(film);
     }
+    void arrived().then(() => {
+      if (!left) for (const film of films) seen.observe(film);
+    });
   };
   if (document.readyState === 'complete') roll();
   else addEventListener('load', roll, { once: true });
@@ -111,6 +116,7 @@ onPage(() => {
   watchers.push(rise);
 
   return () => {
+    left = true;
     removeEventListener('load', roll);
     for (const watcher of watchers) watcher.disconnect();
     for (const film of films) film.pause();

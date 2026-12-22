@@ -1,19 +1,19 @@
 ---
-// Six questions, one open at a time. Under the list lies an unseen copy as tall as its tallest
-// answer makes it (.qa-ghost), so opening one never moves the page.
+// The questions, what a recruiter would ask first, each opened and closed by itself: none closes another, so the one clicked stays under
+// the pointer. The page is as long as what is open, with no room kept for answers not yet read.
 import { getSite, lines } from '@/lib/content';
 import { rich } from '@/lib/rich';
 
 const { about } = await getSite();
 ---
 
-<section class="about-faq" aria-labelledby="qa-heading">
-  <h2 id="qa-heading" class="faq-heading">Q&A</h2>
+<div class="about-faq">
+  <h2 id="qa-heading" class="visually-hidden">Q&A</h2>
   <div class="faq-list">
     <div class="qa">
       {
         about.qa.map(({ q, a, open }) => (
-          <details class="qa-item" name="qa" open={open}>
+          <details class="qa-item" open={open}>
             <summary class="qa-q">{q}</summary>
             <div class="qa-a">
               {lines(a).map((text) => (
@@ -24,25 +24,5 @@ const { about } = await getSite();
         ))
       }
     </div>
-    <div class="qa qa-ghost" aria-hidden="true" inert>
-      {
-        about.qa.map(({ q }) => (
-          <div class="qa-item">
-            <div class="qa-q">{q}</div>
-          </div>
-        ))
-      }
-      <div class="qa-room">
-        {
-          about.qa.map(({ a }) => (
-            <div class="qa-a">
-              {lines(a).map((text) => (
-                <p set:html={rich(text)} />
-              ))}
-            </div>
-          ))
-        }
-      </div>
-    </div>
   </div>
-</section>
+</div>

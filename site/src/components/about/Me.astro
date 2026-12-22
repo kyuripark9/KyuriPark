@@ -1,0 +1,32 @@
+---
+// Kyuri, in the logo's dots at the logo's own size (assets/about/kyuri-portrait.json), and beside her
+// what she says: a headline and the questions. On wide screens she stays, standing
+// on the window's edge, while her words go by, and ends on the footer's line. Under the pointer the dots
+// grow into her photo; she blinks now and then, and smiles with her eyes as a question opens
+// (scripts/about/portrait.ts). Without scripts, or before them, the same drawing as a picture.
+import { getImage } from 'astro:assets';
+import Qa from '@/components/about/Qa.astro';
+import { getSite } from '@/lib/content';
+import { img } from '@/lib/media';
+import { rich } from '@/lib/rich';
+
+const { about } = await getSite();
+const dots = await getImage({ src: await img('about/kyuri-dots.png'), width: 1067, format: 'webp', quality: 80 });
+const photo = await getImage({ src: await img(about.portrait), width: 1067, format: 'webp', quality: 90 });
+---
+
+<section id="me" class="about-me" aria-labelledby="me-heading">
+  <div class="me-portrait" data-photo={photo.src}>
+    <img class="me-still" src={dots.src} width="533" height="667" alt={about.portraitAlt} loading="lazy" decoding="async" />
+    <canvas class="me-canvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="me-words">
+    <h2 id="me-heading" class="me-heading">
+      {about.headline.map((line) => <span set:html={rich(line)} />)}
+    </h2>
+  </div>
+  <Qa />
+</section>
+<script>
+  import '@/scripts/about/portrait';
+</script>

@@ -28,7 +28,7 @@ export function attach(video: HTMLVideoElement): void {
 }
 
 const VISIBLE = 0.25;
-const RISE = '.project-blocks .media, details.qa-item'; // not the Q&A's unseen copy (.qa-ghost)
+const RISE = '.project-blocks .media, details.qa-item';
 
 onPage(() => {
   const still = reducedMotion() || saveData();

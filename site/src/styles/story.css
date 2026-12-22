@@ -112,26 +112,7 @@ html:has(.page-about.is-story) {
   color: var(--color-muted);
 }
 
-.about-faq {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: var(--col-gap);
-  align-items: start;
-  padding: var(--space-3) var(--gutter) var(--space-3);
-}
-
-.faq-heading {
-  grid-column: 1;
-  padding-top: var(--step-2);
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
-  font-weight: var(--weight-display);
-  line-height: 1.15;
-  letter-spacing: var(--tracking-title);
-}
-
 .about-faq .qa {
-  grid-column: 2;
   margin-top: 0;
   padding-inline: 0;
   border-bottom: 1px solid var(--color-rule);
@@ -164,33 +145,8 @@ html:has(.page-about.is-story) {
   font-size: clamp(1rem, 1.25vw, 1.125rem);
 }
 
-.faq-list {
-  display: grid;
-  grid-column: 2;
-  overflow-anchor: none;
-}
-
-.about-faq .faq-list > .qa {
-  grid-area: 1 / 1;
-  align-self: start;
-}
-
-.qa-ghost {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.qa-room {
-  display: grid;
-}
-
-.qa-room > .qa-a {
-  grid-area: 1 / 1;
-}
-
 @media (max-width: 767px) {
-  .about-story,
-  .about-faq {
+  .about-story {
     grid-template-columns: 1fr;
   }
 
@@ -216,14 +172,5 @@ html:has(.page-about.is-story) {
 
   .story-words {
     padding-block: var(--step-3);
-  }
-
-  .faq-heading,
-  .faq-list {
-    grid-column: 1;
-  }
-
-  .faq-heading {
-    padding: 0 0 var(--step-4);
   }
 }

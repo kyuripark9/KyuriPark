@@ -236,7 +236,6 @@ const site = defineCollection({
     work: z.strictObject({ statement: text, pop: text, positioning: text }),
     about: z.strictObject({
       headline: z.array(text).min(1),
-      paragraphs: z.array(text).min(1),
       portrait: text,
       portraitAlt: text,
       story: z

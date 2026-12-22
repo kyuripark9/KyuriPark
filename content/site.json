@@ -32,16 +32,9 @@
   },
 
   "about": {
-    "headline": [
-      "*Different scales,*",
-      "same subject."
-    ],
-    "paragraphs": [
-      "I design apps, brands and objects. Working at every scale, I can design one experience across them: [Light Life](/work/light-life/)'s app suggests the light you need, and its lamp gives it.",
-      "I use AI at Clayco and in my own projects, like [TypeLab](/work/typelab/) and [Clack](/work/clack/), to rework the design process itself."
-    ],
-    "portrait": "assets/images/about/portrait.webp",
-    "portraitAlt": "Kyuri Park in a black-and-white photo, blurred by movement",
+    "headline": ["*Design*", "was the dream."],
+    "portrait": "assets/images/about/kyuri-photo.jpg",
+    "portraitAlt": "Kyuri Park as a small character drawn in dots: a big smile, dark hair tied back, bow earrings and a woolly coat, looking to one side",
     "story": [
       {
         "figure": "magpie",
@@ -62,35 +55,21 @@
     ],
     "qa": [
       {
-        "q": "What did you want to be as a kid?",
-        "a": "An architect. I grew up poring over buildings in magazines, and at Temple University I took architecture classes and interned in spatial UX at Philly Fashion Week. I never became one. Instead, I ended up working on the rebrand of Clayco, an architecture and construction company."
-      },
-      {
-        "q": "What brought you to Chicago?",
-        "open": true,
-        "a": "A fresh start, and the buildings. I came for an M.S. in HCI at DePaul and fell in love with the city. My favorites: the tulips in front of the Wrigley Building every May, and Jeanne Gang's Aqua tower."
-      },
-      {
         "q": "Industrial, graphic, UX: isn't that a lot?",
-        "a": "In Korea I studied industrial and graphic design: 3D products, mobility, and home goods, then apps, posters, and books. Grad school added research and storytelling. Different scales, same subject: how people actually live."
+        "open": true,
+        "a": "It's one job at different sizes. I studied industrial design in Korea and designed UX at KTM Technology. Then came spatial UX at Philly Fashion Week, product concepts at [NBCUniversal](/work/nbcuniversal/), and the rebrand of Clayco, an architecture and construction company. Different scales, same subject: how people actually live."
       },
       {
         "q": "How do you actually use AI?",
-        "a": "To rework the design process itself. At Clayco, we used AI and new tools to make the early stages of a rebrand faster and cleverer. I've kept testing that in my own projects, like [TypeLab](/work/typelab/) and [Clack](/work/clack/)."
-      },
-      {
-        "q": "What's the oldest project you're still working on?",
-        "a": [
-          "[Light Life](/work/light-life/), a lamp for the winter blues.",
-          "2023: My team won a business competition with it at Temple University.",
-          "2024: I redesigned the lamp and its website for my graduation show at Sejong University.",
-          "2026: I rebuilt its app: tell it your day and your city, and it suggests the light you need.",
-          "From an object to a screen, it has grown the way I have."
-        ]
+        "a": "To make real things, sooner. I designed and built [TypeLab](/work/typelab/), a font design playground, in one month with Claude Code. Then I tested it until broken designs fell from 149 to 1. [Clack](/work/clack/), my browser extension, was made the same way. At Clayco, we used AI to speed up the early stages of a rebrand."
       },
       {
         "q": "What are you looking for next?",
-        "a": "Work where digital meets real lives and real spaces, using everything I've picked up along the way: industrial design, graphic design, and a love of architecture. As for where: anywhere. I love exploring."
+        "a": "A product design role where digital meets real lives and real spaces. I finish my M.S. in March 2027. I'm in Chicago, and I'd move anywhere for the right work: I love exploring."
+      },
+      {
+        "q": "What brought you to Chicago?",
+        "a": "An M.S. in HCI at DePaul, and the buildings. My favorites: Jeanne Gang's Aqua tower, and the Wrigley Building when the tulips are out in May."
       }
     ]
   },

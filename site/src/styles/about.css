@@ -1,4 +1,4 @@
-/* About's Q&A. */
+/* About: her portrait in dots and the words beside it, then the Q&A. */
 
 .page-about {
   padding-top: 0;
@@ -101,5 +101,93 @@
 @keyframes qa-fade {
   from {
     opacity: 0;
+  }
+}
+
+/* She keeps the left column and stays while her words and answers go by on the right, standing on the
+   window's lower edge (or under the header, where the window is low), then on the footer's line. 160
+   of the logo's dots across, never scaled: with less room the frame closes in on her face instead. */
+.about-me {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--col-gap);
+  margin-inline: var(--gutter);
+  padding-top: var(--space-3);
+  scroll-margin-top: calc(var(--header-h) - var(--story-words-top-root, var(--header-h))); /* the root's own padding is the story's */
+}
+
+.page-about + .site-footer {
+  margin-top: 0;
+}
+
+.me-portrait {
+  --dot-cell: calc(10px / 3);
+  --wide: calc(160 * var(--dot-cell));
+  --high: calc(200 * var(--dot-cell));
+  --crop-top: calc(8 * var(--dot-cell));
+  --tall: calc(var(--high) - var(--crop-top));
+  position: sticky;
+  top: max(var(--header-h), 100svh - var(--tall));
+  grid-row: 1 / span 2;
+  width: min(100%, var(--wide));
+  height: var(--tall);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.me-portrait > * {
+  position: absolute;
+  top: calc(var(--crop-top) * -1);
+  left: calc((100cqw - var(--wide)) * 0.5);
+  display: block;
+  width: var(--wide);
+  max-width: none;
+  height: var(--high);
+}
+
+.me-portrait.is-live .me-still {
+  opacity: 0;
+}
+
+.me-words {
+  padding-bottom: var(--step-6);
+}
+
+.me-heading {
+  font-family: var(--font-display);
+  font-size: var(--size-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.me-heading span {
+  display: block;
+}
+
+.about-me > .about-faq {
+  grid-column: 2;
+  padding-bottom: var(--step-8);
+}
+
+/* One column: her words, then she, standing on the first question's line. */
+@media (max-width: 767px) {
+  .about-me {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--step-8);
+  }
+
+  .me-words {
+    order: -1;
+  }
+
+  .me-portrait {
+    --tall: calc(160 * var(--dot-cell));
+    position: relative;
+    top: 0;
+    flex: none;
+    align-self: center;
   }
 }

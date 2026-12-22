@@ -1,25 +1,21 @@
 ---
-// About: the story as a film (or in steps), then the Q&A.
+// About: the story as a film (or in steps), then Kyuri herself, her words and the Q&A beside her.
 import Film from '@/components/about/Film.astro';
-import Qa from '@/components/about/Qa.astro';
+import Me from '@/components/about/Me.astro';
 import Story from '@/components/about/Story.astro';
 import Base from '@/layouts/Base.astro';
-import { getSite } from '@/lib/content';
 import { poster } from '@/lib/media';
-import { plain } from '@/lib/rich';
 
-const { about } = await getSite();
 const still = await poster('about/film-first.jpg');
 ---
 
 <Base
   title="About"
-  description={about.paragraphs.map(plain).join(' ')}
   page="about"
   mainClass="page-about is-story is-film"
 >
   <link slot="head" rel="preload" as="image" type="image/avif" href={still} fetchpriority="high" />
   <Film />
   <Story />
-  <Qa />
+  <Me />
 </Base>

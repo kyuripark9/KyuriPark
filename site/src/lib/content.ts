@@ -43,6 +43,8 @@ export interface Project {
   /** The Editorial Collection has none in the content: its type stands in. */
   oneLiner: string;
   type: string;
+  /** What it is in a word or two, by its name on Home. */
+  kind: string;
   roles: string[];
   team: string[];
   /** As written: "2023 to 2026", "2025, Seoul". Editorial: its year, "2020–2022". */
@@ -99,6 +101,7 @@ function normalise(raw: RawProject): Project {
     title: raw.title,
     oneLiner: raw.oneLiner ?? raw.type,
     type: raw.type,
+    kind: raw.kind ?? raw.type,
     roles: raw.roles ?? [],
     team: lines(raw.team),
     timeline,

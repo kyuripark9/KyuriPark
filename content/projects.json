@@ -8,6 +8,7 @@
     "title": "TypeLab",
     "oneLiner": "Font design tool",
     "type": "Font design tool",
+    "kind": "Font tool",
     "roles": [
       "Design and build, with Claude Code"
     ],
@@ -168,6 +169,7 @@
     "title": "Clack",
     "oneLiner": "While AI works",
     "type": "Browser extension",
+    "kind": "Extension",
     "roles": [
       "Concept",
       "Interaction design",
@@ -318,6 +320,7 @@
     "title": "NBCUniversal",
     "oneLiner": "IP product concepts",
     "type": "Product design internship",
+    "kind": "Internship",
     "roles": [
       "Trend research",
       "IP product concepts",
@@ -519,6 +522,7 @@
     "grade": "grain",
     "title": "Editorial Collection",
     "type": "Editorial design",
+    "kind": "Graphic design",
     "year": "2020–2022",
     "page": "editorial",
     "ground": "dark",

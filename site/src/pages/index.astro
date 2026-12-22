@@ -22,7 +22,7 @@ const projects = await getProjects();
             <a class="work-card" href={project.href} data-mark={project.slug}>
               <span class:list={['work-caption', { 'is-pale': project.tile.pale }]}>
                 <span class="work-name">{project.title}</span>
-                <span class="work-kind">{project.type}<span class="work-year">, {project.timeline.split(', ')[0]}</span></span>
+                <span class="work-kind">{project.kind}</span>
               </span>
               <span class="work-media" data-whole data-morph={project.slug}>
                 {project.tile.wide && (

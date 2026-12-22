@@ -135,6 +135,8 @@ const projects = defineCollection({
       title: text,
       oneLiner: text.optional(),
       type: text,
+      /** What it is in a word or two, by its name on Home; the type where there is none. */
+      kind: text.optional(),
       roles: z.array(text).optional(),
       team: textOrLines.optional(),
       timeline: text.optional(),

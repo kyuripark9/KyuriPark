@@ -1,9 +1,9 @@
 {
- "duration": 19.667,
- "burst": 18.814,
+ "duration": 20.458,
+ "burst": 19.614,
  "burn": [
-  19.094,
-  19.594
+  19.894,
+  20.394
  ],
  "scenes": [
   {
@@ -12,11 +12,11 @@
   },
   {
    "figure": "persimmon",
-   "at": 7.456
+   "at": 8.256
   },
   {
    "figure": "pop",
-   "at": 17.014
+   "at": 17.814
   }
  ],
  "lines": [
@@ -26,42 +26,42 @@
    "to": 2.15
   },
   {
-   "text": "I grew up in a village full of magpies.",
+   "text": "I grew up in Kkachiul, a village full of magpies.",
    "at": 2.27,
-   "to": 4.942
+   "to": 5.422
   },
   {
-   "text": "Back home, they bring good luck.",
-   "at": 5.062,
-   "to": 7.456
+   "text": "Back home in Korea, they bring good luck.",
+   "at": 5.542,
+   "to": 8.256
   },
   {
    "text": "Every fall, we left the last persimmons on the tree for them.",
-   "at": 8.446,
-   "to": 12.174
+   "at": 9.246,
+   "to": 12.974
   },
   {
    "text": "Something sweet, saved for someone else.",
-   "at": 12.294,
-   "to": 15.014
+   "at": 13.094,
+   "to": 15.814
   },
   {
    "text": "That's how I design.",
-   "at": 15.134,
-   "to": 16.894
+   "at": 15.934,
+   "to": 17.694
   },
   {
    "text": "I'll make your products",
-   "at": 17.014,
-   "to": 18.814
+   "at": 17.814,
+   "to": 19.614
   },
   {
    "text": "Pop!",
-   "at": 18.814,
-   "to": 19.594,
+   "at": 19.614,
+   "to": 20.394,
    "pop": true
   }
  ],
  "place": null,
- "story": "Hi, I'm Kyuri. I grew up in a village full of magpies. / Kkachiul, Korea / Back home, they bring good luck. / Every fall, we left the last persimmons on the tree for them. / Something sweet, saved for someone else. That's how I design. / I'll make your products / See my work →"
+ "story": "Hi, I'm Kyuri. I grew up in Kkachiul, a village full of magpies. / Back home in Korea, they bring good luck. / Every fall, we left the last persimmons on the tree for them. / Something sweet, saved for someone else. That's how I design. / I'll make your products / See my work →"
 }

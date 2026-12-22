@@ -123,13 +123,16 @@ const start = () => {
     requestAnimationFrame(read);
   };
 
-  addEventListener("pointermove", (e) => {
+  const follow = (e) => {
     if (e.pointerType !== "mouse") return show(false);
     x = e.clientX;
     y = e.clientY;
     if (!pointer.hidden) place(); // at once: what it is over can wait for the frame
     ask();
-  }, { passive: true, capture: true });
+  };
+  for (const type of ["pointermove", "pointerover", "pointerdown"]) {
+    addEventListener(type, follow, { passive: true, capture: true });
+  }
   addEventListener("scroll", ask, { passive: true });
   for (const type of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(type, ask);
   addEventListener("click", ask, true); // a click can change what is under it
@@ -137,7 +140,12 @@ const start = () => {
     x = -1;
     show(false);
   };
-  root.addEventListener("pointerleave", gone);
+  // As one page becomes the next, Chrome says the pointer has left though it has not moved: whether it
+  // has is asked once the page has arrived.
+  root.addEventListener("pointerleave", () => {
+    if (!root.dataset.nav) return gone();
+    arrived().then(() => requestAnimationFrame(() => (root.matches(":hover") ? ask() : gone())));
+  });
   addEventListener("blur", () => document.activeElement?.tagName === "IFRAME" && gone());
 
   // The marks this page can show, fetched ahead.

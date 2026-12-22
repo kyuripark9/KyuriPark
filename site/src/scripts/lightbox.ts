@@ -108,6 +108,9 @@ onPage(() => {
       e.preventDefault();
       const scope = item.closest('.deck-chapter') ?? document;
       items = [...scope.querySelectorAll<HTMLElement>('[data-item]')].filter((el) => el.getClientRects().length > 0);
+      // as they are seen: on a phone a gallery's order is not the markup's
+      const at = new Map(items.map((el) => [el, el.getBoundingClientRect()]));
+      items.sort((a, b) => Math.round(at.get(a)!.top - at.get(b)!.top) || at.get(a)!.left - at.get(b)!.left);
       open(Math.max(0, items.indexOf(item)));
     },
     // before the router's own click listener, which would follow the link to the file

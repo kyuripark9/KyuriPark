@@ -1,6 +1,7 @@
 ---
 // A collection's pieces: cells edge to edge, 2 across on phones and 3 from 768px, each opening in the
-// lightbox. A piece with a note after it ("after") ends its group, and the note follows.
+// lightbox. On a phone a "tall" piece takes the whole width at its own shape, and a "phoneFirst"
+// one leads its group, so that every row is full. A piece with a note after it ("after") ends its group, and the note follows.
 import Film from '@/components/Film.astro';
 import Tile from '@/components/Tile.astro';
 import Notes from '@/components/work/Notes.astro';
@@ -24,11 +25,14 @@ let first = 3; // the pieces of the first screen
 const runs = await Promise.all(
   groups.map(async (items) => {
     const wide = items.map((item) => item.wide === true);
-    const phone = place(wide, 2);
+    const order = items.map((_, i) => i).sort((a, b) => Number(items[b]!.phoneFirst ?? false) - Number(items[a]!.phoneFirst ?? false));
+    const phone = place(order.map((i) => wide[i]! || items[i]!.tall === true), 2);
     const desktop = place(wide, 3);
     const pieces = await Promise.all(
       items.map(async (item, i) => {
-        const at = { phone: phone.cells[i]!, desktop: desktop.cells[i]! };
+        const turn = order.indexOf(i);
+        const phoneShape = item.tall ? SHAPE / 2 : SHAPE; // over a column's width, as SHAPE is
+        const at = { phone: phone.cells[turn]!, desktop: desktop.cells[i]! };
         const shown = mediaPath(project, item.cell ?? item.src);
         const motion = item.cellMotion ?? item.motion;
         return {
@@ -38,7 +42,9 @@ const runs = await Promise.all(
           shown,
           film: motion && mediaPath(project, motion),
           classes: cell(at.phone, at.desktop),
-          sizes: cellSizes(await img(shown), at.phone, at.desktop, SHAPE),
+          turn,
+          phoneShape,
+          sizes: cellSizes(await img(shown), at.phone, at.desktop, SHAPE, phoneShape),
           eager: first-- > 0,
         };
       }),
@@ -55,7 +61,7 @@ for (const { pieces } of runs) for (const { whole } of pieces) if (whole) video(
     <Fragment>
       <ol class:list={['archive-grid is-flow is-collection', rest]} style="--cols-phone: 2; --cols-desktop: 3">
         {pieces.map((piece) => (
-          <li class:list={[piece.classes]} style={`--row-phone: ${SHAPE}; --row-desktop: ${SHAPE}`}>
+          <li class:list={[piece.classes]} style={`--turn: ${piece.turn}; --row-phone: ${piece.phoneShape}; --row-desktop: ${SHAPE}`}>
             <a class="archive-tile" href={piece.href} data-item data-astro-reload aria-haspopup="dialog">
               <span class="archive-media">
                 <Tile image={piece.shown} film={piece.film} alt={piece.alt} sizes={piece.sizes} eager={piece.eager} />

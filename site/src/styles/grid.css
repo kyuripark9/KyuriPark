@@ -146,7 +146,12 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--step-2);
-  padding: 7px var(--gutter);
+  padding: 8px var(--gutter) 7px;
+}
+
+/* A picture's own edge parts it from its name; one as pale as the page needs a line. */
+.work-caption.is-pale {
+  padding-top: 7px;
   border-top: var(--trace-rule);
 }
 
@@ -248,7 +253,7 @@
 /* Home's five works: two, then three, every cell of one height; on a phone the first across, then
    two by two. */
 .page-work .work-grid > li:nth-child(n) {
-  border-right: var(--trace-rule);
+  border-right: 0;
 }
 
 .page-work .work-grid::after,
@@ -263,6 +268,38 @@
   inset: 0;
 }
 
+/* Home's names, as the bars of a work's pictures (project.css): no line where one meets a picture, only
+   over the bare paper under the last row, and a row with one pale picture has its line all across. */
+@media (max-width: 767px) {
+  .page-work .work-grid > li:nth-child(-n + 3) {
+    border-bottom: 0;
+  }
+
+  .page-work .work-grid > li:nth-child(-n + 3) .work-caption {
+    padding-bottom: 8px;
+  }
+
+  .work-grid > li:nth-child(2):has(.is-pale) + li .work-caption {
+    padding-top: 7px;
+    border-top: var(--trace-rule);
+  }
+}
+
+@media (min-width: 768px) {
+  .page-work .work-grid > li:nth-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .page-work .work-grid > li:nth-child(-n + 2) .work-caption {
+    padding-bottom: 8px;
+  }
+
+  .work-grid > li:first-child:has(+ li .is-pale) .work-caption {
+    padding-top: 7px;
+    border-top: var(--trace-rule);
+  }
+}
+
 .work-card[data-mark="typelab"] .work-media {
   background: #000;
 }
@@ -270,10 +307,6 @@
 @media (max-width: 767px) {
   .page-work .work-grid > li:first-child {
     grid-column: 1 / -1;
-  }
-
-  .page-work .work-grid > li:nth-child(2n + 1) {
-    border-right: 0;
   }
 
   .work-grid > li:first-child .work-media {
@@ -297,10 +330,6 @@
 
   .page-work .work-grid > li:nth-child(-n + 2) {
     grid-column: span 3;
-  }
-
-  .page-work .work-grid > li:is(:nth-child(2), :nth-child(5)) {
-    border-right: 0;
   }
 
   .tile-wide + .tile-tall {

@@ -69,6 +69,7 @@
             "src": "tall-style.jpg",
             "name": "Start from 22 typefaces",
             "ground": "paper",
+            "pale": true,
             "fit": "whole",
             "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters, Didone picked"
           },
@@ -85,6 +86,7 @@
             "name": "Edit points",
             "poster": "tall-points.jpg",
             "ground": "paper",
+            "pale": true,
             "fit": "whole",
             "alt": "Edit points in one letter or all. TypeLab's whole window: Didone's Q in Points with Only Q on, the point at the top of its bowl dragged up, the bowl rising to a peak, and back down"
           },
@@ -131,6 +133,7 @@
         "autoplay": true,
         "start": "demo-start.jpg",
         "poster": "demo-cover.jpg",
+        "pale": true,
         "bar": "One font from start to finish",
         "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
       },
@@ -270,6 +273,7 @@
         "src": "chat.mp4",
         "loop": true,
         "poster": "chat-poster.jpg",
+        "pale": true,
         "bar": "One wait, from question to answer",
         "alt": "A 22-second loop in Chrome on a Mac: a question typed into claude.ai, What should I do while you write?, and Clack waking in the side panel; the pointer plays in Clack while the answer, about Clack, is written beside it; the answer done, Clack's picture fades to gray, ANSWER READY · GO BACK; the pointer goes back to the chat, reads, sends the next question, Does it read my chats?, and Clack, waiting again, says BACK IN 6S"
       },
@@ -370,6 +374,7 @@
       "alt": "The Light Life lamp, lit, against a pale sky",
       "position": "50% 52%"
     },
+    "pale": true,
     "cover": {
       "src": "cover.jpg",
       "alt": "Light Life poster: the name in a warm yellow glow on black"
@@ -519,6 +524,8 @@
       {
         "src": "editorial-2.webp",
         "motion": "editorial-2.mp4",
+        "tall": true,
+        "phoneFirst": true,
         "caption": "An exhibition poster",
         "alt": "An exhibition poster for Regine Schumann at MMCA Seoul, glowing pink and red"
       },
@@ -543,6 +550,7 @@
         "motion": "editorial-dots.mp4",
         "cell": "editorial-dots-cell.jpg",
         "cellMotion": "editorial-dots-cell.mp4",
+        "tall": true,
         "caption": "Museum of scale, in motion",
         "alt": "White shapes in a row on black, each with a blue dot, squeezing and stretching",
         "after": {
@@ -553,6 +561,7 @@
       {
         "src": "editorial-mock-proper.jpg",
         "motion": "editorial-mock-proper.mp4",
+        "tall": true,
         "caption": "Mock & Proper",
         "alt": "Mock & Proper, its red wordmark and ribbon over five photos in turn: a smile over a glass, bottles on a long table, a couple in silver under the words Impeccably Improper, two glasses raised, and drinks among fruit"
       },
@@ -560,6 +569,7 @@
         "src": "editorial-pattern-book.jpg",
         "motion": "editorial-pattern-book.mp4",
         "wide": true,
+        "phoneFirst": true,
         "caption": "A pattern book",
         "alt": "A landscape book lying open on black, a spread at a time: dense patterns of white line bundles on blue, a thick blue stroke across white pages, a short white leaf bound in the fold of a blue spread, lying on the left, then turned over to the right, the words for trust and anger in Chinese characters at its top and a short story in Korean under them, a small motif on white, a repeating pattern on blue, a thick blue stroke curving across white pages, white lines on blue, and a blue pattern on white"
       }

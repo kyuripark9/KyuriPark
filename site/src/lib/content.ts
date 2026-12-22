@@ -25,6 +25,8 @@ export type Labelled = { label: string; body: string };
 export interface Tile {
   image: string;
   film?: string;
+  /** Its foot is near the page's white: it keeps a line over its name. */
+  pale?: boolean;
   /** For a wide cell, where the work has one. */
   wide?: { image: string; film: string };
 }
@@ -112,6 +114,7 @@ function normalise(raw: RawProject): Project {
   };
   // Optional keys are left out, not set to undefined, so `"key" in project` tells the truth.
   if (raw.motion !== undefined) project.tile.film = `${mediaDir}/${raw.motion.src}`;
+  if (raw.pale !== undefined) project.tile.pale = raw.pale;
   if (raw.wide !== undefined) {
     project.tile.wide = { image: `${mediaDir}/${raw.wide.src}`, film: `${mediaDir}/${raw.wide.motion}` };
   }

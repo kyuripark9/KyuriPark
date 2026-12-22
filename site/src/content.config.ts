@@ -33,6 +33,8 @@ const labelled = z.strictObject({ label: text, body: text });
 const ground = z.enum(['dark', 'paper']);
 /** How much of the paper version 1 laid over a picture. Not used: pictures are shown as they are. */
 const grade = z.enum(['light', 'clean', 'grain']);
+/** Its foot is near the page's white, so a line parts it from its name. The others have none. */
+const pale = z.boolean().optional();
 const still = z.strictObject({ src: text });
 const picture = z.strictObject({ src: text, alt: text });
 
@@ -82,6 +84,7 @@ const block = z.discriminatedUnion('type', [
           name: text,
           ground: ground.optional(),
           fit: z.enum(['whole', 'phone']).optional(),
+          pale,
           alt: text,
         }),
       )
@@ -98,6 +101,7 @@ const block = z.discriminatedUnion('type', [
     start: text.optional(),
     autoplay: z.boolean().optional(),
     loop: z.boolean().optional(),
+    pale,
     bar: text,
     alt: text,
   }),
@@ -154,6 +158,10 @@ const projects = defineCollection({
             cellMotion: text.optional(),
             /** Two columns wide. */
             wide: z.boolean().optional(),
+            /** On a phone: the whole width, at its own shape. */
+            tall: z.boolean().optional(),
+            /** On a phone: before the others of its group. */
+            phoneFirst: z.boolean().optional(),
             caption: text,
             alt: text,
             after: labelled.optional(),
@@ -163,6 +171,7 @@ const projects = defineCollection({
       /** Its tile on Home: a still and the loop over it. */
       detail: z.union([still, z.array(still).min(1)]),
       motion: still.optional(),
+      pale,
       /** The same for a cell half the window across: Home's first two. */
       wide: z.strictObject({ src: text, motion: text }).optional(),
       opener: z

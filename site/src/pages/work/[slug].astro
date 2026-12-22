@@ -70,7 +70,7 @@ const firstNotes = project.blocks.find((block) => block.type === 'notes');
                   mode={block.autoplay ? 'autoplay' : 'loop'}
                   alt={block.alt}
                 />
-                <p class="media-bar">{block.bar}</p>
+                <p class:list={['media-bar', { 'is-pale': block.pale }]}>{block.bar}</p>
               </figure>
             );
           })}

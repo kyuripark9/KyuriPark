@@ -876,6 +876,11 @@ details[open] > summary > .deck-go > .is-close {
   transform: translate(-50%, -50%);
 }
 
+/* Or the pale fill behind a picture shows as a hairline at the cell's foot. */
+.is-cover .project-blocks .media-cells .cell.is-dark :is(video, img) {
+  background: #000;
+}
+
 .is-cover .project-blocks .media-cells .cell.is-whole :is(video, img) {
   width: 100%;
   height: 100%;
@@ -919,6 +924,14 @@ details[open] > summary > .deck-go > .is-close {
   color: var(--color-text);
 }
 
+/* A picture's own edge parts it from its name; one as pale as the page keeps the line (is-pale). */
+.is-cover .project-blocks > .media.media-cells > .cell-bar:not(.is-pale),
+.is-cover .project-blocks .pick > .cell-bar:not(.is-pale),
+.is-cover .project-blocks > .media:not(.try) > .media-bar:not(.is-pale) {
+  padding-top: 8px;
+  border-top: 0;
+}
+
 .cell-bar > .cell-name {
   min-width: 0;
   text-wrap: balance;
@@ -934,9 +947,24 @@ details[open] > summary > .deck-go > .is-close {
   }
 }
 
+/* No line where a bar meets a picture, only where it meets bare paper: under the last row. A row with
+   one pale picture has its line all across. */
+@media (max-width: 767px) {
+  .is-cover .project-blocks > .media.media-cells > .cell-bar:not(:last-child) {
+    padding-bottom: 8px;
+    border-bottom: 0;
+  }
+}
+
 @media (min-width: 768px) {
-  .is-cover .project-blocks > .media.media-cells > .cell-bar + .cell-bar {
-    border-left: 1px solid var(--color-text);
+  .is-cover .project-blocks > .media.media-cells > .cell-bar:not(.is-last-row) {
+    padding-bottom: 8px;
+    border-bottom: 0;
+  }
+
+  .is-cover .project-blocks > .media.media-cells > .cell-bar.in-pale-row:not(.is-pale) {
+    padding-top: 7px;
+    border-top: 1px solid var(--color-text);
   }
 }
 
@@ -1827,8 +1855,9 @@ main.is-cover + .site-footer {
   display: flex;
   align-items: baseline;
   margin: 0;
-  padding: 7px var(--gutter);
-  border-block: 1px solid var(--color-text);
+  padding: 8px var(--gutter) 7px;
+  border-top: 0;
+  border-bottom: 1px solid var(--color-text);
   font-family: var(--font);
   font-size: var(--size-label);
   font-weight: 400;
@@ -1847,19 +1876,32 @@ main.is-cover + .site-footer {
   display: none;
 }
 
-.collection.is-sheets .archive-text {
-  border-right: 1px solid var(--color-text);
+/* One name over two lines: the names beside it are as tall, so their line is one. */
+.collection.is-sheets .archive-grid.is-flow > li {
+  display: flex;
+  flex-direction: column;
 }
 
+.collection.is-sheets .archive-grid.is-flow > li > .archive-text {
+  flex: 1 0 auto;
+}
+
+/* As the bars of .media-cells: a line only over bare paper. */
 @media (max-width: 767px) {
-  .collection.is-sheets .archive-grid.is-flow > li.row-end-phone > .archive-text {
-    border-right: 0;
+  .collection.is-sheets .archive-grid.is-flow > li {
+    order: var(--turn);
+  }
+
+  .collection.is-sheets .archive-grid.is-flow > li:not(.row-last-phone) > .archive-text {
+    padding-bottom: 8px;
+    border-bottom: 0;
   }
 }
 
 @media (min-width: 768px) {
-  .collection.is-sheets .archive-grid.is-flow > li.row-end-desktop > .archive-text {
-    border-right: 0;
+  .collection.is-sheets .archive-grid.is-flow > li:not(.row-last-desktop) > .archive-text {
+    padding-bottom: 8px;
+    border-bottom: 0;
   }
 }
 

@@ -163,6 +163,31 @@
   white-space: nowrap;
 }
 
+/* What it is and when, at the name's other end; under the name where a column has no room for both,
+   and on a phone without the year. */
+.work-kind {
+  flex: none;
+  color: var(--color-muted);
+}
+
+@media (max-width: 1199px) {
+  .work-caption {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .work-kind {
+    flex: 0 1 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .work-year {
+    display: none;
+  }
+}
+
 .work-media {
   position: relative;
   display: block;

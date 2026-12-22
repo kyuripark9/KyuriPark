@@ -1360,7 +1360,7 @@ main.is-cover + .site-footer {
 .is-sheets {
   --sheet-h: calc(100svh - var(--header-h));
   --sheet-pad: clamp(var(--step-6), 7svh, var(--step-12));
-  --section-gap: clamp(176px, min(26.667vw, 42.667svh), 424px);
+  --section-gap: clamp(120px, min(17.778vw, 28.444svh), 284px);
   --cover-foot: var(--gutter);
 }
 
@@ -1609,16 +1609,10 @@ main.is-cover + .site-footer {
   --fit-h: calc(100svh - var(--header-h) - 2 * 7px - 2px - var(--size-label) * var(--leading-label));
 }
 
-.is-sheets > .project-blocks > .media:not(.is-dark):has(> video[data-autoplay]) {
-  --fit-d: calc(100% - var(--fit-h) * 16 / 9);
-  padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
-}
-
-@media (min-width: 768px) {
-  .is-sheets > .project-blocks > .media.media-cells {
-    --fit-d: calc(100% - 3 * var(--fit-h) * var(--cell-ratio, 780 / 1258));
-    padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
-  }
+/* Pictures and films run from one side of the window to the other at every size, also where that makes
+   them taller than it. */
+.is-sheets > .project-blocks > .media:is(.media-cells, :has(> video[data-autoplay])) {
+  padding-inline: 0;
 }
 
 .is-cover .project-notes {

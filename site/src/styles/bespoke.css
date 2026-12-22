@@ -452,10 +452,9 @@ html:not(.js) :is(.try-controls, .try-check) {
 
 @media (min-width: 768px) {
   .is-cover .project-blocks > .media.wait {
-    --fit-d: calc(100% - 3 * var(--fit-h) * 780 / 1258);
     grid-template: auto auto / minmax(0, 1fr) minmax(0, 2fr);
     grid-auto-flow: column;
-    padding-inline: max(var(--fit-d) / 2, clamp(0px, (var(--fit-d) - 1px) * 1000, var(--gutter)));
+    padding-inline: 0;
   }
 
   .wait-chat {
@@ -470,6 +469,8 @@ html:not(.js) :is(.try-controls, .try-check) {
   }
 
   .wait-frame {
+    width: 100%;
+    max-height: var(--fit-h); /* played, so whole in the window */
     aspect-ratio: 1560 / 1258;
   }
 

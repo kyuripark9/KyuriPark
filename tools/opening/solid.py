@@ -165,7 +165,9 @@ def _top_y(s):
     return _fruit_y(np.arcsin(st))
 
 
-def persimmon(fruit_c=WHITE_C, leaf_c=BLACK_C, nu=40, nv=22):
+def persimmon(fruit_c=WHITE_C, leaf_c=BLACK_C, nu=40, nv=22, even=False):
+    """even: its sepals exactly alike and a quarter turn apart, its stem upright, so a quarter
+    turn brings it back to itself (the footer's, tools/logo/kam_film.py); the films' are not."""
     parts = []
     th = np.linspace(0, math.pi, nv + 1)
     ph = np.linspace(0, 2 * math.pi, nu + 1)
@@ -177,8 +179,8 @@ def persimmon(fruit_c=WHITE_C, leaf_c=BLACK_C, nu=40, nv=22):
     parts.append((np.zeros(3, np.float32), None, "centre", "centre"))
     rnd = np.random.default_rng(7)
     for k in range(4):
-        phi = math.radians(45 + 90 * k + rnd.uniform(-9, 9))
-        s0, s1 = 0.02 * PR, 0.62 * PR * rnd.uniform(0.92, 1.05)
+        phi = math.radians(45 + 90 * k + rnd.uniform(-9, 9) * (not even))
+        s0, s1 = 0.02 * PR, 0.62 * PR * (rnd.uniform(0.92, 1.05) if not even else 1.0)
         dx, dz = math.cos(phi), math.sin(phi)
         px, pz = -dz, dx
         rows = []
@@ -196,15 +198,15 @@ def persimmon(fruit_c=WHITE_C, leaf_c=BLACK_C, nu=40, nv=22):
         leaf = grid_tris(np.array(rows, np.float32))
         parts.append((leaf, np.tile(leaf_c, (len(leaf), 1)), None, ("leaf", k)))
     y0 = float(_top_y(np.array(0.0)))
-    return parts + [_stem(y0, leaf_c)]
+    return parts + [_stem(y0, leaf_c, lean=0.0 if even else 0.15)]
 
 
-def _stem(y0, col, n=10):
+def _stem(y0, col, n=10, lean=0.15):
     ph = np.linspace(0, 2 * math.pi, n + 1)
     ys = np.linspace(y0 - 0.03 * PR, y0 + 0.17 * PR, 4)
-    G = np.stack([np.stack([0.06 * PR * np.cos(ph) + 0.15 * (y - y0), np.full_like(ph, y), 0.06 * PR * np.sin(ph)], -1)
+    G = np.stack([np.stack([0.06 * PR * np.cos(ph) + lean * (y - y0), np.full_like(ph, y), 0.06 * PR * np.sin(ph)], -1)
                   for y in ys]).astype(np.float32)
-    C = np.stack([np.stack([0.15 * (y - y0) + 0 * ph, np.full_like(ph, y), 0 * ph], -1) for y in ys]).astype(np.float32)
+    C = np.stack([np.stack([lean * (y - y0) + 0 * ph, np.full_like(ph, y), 0 * ph], -1) for y in ys]).astype(np.float32)
     tris = orient(grid_tris(G), grid_tris(C).mean(1))
     return (tris, np.tile(col, (len(tris), 1)), "closed", "stem")
 

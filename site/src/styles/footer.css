@@ -49,6 +49,50 @@
   letter-spacing: var(--tracking-display);
 }
 
+/* The copy sign, beside the mail while it is pointed at (always on touch, which has no pointer);
+   a click turns it into a check for a moment (scripts/copy.ts, which marks the link .is-copy where
+   the browser can copy). Out of the line's flow, so nothing moves. */
+.footer-mail a {
+  position: relative;
+}
+
+.mail-sign {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: none;
+  align-items: center;
+  height: 100%;
+  padding-left: 14px;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+
+.is-copy .mail-sign {
+  display: flex;
+}
+
+.mail-sign svg {
+  width: calc(7 * var(--logo-dot));
+  max-width: none;
+  height: auto;
+}
+
+.is-copy:not(.is-copied) .is-done,
+.is-copied .is-sheets {
+  display: none;
+}
+
+.is-copy:is(:hover, :focus-visible, .is-copied) .mail-sign {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .is-copy .mail-sign {
+    opacity: 1;
+  }
+}
+
 .footer-lists.has-mail .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -71,20 +115,16 @@
   overflow: visible;
 }
 
-.footer-logo path {
-  vector-effect: non-scaling-stroke;
-}
-
 .footer-logo.is-branch {
-  aspect-ratio: 31 / 21;
-  height: calc(21 * 2 * var(--logo-dot));
+  aspect-ratio: 62 / 44;
+  height: calc(44 * var(--logo-dot));
   margin-block: var(--step-1);
 }
 
 /* It hangs from the branch by its stem. */
 .footer-fruit {
   transform-box: view-box;
-  transform-origin: 24px 3.5px;
+  transform-origin: 45px 7.5px;
 }
 
 @media (min-width: 768px) {

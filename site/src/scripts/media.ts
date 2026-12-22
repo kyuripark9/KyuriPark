@@ -29,6 +29,10 @@ export function attach(video: HTMLVideoElement): void {
 }
 
 const VISIBLE = 0.25;
+// Chrome takes two films playing at one frame rate for a video call, and draws the whole page (its
+// scrolling, its transitions) only as often as they do, 30 times a second. A few hundredths apart in
+// pace, too little to see, they are not.
+const PACES = [1, 1.03, 0.97, 1.06, 0.94];
 const RISE = '.project-blocks .media, details.qa-item';
 
 onPage(() => {
@@ -82,8 +86,10 @@ onPage(() => {
   // page has arrived (while films play Chrome draws 30 times a second, the transition's end too).
   let left = false;
   const roll = (): void => {
+    let n = 0;
     for (const film of films) {
       film.muted = true;
+      if (film.dataset.film === 'loop') film.defaultPlaybackRate = film.playbackRate = PACES[n++ % PACES.length] ?? 1;
       near.observe(film);
     }
     void arrived().then(() => {

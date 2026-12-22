@@ -147,6 +147,25 @@ onPage(() => {
   };
 });
 
+// A player gets its controls once its page has arrived: Safari builds them as it is put in the page,
+// some 20 ms in the transition's first frame.
+const SETTLED = 250; // ms
+document.addEventListener('astro:before-swap', (e) => {
+  const players = [...(e as TransitionBeforeSwapEvent).newDocument.querySelectorAll<HTMLVideoElement>('video[controls]')];
+  if (!players.length) return;
+  for (const player of players) {
+    player.removeAttribute('controls');
+    player.dataset.controls = '';
+  }
+  const give = (): void => {
+    for (const player of document.querySelectorAll<HTMLVideoElement>('video[data-controls]')) {
+      player.controls = true;
+      delete player.dataset.controls;
+    }
+  };
+  document.addEventListener('astro:page-load', () => void arrived().then(() => setTimeout(give, SETTLED)), { once: true });
+});
+
 /** Cut a transition short: it jumps to its end. */
 function skip(transition?: ViewTransition): void {
   transition?.ready.catch(() => {});

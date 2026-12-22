@@ -242,14 +242,13 @@ const start = () => {
   // thing it mostly is (the first layer at least half opaque; PAPER, the window, if none)]
   const PAPER = {};
   let moving = false;  // a video or a canvas under the dots: read again while it stays
-  const under = (x, y) => {
+  const under = (x, y, stack = document.elementsFromPoint(x, y)) => {
     let l = 0, left = 1, thing = null;
     const layer = (v, a, el) => {
       if (!thing && a >= 0.5) thing = el;
       l += v * a * left;
       left *= 1 - a;
     };
-    const stack = document.elementsFromPoint(x, y);
     let letter = stack.some((el) => look(el).big) ? letterAt(x, y) : null;
     for (const el of stack) {
       const k = look(el);
@@ -361,9 +360,11 @@ const start = () => {
   const maker = document.createElement("canvas").getContext("2d");
   const SET = ["image-set", "-webkit-image-set"]
     .find((f) => CSS.supports("cursor", `${f}(url("a.png") 1x, url("b.png") 2x) 1 1, auto`));
-  const make = (shape, whites) => {
+  let wanted = "";  // the one the pointer asked for last
+  const make = (shape, whites, ahead) => {
     const fine = devicePixelRatio > 1 && SET ? 1 : 0;
     const key = shape.key + fine + whites.map(Number).join("");
+    if (!ahead) wanted = key;
     let one = made.get(key);
     if (!one) {
       const { w, h, ink, white, of } = shape.drawings[fine];
@@ -381,10 +382,10 @@ const start = () => {
       const url = `url("${img.src}")`;
       one = { img, value: `${fine ? `${SET}(${url} 2x)` : url} ${hx} ${hy}, ${fallback}`, ready: false };
       made.set(key, one);
-      if (made.size > 120) made.delete(made.keys().next().value);
+      if (made.size > 600) made.delete(made.keys().next().value);
       img.decode().then(() => {
         one.ready = true;
-        ask();
+        if (key === wanted) ask();
       }, () => {});
     }
     return one.ready ? one.value : null;
@@ -432,10 +433,21 @@ const start = () => {
     paintedValue = value;
   };
 
-  // While the pointer is quick, only what it is on is read (its mark, the words); the tones under its
-  // dots, which take pictures and their pixels, every STRIDE ms and once it slows.
-  const QUICK = 0.5, STRIDE = 90, SLOWED = 60;  // px a ms, ms, ms
-  let quick = false, toned = 0, movedAt = 0;
+  // Read at every frame the pointer moves, so its tones are always those of what is under it. To be
+  // light enough for that, its dots share one list of what lies there when their box's corners and
+  // middle all say the same; once it rests (RESTED ms), each dot asks for itself.
+  const RESTED = 70;
+  let rested = false;
+  const stacksFor = (spots) => {
+    if (rested || spots.length < 6) return () => undefined;
+    const xs = spots.map(([dx]) => dx), ys = spots.map(([, dy]) => dy);
+    const l = x + Math.min(...xs), r = x + Math.max(...xs), t = y + Math.min(...ys), b = y + Math.max(...ys);
+    if (l < 0 || t < 0 || r >= innerWidth || b >= innerHeight) return () => undefined;
+    const [one, ...rest] = [[x, y], [l, t], [r, t], [l, b], [r, b]].map(([px, py]) => document.elementsFromPoint(px, py));
+    const same = rest.every((s) => s.length === one.length && s.every((el, i) => el === one[i]));
+    return () => (same ? one : undefined);
+  };
+  let movedAt = 0;
   let x = -1, y = -1, queued = false, dark = false, words = null, again = 0;
   let tones = new Map();  // the last read's things under the dots: white over each?
   let flips = [], flipsOf = null;  // the last read's dots that took the other tone, of which dots
@@ -455,28 +467,17 @@ const start = () => {
     const hit = document.elementFromPoint(x, y);
     const rule = !hit ? null : hit === painted ? paintedRule : ruleOf(hit);
     const shape = rule && shapeOf(rule);
-    const now = performance.now();
-    if (quick && now - toned < STRIDE) {
-      if (hit !== painted) unpaint();
-      clearTimeout(again);
-      again = setTimeout(() => {
-        quick = false;
-        ask();
-      }, SLOWED);
-      return;
-    }
-    toned = now;
     const spots = shape ? shape.dots : AROUND;
 
     // each dot: what it's over, and how it'd stand out there in ink and in white
-    const dots = [], things = new Map();
+    const dots = [], things = new Map(), stackFor = stacksFor(spots);
     for (const [dx, dy] of spots) {
       const px = x + dx, py = y + dy;
       if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) {
         dots.push(null);
         continue;
       }
-      const [v, thing] = under(px, py);
+      const [v, thing] = under(px, py, stackFor());
       const d = { thing, ink: Math.min((v + 0.05) / (Y_INK + 0.05), CAP),
         white: Math.min((Y_WHITE + 0.05) / (v + 0.05), CAP) };
       dots.push(d);
@@ -509,13 +510,12 @@ const start = () => {
     if (most !== dark) root.classList.toggle("cursor-dark", (dark = most));
     const mixed = shape && whites > 0 && whites < seen;
     const value = mixed ? make(shape, each.map((t) => (t === null ? most : t))) : "";
-    if (value !== null) paint(hit, rule, value);
-    else if (hit !== painted) unpaint();  // (being made: what is shown stays till then)
+    paint(hit, rule, value ?? "");  // (while it is being made, the rules' own in the tone most dots take)
     clearTimeout(again);
-    if (quick) again = setTimeout(() => {
-      quick = false;
+    if (!rested) again = setTimeout(() => {
+      rested = true;
       ask();
-    }, SLOWED);
+    }, RESTED);
     else if (moving) again = setTimeout(ask, READ_AGAIN);
   };
   const ask = () => {
@@ -525,16 +525,24 @@ const start = () => {
   };
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    quick = x >= 0 && Math.hypot(e.clientX - x, e.clientY - y) > QUICK * Math.min(50, e.timeStamp - movedAt);
-    movedAt = e.timeStamp;
+    rested = false;
+    movedAt = performance.now();
     x = e.clientX;
     y = e.clientY;
     ask();
   }, { passive: true });
-  // (not while the page scrolls: what is under it changes every frame. Read once it has stopped.)
+  // While the page scrolls, what is under it changes too: read every SCROLLED ms, and once it stops.
+  const SCROLLED = 50;
+  let readAt = 0;
   addEventListener("scroll", () => {
+    rested = false;
     clearTimeout(again);
-    again = setTimeout(ask, 120);
+    const now = performance.now();
+    if (now - readAt < SCROLLED) again = setTimeout(ask, SCROLLED);
+    else {
+      readAt = now;
+      ask();
+    }
   }, { passive: true });
   addEventListener("click", () => {  // a click can turn what's under it (a tab pressed, the lightbox)
     unpaint();
@@ -546,7 +554,8 @@ const start = () => {
     on();
     root.classList.toggle("cursor-dark", dark);
     [painted, words] = [null, null];
-    arrived().then(ask);  // (until then every point is on <html>)
+    if (x >= 0) read();  // now: while the page arrives, every point is on <html>
+    arrived().then(ask);
     prepare();
   });
   // The drawings of every mark this page can show, once it has rested: a mark's first time is then
@@ -566,10 +575,37 @@ const start = () => {
         add(text);
         text.classList.remove("cursor-text");
       }
-      [...rules.values()].forEach((rule, i) => setTimeout(shapeOf, 30 * i, rule));
+      const jobs = [...rules.values()].map((rule) => () => shapeOf(rule));
+      // the pictures in the window, so the pointer's way onto one does not wait for its map
+      for (const el of document.querySelectorAll("main img, main video")) {
+        const box = el.getBoundingClientRect();
+        if (box.bottom > 0 && box.top < innerHeight && box.width > 40) jobs.push(() => mapOf(el, box));
+      }
+      // and the marks half on black and half on white, along a straight edge each way
+      jobs.push(() => {
+        for (const shape of shapes.values()) if (shape && EDGED.has(shape.state)) jobs.push(...edges(shape));
+      });
+      const work = () => {
+        if (round !== rounds || !jobs.length) return;
+        if (performance.now() - movedAt > 60) jobs.shift()();
+        setTimeout(work, 12);
+      };
+      const round = ++rounds;
+      work();
     }, 700);
   };
-  let preparing = 0;
+  let preparing = 0, rounds = 0;
+  const EDGED = new Set(["default", "link", "text"]);
+  const edges = (shape) => {
+    const jobs = [];
+    for (const axis of [0, 1]) {
+      const places = [...new Set(shape.dots.map((d) => Math.round(d[axis])))].sort((a, b) => a - b).slice(1);
+      for (const at of places) for (const side of [true, false]) {
+        jobs.push(() => make(shape, shape.dots.map((d) => (Math.round(d[axis]) >= at) === side), true));
+      }
+    }
+    return jobs;
+  };
   if (document.readyState === "complete") prepare();
   else addEventListener("load", prepare, { once: true });
 };

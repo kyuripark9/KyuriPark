@@ -10,7 +10,7 @@
 }
 
 /* The header stays over a travelling picture, and the arriving title comes in on it. */
-[data-nav] .site-header {
+[data-nav='morph'] .site-header {
   view-transition-name: header;
 }
 

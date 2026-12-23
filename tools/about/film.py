@@ -1,4 +1,7 @@
-"""About's film (since 2026-12-13, the user's ask: "About 페이지를 오프닝 에니메이션처럼 영화처럼
+"""About's film: its times, grid and light. The picture is shot.py's since 2026-12-22: run that to make
+the film, and this with --plan for the subtitles' times. What follows tells of the first film.
+
+About's film (since 2026-12-13, the user's ask: "About 페이지를 오프닝 에니메이션처럼 영화처럼
 에니메이션을 보여주는 방식으로 바꿔줘", and their pick: it plays by itself, as a film): Home's
 opening (tools/opening/), shot the same way, told slowly with About's story.
 
@@ -56,10 +59,14 @@ HOLD = -0.25         # the last line of a step may be cut this much short to mee
                      # stays on till the spin, so it is up at least its time less this
 
 
+# The film was timed by these two lines as first worded, and keeps those times: their old lengths.
+TIMED_AS = {"I grew up in a village full of magpies.": 49, "Back home, they bring good luck.": 41}
+
+
 def read_time(text):
     """How long a line stays on: long enough to read it, by its length (about 21 letters a
     second, at least 1.5 s, at most 4.2)."""
-    return min(4.2, max(1.5, 0.8 + 0.048 * len(text)))
+    return min(4.2, max(1.5, 0.8 + 0.048 * TIMED_AS.get(text, len(text))))
 
 
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'‘“])")
@@ -369,7 +376,9 @@ def main():
     if a.plan:
         write_cues(cues)
         return
-    tmp = a.frames or FILM + ".frames"
+    if not a.frames:
+        sys.exit("The film is drawn by tools/about/shot.py now; --plan writes its times, --frames DIR draws the first film")
+    tmp = a.frames
     os.makedirs(tmp, exist_ok=True)
     jobs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), "--frames", tmp,
                               "--paper", a.paper, "--part", f"{i}/{a.jobs}"])

@@ -41,6 +41,7 @@ const SPECIAL = {
   // page's transition).
   'opening/opening.mp4': { av1: { maxSide: 2880, crf: 34 } },
   'about/film.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
+  'about/film-tall.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
 };
 const args = process.argv.slice(2);
 const force = args.includes('--force');
@@ -81,6 +82,7 @@ for (const a of archive) {
 // The films the pages name themselves (Opening.astro, about/Film.astro).
 add('opening/opening.mp4');
 add('about/film.mp4');
+add('about/film-tall.mp4');
 for (const e of extra) add(e);
 
 // ---- 2. helpers ----

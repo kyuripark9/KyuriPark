@@ -6,6 +6,7 @@ import { onPage, saveData } from '../lifecycle';
 import { attach } from '../media';
 
 const SEEN = 0.5; // it plays while this much of it is in the window
+const TALL = '(max-aspect-ratio: 3/4)'; // the window its tall cut is for
 const WAIT = 4000; // ms at most for it to start once seen
 const STALL = 6000; // ms at most for it to load more while playing
 
@@ -191,6 +192,12 @@ onPage(() => {
       if (state !== 'unseen') sync();
       else if (inView) {
         state = 'loading';
+        const { tallSrc, tallAv1 } = video.dataset;
+        if (tallSrc && matchMedia(TALL).matches) {
+          video.dataset.src = tallSrc;
+          if (tallAv1) video.dataset.av1 = tallAv1;
+          else delete video.dataset.av1;
+        }
         attach(video);
         video.currentTime = Number(film.dataset.first); // its still is this frame: the picture does not jump
         video.lastElementChild?.addEventListener('error', off, { signal });

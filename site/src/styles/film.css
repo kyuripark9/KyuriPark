@@ -59,6 +59,13 @@
   opacity: 1;
 }
 
+/* Over the star, which turns the frame from black to white: the opposite of what is under it. */
+.film-line.is-pop {
+  color: #fff;
+  text-shadow: none;
+  mix-blend-mode: difference;
+}
+
 .film-light {
   position: absolute;
   inset: 0;

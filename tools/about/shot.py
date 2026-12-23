@@ -8,8 +8,9 @@ own spin (tools/opening/video.py's), and nothing else changing but what is quiet
     8.3   the clover spins into the persimmon, which stays, turning slowly; magpies pass behind it and before it
     16.1  a cursor draws its selection
     17.7  four signs, each the look of one work and its colour, come beside it in a row; it swells
-    19.3  the four are drawn into it along the grid, and it closes to a point
-    19.6  and pops: a four-pointed star of white dots, which fill in, dot by dot, to the page's white
+    19.4  the four are drawn into it along the grid, and it closes to a point, held a breath
+    19.9  and pops: a four-pointed star of white dots, out at once, then held while "Pop!" is read
+    20.6  it fills in, dot by dot, to the page's white; "Pop!" stays on the white, and goes from 22.1
 
 Two cuts: wide, and tall for phones, where the works stand two over two (assets/images/about/film.mp4
 and film-tall.mp4, and the still the page opens on, film-first.jpg).
@@ -173,7 +174,9 @@ def products(out, t):
 # -- the pop ---------------------------------------------------------------------------------------------------------------
 
 BJ, BI = np.mgrid[-106:113, -168:169].astype(float)                          # past every edge of the picture
-DRAW, CLOSE = .34, .17                                                       # s before the burst: the four set off; the fruit closes
+DRAW, CLOSE = .50, .30                                                       # s before the burst: the four set off; the fruit closes
+POINT = .09                                                                  # s it is held as a point
+STAR, FILL = .72, .62                                                        # s after the burst the star starts to fill the frame; how long it takes
 B8 = np.array([[0]])
 for _ in range(3): B8 = np.block([[4 * B8, 4 * B8 + 2], [4 * B8 + 3, 4 * B8 + 1]])
 DITHER = ((B8 + .5) / 64)[BJ.astype(int) % 8, BI.astype(int) % 8]            # the order the dots of every 8 x 8 come on in
@@ -186,7 +189,7 @@ def drawn_in(t, out):
         for (i, j), (v, rgb) in sign(paint).items():
             a, b = x + i, y + j; go = .10 * math.hypot(a, b) / far
             for n in (3, 2, 1, 0):
-                e = min(1, max(0, (u - go - n * .010) / (DRAW - .05 - .10))) ** 2.6
+                e = min(1, max(0, (u - go - n * .010) / (DRAW - POINT - .10))) ** 2.6
                 if e >= 1 or n and e <= 0: continue
                 q = (round(a * (1 - e)), round(b * (1 - e))); w = v * (1, .62, .42, .28)[n]
                 if q not in out or w > out[q][0]: out[q] = (w, rgb)
@@ -194,17 +197,18 @@ def drawn_in(t, out):
 
 def closing(t):
     """The fruit, filling as before, then closed to a point, whiter as it does."""
-    e = min(1, max(0, (t - V.BURST + CLOSE) / (CLOSE - .02))) ** 1.8; st = V.swell_state((t - V.SWELL[0]) / V.SWELL[1], t)
+    e = min(1, max(0, (t - V.BURST + CLOSE) / (CLOSE - POINT))) ** 1.8; st = V.swell_state((t - V.SWELL[0]) / V.SWELL[1], t)
     st["scale"] *= 1 - .90 * e; lv, rgb = V.kam_cells(t - V.LAND, **st)
     return V.dots_of((lv, rgb + (255 - rgb) * e ** 2))
 
 
 def pop(t, out):
-    """A star of whole white dots, on or off: its points reach the frame's ends at once, then it fills out, its edge
-    a dither, till every dot is on; last, the dots close up."""
+    """A star of whole white dots, on or off: its points reach the frame's ends at once; it is held as a star, opening
+    a little all the while; then it fills out, its edge a dither, till every dot is on; last, the dots close up."""
     u = t - V.BURST
-    reach = 16 + 190 * (1 - (1 - min(1, u / .20)) ** 2.4) + 420 * min(1, max(0, u - .10) / .66) ** 2.2
-    p = .40 + 1.7 * min(1, max(0, u - .04) / .66) ** 1.5
+    held, f = min(1, u / STAR), min(1, max(0, u - STAR) / FILL)
+    reach = 16 + 190 * (1 - (1 - min(1, u / .20)) ** 2.4) + 16 * held + 404 * f ** 2.2
+    p = .40 + .05 * held + 1.65 * f ** 1.5
     d = (abs(BI) ** p + abs(BJ) ** p) ** (1 / p); L = (reach - d) / (.50 * reach)
     on = L > DITHER; rr = np.where(on, R + (3.35 - R) * np.clip((L - 1.02) / .5, 0, 1), 0)
     for a, b in zip(*np.nonzero(on)): out[(int(BI[a, b]), int(BJ[a, b]))] = (rr[a, b], WHITE)
@@ -241,7 +245,7 @@ def glows(t):
     if t >= V.BURST: return lambda i, j: 1.
     first = 1 - ramp(t, 1.0, 2.1)
     if first > 0: return lambda i, j: first
-    close = ramp(t, V.BURST - CLOSE, V.BURST - .02)
+    close = ramp(t, V.BURST - CLOSE, V.BURST - POINT)
     if close > 0: return lambda i, j: close if math.hypot(i, j) < 26 else 0.
     on = ramp(t, 18.10, 18.60) * (1 - ramp(t, V.BURST - DRAW - .16, V.BURST - DRAW))
     if on > 0:
@@ -277,8 +281,8 @@ def shown(t, dt):
     g = glows(t); return [d[:5] + (0., g(round((d[0] - M.X0) / M.P) - M.I0, round((d[1] - M.Y0) / M.P) - M.J0)) for d in figure(t, dt)]
 
 
-DIFFER = (17.60, 19.95)                                                      # where the tall film is its own
-FRAMES = 491
+DIFFER = (17.60, 20.00)                                                      # where the tall film is its own
+FRAMES = round(json.load(open(ROOT + "/assets/about/film.json"))["duration"] * 24)
 
 
 def make(d):

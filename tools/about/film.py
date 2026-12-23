@@ -55,6 +55,11 @@ GAP = 0.12           # between one line and the next: off, then on, the film's w
 PLACE = False        # the place's name ("Kkachiul, Korea") small in the frame's corner while the
                      # first step plays; off since later on 2026-12-13 (the user's ask: "이 글자
                      # 없애줘"); the steps' page still says it
+SWELLS = 1.35        # s the persimmon swells before it bursts
+WHITE = (1.30, 0.35) # s after the burst: the star's last gaps start to close, and how long they take
+POP = (2.20, 0.45)   # s after the burst: "Pop!" starts to go, and how long it takes. It is up whole
+                     # while the star opens, holds and fills the frame, and a while on the white
+                     # (the user's ask of 2026-12-22: longer, so the burst is taken in)
 HOLD = -0.25         # the last line of a step may be cut this much short to meet the wings: it
                      # stays on till the spin, so it is up at least its time less this
 
@@ -142,18 +147,19 @@ def plan(story):
     pop_in = t
     for text in steps[2]["lines"]:
         say(text)
-    V.SWELL = (pop_in + 0.75, 1.05)
+    V.SWELL = (pop_in + 0.75, SWELLS)
     V.BURST = V.SWELL[0] + V.SWELL[1]
     V.LINE_IN = pop_in
     for line in lines[len(lines) - len(steps[2]["lines"]):]:
         line["to"] = round(min(line["to"], V.BURST), 3)
     lines[-1]["to"] = round(V.BURST, 3)
-    C.BURN = (V.BURST + 0.28, 0.5)
-    C.DEVELOP = (C.BURN[0] + C.BURN[1] + C.HOLD, 1.0)
+    C.BURN = (V.BURST + WHITE[0], WHITE[1])
+    gone = (V.BURST + POP[0], V.BURST + POP[0] + POP[1])       # "Pop!", off the white
+    C.DEVELOP = (gone[1] + C.HOLD, 1.0)
     C.OPEN = (C.DEVELOP[0] + 0.3, 0.85)
     C.END = C.OPEN[0] + C.OPEN[1] + 0.6
     V.HOME = (V.BURST + 0.65, 0.65)
-    lines.append({"text": V.POP, "at": round(V.BURST, 3), "to": round(C.BURN[0] + C.BURN[1], 3),
+    lines.append({"text": V.POP, "at": round(V.BURST, 3), "to": round(gone[1], 3),
                   "pop": True})
     place = None
     if PLACE and steps[0]["place"]:
@@ -162,7 +168,7 @@ def plan(story):
     return {
         "duration": round(frames / C.FPS, 3),
         "burst": round(V.BURST, 3),
-        "burn": [round(C.BURN[0], 3), round(C.BURN[0] + C.BURN[1], 3)],
+        "burn": [round(gone[0], 3), round(gone[1], 3)],
         "scenes": [{"figure": "magpie", "at": 0}, {"figure": "persimmon", "at": round(V.SPIN0, 3)},
                    {"figure": "pop", "at": round(pop_in, 3)}],
         "lines": lines,

@@ -166,7 +166,7 @@ export async function getNeighbours(slug: string): Promise<{ previous: Project; 
   return { previous, next };
 }
 
-/** The archive's pieces (15), in the file's order. Their pictures are in assets/images/archive. */
+/** The archive's pieces (14), in the file's order. Their pictures are in assets/images/archive. */
 export async function getArchive(): Promise<ArchiveItem[]> {
   const entries = await getCollection('archive');
   return entries.map((entry) => entry.data).sort((a, b) => a.index - b.index);

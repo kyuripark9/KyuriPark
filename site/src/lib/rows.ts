@@ -34,20 +34,6 @@ export function place(wide: boolean[], cols: number): { cells: Placed[]; rest: n
   return { cells, rest: (cols - col) % cols };
 }
 
-/** Archive's rows, every picture whole and a column wide: each row as tall as its tallest picture. */
-export function wholeRows(sizes: Size[], cells: Placed[]): number[] {
-  const out: number[] = [];
-  let row: Size[] = [];
-  sizes.forEach((size, i) => {
-    row.push(size);
-    if (!cells[i]?.ends && i < sizes.length - 1) return;
-    const tall = Math.max(...row.map(({ width, height }) => height / width));
-    out.push(...row.map(() => 1 / tall));
-    row = [];
-  });
-  return out;
-}
-
 /** The classes and custom properties of one cell, for styles/grid.css. */
 export function cell(phone: Placed, desktop: Placed): Record<string, boolean> {
   return {

@@ -1,66 +1,69 @@
 ---
-// Archive: every picture whole on the paper, in the content's order, 2 across on phones and 3 from
-// 768px, standing on its row's foot, its name under it. Each opens in the lightbox, where the rest is.
+// Archive, by year, the latest first: the year on the left, its pictures whole in the two columns beside it
+// (under it on a phone), each on its row's foot with its name under it. A year's only picture, where it lies
+// wide, goes across both. Each opens in the lightbox, where the rest is.
 import Lightbox from '@/components/Lightbox.astro';
 import Pic from '@/components/Pic.astro';
 import Base from '@/layouts/Base.astro';
 import { getArchive } from '@/lib/content';
 import { img } from '@/lib/media';
-import { cell, place, round, wholeRows } from '@/lib/rows';
 
 const archive = await getArchive();
-const pictures = await Promise.all(archive.map((item) => img(`archive/${item.src}`)));
-const none = archive.map(() => false);
-const phone = place(none, 2);
-const desktop = place(none, 3);
-const phoneRows = wholeRows(pictures, phone.cells);
-const desktopRows = wholeRows(pictures, desktop.cells);
-const items = archive.map((item, i) => ({
-  ...item,
-  href: pictures[i]!.src,
-  meta: [item.date, item.credit].filter(Boolean).join(', '),
-  classes: cell(phone.cells[i]!, desktop.cells[i]!),
-  style: `--row-phone: ${round(phoneRows[i]!)}; --row-desktop: ${round(desktopRows[i]!)}${item.focus ? `; --focus: ${item.focus}` : ''}`,
-}));
+const items = await Promise.all(
+  archive.map(async (item, i) => {
+    const picture = await img(`archive/${item.src}`);
+    return { ...item, first: i < 3, picture, meta: [item.date, item.credit].filter(Boolean).join(', ') };
+  }),
+);
+const years = [...new Set(items.map((item) => item.date))].sort((a, b) => Number(b) - Number(a)).map((year) => {
+  const pieces = items.filter((item) => item.date === year);
+  const only = pieces.length === 1 && pieces[0]!.picture.width > pieces[0]!.picture.height;
+  return { year, pieces: pieces.map((piece) => ({ ...piece, across: only })) };
+});
 ---
 
 <Base title="Archive" page="archive" mainClass="page-archive">
   <h1 class="visually-hidden">Archive</h1>
-  <ol
-    class="archive-grid is-flow"
-    style="--cols-phone: 2; --cols-desktop: 3"
-  >
+  <ol class="archive-years">
     {
-      items.map((item, i) => (
-        <li class:list={[item.classes]} style={item.style}>
-          <a class="archive-tile" href={item.href} data-mark={`a${item.id}`} data-item data-astro-reload aria-haspopup="dialog">
-            <span class="archive-media">
-              <Pic
-                src={`archive/${item.src}`}
-                alt={item.alt}
-                sizes="(min-width: 768px) 33vw, 50vw"
-                widths={[320, 480, 640, 960, 1280, 1600, 2048]}
-                loading={i < 6 ? 'eager' : 'lazy'}
-                fetchpriority={i < 6 ? 'high' : undefined}
-              />
-            </span>
-            <span class="visually-hidden">Open: {item.caption}</span>
-          </a>
-          <p class="archive-text">
-            <span class="archive-name" data-lightbox-name>{item.caption}</span>
-            <span class="archive-date" data-lightbox-meta>
-              {item.meta}
-              {item.link && (
-                <Fragment>
-                  {', '}
-                  <a href={item.link.url} target="_blank" rel="noopener">
-                    {item.link.label.replace(/ \S+$/, ' ')}<span class="link-end">{item.link.label.split(' ').at(-1)}</span>
-                    <span class="visually-hidden"> (opens in a new tab)</span>
-                  </a>
-                </Fragment>
-              )}
-            </span>
-          </p>
+      years.map(({ year, pieces }) => (
+        <li class="archive-year">
+          <h2>{year}</h2>
+          <ul>
+            {pieces.map((item) => (
+              <li class:list={[{ 'is-across': item.across }]}>
+                <a class="archive-tile" href={item.picture.src} data-mark={`a${item.id}`} data-item data-astro-reload aria-haspopup="dialog">
+                  <span class="archive-media">
+                    <Pic
+                      src={`archive/${item.src}`}
+                      alt={item.alt}
+                      sizes={item.across ? '(min-width: 768px) 65vw, 97vw' : '(min-width: 768px) 32vw, 48vw'}
+                      widths={[360, 480, 640, 860, 1000, 1280, 1600, 2048]}
+                      quality={82}
+                      loading={item.first ? 'eager' : 'lazy'}
+                      fetchpriority={item.first ? 'high' : undefined}
+                    />
+                  </span>
+                  <span class="visually-hidden">Open: {item.caption}</span>
+                </a>
+                <p class="archive-text">
+                  <span class="archive-name" data-lightbox-name>{item.caption}</span>
+                  <span class="archive-date" data-lightbox-meta>
+                    {item.meta}
+                    {item.link && (
+                      <Fragment>
+                        {', '}
+                        <a href={item.link.url} target="_blank" rel="noopener">
+                          {item.link.label.replace(/ \S+$/, ' ')}<span class="link-end">{item.link.label.split(' ').at(-1)}</span>
+                          <span class="visually-hidden"> (opens in a new tab)</span>
+                        </a>
+                      </Fragment>
+                    )}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
         </li>
       ))
     }

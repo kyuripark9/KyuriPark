@@ -42,7 +42,7 @@ if (mode === 'screen') {
   const p = await openTab({ width: 720 * S, height: 1000 * S });
   await p.send('Emulation.setDeviceMetricsOverride', { width: 720 * S, height: 1000 * S, deviceScaleFactor: 1, mobile: false });
   // ROOM=day: stage.html's day room, a bright studio (make.py's "room"); unset, the black room
-  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?glow=${encodeURIComponent(glow)}&device=${device}&room=${encodeURIComponent(process.env.ROOM || '')}`, 800);
+  await p.go(`${pathToFileURL(resolve(HERE, 'stage.html')).href}?glow=${encodeURIComponent(glow)}&device=${device}&room=${encodeURIComponent(process.env.ROOM || '')}${process.env.STAGE_QUERY || ''}`, 800);
   await p.ev(`document.documentElement.style.zoom = ${S}; 1`);
   for (const f of files) {
     const n = +f.slice(0, 4);

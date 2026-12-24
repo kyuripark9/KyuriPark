@@ -29,16 +29,6 @@
     "hasAudio": false,
     "av1Tried": true
   },
-  "clack/ambient.mp4": {
-    "src": "/v/clack/ambient.11607fd3.mp4",
-    "width": 480,
-    "height": 254,
-    "duration": 22.5,
-    "bytes": 353405,
-    "av1Bytes": 0,
-    "hasAudio": false,
-    "av1Tried": true
-  },
   "clack/cell-materials.mp4": {
     "src": "/v/clack/cell-materials.c23f12af.mp4",
     "width": 2560,
@@ -65,6 +55,16 @@
     "height": 2064,
     "duration": 10.5,
     "bytes": 840594,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/chat-laptop.mp4": {
+    "src": "/v/clack/chat-laptop.39c79215.mp4",
+    "width": 2800,
+    "height": 1624,
+    "duration": 22.5,
+    "bytes": 3072939,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

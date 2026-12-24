@@ -7,7 +7,7 @@ import Dots from '@/components/Dots.astro';
 import Film from '@/components/Film.astro';
 import Pic from '@/components/Pic.astro';
 import { type Project } from '@/lib/content';
-import { assetUrl, img, video } from '@/lib/media';
+import { assetUrl, img } from '@/lib/media';
 
 interface Props {
   project: Project;
@@ -32,7 +32,6 @@ const waves = [
   { name: 'wave-2', alt: 'Cyanotype: the same stroke going on in white dots on cobalt', says: ['Clack let go', 'Your answer is waiting'] },
   { name: 'wave-3', alt: 'Sugar Slime: the stroke’s end, three blue lines raked in lime', says: ['Back in 6s'] },
 ];
-const ambient = video('clack/ambient.mp4');
 ---
 
 <article class="tlab clk">
@@ -158,9 +157,8 @@ const ambient = video('clack/ambient.mp4');
     </div>
   </section>
 
-  <div class="tlab-film clk-film" role="img" aria-label="One wait in Chrome: a question sent to claude.ai, Clack played in the side panel while the answer is written, then gone gray when it is ready">
-    <video class="clk-ambient" src={ambient.src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-    <div class="clk-window"><Film src="clack/chat.mp4" poster="clack/chat-poster.jpg" /></div>
+  <div class="tlab-film clk-film" role="img" aria-label="One wait in Chrome, on a laptop: a question sent to claude.ai, Clack played in the side panel while the answer is written, then gone gray when it is ready">
+    <Film src="clack/chat-laptop.mp4" poster="clack/chat-laptop.jpg" />
   </div>
 
   <section class="tlab-words clk-places">
@@ -198,6 +196,5 @@ const ambient = video('clack/ambient.mp4');
 
 <script>
   import '@/scripts/bespoke/turn';
-  import '@/scripts/bespoke/ambient';
   import '@/scripts/bespoke/pair';
 </script>

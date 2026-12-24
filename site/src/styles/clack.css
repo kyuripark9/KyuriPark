@@ -544,33 +544,17 @@ html:not(.js) .clk-from {
   --word: #1f49a8;
 }
 
-/* The browser's window alone (the pale page round it in the film is cut away), on its own Clack's color. */
-.clk-film {
-  position: relative;
+/* The wait on the cover's laptop, its film's own black running into the panel's. The panel is as tall as the
+   laptop needs, so its screen is as large as the window alone was. */
+.clk .clk-film {
   overflow: hidden;
-  background: #d79aab;
+  aspect-ratio: 1400 / 812;
+  max-height: calc(var(--room) + 2 * var(--gap));
+  background: #000;
 }
 
-.clk-film > * {
-  grid-area: 1 / 1;
-}
-
-.clk-film .clk-ambient {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.clk-window {
-  position: relative;
-  filter: drop-shadow(0 1.2cqw 2.4cqw rgb(60 10 35 / 0.28));
-}
-
-.clk-film .clk-window video {
-  width: min(88cqw, calc(88cqh * 16 / 9));
-  clip-path: inset(3.2% 2.2% 4.3% 2.2% round 0.7cqw);
+.clk .clk-film video {
+  width: min(100cqw, calc(100cqh * 1400 / 812));
 }
 
 @media (max-width: 639px) {
@@ -647,16 +631,15 @@ html:not(.js) .clk-from {
     flex-wrap: wrap;
   }
 
-  .clk-film {
+  /* As on the cover, the lid fills the width and the deck runs off it. */
+  .clk .clk-film {
     outline: 0;
-  }
-
-  .clk-film {
     aspect-ratio: 5 / 4;
+    justify-content: center;
   }
 
-  .clk-film .clk-window video {
-    width: 96cqw;
+  .clk .clk-film video {
+    width: 118cqw;
   }
 
   .clk .clk-steps {

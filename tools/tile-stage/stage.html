@@ -286,6 +286,9 @@
   // recorded at 1644 x 1080: tablet.py lightlife), 960 x 540 (16:9) if not given
   if (q.get('tw')) st.style.setProperty('--TW', q.get('tw') + 'px');
   if (q.get('th')) st.style.setProperty('--TH', q.get('th') + 'px');
+  // the MacBook's lid of another height and its deck of another depth (?lh=&d=, CSS px): Clack's How film
+  if (q.get('lh')) st.style.setProperty('--LH', q.get('lh') + 'px');
+  if (q.get('d')) st.style.setProperty('--D', q.get('d') + 'px');
   if (q.get('bz')) st.style.setProperty('--bz', q.get('bz') + 'px');  // and its bezel (typelab-figures/ipad.py)
 
   const screen = `<div class="display"><img id="s" alt=""><div class="pix"></div>

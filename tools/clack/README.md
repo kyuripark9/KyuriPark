@@ -97,3 +97,7 @@ cd ~/Documents/Portfolio/"Ai projects/TypeLab" && CDP_PORT=9391 sh tools/browser
   `menubar.html?demo&cell&sound=cyano` and `index.html?mac&cell&demo=open&panel=312&sound=cyano` into `use-NAME/`, then
   `use.py NAME 4.6` (the loop begun with Clack open). On the page `pair.ts` keeps them at the same moment.
   `shape.mjs glass sugar` draws the poster's hourglass (`wait-sugar.jpg`). Both scripts hold their session's own paths.
+- **laptop.py** (version 3, 2026-12-24, the user's ask: the How film on a laptop on black, its window as large as before):
+  `chat-laptop.mp4`, `capture.mjs chat` of `index.html?mac&demo` at 1376 x 796 and 2x, each frame on the stage's MacBook
+  (`render.mjs screen` at 4.3, `STAGE_QUERY="&lh=387&d=300"`: a lid and a deck a little lower, so all of it fits the panel), then
+  `laptop.py STAGED OUT` (STAGED's frames in folders). `ambient.mp4`, the pink that was behind it, is no longer on the page.

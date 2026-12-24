@@ -378,6 +378,7 @@ svg { display: block; }
   }
   if (MAC) {
     side.style.width = '0px'; $('ringb').classList.remove('on');
+    if (DEMO && !OPEN) { open = true; side.style.width = PANEL + 'px'; $('ringb').classList.add('on'); } // ?mac&demo: the page's film on a laptop, the panel open all through
     $('ringb').addEventListener('click', () => panel(!open));
     $('shut').addEventListener('click', () => panel(false));
   }

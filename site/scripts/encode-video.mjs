@@ -28,6 +28,7 @@ const SPECIAL = {
   'typelab/dark-tile.mp4': { maxSide: 2160 },
   'clack/stage-page.mp4': { maxSide: 2160, crf: 25 },
   // Clack's laptops take two of the row's three columns: their small type is read at up to 2560 px.
+  'clack/chat-laptop.mp4': { maxSide: 2800 }, // the page's whole width
   'clack/cell-panel.mp4': { maxSide: 2560, crf: 22 },
   'clack/cell-menubar.mp4': { maxSide: 2560, crf: 22 },
   'clack/cell-materials.mp4': { maxSide: 2560, crf: 27 },
@@ -87,8 +88,8 @@ add('about/film-tall.mp4');
 add('about/word-clack.mp4');
 // TypeLab's page (bespoke/TypeLab.astro). Its demo is cut from demo.mp4 by tools/typelab-figures/demo-short.swift.
 for (const f of ['stage-desktop', 'stage-phone-circle', 'tall-weights', 'stage-phone-points', 'dark-cover', 'dark-cover-tall', 'dark-library', 'demo-short']) add(`typelab/${f}.mp4`);
-// Clack's page (bespoke/Clack.astro): the color behind its chat film, and its two places.
-for (const f of ['ambient', 'use-menubar', 'use-panel']) add(`clack/${f}.mp4`);
+// Clack's page (bespoke/Clack.astro): its chat film on a laptop, and its two places.
+for (const f of ['chat-laptop', 'use-menubar', 'use-panel']) add(`clack/${f}.mp4`);
 for (const e of extra) add(e);
 
 // ---- 2. helpers ----

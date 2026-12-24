@@ -34,13 +34,33 @@
   display: none;
 }
 
-@media (max-aspect-ratio: 11/10) {
+/* The tall film is a phone's: it fills a wider cover only by cutting the lamp's head off. So it comes in
+   where the wide one's lamp (0.4 of the cover's height across) would near the sides, and is asked of the
+   cover itself, which stops growing at 1200px where the window does not. */
+@container (max-aspect-ratio: 2/3) {
   .lightlife .ll-cover .is-tall {
     display: block;
+    object-position: 50% 40%;
   }
 
   .lightlife .ll-cover .is-wide {
     display: none;
+  }
+}
+
+/* A cover so wide and low that filling it would cut the lamp's head: the film stays twice as wide as the
+   cover is high, and its sides run out into the same sky without clouds (front.py's SKY). */
+@container (min-aspect-ratio: 2/1) {
+  .ll-cover > div {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#76aae2, #cee5f4);
+  }
+
+  .ll-cover video {
+    left: calc(50% - 100cqh);
+    width: 200cqh;
+    mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
   }
 }
 

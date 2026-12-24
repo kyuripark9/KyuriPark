@@ -1,6 +1,13 @@
 # The room, the machine and the camera, for Blender (bpy 5.3): python set.py v=cover|library w= h= n=samples shot=screen.png out=x.png [mask=1]
 # Beside x.png it writes x.json: the screen's four corners, in shares of the picture. The light: scene.py.
-import bpy,math,sys,os
+# One render at a time on this Mac, whichever session starts it: three at once froze the screen and restarted it
+# (2026-12-23 and 24). The wait is here, before Blender loads, so a waiting render holds next to no memory.
+import fcntl,sys
+LOCK=open('/tmp/blender-render.lock','a')
+try:fcntl.flock(LOCK,fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError:
+    print('Another render is running; waiting for it to finish.',file=sys.stderr,flush=True);fcntl.flock(LOCK,fcntl.LOCK_EX)
+import bpy,math,os
 from mathutils import Vector
 A=dict(a.split('=') for a in sys.argv[1:]);W=int(A.get('w',960));Hh=int(A.get('h',600));N=int(A.get('n',64));out=A['out'];HERE=os.path.dirname(os.path.abspath(__file__))
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;col=sc.collection
@@ -42,13 +49,15 @@ def machine(alu,front,bez,loc=(0,0,0),rot=0):
     p.inputs['Base Color'].default_value=(.01,.01,.01,1);p.inputs['Roughness'].default_value=.12;n.links.new(t.outputs['Color'],p.inputs['Emission Color']);p.inputs['Emission Strength'].default_value=float(A.get('emit',1.0));t.interpolation='Cubic'
     s=obj('screen',me,m,up)
     # the stand: one bent sheet
-    prof=[(.10,2.35),(.34,2.2),(.62,.36)];cx,cz=.42,.30;R=.24
-    prof=[(.12,2.3),(.60,.42)]+[(.36+.25*math.cos(a),.33+.27*math.sin(a)) for a in [math.radians(20-110*i/18) for i in range(19)]]+[(-.82,.06)]
-    cu=bpy.data.curves.new('stand','CURVE');cu.dimensions='3D';sp=cu.splines.new('POLY');sp.points.add(len(prof)-1)
+    # (straight down, a true arc, straight along the table: many short steps, so its light runs smoothly)
+    fz=.0285;top,C=Vector((.12,2.3)),Vector((.70,fz));u=(top-C).normalized();v=Vector((-1,0));half=math.acos(u.dot(v))/2;R=.28;t=R/math.tan(half)
+    p0,p1=C+u*t,C+v*t;O=C+(u+v).normalized()*(R/math.sin(half));a0,a1=[math.atan2(p.y-O.y,p.x-O.x) for p in(p0,p1)]
+    prof=[tuple(top.lerp(p0,i/24)) for i in range(24)]+[(O.x+R*math.cos(a0+(a1-a0)*i/40),O.y+R*math.sin(a0+(a1-a0)*i/40)) for i in range(41)]+[(p1.x+(-.82-p1.x)*i/8,fz) for i in range(1,9)]
     me=bpy.data.meshes.new('stand');v=[];f=[];hw=.74
     for y,z in prof:v+=[(-hw,y,z),(hw,y,z)]
     for i in range(len(prof)-1):f.append((2*i,2*i+1,2*i+3,2*i+2))
-    me.from_pydata(v,[],f);st=obj('stand',me,alu,root)
+    me.from_pydata(v,[],f);st=obj('stand',me,mat('foot','#d9d9d7',.42,1),root)
+    g=st.vertex_groups.new(name='front');g.add([len(v)-2,len(v)-1],1,'REPLACE');ro=st.modifiers.new('r','BEVEL');ro.affect='VERTICES';ro.limit_method='VGROUP';ro.vertex_group='front';ro.width=.09;ro.segments=10
     so=st.modifiers.new('s','SOLIDIFY');so.thickness=.055;so.offset=0;be=st.modifiers.new('b','BEVEL');be.width=.012;be.segments=4
     for q in me.polygons:q.use_smooth=True
     wn=st.modifiers.new('w','WEIGHTED_NORMAL')

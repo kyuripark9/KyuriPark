@@ -320,11 +320,11 @@
     "av1Tried": true
   },
   "typelab/dark-tile.mp4": {
-    "src": "/v/typelab/dark-tile.c31b6344.mp4",
+    "src": "/v/typelab/dark-tile.dc7bd345.mp4",
     "width": 2160,
     "height": 2000,
     "duration": 6.0,
-    "bytes": 1226799,
+    "bytes": 1213753,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

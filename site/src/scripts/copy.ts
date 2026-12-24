@@ -1,4 +1,4 @@
-// The footer's mail: a click copies the address, and the copy sign beside it turns into a check for
+// The footer's mail: a click copies the address, and the copy sign over its end turns into a check for
 // a moment, with a small POP! (pop.ts). Where the browser can't copy, it stays the mailto link it is in the HTML, with no sign.
 import { onPage } from './lifecycle';
 import { pop } from './pop';

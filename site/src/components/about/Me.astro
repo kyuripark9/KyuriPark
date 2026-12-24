@@ -51,14 +51,7 @@ const layers = {
     }
   </h2>
   <div class="me-answers">
-    {
-      about.answers.map(({ label, text }) => (
-        <div>
-          <h3 class="me-label">{label}</h3>
-          <p set:html={rich(text)} />
-        </div>
-      ))
-    }
+    {about.answers.map((text) => <p set:html={rich(text)} />)}
   </div>
 </section>
 

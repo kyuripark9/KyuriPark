@@ -145,14 +145,6 @@
   margin-top: var(--space-3);
 }
 
-.me-label {
-  margin-bottom: 12px;
-  color: var(--color-subtle);
-  font-size: var(--size-label);
-  font-weight: 400;
-  line-height: var(--leading-label);
-}
-
 .me-answers p {
   max-width: 26em;
   font-size: var(--size-body);

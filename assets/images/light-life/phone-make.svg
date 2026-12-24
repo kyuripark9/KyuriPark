@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1500" width="1200" height="1500">
 <defs><clipPath id="screen"><rect x="330" y="164.5" width="540" height="1168.6" rx="76"/></clipPath>
-<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3a3a3c"/><stop offset=".3" stop-color="#6e6e70"/><stop offset=".5" stop-color="#29292b"/><stop offset=".75" stop-color="#5a5a5c"/><stop offset="1" stop-color="#2c2c2e"/></linearGradient></defs>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#343436"/><stop offset=".5" stop-color="#1c1c1e"/><stop offset="1" stop-color="#2a2a2c"/></linearGradient>
+<radialGradient id="upper" gradientUnits="userSpaceOnUse" cx="347" cy="181.5" r="112"><stop offset="0.0" stop-color="#fffbf5" stop-opacity="1.000"/><stop offset="0.1" stop-color="#fffbf5" stop-opacity="0.968"/><stop offset="0.2" stop-color="#fffbf5" stop-opacity="0.878"/><stop offset="0.3" stop-color="#fffbf5" stop-opacity="0.741"/><stop offset="0.4" stop-color="#fffbf5" stop-opacity="0.576"/><stop offset="0.5" stop-color="#fffbf5" stop-opacity="0.406"/><stop offset="0.6" stop-color="#fffbf5" stop-opacity="0.251"/><stop offset="0.7" stop-color="#fffbf5" stop-opacity="0.128"/><stop offset="0.8" stop-color="#fffbf5" stop-opacity="0.047"/><stop offset="0.9" stop-color="#fffbf5" stop-opacity="0.008"/><stop offset="1.0" stop-color="#fffbf5" stop-opacity="0.000"/></radialGradient><radialGradient id="lower" gradientUnits="userSpaceOnUse" cx="853" cy="1316" r="112"><stop offset="0.0" stop-color="#fffbf5" stop-opacity="0.850"/><stop offset="0.1" stop-color="#fffbf5" stop-opacity="0.823"/><stop offset="0.2" stop-color="#fffbf5" stop-opacity="0.746"/><stop offset="0.3" stop-color="#fffbf5" stop-opacity="0.630"/><stop offset="0.4" stop-color="#fffbf5" stop-opacity="0.490"/><stop offset="0.5" stop-color="#fffbf5" stop-opacity="0.345"/><stop offset="0.6" stop-color="#fffbf5" stop-opacity="0.213"/><stop offset="0.7" stop-color="#fffbf5" stop-opacity="0.109"/><stop offset="0.8" stop-color="#fffbf5" stop-opacity="0.040"/><stop offset="0.9" stop-color="#fffbf5" stop-opacity="0.007"/><stop offset="1.0" stop-color="#fffbf5" stop-opacity="0.000"/></radialGradient></defs>
 <rect width="1200" height="1500"/>
 <g fill="#262628"><rect x="314.5" y="348" width="6" height="66" rx="2"/><rect x="314.5" y="446" width="6" height="106" rx="2"/><rect x="314.5" y="574" width="6" height="106" rx="2"/><rect x="879.5" y="462" width="6" height="140" rx="2"/></g>
 <rect x="319" y="153.500" width="562" height="1190.6" rx="87" fill="#0a0a0b" stroke="url(#rim)" stroke-width="2.4"/>
@@ -529,5 +530,6 @@
 <use data-text="0" xlink:href="#font_6_128" transform="matrix(17.7,0,0,-17.7,146.12674,474)" fill="#ffffff"/>
 </g>
 </g></g>
+<g fill="none" stroke-width="3.2"><rect x="323" y="157.500" width="554" height="1182.6" rx="83" stroke="url(#upper)"/><rect x="323" y="157.500" width="554" height="1182.6" rx="83" stroke="url(#lower)"/></g>
 <rect x="516" y="180" width="168" height="49" rx="24.5"/>
 </svg>

@@ -1,20 +1,24 @@
-// Clack's Try it (components/bespoke/Clack.astro): one wait, in the place it happens in. The visitor sends
-// the question; the answer is written in words while they play the real Clack (assets/prototypes/clack); seven
-// seconds on, Clack goes gray and the answer comes to the front, over it.
+// Clack's Try it (components/bespoke/Clack.astro): one wait, in the place it happens in. The question is asked and
+// the real Clack (assets/prototypes/clack) is open beside it, so there is nothing to press: moved over, it plays.
 //
-//   rest    the question typed, not sent. Nothing of the prototype has been asked for.
-//   load    it is sent: an AudioContext is made at once (the click lets it sound), the playable put in an iframe.
-//   live    the playable is ready and told that an answer is being written.
+//   rest    Claude thinks. Nothing on Clack moves by itself, or it would be taken for a film: it answers the
+//           visitor. Wherever their cursor is, Clack's own ring is its reflection in Clack's nearest edge, and
+//           the two meet there. The page scrolled under a cursor, or by a finger, moves it too.
+//   load    the cursor is on Clack (or a finger drawn across it, a tap, Enter) and the playable is not ready yet.
+//   live    Clack is the visitor's, and the answer is written, over seven seconds.
 //   letgo   it is told the answer is done, and goes gray.
-//   gone    FRONT later: the answer comes over it (in the menu bar, beside it: Clack stays open, gray), and the
-//           question can be asked again at once. Clack's sound has the rest of its own five seconds to fade in.
+//   gone    FRONT later: the answer comes over it (in the menu bar, beside it: Clack stays open, gray), and it
+//           can be played again. Clack's sound has the rest of its own five seconds to fade in.
+//
+// Browsers allow sound only once the visitor has pressed something on the site: then it plays from the first move
+// over Clack, else from the first press on Clack or on the sound's button, which shows it off until then.
 //
 // data-mode: "browser" (the extension's side panel) or "menubar" (the Mac app it first was).
 // Changing it, Esc, scrolling it out of view and leaving the page take the iframe away and close the sound.
 //
 // What the playable is driven by, all of it its own (assets/prototypes/clack/clack.js): its message
 // { clack: 'ready' }, our messages { clack: { type: 'start' | 'done' } }, window.__clack, __clackAgent.AG.state.
-import { finePointer, onPage, reducedMotion } from '@/scripts/lifecycle';
+import { onPage, reducedMotion } from '@/scripts/lifecycle';
 
 /** How long "Claude is writing": the piece's one invention. */
 const WRITE = 7000;
@@ -22,6 +26,9 @@ const WRITE = 7000;
 const RELEASE = 5000;
 /** A playable that has not answered by now is taken away again. */
 const PATIENCE = 20000;
+
+/** A cursor that has come this far over Clack (px) is playing; one the page scrolled under is not. */
+const MEANT = 8;
 
 /** From Clack going gray to the answer in front. */
 const FRONT = 900;
@@ -72,12 +79,10 @@ onPage(() => {
   const play = part<HTMLButtonElement>('play');
   const say = part('say');
   const time = part('time');
-  const line = part('line');
   const mute = part<HTMLButtonElement>('mute');
   const again = part<HTMLButtonElement>('again');
-  if (!frame || !play || !say || !time || !line || !mute || !again) return;
+  if (!frame || !play || !say || !time || !mute || !again) return;
 
-  const how = (!finePointer() && line.dataset.touch) || line.textContent || '';
   const answer = answersIn(root);
   const modes = [...root.querySelectorAll<HTMLInputElement>('input[name="clk-mode"]')];
   const abort = new AbortController();
@@ -85,11 +90,16 @@ onPage(() => {
   let state: State = 'rest';
   let page: HTMLIFrameElement | undefined;
   let audio: AudioContext | undefined;
-  let muted = false;
+  let muted = true;
+  let chosen = false; // the sound's button has been pressed: what it says stays
+  let ready = false; // the playable has answered
+  let byKeys = false;
+  let come = 0; // how far the cursor has come over Clack
+  let near = false; // within a window of it
+  let at: [number, number] | undefined; // the visitor's cursor, or finger, in the window
   let since = 0; // when the chat started writing
   let doneAt = 0; // when it was done
   let timer = 0;
-  let moves = 0;
   let hush = 0; // the sound's own end, after the answer has come
 
   const inner = (): Playable | undefined => (page?.contentWindow as Playable | null) ?? undefined;
@@ -99,24 +109,47 @@ onPage(() => {
     // ten times a second, or with less motion once a second
     answer.write((reducedMotion() ? Math.floor(ms / 1000) * 1000 : ms) / WRITE);
     time.textContent = `0:0${Math.floor(ms / 1000)}`;
-    root.style.setProperty('--at', String(ms / WRITE));
   };
 
   /** Everything shown for a state. */
   const show = (next: State): void => {
     state = next;
     root.dataset.state = next;
+    say.textContent = say.dataset[next === 'letgo' ? 'gone' : next] ?? '';
+    come = 0;
     const over = next === 'letgo' || next === 'gone';
-    say.textContent = say.dataset[over ? 'gone' : next] ?? '';
     written(over ? WRITE : 0);
     play.hidden = next !== 'rest';
     if (next === 'rest') frame.removeAttribute('data-keys');
     frame.toggleAttribute('data-gray', over);
     root.toggleAttribute('data-front', next === 'gone');
-    if (next !== 'live') root.removeAttribute('data-played');
-    mute.hidden = next === 'rest' || next === 'gone';
+    mute.hidden = next === 'gone';
     again.hidden = next !== 'gone';
-    line.textContent = how;
+  };
+
+  /** At rest: the visitor's cursor, reflected into Clack from its nearest edges. A finger that has just started
+      it belongs to this page until it is lifted: it is passed on while Clack is live too. */
+  const answerTo = (x: number, y: number, finger = false): void => {
+    at = [x, y];
+    const clack = inner();
+    if (!(state === 'rest' || (finger && state === 'live')) || !ready || !clack) return;
+    const box = frame.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    const into = (value: number, size: number): number => {
+      const over = value < 0 ? -value : value > size ? value - size : 0;
+      const depth = Math.min(over * 0.8, size * 0.92);
+      return value < 0 ? depth : value > size ? size - depth : value;
+    };
+    const Move = (clack as Window & typeof globalThis).PointerEvent;
+    clack.document.body.dispatchEvent(
+      new Move('pointermove', {
+        bubbles: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        clientX: into(x - box.left, box.width),
+        clientY: into(y - box.top, box.height),
+      }),
+    );
   };
 
   /** As the extension's panel tells Clack what the chat is doing. */
@@ -127,33 +160,46 @@ onPage(() => {
     );
   };
 
-  const start = (event: MouseEvent): void => {
-    if (state !== 'rest') return;
-    try {
-      audio = new AudioContext({ latencyHint: 'interactive' });
-    } catch {
-      audio = undefined; // the playable makes its own at the first key or press inside it
-    }
-    // An iframe never matches :focus-visible, so a visitor who came by the keyboard is marked
-    // (a click with no pointer behind it) and the frame draws their focus ring.
-    frame.toggleAttribute('data-keys', event.detail === 0);
-    show('load');
-    // Until the playable is ready its keys would go nowhere: the focus waits on Mute.
-    mute.focus({ preventScroll: true });
-    timer = window.setTimeout(() => stop(), PATIENCE);
-    const mine = (page = document.createElement('iframe'));
-    mine.title = 'Clack';
-    // "Loading…" is painted first, so the playable's own script never holds the click's paint back.
-    requestAnimationFrame(() =>
-      window.setTimeout(() => {
-        if (page !== mine || state !== 'load') return;
-        mine.src = root.dataset.wait ?? '';
-        frame.append(mine);
-      }),
-    );
+  /** The playable, asked for when the page comes near it. */
+  const fetchIt = (): void => {
+    if (page) return;
+    page = document.createElement('iframe');
+    page.title = 'Clack';
+    page.inert = true;
+    page.style.pointerEvents = 'none';
+    page.src = root.dataset.wait ?? '';
+    frame.append(page);
   };
 
-  /** A wait begins: the first, when the playable is ready, and every Play again. */
+  /** The sound, on or off. On, it needs a press behind it. */
+  const sound = (on: boolean): void => {
+    muted = !on;
+    mute.toggleAttribute('data-muted', muted);
+    mute.setAttribute('aria-label', muted ? 'Turn the sound on' : 'Turn the sound off');
+    if (on && !audio) {
+      try {
+        audio = new AudioContext({ latencyHint: 'interactive' });
+        if (ready) inner()?.__clack?.initAudio(audio);
+      } catch {
+        audio = undefined; // the playable makes its own at the first key or press inside it
+      }
+    }
+    if (on) void audio?.resume();
+    inner()?.__clack?.set({ muted });
+  };
+  const pressed = (): void => {
+    if (!chosen && muted) sound(true);
+  };
+
+  const start = (): void => {
+    if (state !== 'rest') return;
+    fetchIt();
+    if (ready) return begin();
+    show('load');
+    timer = window.setTimeout(() => stop(), PATIENCE);
+  };
+
+  /** A wait begins, where the answer has got to: the first, and every one after it. */
   const begin = (): void => {
     if (!page || !inner()) return;
     window.clearTimeout(timer);
@@ -162,9 +208,14 @@ onPage(() => {
     tell('start', 1, since);
     page.inert = false;
     page.style.pointerEvents = '';
-    page.style.opacity = '1';
-    moves = 0;
+    if (!chosen && navigator.userActivation?.hasBeenActive) muted = false;
+    sound(!muted);
+    // An iframe never matches :focus-visible, so a visitor who came by the keyboard is marked
+    // and the frame draws their focus ring.
+    const held = byKeys || root.contains(document.activeElement);
     show('live');
+    frame.toggleAttribute('data-keys', byKeys);
+    if (held) page.focus({ preventScroll: true });
     timer = window.setInterval(tick, 100);
   };
 
@@ -202,16 +253,18 @@ onPage(() => {
   };
 
   const stop = (refocus = true): void => {
-    if (state === 'rest') return;
+    if (state === 'rest' && !page) return;
     window.clearTimeout(timer);
     window.clearInterval(timer);
     window.clearTimeout(hush);
     const held = root.contains(document.activeElement);
     page?.remove();
     page = undefined;
+    ready = byKeys = false;
     void audio?.close().catch(() => {});
     audio = undefined;
     show('rest');
+    if (near) fetchIt();
     if (refocus && held) play.focus({ preventScroll: true });
   };
 
@@ -223,22 +276,15 @@ onPage(() => {
     'message',
     (event: MessageEvent<{ clack?: unknown } | null>) => {
       const clack = inner();
-      if (state !== 'load' || !clack || event.source !== clack || event.data?.clack !== 'ready') return;
-      if (audio) clack.__clack?.initAudio(audio);
-      if (muted) clack.__clack?.set({ muted });
-      if (root.dataset.mode === 'menubar') clack.__clack?.set({ sound: 'gummy' });
-      else clack.document.getElementById('next')?.click();
+      if (ready || !clack || event.source !== clack || event.data?.clack !== 'ready') return;
+      ready = true;
+      // Silent until it is played (begin), whatever the sound's button says.
+      clack.__clack?.set({ muted: true, sound: root.dataset.mode === 'menubar' ? 'gummy' : 'cyano' });
+      tell('start', 1, Date.now());
+      if (page) page.style.opacity = '1';
       clack.addEventListener('keydown', escape);
-      // Played: the words on Clack that say how have done their work.
-      const played = (): void => {
-        moves += 1;
-        if (moves > 12) root.toggleAttribute('data-played', state === 'live');
-      };
-      clack.addEventListener('pointermove', played);
-      clack.addEventListener('keydown', played);
-      const waiting = document.activeElement;
-      begin();
-      if (waiting === mute || waiting === document.body) page?.focus({ preventScroll: true });
+      clack.addEventListener('pointerdown', pressed, { capture: true });
+      if (state === 'load') begin();
     },
     { signal },
   );
@@ -247,34 +293,54 @@ onPage(() => {
     mode.addEventListener(
       'change',
       () => {
-        stop(false);
         root.dataset.mode = mode.value;
+        stop(false);
       },
       { signal },
     );
   }
-  // Clack itself, pressed before anything is sent, sends it too.
-  frame.addEventListener('click', (event) => event.target !== mute && start(event), { signal });
-  play.addEventListener('click', start, { signal });
+  document.addEventListener('pointermove', (event) => answerTo(event.clientX, event.clientY), { signal, passive: true });
+  document.addEventListener(
+    'touchmove',
+    ({ touches: [finger] }) => finger && answerTo(finger.clientX, finger.clientY, true),
+    { signal, passive: true },
+  );
+  document.addEventListener('scroll', () => at && !reducedMotion() && answerTo(...at), { signal, passive: true });
+  // Over Clack is playing it: a cursor, or a finger drawn across (up and down, the page scrolls).
+  frame.addEventListener(
+    'pointermove',
+    (event) => {
+      if (state !== 'rest' || mute.contains(event.target as Node)) return;
+      come += Math.hypot(event.movementX, event.movementY);
+      if (come > MEANT) start();
+    },
+    { signal },
+  );
+  play.addEventListener(
+    'click',
+    (event) => {
+      byKeys = event.detail === 0;
+      pressed();
+      start();
+    },
+    { signal },
+  );
   root.addEventListener('keydown', escape, { signal });
   again.addEventListener(
     'click',
     (event) => {
       if (state !== 'gone') return;
-      void audio?.resume();
+      byKeys = event.detail === 0;
+      pressed();
       begin();
-      frame.toggleAttribute('data-keys', event.detail === 0);
-      page?.focus({ preventScroll: true });
     },
     { signal },
   );
   mute.addEventListener(
     'click',
     () => {
-      muted = !muted;
-      mute.toggleAttribute('data-muted', muted);
-      mute.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
-      inner()?.__clack?.set({ muted });
+      chosen = true;
+      sound(muted);
       if (state === 'live') page?.focus({ preventScroll: true }); // back to playing, by the keys too
     },
     { signal },
@@ -282,14 +348,25 @@ onPage(() => {
 
   // Out of view, nobody is playing: the wait is over and nothing keeps running.
   const watch = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => !entry.isIntersecting)) stop();
+    if (state !== 'rest' && !entries.at(-1)?.isIntersecting) stop();
   });
+  const approach = new IntersectionObserver(
+    (entries) => {
+      near = entries.at(-1)?.isIntersecting ?? false;
+      if (near) fetchIt();
+      else stop();
+    },
+    { rootMargin: '60% 0px' },
+  );
   watch.observe(root.querySelector('.clk-screen') ?? frame);
+  approach.observe(root.querySelector('.clk-screen') ?? frame);
   show('rest');
 
   return () => {
+    near = false;
     stop(false);
     watch.disconnect();
+    approach.disconnect();
     abort.abort();
   };
 });

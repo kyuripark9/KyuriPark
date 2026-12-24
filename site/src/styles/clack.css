@@ -22,8 +22,8 @@
 }
 
 /* Try it: a screen with the work on its left and Clack on its right. Clack's frame is always two thirds of
-   it; what moves is the work, over it: wide while the question or the answer is read, narrow while it is
-   written, Clack's middle kept in the middle of what is seen of it. */
+   it; what moves is the work, over it: narrow until the answer is written, wide while it is read, Clack's middle
+   kept in the middle of what is seen of it. */
 .clk-screen {
   --strip: clamp(30px, 2.5vw, 42px);
   --pad: clamp(16px, 2vw, 36px);
@@ -122,14 +122,6 @@
   object-fit: cover;
 }
 
-.clk-try .wait-frame .is-hand {
-  display: none;
-}
-
-.clk-try .wait-frame .is-desk {
-  display: block;
-}
-
 .clk-work {
   position: absolute;
   inset: var(--strip) auto 0 0;
@@ -170,130 +162,106 @@
   gap: 0.8em;
 }
 
-.clk-answer [data-unwritten],
-[data-state='rest'] .clk-asked {
+.clk-answer [data-unwritten] {
   visibility: hidden;
 }
 
-.clk-field {
-  min-height: 3.4em;
-  margin-top: auto;
-}
-
-.clk-send {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5em;
+/* Nothing to press: moved over, Clack plays. This is for a tap and for the keyboard. */
+.clk-start {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
-  min-height: 3.4em;
-  padding: 0.5em 0.5em 0.5em 0.8em;
-  border: 1px solid #161616;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-size: 0.88em;
-  line-height: 1.3;
-  text-align: left;
-  letter-spacing: -0.015em;
+  touch-action: pan-y;
 }
 
-.clk-send[hidden] {
-  display: none;
+.clk-start:focus-visible {
+  outline-offset: -6px;
 }
 
-.clk-go {
-  display: grid;
-  flex: none;
-  grid-auto-flow: column;
-  place-items: center;
-  gap: 0.35em;
-  height: 2.6em;
-  padding-inline: 0.8em;
-  background: var(--blue);
-  color: #fff;
-  transition: background-color var(--fade);
-}
-
-.clk-go svg {
-  width: 1.25em;
-}
-
-@media (hover: hover) {
-  .clk-send:hover .clk-go {
-    background: #161616;
-  }
-}
-
-/* What to do, over the question that is there to be sent. */
-.clk-try .clk-lead {
-  display: none;
-  margin-bottom: 0.9em;
-  font-family: var(--font);
-  font-size: clamp(1.25rem, 2.25vw, 2.75rem);
-  line-height: 1.22;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-[data-state='rest'] .clk-lead {
-  display: block;
-}
-
-[data-state='rest'][data-mode='browser'] .clk-chat {
-  --column: 42cqw;
-}
-
-[data-state='rest'][data-mode='browser'] .clk-lead {
-  margin-top: auto;
-}
-
-[data-state='rest'] .wait-frame {
-  cursor: pointer;
-}
-
-/* On Clack, until it has been played. */
-.clk-try .clk-hint {
+/* When the answer is ready, again. */
+.clk-play {
   position: absolute;
   top: 50%;
   left: 50%;
   z-index: 2;
-  padding: 0.6em 0.9em;
+  display: grid;
+  place-items: center;
+  width: clamp(104px, 9vw, 168px);
+  aspect-ratio: 1;
   background: #fff;
   color: #161616;
-  font-size: clamp(1rem, 1.5vw, 1.75rem);
-  line-height: 1.2;
-  white-space: nowrap;
-  opacity: 0;
   transform: translate(-50%, -50%);
-  transition: opacity 300ms;
-  pointer-events: none;
+  transition: background-color var(--fade), color var(--fade);
 }
 
-[data-state='live']:not([data-played]) .clk-hint {
-  opacity: 1;
-}
-
-/* Before it is sent the question stands in the middle, as a new chat's does. */
-[data-state='rest'][data-mode='browser'] .clk-field {
-  margin-block: 0 auto;
-}
-
-[data-state='rest'][data-mode='browser'] :is(.clk-asked, .clk-answer) {
+.clk-play[hidden] {
   display: none;
 }
 
+@media (hover: hover) {
+  .clk-play:hover {
+    background: #161616;
+    color: #fff;
+  }
+}
+
+/* Claude thinks, until Clack is played: three dots, or a terminal's block. */
+.clk-thinks {
+  display: none;
+  gap: 0.35em;
+  padding-block: 0.4em;
+}
+
+[data-state='rest'] .clk-thinks,
+[data-state='load'] .clk-thinks {
+  display: flex;
+}
+
+.clk-thinks i {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: clk-thinks 1.2s ease-in-out infinite;
+}
+
+.clk-thinks i:nth-child(2) {
+  animation-delay: -1s;
+}
+
+.clk-thinks i:nth-child(3) {
+  animation-delay: -0.8s;
+}
+
+[data-mode='menubar'] .clk-thinks i {
+  width: 0.6em;
+  height: 1.2em;
+  border-radius: 0;
+  animation-timing-function: steps(1);
+}
+
+[data-mode='menubar'] .clk-thinks i + i {
+  display: none;
+}
+
+@keyframes clk-thinks {
+  50% {
+    opacity: 0.15;
+  }
+}
+
 /* The side panel: the work wide. */
-[data-mode='browser']:is([data-state='rest'], [data-front]) .wait-frame {
+[data-mode='browser'][data-front] .wait-frame {
   transform: translateX(25%);
 }
 
-/* While it is written: the work narrow, Clack two thirds. */
-[data-mode='browser']:not([data-state='rest'], [data-front]) .clk-work {
+/* Until it is written: the work narrow, Clack two thirds. */
+[data-mode='browser']:not([data-front]) .clk-work {
   width: 33.333%;
 }
 
-[data-mode='browser']:not([data-state='rest'], [data-front]) .clk-chat {
+[data-mode='browser']:not([data-front]) .clk-chat {
   left: var(--pad);
 }
 
@@ -327,11 +295,6 @@
   font-weight: 400;
 }
 
-[data-mode='menubar'] .clk-send {
-  border-color: #6b6b70;
-  background: none;
-}
-
 [data-mode='menubar'] .wait-frame {
   top: calc(var(--strip) + 6px);
   right: 14px;
@@ -343,38 +306,13 @@
   transition: transform 260ms, opacity 200ms, filter 700ms;
 }
 
-[data-mode='menubar'] .wait-frame picture {
-  display: none;
-}
-
-/* Once open it stays: when the time is up it is gray, beside the answer. */
-[data-mode='menubar'][data-state='rest'] .wait-frame {
-  opacity: 0;
-  transform: scale(0.9);
-  pointer-events: none;
-}
-
-/* A terminal's prompt stands right after what was last written. */
-[data-mode='menubar'] .clk-field {
-  margin-top: 0.4em;
-}
-
-[data-state='rest'][data-mode='menubar'] :is(.clk-asked, .clk-answer) {
-  display: none;
-}
-
-.clk .try-controls {
-  padding-top: clamp(16px, 1.6vw, 30px);
-}
-
-/* Over it, what it shows: Clack in one place or the other, set as the page's words are. */
+/* Over it, where Clack opens. */
 .clk-from {
   display: flex;
-  gap: 1.1em;
-  padding-bottom: clamp(14px, 1.4vw, 26px);
-  font-size: clamp(1.25rem, 2.25vw, 2.75rem);
-  line-height: 1.22;
-  letter-spacing: -0.03em;
+  gap: 1.4em;
+  padding-bottom: clamp(12px, 1.1vw, 20px);
+  font-size: var(--label);
+  line-height: 1.25;
 }
 
 html:not(.js) .clk-from {
@@ -405,46 +343,6 @@ html:not(.js) .clk-from {
   }
 }
 
-/* Under it, the three steps in the page's three columns, each under its own line; the line fills. */
-.clk .clk-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: clamp(14px, 1.4vw, 26px) 0 clamp(28px, 3.2vw, 60px);
-  list-style: none;
-  font-size: var(--label);
-  line-height: 1.25;
-}
-
-.clk .clk-steps li {
-  --full: 0;
-  display: flex;
-  gap: 0.7em;
-  padding-top: 12px;
-  color: #757575;
-  background:
-    linear-gradient(var(--blue) 0 0) 0 0 / calc(var(--full) * 100%) 3px no-repeat,
-    linear-gradient(#c9c9c9 0 0) 0 0 / 100% 1px no-repeat;
-  transition: color var(--fade);
-}
-
-.clk-try:not([data-state='rest']) .clk-steps li:first-child,
-.clk-try[data-state='gone'] .clk-steps li:last-child {
-  --full: 1;
-}
-
-.clk-try .clk-steps li:nth-child(2) {
-  --full: var(--at, 0);
-}
-
-/* The step it is at. */
-[data-state='rest'] .clk-steps li:first-child,
-:is([data-state='load'], [data-state='live']) .clk-steps li:nth-child(2),
-:is([data-state='letgo'], [data-state='gone']) .clk-steps li:last-child {
-  color: #161616;
-}
-
 .clk .clk-pair > .tlab-cell {
   aspect-ratio: 880 / 710;
   background: #b4c4ee;
@@ -452,11 +350,13 @@ html:not(.js) .clk-from {
 
 @media (prefers-reduced-motion: reduce) {
   .clk-screen * {
+    animation: none !important;
     transition: none !important;
   }
 }
 
 .clk .try-go {
+  margin-top: var(--gap);
   background: var(--blue);
   color: #fff;
 }
@@ -577,17 +477,17 @@ html:not(.js) .clk-from {
   }
 
   [data-mode='browser'] .clk-work,
-  [data-mode='browser']:not([data-state='rest'], [data-front]) .clk-work {
+  [data-mode='browser']:not([data-front]) .clk-work {
     bottom: auto;
     width: 100%;
     height: calc((100% - var(--strip)) * 0.667);
   }
 
-  [data-mode='browser']:not([data-state='rest'], [data-front]) .clk-work {
+  [data-mode='browser']:not([data-front]) .clk-work {
     height: calc((100% - var(--strip)) * 0.334);
   }
 
-  [data-mode='browser']:is([data-state='rest'], [data-front]) .wait-frame {
+  [data-mode='browser'][data-front] .wait-frame {
     transform: translateY(25%);
   }
 
@@ -602,11 +502,11 @@ html:not(.js) .clk-from {
   }
 
   /* Written past the foot of its third, it runs up as a chat does. */
-  [data-mode='browser']:not([data-state='rest'], [data-front]) .clk-chat {
+  [data-state]:not([data-front]) .clk-chat {
     justify-content: flex-end;
   }
 
-  [data-mode='browser']:not([data-state='rest'], [data-front]) :is(.clk-field, .clk-answer [data-unwritten]) {
+  [data-state]:not([data-front]) .clk-answer [data-unwritten] {
     display: none;
   }
 
@@ -616,7 +516,13 @@ html:not(.js) .clk-from {
     bottom: auto;
   }
 
-  /* No room beside the answer: gray, it draws up to its ring and the answer stands under it. */
+  /* No room beside it: the terminal is read under Clack. */
+  [data-mode='menubar'] .clk-chat {
+    top: calc(66cqh + 6px + var(--pad));
+    overflow: hidden;
+  }
+
+  /* When the answer is ready: gray, it draws up to its ring and the answer stands under it. */
   [data-mode='menubar'][data-front] .wait-frame {
     transform: scale(0.55);
   }
@@ -626,14 +532,6 @@ html:not(.js) .clk-from {
   }
 
   .clk-strip .is-menubar > span {
-    display: none;
-  }
-
-  .clk-try .wait-frame .is-hand {
-    display: block;
-  }
-
-  .clk-try .wait-frame .is-desk {
     display: none;
   }
 
@@ -652,17 +550,6 @@ html:not(.js) .clk-from {
     width: 118cqw;
   }
 
-  .clk .clk-steps {
-    gap: 8px;
-  }
-
-  .clk .clk-steps li {
-    display: block;
-  }
-
-  .clk .clk-steps li span {
-    display: block;
-  }
 }
 
 @media (min-width: 640px) {

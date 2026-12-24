@@ -2,12 +2,11 @@
 // Clack's page, on TypeLab's system (components/bespoke/TypeLab.astro, styles/typelab.css): the cover, short
 // words in the page's halves, and pictures in rows of three, one and one-and-two. What is Clack's own: its
 // blue, Try it (scripts/bespoke/turn.ts) and what stands on the panels. Styles: styles/clack.css.
-import { Picture } from 'astro:assets';
 import Dots from '@/components/Dots.astro';
 import Film from '@/components/Film.astro';
 import Pic from '@/components/Pic.astro';
 import { type Project } from '@/lib/content';
-import { assetUrl, img } from '@/lib/media';
+import { assetUrl } from '@/lib/media';
 
 interface Props {
   project: Project;
@@ -20,12 +19,6 @@ const facts = [
   ['Build', 'With Claude Code'],
 ];
 const playable = `${assetUrl('assets/prototypes/clack')}/index.html?agent=panel`;
-const wide = await img('clack/try-wide.jpg');
-const tall = await img('clack/try-tall.jpg');
-const stills = [
-  { src: wide, widths: [960, 1440, wide.width], sizes: '100vw', of: 'is-desk' },
-  { src: tall, widths: [480, 800, tall.width], sizes: '100vw', of: 'is-hand' },
-];
 /** One stroke across three of the ten materials (tools/clack/waves.mjs), and Clack's own words for one wait. */
 const waves = [
   { name: 'wave-1', alt: 'Soap Cutting: a cream path shaved through pink halftone', says: ['Claude.ai writing', '0:07'] },
@@ -72,13 +65,10 @@ const waves = [
         <svg class="clk-ring" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9" /><circle class="clk-dot" cx="9" cy="9" r="2.4" fill="currentColor" /></svg>
       </div>
       <div class="wait-frame" data-wait-frame>
-        {
-          stills.map(({ src, widths, sizes, of }) => (
-            <Picture src={src} widths={widths} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="jpeg" alt="" loading="lazy" class={of} />
-          ))
-        }
-        <p class="clk-hint" id="wait-how" data-wait-line data-touch="Drag your finger here">Move your cursor here</p>
-        <button class="wait-tab wait-mute" type="button" data-wait-mute aria-label="Mute" hidden>
+        <Pic src="clack/try-wide.jpg" alt="" sizes="(min-width: 640px) 66vw, 130vw" class="is-browser" />
+        <button class="clk-start" type="button" data-wait-play aria-label="Play Clack while Claude writes" hidden></button>
+        <button class="clk-play" type="button" data-wait-again aria-label="Play again" hidden><Dots mark="replay" /></button>
+        <button class="wait-tab wait-mute" type="button" data-wait-mute data-muted aria-label="Turn the sound on" hidden>
           <Dots mark="sound" class="is-sound" /><Dots mark="mute" class="is-muted" />
         </button>
       </div>
@@ -86,6 +76,7 @@ const waves = [
         <div class="clk-chat">
           <p class="clk-asked is-browser">What should I do while you write?</p>
           <p class="clk-asked is-menubar">&gt; Esc should close Clack while I’m playing in it</p>
+          <span class="clk-thinks" aria-hidden="true"><i /><i /><i /></span>
           <div class="clk-answer is-browser" data-wait-answer>
             <p>Stay right here. Move your cursor across Clack: every step clicks, pops or squishes, and draws its own picture.</p>
             <p>The moment I’m done, it fades to gray and the sound stops. That’s your cue to come back and read this.</p>
@@ -96,26 +87,9 @@ const waves = [
             <p><b>Update</b> clack-menubar.swift with 7 additions and 1 removal</p>
             <p>Esc now closes Clack while you’re playing in it, as it would a menu.</p>
           </div>
-          <p class="clk-lead">Send this, then play<br />until your answer is ready.</p>
-          <div class="clk-field">
-            <button class="clk-send" type="button" data-wait-play aria-describedby="wait-how" hidden>
-              <span class="is-browser">What should I do while you write?</span>
-              <span class="is-menubar">&gt; Esc should close Clack while I’m playing in it</span>
-              <span class="clk-go">Send<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
-            </button>
-            <button class="clk-send" type="button" data-wait-again hidden>
-              <span>Ask it again</span>
-              <span class="clk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
-            </button>
-          </div>
         </div>
       </div>
     </div>
-    <ol class="clk-steps" aria-label="How it goes">
-      <li>1<span>Send the question</span></li>
-      <li>2<span>Play while Claude writes</span></li>
-      <li>3<span>Read your answer</span></li>
-    </ol>
       <span
         class="visually-hidden"
         role="status"

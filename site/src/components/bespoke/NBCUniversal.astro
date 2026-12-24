@@ -1,0 +1,60 @@
+---
+// NBCUniversal's page, on TypeLab's system (components/bespoke/TypeLab.astro, styles/typelab.css): the globe
+// in the dark, short words, and the way in under them. The work itself is sealed: /legacy/lock.js puts it where .lock
+// stands (its markup is kept out of this repository; tools/lock/seal.py). Styles: styles/nbcuniversal.css.
+import Dots from '@/components/Dots.astro';
+import Film from '@/components/Film.astro';
+import { mediaPath, type Project } from '@/lib/content';
+import flight from '../../../../assets/logo/magpie-flight.json?url&no-inline';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { hero } = project;
+const globe = hero?.type === 'stage' ? hero.loops[0] : undefined;
+if (!globe) throw new Error('NBCUniversal: content/projects.json has no globe for the cover');
+const facts = [
+  ['Project', `Internship, ${project.timeline}`],
+  ['Role', project.roles.map((role, i) => (i && !role.startsWith('IP') ? role.toLowerCase() : role)).join(', ')],
+  ['Team', project.team.join(', ')],
+];
+---
+
+<article class="tlab nbc">
+  <header class="tlab-cover" data-morph={project.slug}>
+    <div class="nbc-globe" role="img" aria-label={hero?.alt}>
+      <Film src={mediaPath(project, globe.src)} poster={mediaPath(project, globe.poster)} />
+    </div>
+    <h1 class="tlab-title">{project.title}</h1>
+    <p class="tlab-kind"><span>{project.type}</span><span>{project.timeline}</span></p>
+  </header>
+
+  <section class="tlab-words is-first">
+    <h2 class="visually-hidden">What</h2>
+    <dl class="tlab-facts">
+      {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+    </dl>
+    <div class="tlab-text">
+      <p class="tlab-say">Turning trend research into product concepts for Universal’s characters.</p>
+    </div>
+  </section>
+
+  <section class="lock nbc-lock" data-lock={`/locked/${project.slug}/`} data-flight={flight} aria-labelledby="lock-heading">
+    <h2 class="visually-hidden" id="lock-heading">On request</h2>
+    <form class="lock-form" hidden>
+      <label class="visually-hidden" for="lock-password">Password</label>
+      <div class="lock-field">
+        <input id="lock-password" name="password" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required />
+        <Dots mark="lock" class="lock-mark" />
+        <button class="lock-open" type="submit">Open</button>
+      </div>
+      <p class="lock-status" role="status"></p>
+    </form>
+  </section>
+</article>
+
+<script>
+  import '@/scripts/lock';
+  import '@/scripts/bespoke/shelf';
+</script>

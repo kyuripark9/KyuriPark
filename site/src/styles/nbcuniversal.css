@@ -1,0 +1,395 @@
+/* NBCUniversal's page (components/bespoke/NBCUniversal.astro, and the sealed markup that comes in at
+   .lock): TypeLab's sheet (typelab.css) holds its layout; here is only what differs. The globe's metal
+   stands where TypeLab's yellow does. */
+.nbc {
+  --metal: #dccfb0;
+}
+
+/* The globe whole between the header and the window's foot; its floor runs out into the black. */
+.nbc-globe video {
+  position: absolute;
+  top: -13cqh;
+  left: 50%;
+  width: auto;
+  height: 124cqh;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* The way in: one bar from side to side, as TypeLab's and Clack's (.try-go), typed into where it stands.
+   Its lock gives way to Open once there is something to open with. */
+.nbc-lock {
+  padding-bottom: var(--air);
+}
+
+.nbc-lock .lock-form {
+  position: relative;
+  max-width: none;
+  margin: 0;
+}
+
+.nbc-lock .lock-field {
+  position: relative;
+  gap: 0;
+  height: clamp(76px, 8vw, 148px);
+  margin: 0;
+  border: 0;
+  background: var(--metal);
+  color: #161616;
+  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  letter-spacing: -0.03em;
+  transition: background-color var(--fade), color var(--fade);
+}
+
+.nbc-lock .lock-field:focus-within {
+  box-shadow: none;
+  background: #161616;
+  color: var(--metal);
+}
+
+.nbc-lock .lock-field input {
+  align-self: stretch;
+  padding: 0 5em 0 var(--gap);
+  outline: 0;
+  font-size: inherit;
+  letter-spacing: inherit;
+  caret-color: currentColor;
+}
+
+.nbc-lock input::selection {
+  background: var(--metal);
+  color: #161616;
+}
+
+.nbc-lock input::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+
+.nbc-lock :is(.lock-mark, .lock-open) {
+  position: absolute;
+  top: 50%;
+  right: var(--gap);
+  margin: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--fade);
+}
+
+.nbc-lock .lock-mark {
+  pointer-events: none;
+}
+
+.nbc-lock .lock-open {
+  padding: 0.4em 0;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+.nbc-lock .lock-open::after {
+  content: none;
+}
+
+.nbc-lock .lock-open:is(:hover, :focus-visible) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.nbc-lock input:placeholder-shown ~ .lock-open:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nbc-lock :is(input:not(:placeholder-shown) ~ .lock-mark, .lock-mark:has(+ .lock-open:focus-visible)) {
+  opacity: 0;
+}
+
+/* Under the bar, in the air there. */
+.nbc-lock .lock-status {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: 12px 0 0;
+  color: #161616;
+  font-size: var(--label);
+}
+
+/* The work, once it is opened. */
+.nbc-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  margin: 0;
+}
+
+.nbc-work > .tlab-words:first-child {
+  border-top: 1px solid var(--color-text);
+}
+
+.nbc-work img {
+  display: block;
+  max-width: none;
+  background: none;
+}
+
+.nbc-work .tlab-cell {
+  max-height: none;
+  background: var(--color-fill);
+}
+
+.nbc-work .tlab-cell img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Four products side by side; the names over them choose whose. */
+.nbc-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.1em;
+  padding-bottom: clamp(14px, 1.4vw, 26px);
+  font-size: clamp(1.25rem, 2.25vw, 2.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+}
+
+.nbc-from label {
+  position: relative;
+}
+
+.nbc-from span {
+  color: #757575;
+  text-decoration: underline transparent 1.5px;
+  text-underline-offset: 0.24em;
+  transition: color var(--fade), text-decoration-color var(--fade);
+  cursor: pointer;
+}
+
+.nbc-from :checked + span {
+  color: #161616;
+  text-decoration-color: currentColor;
+}
+
+.nbc-from :focus-visible + span {
+  outline: 2px solid #161616;
+  outline-offset: 4px;
+}
+
+.nbc-sets {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 2.31;
+}
+
+.nbc-set {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.nbc-set img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(100% 0 0);
+}
+
+.nbc-set.is-was {
+  z-index: 1;
+}
+
+.nbc-set.is-on {
+  z-index: 2;
+}
+
+.nbc-set:is(.is-on, .is-was) img {
+  clip-path: inset(0);
+}
+
+.is-unlocked .nbc-work .nbc-set.is-on img {
+  transition: clip-path 900ms cubic-bezier(0.65, 0, 0.15, 1), opacity 400ms ease;
+}
+
+.is-unlocked .nbc-work .nbc-set.is-on img:nth-child(2) {
+  transition-delay: 90ms, 0ms;
+}
+
+.is-unlocked .nbc-work .nbc-set.is-on img:nth-child(3) {
+  transition-delay: 180ms, 0ms;
+}
+
+.is-unlocked .nbc-work .nbc-set.is-on img:nth-child(4) {
+  transition-delay: 270ms, 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-unlocked .nbc-work .nbc-set.is-on img {
+    transition: none;
+  }
+}
+
+/* Slides whole, at their own shape. */
+.nbc-work :is(.nbc-wear > .is-wide, .nbc-pair > .tlab-cell) {
+  aspect-ratio: 16 / 9;
+}
+
+.nbc-band img {
+  width: 100%;
+  height: auto;
+}
+
+.nbc-band.is-summit img {
+  max-height: var(--room);
+  object-fit: cover;
+}
+
+/* All the pages: a row to a chapter, opened in its place. */
+.nbc-list {
+  margin: 0 0 var(--air);
+  padding: 0;
+  border-bottom: 1px solid var(--color-text);
+  list-style: none;
+}
+
+.nbc-list summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--gap);
+  align-items: center;
+  padding-block: clamp(14px, 1.5vw, 26px);
+  border-top: 1px solid var(--color-text);
+  font-size: var(--label);
+  line-height: 1.25;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--fade);
+}
+
+.nbc-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.nbc-list summary:focus-visible {
+  outline: 2px solid #161616;
+  outline-offset: -4px;
+}
+
+.nbc-name {
+  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+}
+
+.nbc-sub {
+  grid-row: 2;
+}
+
+/* A plus, a minus once it is open. */
+.nbc-list summary i {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  background:
+    linear-gradient(#161616 0 0) 50% / 100% 1.5px no-repeat,
+    linear-gradient(#161616 0 0) 50% / 1.5px 100% no-repeat;
+}
+
+.nbc-list details[open] > summary i {
+  background-size: 100% 1.5px, 0 0;
+}
+
+.nbc-pages {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0 0 var(--gap);
+  list-style: none;
+}
+
+.nbc-page {
+  display: block;
+  width: 100%;
+  background: var(--color-fill);
+  cursor: zoom-in;
+}
+
+.nbc-page img {
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) {
+  .nbc-from span:hover {
+    color: #161616;
+  }
+
+  .nbc-list summary:hover {
+    background: var(--metal);
+  }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .nbc-globe video {
+    top: 44%;
+    width: 128cqw;
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-width: 639px) {
+  .nbc-work .nbc-wear > :not(.is-wide) {
+    aspect-ratio: 16 / 9;
+  }
+
+  .nbc-halves {
+    row-gap: 1em;
+  }
+}
+
+@media (min-width: 640px) {
+  .nbc-sets {
+    width: 100%;
+    max-height: calc(var(--room) - 4.5vw); /* its names are seen with it */
+    aspect-ratio: 4 / 2.31;
+  }
+
+  .nbc-set {
+    grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+  }
+
+  .nbc-wear > .is-wide {
+    grid-column: span 2;
+  }
+
+  .nbc-work .nbc-wear > :not(.is-wide) {
+    aspect-ratio: auto;
+  }
+
+  .nbc-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nbc-list summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .nbc-list details > .nbc-research > summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .nbc-sub {
+    grid-row: auto;
+  }
+
+  .nbc-pages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

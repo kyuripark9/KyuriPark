@@ -25,6 +25,7 @@ npm run build      # dist/
 - **Wheel scrolling** is Lenis (`scripts/scroll.ts`), with a mouse or trackpad only.
 - **The paper's grain** is in the ground (`--paper`), never over a picture; pictures have no filter.
 - **The sealed work** (NBCUniversal) is opened in the browser by `/legacy/lock.js`, unchanged.
+  Its markup for this version is sealed with `python3 tools/lock/seal.py nbcuniversal` (not `build.py lock`, which seals version 1's).
 
 `DECISIONS.md`, `CONTENT-PARITY.md`, `COPY-INVENTORY.md`, `copy-inventory.csv` and `directions/` are
 version 2's records, kept for reference: they do not describe this design.

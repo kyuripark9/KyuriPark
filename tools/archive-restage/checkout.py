@@ -1,6 +1,7 @@
-# The self-checkout at its counter in hard sun, a yogurt on the scanner and two at the side.
-# python checkout.py shot= n=128 w=2048 h=1536 out=
+# The self-checkout by a window, from above and to the side: the sun crosses its screen, a yogurt on the scanner.
+# python checkout.py shot= (the light, the window and the camera as in README.md) n=128 w=2048 h=1536 out=
 exec(open(__file__.rsplit("/",1)[0]+"/common.py").read())
+V=lambda k,d:Vector([float(x) for x in A.get(k,d).split(",")])
 def rr(w,h,r,dep,bev,m,parent=None,loc=(0,0,0)):
     cu=bpy.data.curves.new('p','CURVE');cu.dimensions='2D';cu.fill_mode='BOTH';s=cu.splines.new('POLY');pts=[]
     for cx,cy,a0 in((w/2-r,h/2-r,0),(-w/2+r,h/2-r,90),(-w/2+r,-h/2+r,180),(w/2-r,-h/2+r,270)):pts+=[(cx+r*math.cos(math.radians(a0+90*i/20)),cy+r*math.sin(math.radians(a0+90*i/20))) for i in range(21)]
@@ -21,7 +22,7 @@ root=bpy.data.objects.new('tab',None);col.objects.link(root);w=3.6;sw=w*.95;sh=s
 rr(w,h,.12,.16,.03,case,root,(0,0,-.08));rr(w-.03,h-.03,.105,.012,.003,glass,root,(0,0,.003))
 me=bpy.data.meshes.new('s');me.from_pydata([(-sw/2,-sh/2,.0105),(sw/2,-sh/2,.0105),(sw/2,sh/2,.0105),(-sw/2,sh/2,.0105)],[],[(0,1,2,3)]);u=me.uv_layers.new()
 for i,v in enumerate(((0,0),(1,0),(1,1),(0,1))):u.data[i].uv=v
-m=bpy.data.materials.new('scr');m.use_nodes=True;n=m.node_tree;p=n.nodes['Principled BSDF'];t=n.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(A['shot']);t.interpolation='Cubic';n.links.new(t.outputs[0],p.inputs['Emission Color']);p.inputs['Emission Strength'].default_value=float(A.get('emit',.95));p.inputs['Base Color'].default_value=(.01,.01,.01,1);p.inputs['Roughness'].default_value=.12;link('s',me,m).parent=root
+m=bpy.data.materials.new('scr');m.use_nodes=True;n=m.node_tree;p=n.nodes['Principled BSDF'];t=n.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(A['shot']);t.interpolation='Cubic';n.links.new(t.outputs[0],p.inputs['Emission Color']);p.inputs['Emission Strength'].default_value=float(A.get('emit',.42));n.links.new(t.outputs[0],p.inputs['Base Color']);p.inputs['Specular IOR Level'].default_value=.3;p.inputs['Roughness'].default_value=.12;link('s',me,m).parent=root
 root.location=(0,0,.62+h/2);root.rotation_euler=(math.radians(90-12),0,0)
 # its foot: a post and a round plate
 lathe([(.13,.03),(.13,1.6)],case,(0,.42,0));lathe([(0,.075),(.78,.075),(.80,.055),(.80,0)],case,(0,.42,0))
@@ -34,20 +35,28 @@ for a in(0,):
 l=bpy.data.lights.new('r','AREA');l.shape='RECTANGLE';l.size=1.5;l.size_y=.05;l.energy=float(A.get('red',2.2));l.color=(1,.04,.08);o=link('r',l);o.location=(sx,sy-.18,.06);o.rotation_euler=(math.radians(180-24),0,0)
 # yogurt: a white cup with a foil lid
 cup=mat('cup','#f3f1ec',.32,0,.15);foil=mat('foil','#d5d6d8',.24,1)
-n=foil.node_tree;no=n.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=7;no.inputs['Detail'].default_value=3;bu=n.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.35;bu.inputs['Distance'].default_value=.02;n.links.new(no.outputs[0],bu.inputs['Height']);n.links.new(bu.outputs[0],n.nodes['Principled BSDF'].inputs['Normal'])
+n=foil.node_tree;no=n.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=7;no.inputs['Detail'].default_value=3;bu=n.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=float(A.get('crinkle',.35));bu.inputs['Distance'].default_value=.02;n.links.new(no.outputs[0],bu.inputs['Height']);n.links.new(bu.outputs[0],n.nodes['Principled BSDF'].inputs['Normal'])
 def yog(x,y,z=0):
     lathe([(0,.02),(.225,.02),(.245,0),(.265,.02),(.325,.62),(.325,.66),(.372,.665),(.375,.685),(.372,.70)],cup,(x,y,z))
     lathe([(0,.703),(.32,.703),(.325,.708),(.375,.708),(.382,.700),(.380,.675)],foil,(x,y,z))
-yog(sx+float(A.get('yx',.36)),sy+.12,.04);yog(2.2,-.55);yog(2.62,-1.25)
+yog(sx+float(A.get('yx',.36)),sy+.12,.04);
+for q in A.get('cups','2.2,-.55;2.62,-1.25').split(';'):
+    if q:yog(*[float(x) for x in q.split(',')])
 # the counter and the wall, one stone
 st=mat('stone',A.get('wall','#cbc8c4'),.8);n=st.node_tree;no=n.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=5;no.inputs['Detail'].default_value=12;no.inputs['Roughness'].default_value=.65;gc=n.nodes.new('ShaderNodeTexCoord');bu=n.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.16;bu.inputs['Distance'].default_value=.04;n.links.new(gc.outputs['Object'],no.inputs[0]);n.links.new(no.outputs[0],bu.inputs['Height']);n.links.new(bu.outputs[0],n.nodes['Principled BSDF'].inputs['Normal'])
 G=2.6
 for v in([(-40,-40,0),(40,-40,0),(40,G,0),(-40,G,0)],[(-40,G,0),(40,G,0),(40,G,40),(-40,G,40)]):
     me=bpy.data.meshes.new('g');me.from_pydata(v,[],[(0,1,2,3)]);link('g',me,st)
-wl=bpy.data.worlds.new('w');sc.world=wl;wl.use_nodes=True;wl.node_tree.nodes['Background'].inputs[0].default_value=lin('#cfd6de');wl.node_tree.nodes['Background'].inputs[1].default_value=float(A.get('sky',.42))
-l=bpy.data.lights.new('sun','SUN');l.energy=float(A.get('sun',3.4));l.angle=math.radians(.6);l.color=(1,.93,.84);o=link('sun',l);o.rotation_euler=Vector((1,.95,-.95)).to_track_quat('-Z','Y').to_euler()
-az=math.radians(float(A.get('az',0)));el=math.radians(float(A.get('el',15)));ds=19;T=Vector((float(A.get('tx',.42)),-.4,float(A.get('tz',1.38))))
-cam(T+ds*Vector((-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))),T,float(A.get('lens',104)))
+wl=bpy.data.worlds.new('w');sc.world=wl;wl.use_nodes=True;wl.node_tree.nodes['Background'].inputs[0].default_value=lin(A.get('air','#e6d6c4'));wl.node_tree.nodes['Background'].inputs[1].default_value=float(A.get('sky',.42))
+l=bpy.data.lights.new('sun','SUN');l.energy=float(A.get('sun',3.4));l.angle=math.radians(.6);l.color=(1,.93,.84);o=link('sun',l);d=V('sundir','1,.95,-.95').normalized();o.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
+if A.get('win'):
+    q=d.to_track_quat('-Z','Y');X,Y=q@Vector((1,0,0)),q@Vector((0,1,0));C=V('winat','0,-.6,1.4')-d*9;bl=mat('card','#000000',1);W,H2,nx,bar=[float(x) for x in A['win'].split(',')];B=40
+    def card(x0,x1,y0,y1):
+        me=bpy.data.meshes.new('k');me.from_pydata([C+X*x+Y*y for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))],[],[(0,1,2,3)]);k=link('k',me,bl);k.visible_camera=False;k.visible_glossy=False;k.visible_diffuse=False
+    card(-B,-W,-B,B);card(W,B,-B,B);card(-W,W,H2,B);card(-W,W,-B,-H2);card(-W,W,-bar,bar)
+    for i in range(1,int(nx)):
+        x=-W+2*W*i/nx;card(x-bar,x+bar,-H2,H2)
+cam(V('at','0,-19,6'),V('to','0,0,1.5'),float(A.get('lens',60)),float(A.get('f',0)),V('focus','0,0,2'))
 sc.render.resolution_x=int(A.get('w',900));sc.render.resolution_y=int(A.get('h',675))
 sc.view_settings.view_transform='Khronos PBR Neutral';sc.view_settings.exposure=float(A.get('ev',0))
 bpy.ops.render.render(write_still=True)

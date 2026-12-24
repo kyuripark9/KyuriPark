@@ -27,7 +27,7 @@ line = np.exp(-((d + 9 * k) / (3.0 * k)) ** 2) + .10 * np.exp(-((d + 13 * k) / (
 for (lx, ly), strength, tight in (((-.66, -.75), 1.25, 10), ((.66, .75), .9, 13)):
     out += (line * strength * np.maximum(nx * lx + ny * ly, 0) ** tight)[..., None] * np.array((1, .985, .96), np.float32)
 # the band's two long edges, only just seen: a thin, soft light along each, going out with the band (the user, 2026-12-24)
-EDGE = .055
+EDGE = .1
 z = np.abs(y) / u
 i = np.arcsin(np.clip((z - 1) / 1.75, 0, 1)) / (np.pi * .56) * 48  # room.py's band: where along it, and how wide there
 edge = (.806 - .13 * np.minimum(1, i / 22) ** .7) * u

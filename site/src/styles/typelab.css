@@ -5,11 +5,7 @@
    ends.css. */
 
 body:has(.tlab) {
-  --gap: clamp(10px, 1.39vw, 27px);
-  --gutter: var(--gap);
   --room: calc(100svh - var(--header-h) - 2 * var(--gap));
-  --air: clamp(56px, 7vw, 136px);
-  --label: clamp(0.875rem, 1.1vw, 1.125rem);
 }
 
 .page-typelab {
@@ -21,13 +17,6 @@ body:has(.tlab) {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
   padding: 0 var(--gap);
-}
-
-/* No line under the header here: the panels stand on the same paper. (Over the cover it is black:
-   header.css.) */
-body:has(.tlab) .site-header.is-past {
-  border-bottom-color: transparent;
-  background: var(--paper);
 }
 
 .tlab :is(video, .tlab-cell img) {

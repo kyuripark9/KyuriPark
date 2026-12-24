@@ -34,17 +34,15 @@ export function place(wide: boolean[], cols: number): { cells: Placed[]; rest: n
   return { cells, rest: (cols - col) % cols };
 }
 
-export const MAT = { x: 0.1, y: 0.1 + 20 / 480 }; // bare paper round an Archive picture, in columns
-
-/** Archive's rows, every picture whole on the paper: each row as tall as its tallest picture needs. */
-export function matRows(sizes: Size[], cells: Placed[]): number[] {
+/** Archive's rows, every picture whole and a column wide: each row as tall as its tallest picture. */
+export function wholeRows(sizes: Size[], cells: Placed[]): number[] {
   const out: number[] = [];
   let row: Size[] = [];
   sizes.forEach((size, i) => {
     row.push(size);
     if (!cells[i]?.ends && i < sizes.length - 1) return;
-    const tall = Math.max(...row.map(({ width, height }) => ((1 - 2 * MAT.x) * height) / width));
-    out.push(...row.map(() => 1 / (tall + 2 * MAT.y)));
+    const tall = Math.max(...row.map(({ width, height }) => height / width));
+    out.push(...row.map(() => 1 / tall));
     row = [];
   });
   return out;

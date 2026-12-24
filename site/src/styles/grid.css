@@ -145,22 +145,33 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  padding: 8px var(--gutter) 7px;
+  padding-top: 10px;
+  font-size: var(--label);
+  line-height: 1.25;
 }
 
-/* A picture's own edge parts it from its name; one as pale as the page needs a line,
-   a faint one: a dark one shows over that picture alone. */
-.work-caption.is-pale {
-  padding-top: 7px;
-  border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
-}
-
+/* The name in the face of the title it opens. */
 .work-name {
   color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  line-height: 1.15;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .work-name {
+    font-size: 1.5em;
+  }
+}
+
+@media (max-width: 359px) {
+  .work-name {
+    font-size: 1.1em;
+  }
 }
 
 /* What it is, right after the name, so it is not read with the next work's; under the name where a
@@ -269,10 +280,15 @@
   --mark-cross: none;
 }
 
-/* Home's five works: two, then three, every cell of one height; on a phone the first across, then
-   two by two. */
+/* Home's five works, panels as on the project pages: two, then three, every cell of one height; on a
+   phone the first across, then two by two. No lines. */
+.page-work .work-grid {
+  gap: calc(1.6 * var(--gap)) var(--gap);
+  padding: 0 var(--gap) var(--air);
+}
+
 .page-work .work-grid > li:nth-child(n) {
-  border-right: 0;
+  border: 0;
 }
 
 .page-work .work-grid::after,
@@ -285,38 +301,6 @@
 .tile-wide {
   position: absolute;
   inset: 0;
-}
-
-/* Home's names, as the bars of a work's pictures (project.css): no line where one meets a picture, only
-   over the bare paper under the last row, and a row with one pale picture has its line all across. */
-@media (max-width: 767px) {
-  .page-work .work-grid > li:nth-child(-n + 3) {
-    border-bottom: 0;
-  }
-
-  .page-work .work-grid > li:nth-child(-n + 3) .work-caption {
-    padding-bottom: 8px;
-  }
-
-  .work-grid > li:nth-child(2):has(.is-pale) + li .work-caption {
-    padding-top: 7px;
-    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
-  }
-}
-
-@media (min-width: 768px) {
-  .page-work .work-grid > li:nth-child(-n + 2) {
-    border-bottom: 0;
-  }
-
-  .page-work .work-grid > li:nth-child(-n + 2) .work-caption {
-    padding-bottom: 8px;
-  }
-
-  .work-grid > li:first-child:has(+ li .is-pale) .work-caption {
-    padding-top: 7px;
-    border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
-  }
 }
 
 .work-card[data-mark="typelab"] .work-media {
@@ -419,25 +403,58 @@
   object-position: var(--focus, 50% 50%);
 }
 
-.archive-grid.is-flow.is-mat {
-  --trace-rule: none;
-  --color-trace: transparent;
-  --mat-w: calc(100cqw / var(--cols) * var(--mat-x));
-  --mat-h: calc(100cqw / var(--cols) * var(--mat-y));
+/* Archive: three equal columns (two on a phone), every picture whole on its row's foot, and under it its
+   name alone; the year, the credit and the link are in the lightbox. */
+.page-archive .archive-grid {
+  --between: calc(2 * var(--gap)); /* more paper round these than between a project's panels: each stands alone */
+  --col: calc((100cqw - (var(--cols) - 1) * var(--between)) / var(--cols));
+  gap: var(--air) var(--between);
+  padding: calc(2 * var(--gap)) var(--gap) var(--air);
 }
 
-.archive-grid.is-flow.is-mat .archive-media {
+@media (min-width: 768px) {
+  .page-archive .archive-grid {
+    --between: calc(3 * var(--gap));
+  }
+}
+
+.page-archive .archive-grid > li:nth-child(n) {
+  border: 0;
+}
+
+.page-archive .archive-grid.is-flow .archive-media {
+  height: calc(var(--col) / var(--row-phone));
   background: none;
 }
 
-.archive-grid.is-flow.is-mat .archive-media :is(img, video) {
-  position: absolute;
-  top: var(--mat-h);
-  left: var(--mat-w);
-  width: calc(100% - 2 * var(--mat-w));
-  height: calc(100% - 2 * var(--mat-h));
+@media (min-width: 768px) {
+  .page-archive .archive-grid.is-flow .archive-media {
+    height: calc(var(--col) / var(--row-desktop));
+  }
+}
+
+.page-archive .archive-grid.is-flow .archive-media img {
   object-fit: contain;
   object-position: 50% 100%;
+}
+
+.page-archive .archive-text {
+  display: block;
+  padding: 10px 0 0;
+  border: 0;
+  font-size: var(--label);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.page-archive .archive-name {
+  font: inherit;
+  font-family: var(--font-display-small);
+  font-size: 1.12em;
+}
+
+.js .page-archive .archive-date {
+  display: none;
 }
 
 body[data-page="archive"]::after {

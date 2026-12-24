@@ -23,7 +23,7 @@
 }
 
 .about-me {
-  padding: var(--space-3) var(--gutter);
+  padding: var(--air) var(--gap);
   scroll-margin-top: calc(var(--header-h) - var(--story-words-top-root, var(--header-h))); /* the root's own padding is the story's */
 }
 
@@ -140,15 +140,16 @@
 
 .me-answers {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--step-5) var(--col-gap);
-  margin-top: var(--space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* the project pages' three columns */
+  gap: var(--step-5) var(--gap);
+  margin-top: var(--air);
 }
 
 .me-answers p {
-  max-width: 26em;
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
+  max-width: 23em;
+  font-size: clamp(1.125rem, 1.4vw, 1.625rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
   text-wrap: pretty;
 }
 
@@ -159,12 +160,7 @@
 }
 
 @media (max-width: 767px) {
-  .about-me {
-    padding-block: var(--step-8);
-  }
-
   .me-answers {
     grid-template-columns: 1fr;
-    margin-top: var(--step-8);
   }
 }

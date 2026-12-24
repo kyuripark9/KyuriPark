@@ -22,6 +22,7 @@ const quiet = process.argv.includes('--quiet');
 const FILES = [
   // The site's two families.
   ['fonts/dm-serif-display-400.woff2', 'fonts/dm-serif-display-400.woff2'],
+  ['fonts/dm-serif-text-400.woff2', 'fonts/dm-serif-text-400.woff2'],
   ['fonts/libre-franklin-light.woff2', 'fonts/libre-franklin-light.woff2'],
   ['fonts/libre-franklin-400.woff2', 'fonts/libre-franklin-400.woff2'],
   ['fonts/libre-franklin-500.woff2', 'fonts/libre-franklin-500.woff2'],

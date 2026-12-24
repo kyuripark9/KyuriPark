@@ -1,5 +1,5 @@
-/* The header: fixed at the window's top on the page's paper, a line under it (since 2026-12-21, the
-   user's ask; until then clear, its words black or white by what was under them). Over a page's
+/* The header: fixed at the window's top on the page's paper, no line under it on any page (since
+   2026-12-24, with the frame every page shares: tokens.css). Over a page's
    opening picture it is the picture's: black with white words on a black one, clear on Light Life's
    sky until the page moves. scripts/header.ts says when that is past (.is-past). */
 
@@ -8,8 +8,7 @@
   top: 0;
   z-index: 20;
   border-block: 1px solid transparent;
-  border-bottom-color: var(--color-rule);
-  background: var(--color-bg);
+  background: var(--paper);
   color: var(--color-text);
   transition: background-color var(--fade), border-color var(--fade);
 }
@@ -49,6 +48,18 @@ body:has(.page-not-found) .site-header {
 .menu-end {
   justify-content: flex-end;
   padding-right: var(--gutter);
+}
+
+/* The menu in the titles' serif, in its cut for small sizes (the user's choice, 2026-12-24). */
+.site-header .site-menu a {
+  font-family: var(--font-display-small);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 768px) {
+  .site-header .site-menu a {
+    font-size: 1.0625rem;
+  }
 }
 
 @media (max-width: 359px) {

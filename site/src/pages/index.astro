@@ -1,5 +1,5 @@
 ---
-// Home is Work: the opening, then the five works on one hairline grid: two wide, then three, all of one
+// Home is Work: the opening, then the five works in panels --gap apart: two wide, then three, all of one
 // height (a phone: the first across, then two by two). The first two stand in pictures made for a
 // wide cell, their objects as tall as each other on one foot line (grid.css); on a phone only the
 // first is wide, so the second has both.
@@ -20,7 +20,7 @@ const projects = await getProjects();
         projects.map((project, n) => (
           <li>
             <a class="work-card" href={project.href} data-mark={project.slug}>
-              <span class:list={['work-caption', { 'is-pale': project.tile.pale }]}>
+              <span class="work-caption">
                 <span class="work-name">{project.title}</span>
                 <span class="work-kind">{project.kind}</span>
               </span>

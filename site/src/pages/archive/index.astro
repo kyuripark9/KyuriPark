@@ -1,20 +1,20 @@
 ---
 // Archive: every picture whole on the paper, in the content's order, 2 across on phones and 3 from
-// 768px, standing on its row's foot. Each opens in the lightbox, where its caption is.
+// 768px, standing on its row's foot, its name under it. Each opens in the lightbox, where the rest is.
 import Lightbox from '@/components/Lightbox.astro';
 import Pic from '@/components/Pic.astro';
 import Base from '@/layouts/Base.astro';
 import { getArchive } from '@/lib/content';
 import { img } from '@/lib/media';
-import { cell, MAT, matRows, place, round } from '@/lib/rows';
+import { cell, place, round, wholeRows } from '@/lib/rows';
 
 const archive = await getArchive();
 const pictures = await Promise.all(archive.map((item) => img(`archive/${item.src}`)));
 const none = archive.map(() => false);
 const phone = place(none, 2);
 const desktop = place(none, 3);
-const phoneRows = matRows(pictures, phone.cells);
-const desktopRows = matRows(pictures, desktop.cells);
+const phoneRows = wholeRows(pictures, phone.cells);
+const desktopRows = wholeRows(pictures, desktop.cells);
 const items = archive.map((item, i) => ({
   ...item,
   href: pictures[i]!.src,
@@ -27,8 +27,8 @@ const items = archive.map((item, i) => ({
 <Base title="Archive" page="archive" mainClass="page-archive">
   <h1 class="visually-hidden">Archive</h1>
   <ol
-    class:list={['archive-grid is-flow is-mat', { 'rest-phone-1': phone.rest === 1 }]}
-    style={`--cols-phone: 2; --cols-desktop: 3; --mat-x: ${MAT.x}; --mat-y: ${round(MAT.y)}`}
+    class="archive-grid is-flow"
+    style="--cols-phone: 2; --cols-desktop: 3"
   >
     {
       items.map((item, i) => (
@@ -38,7 +38,7 @@ const items = archive.map((item, i) => ({
               <Pic
                 src={`archive/${item.src}`}
                 alt={item.alt}
-                sizes="(min-width: 768px) 27vw, 40vw"
+                sizes="(min-width: 768px) 33vw, 50vw"
                 widths={[320, 480, 640, 960, 1280, 1600, 2048]}
                 loading={i < 6 ? 'eager' : 'lazy'}
                 fetchpriority={i < 6 ? 'high' : undefined}

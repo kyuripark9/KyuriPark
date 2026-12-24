@@ -26,4 +26,12 @@ k = w / 1360
 line = np.exp(-((d + 9 * k) / (3.0 * k)) ** 2) + .10 * np.exp(-((d + 13 * k) / (9 * k)) ** 2)
 for (lx, ly), strength, tight in (((-.66, -.75), 1.25, 10), ((.66, .75), .9, 13)):
     out += (line * strength * np.maximum(nx * lx + ny * ly, 0) ** tight)[..., None] * np.array((1, .985, .96), np.float32)
+# the band's two long edges, only just seen: a thin, soft light along each, going out with the band (the user, 2026-12-24)
+EDGE = .055
+z = np.abs(y) / u
+i = np.arcsin(np.clip((z - 1) / 1.75, 0, 1)) / (np.pi * .56) * 48  # room.py's band: where along it, and how wide there
+edge = (.806 - .13 * np.minimum(1, i / 22) ** .7) * u
+s = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+fade = s((d / u - .13) / .12) * (1 - s((z - 1.35) / 1.25))
+out += (EDGE * np.exp(-((edge - np.abs(x) - 6 * k) / (4 * k)) ** 2) * fade)[..., None] * np.array((1, .985, .96), np.float32)
 Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)).save(sys.argv[2], "WEBP", quality=95, method=6)

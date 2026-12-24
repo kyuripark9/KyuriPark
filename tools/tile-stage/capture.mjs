@@ -13,6 +13,11 @@
                finger was (phone.py draws it).
    typelab-phone-circle  on the phone as above, DM Serif Display's o: the oval of its outer curve held by a
                finger and resized out and in, the o growing and shrinking with it; 180 frames and touch.json.
+   typelab-phone-points  on the phone as above, Didone's Q in Points: the point at the top of its bowl held by a
+               finger, up and back, the bowl with it; 180 frames and touch.json (since 2026-12-23, the user's Figma
+               frame of the page: "Point feature on iphone").
+   typelab-library  My designs with twelve saved fonts (DESIGNS, as typelab-phone-library) on the desktop's
+               screen, scrolled down its cards and back; 240 frames (the same frame: "My design desktop screen").
    typelab-phone-effects  on the phone as above, What fills the letters: a finger tapping Halftone, Pixels, Liquid and
                Solid again under the sample "Amibes Display"; 195 frames and touch.json (taps: the mark's "a").
    typelab-phone-library  on the phone as above, My designs with twelve saved fonts (the LinkedIn kit's list, as
@@ -33,7 +38,7 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
-import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
+import { openTab, sleep } from '/Users/kaylapark/Documents/Career/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const [which, OUT, DPR] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
@@ -217,6 +222,94 @@ if (which === 'typelab') {
   }
   await touch('touchEnd');
   writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at: fingers }));
+  await p.close();
+} else if (which === 'typelab-phone-points') {
+  const W = 390, H = 797, N = 180, UP = -46, WIDE = 236;
+  const p = await openTab({ width: W, height: H });
+  await p.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.construction','0');localStorage.setItem('typelab.intro.seen','1')}catch{}" });
+  await p.go('https://typelab.ink/?style=didone&inspect=Q&cat=curves', 8000);
+  await p.clickText('Points', 'button'); await sleep(1000);
+  // (POINTS=all: every letter's setting, TypeLab's yellow, not the red of Only Q)
+  await p.clickText(process.env.POINTS === 'all' ? 'All letters' : 'Only Q', 'button'); await sleep(1000);
+  const grid = await p.ev(`[...document.querySelectorAll('label')].find(e=>e.textContent.trim()==='Construction grid')?.querySelector('input').checked`);
+  if (grid) { await p.clickText('Construction grid', 'label'); await sleep(800); }
+  const pts = async () => JSON.parse(await p.ev(`JSON.stringify([...document.querySelectorAll('.pen-pt')].map(e=>{const r=e.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}))`));
+  const box = q => ({ x0: Math.min(...q.map(a => a[0])), x1: Math.max(...q.map(a => a[0])), y0: Math.min(...q.map(a => a[1])), y1: Math.max(...q.map(a => a[1])) });
+  const wheel = (x, y, extra) => p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, ...extra });
+  const canvas = await p.ev(`(()=>{const r=document.querySelector('.insp-canvas, .pen-canvas').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}})()`);
+  let b = box(await pts());
+  console.error('  points: canvas', JSON.stringify(canvas), 'Q', JSON.stringify(b));
+  // the Q made WIDE and moved right of the tools, in small steps, measured (as tall.mjs's points)
+  for (let i = 0; i < 60 && Math.abs(b.x1 - b.x0 - WIDE) > 3; i++) {
+    const k = Math.max(0.94, Math.min(1.06, WIDE / (b.x1 - b.x0)));
+    await wheel((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, { deltaX: 0, deltaY: -Math.log(k) / 0.006, modifiers: 2 });
+    await sleep(120); b = box(await pts());
+  }
+  const to = { x: canvas.x + 50 + (canvas.w - 50) / 2, y: canvas.y + Math.min(canvas.h, H - canvas.y) * 0.5 };
+  for (let i = 0; i < 14; i++) {
+    const dx = (b.x0 + b.x1) / 2 - to.x, dy = (b.y0 + b.y1) / 2 - to.y;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2) break;
+    await wheel(to.x, to.y, { deltaX: dx / 2, deltaY: dy / 2 });
+    await sleep(150); b = box(await pts());
+  }
+  await p.clickSel('.pen-tools button[title^="Direct selection"]'); await sleep(400);
+  const top = (await pts()).reduce((a, c) => (c[1] < a[1] ? c : a));
+  await p.drag(top[0], top[1], top[0], top[1] - 10, 6); await sleep(300);
+  await p.drag(top[0], top[1] - 10, top[0], top[1], 6); await sleep(3500);
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const KEYS = [[0, 0], [0.5, 0], [2.3, UP], [3.2, UP], [5.2, 0], [6, 0]];
+  const plan = n => {
+    const t = n / FPS, k = KEYS.findIndex(([s]) => s > t);
+    if (k < 0) return 0;
+    const [s0, a] = KEYS[k - 1], [s1, c] = KEYS[k];
+    return a + (c - a) * ease((t - s0) / (s1 - s0));
+  };
+  const mouse = (type, y, extra = {}) => p.send('Input.dispatchMouseEvent', { type, x: top[0], y, button: 'left', buttons: 1, ...extra });
+  await mouse('mousePressed', top[1], { clickCount: 1 });
+  for (const d of [-3, -6, -3, 0]) { await mouse('mouseMoved', top[1] + d); await sleep(80); }
+  await sleep(400);
+  const fingers = [];
+  for (let n = 0; n < N; n++) {
+    const y = top[1] + plan(n);
+    await mouse('mouseMoved', y); await sleep(70);
+    await save(p, n);
+    fingers.push({ x: Math.round(top[0] * 10) / 10, y: Math.round(y * 10) / 10 });
+  }
+  await mouse('mouseReleased', top[1]);
+  writeFileSync(`${OUT}/touch.json`, JSON.stringify({ vw: W, vh: H, at: fingers }));
+  await p.close();
+} else if (which === 'typelab-library') {
+  const N = 240, p = await tab(1440, 810, +DPR || 2);
+  const now = Date.now(), list = JSON.parse(readFileSync(process.env.DESIGNS, 'utf8'));  // oldest first
+  const designs = list.map((d, i) => {
+    const at = new Date(now - (list.length - i) * 4 * 60000).toISOString();
+    return { id: `d${i + 1}`, ...d, sample: null, createdAt: at, updatedAt: at };
+  }).reverse();
+  await p.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/designs*' }, { urlPattern: '*/api/auth/*' }] });
+  p.ws.addEventListener('message', m => {
+    const d = JSON.parse(m.data);
+    if (d.method !== 'Fetch.requestPaused') return;
+    const { requestId, request } = d.params, path = new URL(request.url).pathname;
+    let code = 200, body = '';
+    if (path === '/api/auth/me') body = JSON.stringify({ user: null, google: false, reset: false });
+    else if (path === '/api/designs' && request.method === 'GET') body = JSON.stringify(designs);
+    else code = 204;
+    p.send('Fetch.fulfillRequest', { requestId, responseCode: code, body: Buffer.from(body).toString('base64'),
+      responseHeaders: [{ name: 'Content-Type', value: 'application/json' }] });
+  });
+  await p.go('https://typelab.ink/designs', 8000);
+  await p.ev(`(()=>{const s=document.createElement('style');s.textContent='*::-webkit-scrollbar{display:none!important}*{scrollbar-width:none!important;scroll-behavior:auto!important}';document.head.appendChild(s);
+    window.__s=[document.scrollingElement,...document.querySelectorAll('*')].filter(e=>e.scrollHeight-e.clientHeight>80&&(e===document.scrollingElement||/auto|scroll/.test(getComputedStyle(e).overflowY))).sort((a,b)=>b.clientHeight-a.clientHeight)[0];return 1})()`);
+  const far = await p.ev(`__s?__s.scrollHeight-__s.clientHeight:0`);
+  console.error('  library: scrolls', far);
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  for (let n = 0; n < N; n++) {
+    const t = n / FPS, k = t < 1.2 ? 0 : t < 3.6 ? ease((t - 1.2) / 2.4) : t < 4.8 ? 1 : t < 7.2 ? 1 - ease((t - 4.8) / 2.4) : 0;
+    await p.ev(`__s&&(__s.scrollTop=${far * k});1`);
+    await sleep(25);
+    await save(p, n);
+  }
   await p.close();
 } else if (which === 'typelab-phone-effects') {
   // What fills the letters, on the phone (since 2026-12-13, TypeLab's page, the Features cells' fifth, the user's ask

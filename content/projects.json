@@ -10,12 +10,12 @@
     "type": "Font design tool",
     "kind": "Font tool",
     "roles": [
-      "Design and build, with Claude Code"
+      "Personal project: concept and design by me, web build with Claude Code"
     ],
     "team": "Personal project",
     "timeline": "2026",
     "statement": "Don't edit numbers. Design letters.",
-    "outcome": "Designed and built in one month with Claude Code. In testing, broken designs fell from 149 to 1.",
+    "outcome": "Designed and built in one month. In testing, broken designs fell from 149 to 1.",
     "ground": "dark",
     "plate": {
       "alt": "TypeLab's letter editor on an iMac, on black",
@@ -36,16 +36,16 @@
       "src": "stage.mp4"
     },
     "wide": {
-      "src": "stage-desktop.jpg",
-      "motion": "stage-desktop.mp4"
+      "src": "dark-tile.jpg",
+      "motion": "dark-tile.mp4"
     },
     "meta": {
       "link": {
-        "label": "typelab.ink",
+        "label": "Typelab.ink",
         "url": "https://typelab.ink"
       }
     },
-    "intro": "A font design tool in the browser: start from one of 22 typefaces, reshape the letters with sliders or point by point, and watch the whole font change as you go. When it’s ready, export a real font you can install.",
+    "intro": "A font design tool in the browser. Start from a typeface, reshape its letters, and export a real font.",
     "hero": {
       "type": "stage",
       "scale": 0.95,
@@ -53,8 +53,8 @@
       "alt": "TypeLab on a desktop screen, on a black stage: DM Serif Display's h on its construction grid, its x-height line dragged down and back up, every lowercase letter growing and shrinking with it",
       "loops": [
         {
-          "src": "stage-desktop.mp4",
-          "poster": "stage-desktop.jpg",
+          "src": "dark-tile.mp4",
+          "poster": "dark-tile.jpg",
           "height": 1,
           "cropTop": 0.06,
           "cropBottom": 0.18
@@ -64,97 +64,19 @@
     "sheets": true,
     "blocks": [
       {
-        "type": "cells",
-        "heads": [
-          {
-            "title": "Start from a finished typeface",
-            "body": "Pick one of 22, then reshape its grid or edit its points."
-          },
-          {
-            "title": "Leave with a real font",
-            "body": "Add effects, export .otf files, and keep it in My designs."
-          }
-        ],
-        "items": [
-          {
-            "src": "tall-style.jpg",
-            "ground": "paper",
-            "pale": true,
-            "fit": "whole",
-            "alt": "Start from 22 original typefaces. TypeLab's whole window: the serif starting styles, each card setting Design everything in its own letters, Didone picked"
-          },
-          {
-            "src": "stage-phone-circle.mp4",
-            "poster": "stage-phone-circle.jpg",
-            "ground": "dark",
-            "fit": "phone",
-            "alt": "Redraw any letter on its construction grid. On a phone, DM Serif Display's o on its construction grid, the oval of its outer curve held by a finger and resized, from 100% out to 112% and in to 88%, the o growing and shrinking with it, in the row of letters too"
-          },
-          {
-            "src": "tall-points.mp4",
-            "poster": "tall-points.jpg",
-            "ground": "paper",
-            "pale": true,
-            "fit": "whole",
-            "alt": "Edit points in one letter or all. TypeLab's whole window: Didone's Q in Points with Only Q on, the point at the top of its bowl dragged up, the bowl rising to a peak, and back down"
-          },
-          {
-            "src": "stage-phone-pixels.jpg",
-            "ground": "dark",
-            "fit": "phone",
-            "alt": "Add effects like halftone and pixels. On a phone, the sample Amibes Display in Wood Type, its fill set to Pixels"
-          },
-          {
-            "src": "tall-export.mp4",
-            "poster": "tall-export.jpg",
-            "ground": "paper",
-            "fit": "whole",
-            "alt": "Export real .otf fonts. TypeLab's whole window: Amibes Display's Export window, its name over its styles, Light, Regular, Italic and Bold picked beside SemiBold, then Download 5 fonts pressed"
-          },
-          {
-            "src": "stage-phone-library.jpg",
-            "ground": "dark",
-            "fit": "phone",
-            "alt": "Keep your fonts in one library. On a phone, My designs with twelve saved fonts as cards, Ink Trap Display and Extended at the top"
-          }
-        ]
-      },
-      {
         "type": "notes",
         "items": [
           {
-            "label": "Design decisions",
-            "body": [
-              "No blank page. The hardest part of starting a typeface is finding a coherent first direction, so you start from one of 22 finished typefaces.",
-              "Words, not numbers. Each control is named for what it changes, like Weight, Width or Slant, and one slider reshapes the whole alphabet at once.",
-              "One grid for every letter. Drag a line or circle of a letter’s construction grid, and every letter built on it follows, so the font stays coherent."
-            ]
-          }
-        ]
-      },
-      {
-        "type": "video",
-        "src": "demo.mp4",
-        "autoplay": true,
-        "start": "demo-start.jpg",
-        "poster": "demo-cover.jpg",
-        "pale": true,
-        "head": { "title": "One font from start to finish" },
-        "alt": "A one-minute screen recording: one font made in TypeLab, from picking a starting style to installing it on a laptop"
-      },
-      {
-        "type": "notes",
-        "items": [
-          {
-            "label": "Challenge",
-            "body": "When I had to design a typeface at Clayco, I researched first, then drew it letter by letter. I wanted an easier way to try out the font I had in mind and see how it looks, so I started TypeLab on my own."
+            "label": "Why",
+            "body": "While rebranding Clayco, I realized how inefficient it is to design a font when you can’t see the one in your head."
           },
           {
-            "label": "Process",
-            "body": [
-              "I designed and built it in one month with Claude Code: almost 1,000 GitHub contributions.",
-              "Each test round tried 5,000 random mixes of settings, and broken designs went from 149 in the first round to 1 in the twelfth."
-            ]
+            "label": "How",
+            "body": "I designed it around one idea: move one slider and the whole alphabet follows, so the font stays coherent."
+          },
+          {
+            "label": "Result",
+            "body": "Each test round tried 5,000 random mixes of settings. Broken designs went from 149 in the first round to 1 in the twelfth."
           }
         ]
       }

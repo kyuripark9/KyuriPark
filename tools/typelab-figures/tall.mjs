@@ -26,16 +26,19 @@
             window as the other cells, "폰트 페밀리 선택하는 장면, 다운로드 버튼 누르는 장면 까지만 보여주고 그 뒤는
             생략"). 5.8 s. In a 680 x 1097 window since later that day (W, below), the Export window in one column. */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { openTab, sleep } from '/Users/kaylapark/Documents/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
+import { openTab, sleep } from '/Users/kaylapark/Documents/Career/Portfolio/Ai projects/TypeLab/tools/browser/cdp.mjs';
 
 const [which, OUT] = process.argv.slice(2);
-if (!['style', 'points', 'library', 'export'].includes(which) || !OUT) { console.error('usage: tall.mjs style|points|library|export OUT_DIR'); process.exit(1); }
+if (!['style', 'points', 'library', 'export', 'family', 'circle', 'weights'].includes(which) || !OUT) { console.error('usage: tall.mjs style|points|library|export|family|circle|weights OUT_DIR'); process.exit(1); }
 mkdirSync(OUT, { recursive: true });
 // export in a smaller window of the same shape, 680 x 1097 (since 2026-12-13, the user's ask: "배경보다 export 기능이 있는
 // 창이 중요해. 차라리 창을 약간 키워서 기능이 잘 보이게 해줘"): there the app lays its Export window out in one column, the
 // name over the styles and Download under them, about 70% of the cell's height and its type twice as large; at 780 it was
 // a wide window across the middle, the blurred editor over and under it
-const W = which === 'export' ? 680 : 780, H = Math.round(W * 1258 / 780), FPS = 30, APP = 'https://typelab.ink';
+// family and circle (ipad.py, since 2026-12-23): an iPad mini's own screen, upright
+const IPAD = which === 'family' || which === 'circle';
+// weights: family's own scene in a window of the page's tall cells' shape
+const W = IPAD ? 744 : which === 'export' || which === 'weights' ? 680 : 780, H = IPAD ? 1133 : which === 'weights' ? 1248 : Math.round(W * 1258 / 780), FPS = 30, APP = 'https://typelab.ink';
 const NOBAR = `(()=>{const s=document.createElement('style');s.textContent='*::-webkit-scrollbar{display:none!important}*{scrollbar-width:none!important}';document.head.appendChild(s);return 1})()`;
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 
@@ -67,7 +70,7 @@ if (which === 'library') {
 }
 
 // the scene, set up; its plan: the pointer's keys [s, x, y] (eased between) and its presses [s, 'down'|'up']
-let keys, presses, T;
+let keys, presses, T, held = false;  // held: pressed from before the first frame
 if (which === 'style') {
   await p.go(`${APP}/?style=didone&cat=style`, 8000);
   await p.ev(NOBAR);
@@ -158,6 +161,53 @@ if (which === 'style') {
   presses = [[1.12, 'down'], [1.2, 'up'], [1.78, 'down'], [1.86, 'up'], [2.43, 'down'], [2.51, 'up'], [3.13, 'down'], [3.21, 'up'],
     [4.25, 'down'], [4.33, 'up']];
   T = 5.8;
+} else if (which === 'family' || which === 'weights') {
+  // the Export window on the Grotesk, whose font comes in all nine weights, so the family's steps show (the Didone's
+  // Thin and Black look alike: the user's ask, "폰트 페밀리가 두께 차이가 더 잘 보이게"): Thin, Regular and Black tapped,
+  // then Download, held on "Building…" as in export. Taps, not a mouse: the pointer is where it presses, at once.
+  await p.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
+  await p.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/export/*' }] });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.intro.seen','1')}catch{}" });
+  await p.go(`${APP}/?style=gothic&cat=weight&text=Alphabet`, 8000);
+  await p.ev(NOBAR);
+  await p.clickText('Export', 'button'); await sleep(6000);  // (the other weights' fonts come in)
+  const btn = re => center(`[...document.querySelectorAll('[role=dialog] button')].find(e=>${re}.test(e.textContent.trim()))`);
+  const spots = [await btn('/^Thin$/'), await btn('/^Regular$/'), await btn('/^Black$/'), await btn('/^Download/')];
+  const head = await center(`[...document.querySelectorAll('[role=dialog] *')].find(e=>e.children.length===0&&e.textContent.trim()==='Styles')`);
+  if (spots.some(s => !s) || !head) { console.error('No Export window with its styles (is typelab.ink up?)'); process.exit(1); }
+  const times = [1.1, 2, 2.9, 4.1];
+  let here = [head.x + 300, head.y];
+  await p.click(...here); await sleep(400);
+  keys = [[0, ...here]];
+  spots.forEach((s, i) => { keys.push([times[i] - 0.03, ...here], [times[i] - 0.02, s.x + 40, s.y + 3]); here = [s.x + 40, s.y + 3]; });
+  keys.push([6, ...here]);
+  presses = times.flatMap(t => [[t, 'down'], [t + 0.1, 'up']]);
+  T = 6;
+} else if (which === 'circle') {
+  // a circle of the construction grid resized by a finger, as the phone's film has it (tile-stage's capture.mjs,
+  // typelab-phone-circle): DM Serif Display's o, the oval of its outer curve held at its lower left, out, in and back.
+  // The finger is down all through, and moved once before, so the first frame has the app's "edited" state too.
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('typelab.construction','1');localStorage.setItem('typelab.intro.seen','1')}catch{}" });
+  await p.go(`${APP}/?style=headline&inspect=o&cat=curves&text=Alphabet`, 8000);
+  await p.ev(NOBAR);
+  await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.cg line,.cg ellipse{stroke-width:2!important}.cg-hot path{stroke-width:4!important}.i-trace{vector-effect:non-scaling-stroke;stroke-width:5px!important}'; document.head.appendChild(s); return 1})()`);
+  for (let i = 0; i < 40 && !(await p.ev(`!!document.querySelector('.insp-canvas text.i-label')`)); i++) await sleep(500);
+  const ANGLE = 210 * Math.PI / 180;
+  const o = await p.ev(`(()=>{const es=[...document.querySelectorAll('.cg ellipse')], rims=[...document.querySelectorAll('.i-hit.rim')];
+    let k=-1, area=0; es.forEach((e,i)=>{const b=e.getBoundingClientRect(); if(e.classList.contains('shared')&&b.width*b.height>area){area=b.width*b.height;k=i}});
+    if(k<0||!rims[k]) return null; const b=es[k].getBoundingClientRect();
+    const o={cx:b.x+b.width/2, cy:b.y+b.height/2, rx:b.width/2, ry:b.height/2};
+    const x=o.cx+o.rx*Math.cos(${ANGLE}), y=o.cy+o.ry*Math.sin(${ANGLE}); o.on=document.elementFromPoint(x,y)===rims[k]; return o})()`);
+  if (!o || !o.on) { console.error("No oval round the o's outer curve to hold (is typelab.ink up, and the grid on?)", o); process.exit(1); }
+  const rim = d => [o.cx + (o.rx + d) * Math.cos(ANGLE), o.cy + (o.ry + d) * Math.sin(ANGLE)];
+  const far = Math.round(o.rx * 0.13);
+  await mouse('mouseMoved', ...rim(0)); await sleep(200);
+  await mouse('mousePressed', ...rim(0), { button: 'left', clickCount: 1, buttons: 1 });
+  for (const d of [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0]) { await mouse('mouseMoved', ...rim(d), { button: 'left', buttons: 1 }); await sleep(50); }
+  held = true;
+  keys = [[0, 0], [0.4, 0], [1.9, far], [2.5, far], [4.2, -far], [4.8, -far], [6, 0], [6.5, 0]].map(([s, d]) => [s, ...rim(d)]);
+  presses = [];
+  T = 6.5;
 } else {
   await p.go(`${APP}/designs`, 9000);
   await p.ev(NOBAR);
@@ -182,7 +232,7 @@ const KIND = { pointer: 'hand' };
 const kindAt = async (x, y) => KIND[await p.ev(`getComputedStyle(document.elementFromPoint(${x},${y})||document.body).cursor`)] || 'arrow';
 
 // the pointer to its first place, settled; then the screencast and the plan, in real time
-await mouse('mouseMoved', ...at(0)); await sleep(1500);
+await mouse('mouseMoved', ...at(0), held ? { button: 'left', buttons: 1 } : {}); await sleep(1500);
 const frames = [];  // each frame's time; the frame itself to its file as it comes (they are ~1 MB each)
 p.ws.addEventListener('message', m => {
   const d = JSON.parse(m.data);
@@ -195,7 +245,7 @@ p.ws.addEventListener('message', m => {
 await p.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
 await sleep(700);
 const t0 = Date.now() / 1000, track = [];
-let down = false, pi = 0;
+let down = held, pi = 0;
 for (;;) {
   const t = Date.now() / 1000 - t0;
   if (t > T + 0.4) break;
@@ -221,6 +271,6 @@ for (let n = 0; n < Math.round(T * FPS); n++) {
   const seen = track.filter(s => s.t <= t + 1e-6).at(-1) || track[0];
   ptr.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, kind: seen.kind });
 }
-writeFileSync(`${OUT}/ptr.json`, JSON.stringify({ vw: W, vh: H, fps: FPS, at: ptr }));
+writeFileSync(`${OUT}/ptr.json`, JSON.stringify({ vw: W, vh: H, fps: FPS, at: ptr, held, taps: presses.filter(([, k]) => k === 'down').map(([s]) => s) }));
 console.log(which, frames.length, 'screencast frames,', ptr.length, 'loop frames');
 process.exit(0);

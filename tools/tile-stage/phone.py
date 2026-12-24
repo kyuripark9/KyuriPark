@@ -7,6 +7,7 @@
                                                             off the page since 2026-12-13: finder.py's
                                                             iPad took its cell)
     python3 tools/tile-stage/phone.py typelab --effects     its third: fills tapped (stage-phone-effects)
+    python3 tools/tile-stage/phone.py typelab --points      a point of the Q pulled (stage-phone-points)
     python3 tools/tile-stage/phone.py lightlife             Light Life's app on the phone, stills (light-life/phone-routine|health|make.jpg)
     python3 tools/tile-stage/phone.py typelab --library     My designs, a still (stage-phone-library.jpg;
                                                             DESIGNS: the list's JSON, as tall.py makes it)
@@ -96,6 +97,7 @@ TYPELAB_OUT = "assets/images/typelab/stage-phone"
 # --circle: the Features grid's phone on the grid (capture.mjs typelab-phone-circle, since 2026-12-13)
 TYPELAB_CIRCLE_OUT = "assets/images/typelab/stage-phone-circle"
 # --effects: the Features cells' fifth, fills tapped (capture.mjs typelab-phone-effects, since 2026-12-13)
+TYPELAB_POINTS_OUT = "assets/images/typelab/stage-phone-points"  # --points (since 2026-12-23)
 TYPELAB_EFFECTS_OUT = "assets/images/typelab/stage-phone-effects"
 # --library: the Features cells' fifth since 2026-12-13, My designs on the phone, a still (capture.mjs typelab-phone-library)
 TYPELAB_LIBRARY_OUT = "assets/images/typelab/stage-phone-library"
@@ -104,9 +106,9 @@ TOUCH = (16, 0.2, 0.55)   # the touch mark: its radius in CSS px, its gray's opa
 
 
 def typelab(args):
-    mode = ("circle" if "--circle" in args else "effects" if "--effects" in args
+    mode = ("circle" if "--circle" in args else "points" if "--points" in args else "effects" if "--effects" in args
             else "library" if "--library" in args else "")
-    out = {"circle": TYPELAB_CIRCLE_OUT, "effects": TYPELAB_EFFECTS_OUT,
+    out = {"circle": TYPELAB_CIRCLE_OUT, "points": TYPELAB_POINTS_OUT, "effects": TYPELAB_EFFECTS_OUT,
            "library": TYPELAB_LIBRARY_OUT}.get(mode, TYPELAB_OUT)
     base = os.path.join(make.ROOT, out)
     if "--out" in args:

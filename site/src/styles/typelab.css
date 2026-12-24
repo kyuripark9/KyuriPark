@@ -1,0 +1,557 @@
+/* TypeLab's page (components/bespoke/TypeLab.astro), as the user's Figma frame has it, 1440 wide:
+   panels --gap apart and from the window's edges, in rows of three and of two; the words in the page's
+   halves, their names on the left, on the panels' own edges. No row of pictures is
+   taller than what the window shows under the header (--room). The page's end is every work's:
+   ends.css. */
+
+body:has(.tlab) {
+  --gap: clamp(10px, 1.39vw, 27px);
+  --gutter: var(--gap);
+  --room: calc(100svh - var(--header-h) - 2 * var(--gap));
+  --air: clamp(56px, 7vw, 136px);
+  --label: clamp(0.875rem, 1.1vw, 1.125rem);
+}
+
+.page-typelab {
+  padding-top: 0;
+}
+
+.tlab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  padding: 0 var(--gap);
+}
+
+/* No line under the header here: the panels stand on the same paper. (Over the cover it is black:
+   header.css.) */
+body:has(.tlab) .site-header.is-past {
+  border-bottom-color: transparent;
+  background: var(--paper);
+}
+
+.tlab :is(video, .tlab-cell img) {
+  display: block;
+  max-width: none;
+}
+
+/* The cover, as every work's (the user's choice, 2026-12-23): the window's whole width and height, black
+   up under the header, the name at the foot on the left, what it is and when on the right. */
+.tlab-cover {
+  --name: clamp(2.75rem, 8vw, 9rem);
+  position: relative;
+  container-type: size;
+  height: 100svh;
+  min-height: 380px;
+  max-height: 1200px;
+  margin: calc(-1 * var(--header-h)) calc(-1 * var(--gap)) 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+/* A display in a dark room (components/bespoke/Screen.astro): the still over the whole box, as
+   object-fit: cover would, and the film on its screen. --film is where the screen's box is in the still
+   (left, top, width), the polygon its four corners in that box: tools/typelab-hero/films.py prints both. */
+.tlab-shot {
+  --ratio: 3360 / 1600;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -50%);
+}
+
+.tlab-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.tlab-shot video {
+  position: absolute;
+  top: 10.5%;
+  left: 28.333%;
+  width: 42.917%;
+  height: auto;
+  clip-path: polygon(0.31% 0.57%, 98.9% 4.04%, 99.72% 94.53%, 1.27% 99.44%);
+}
+
+.tlab-shot.is-library {
+  --ratio: 2880 / 1371;
+}
+
+.tlab-shot.is-library video {
+  top: 11.524%;
+  left: 29.514%;
+  width: 41.389%;
+  clip-path: polygon(1.2% 4.24%, 99.55% 0.79%, 98.58% 99.24%, 0.39% 94.35%);
+}
+
+.tlab .tlab-shot .is-tall {
+  display: none;
+}
+
+/* A window so wide and low that covering it would cut the display: the still whole, its sides run out
+   into the black. */
+@media (min-aspect-ratio: 21/10) {
+  .tlab-cover .tlab-shot {
+    width: calc(100cqh * var(--ratio));
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
+/* The header over the cover is black: the room's own faint light starts under it without an edge. */
+.tlab-cover::after {
+  content: "";
+  position: absolute;
+  inset: var(--header-h) 0 auto;
+  height: 28px;
+  background: linear-gradient(#000, transparent);
+  pointer-events: none;
+}
+
+/* A window taller than it is wide has its own still, the display nearly as wide as the window. */
+@media (max-aspect-ratio: 11/10) {
+  .tlab-cover .tlab-shot {
+    --ratio: 1170 / 2532;
+    top: 40%;
+    transform: translate(-50%, -40%);
+  }
+
+  .tlab .tlab-shot .is-wide {
+    display: none;
+  }
+
+  .tlab .tlab-shot .is-tall {
+    display: block;
+    top: 27.488%;
+    left: 6.325%;
+    width: 87.521%;
+    clip-path: polygon(0.4% 0.78%, 98.91% 1.84%, 99.51% 94.2%, 1.58% 99.12%);
+  }
+}
+
+.tlab-title,
+.tlab-kind {
+  position: absolute;
+  bottom: clamp(24px, 3vw, 48px);
+  margin: 0;
+}
+
+.tlab-title {
+  left: var(--gap);
+  font-family: var(--font-display);
+  font-size: var(--name);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+}
+
+/* From the start of the page's fourth quarter, as on every work's. */
+.tlab-kind {
+  left: 75.6%;
+  display: grid;
+  font-size: var(--size-label);
+  line-height: var(--leading-name);
+}
+
+/* The words, all one way: a small name at the page's left edge, its paragraph from the middle. */
+.tlab-words {
+  display: grid;
+  gap: 10px var(--gap);
+  align-items: baseline;
+  padding-block: var(--air);
+}
+
+.tlab-words h2,
+.tlab-facts {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--label);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.tlab-say {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* The first words have the project's facts in the names' place. */
+.tlab-facts {
+  display: grid;
+  gap: 0.5em;
+}
+
+.tlab-facts div {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tlab-facts dt {
+  color: #666;
+}
+
+.tlab-facts dd {
+  margin: 0;
+}
+
+.tlab-facts .link-end {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+/* Try it: the word from side to side on its construction lines, typed into where it stands, and
+   under it three controls in the page's three columns, each a name and a row of one height. */
+.tlab .try {
+  margin: 0;
+}
+
+.tlab .tl-stage {
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+}
+
+.tlab .tl-word {
+  --v: 1;
+  --c: 0;
+  margin: 0;
+  padding-bottom: 3cqw;
+  font-size: calc(var(--f, 23.6) * 1cqw);
+  line-height: 31cqw;
+}
+
+.tlab .tl-line {
+  border-color: rgb(22 22 22 / 0.22);
+}
+
+.tlab .tl-line.is-base {
+  border-color: #161616;
+}
+
+/* The word's own field: over all of it, nothing in it to be seen. */
+.tlab .tl-stage > input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 1rem;
+  cursor: text;
+}
+
+.tlab .tl-stage > input::selection {
+  background: none;
+}
+
+.tlab .tl-word {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Where the next letter goes: a yellow block from the lowest line to the highest. */
+.tl-caret {
+  position: absolute;
+  bottom: -0.25em;
+  left: calc(var(--x, 0px) + 0.012em);
+  z-index: -1;
+  width: 0.08em;
+  height: 1.02em;
+  background: #f7f680;
+  animation: tl-blink 1.1s steps(1) infinite;
+}
+
+/* The word picked, as a click on it does: all of it on the block, ready to be typed over. */
+[data-tl-picked] .tl-caret {
+  left: 0;
+  width: var(--x, 0px);
+  animation: none;
+}
+
+@keyframes tl-blink {
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-caret {
+    animation: none;
+  }
+}
+
+.tlab .try-controls {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px var(--gap);
+  padding-bottom: clamp(24px, 2.8vw, 52px);
+  border: 0;
+}
+
+.tlab .try-control.try-control {
+  --row: clamp(44px, 3.9vw, 64px);
+  display: grid;
+  grid-template: auto var(--row) / auto minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 0;
+  border: 0;
+  font-size: var(--label);
+  line-height: 1.25;
+}
+
+.tlab .try-label {
+  margin: 0;
+  color: inherit;
+}
+
+/* What it is set to stands right after its name: at the far end it would read as the next one's. */
+.tl-value {
+  color: #666;
+}
+
+/* A typeface without this setting. */
+.try-control[data-tl-off] {
+  opacity: 0.35;
+}
+
+.tlab .try-control > :is(input, .try-faces) {
+  grid-column: 1 / -1;
+}
+
+/* Two halves of one button, the one that is on black. */
+.tlab .try-faces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid #161616;
+}
+
+.tlab .try-faces label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: background-color var(--fade), color var(--fade);
+}
+
+.tlab .try-faces label:has(:checked) {
+  background: #161616;
+  color: #fff;
+}
+
+.tlab .try-faces label:has(:focus-visible) {
+  outline: 2px solid #161616;
+  outline-offset: 3px;
+}
+
+/* A slider: its line heavy as far as it has been pulled, its handle in TypeLab's yellow. */
+.tlab .try-control input[type="range"] {
+  --knob: clamp(28px, 2.3vw, 38px);
+  height: var(--row);
+  background:
+    linear-gradient(#161616 0 0) 0 50% / calc(var(--at, 0) * 100%) 3px no-repeat,
+    linear-gradient(#161616 0 0) 50% / 100% 1px no-repeat;
+  cursor: ew-resize;
+}
+
+.tlab .try-control ::-webkit-slider-thumb {
+  border: 1.5px solid #161616;
+  background: #f7f680;
+}
+
+.tlab .try-control ::-moz-range-thumb {
+  box-sizing: border-box;
+  border: 1.5px solid #161616;
+  background: #f7f680;
+}
+
+.tlab .try-control :is(:active, [data-tl-held])::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.tlab .try-control :is(:active, [data-tl-held])::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+@media (hover: hover) {
+  .tlab .try-faces label:not(:has(:checked)):hover {
+    background: #f7f680;
+  }
+
+  .tlab .try-control input[type="range"]:hover::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+}
+
+/* From the word to the tool: one link from side to side. */
+.try-go {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: clamp(14px, 1.5vw, 26px) var(--gap);
+  background: #f7f680;
+  font-size: clamp(1.125rem, 2vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  transition: background-color var(--fade), color var(--fade);
+}
+
+@media (hover: hover) {
+  .try-go:hover {
+    background: #161616;
+    color: #f7f680;
+  }
+}
+
+.try-go:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The pictures, in rows as high as the window allows: a device or the app on black, letters and the
+   fonts themselves on TypeLab's yellow. */
+.tlab-row {
+  display: grid;
+  gap: var(--gap);
+}
+
+.tlab-cell {
+  position: relative;
+  overflow: hidden;
+  width: 100%; /* whatever --room makes of its height */
+  aspect-ratio: 4 / 5;
+  max-height: var(--room);
+  background: #000;
+}
+
+.tlab-row.is-last {
+  margin-bottom: var(--air);
+}
+
+.tlab-cell:is(.is-yellow, .is-window) {
+  background: #f7f680;
+}
+
+.tlab-cell > :is(canvas, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A phone's film has black all round it: larger than the cell, the phone itself still whole. */
+.tlab-cell.is-phone > video {
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+}
+
+/* The Export window by itself: the blurred page round it in the film is cut away (the window stands
+   still in the film's middle). */
+.tlab-cell.is-window > video {
+  inset: 50% auto auto 50%;
+  width: min(92%, calc(0.92 * var(--room) * 1020 / 1140));
+  height: auto;
+  transform: translate(-50%, -50%);
+  clip-path: inset(20% 2.9% 20.15% 2.55%);
+}
+
+.tlab-cell.is-mac {
+  container-type: size;
+}
+
+/* The film, whole on a panel that the window can hold. */
+.tlab-film {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1400 / 740;
+  width: 100%;
+  max-height: var(--room);
+  background: #000;
+  container-type: size;
+}
+
+.tlab-film video {
+  width: min(88cqw, calc(86cqh * 16 / 9));
+  height: auto;
+}
+
+@media (max-width: 639px) {
+  .tlab-title {
+    bottom: 76px;
+  }
+
+  .tlab-kind {
+    left: var(--gap);
+  }
+
+  .tlab-row.is-two > .tlab-cell {
+    aspect-ratio: 1;
+  }
+
+  /* What it is, then the facts. */
+  .tlab-words.is-first {
+    row-gap: 28px;
+  }
+
+  .tlab-words.is-first > .tlab-text {
+    order: -1;
+  }
+
+  /* No room for a panel round it: the film alone, a line round it, as its paper is nearly the page's. */
+  .tlab-film {
+    aspect-ratio: 16 / 9;
+    outline: 1px solid rgb(22 22 22 / 0.16);
+    background: none;
+  }
+
+  .tlab-film video {
+    width: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .tlab .try-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tlab-words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tlab-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* The Export window in one of the three columns, the desktop over two. */
+  .tlab-row.is-two {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tlab-row.is-two > .is-mac {
+    grid-column: span 2;
+  }
+
+  .tlab-row > .tlab-cell {
+    aspect-ratio: 453 / 832;
+  }
+
+  .tlab-row.is-two > .tlab-cell {
+    aspect-ratio: auto;
+    height: min(var(--room), 42vw);
+  }
+}

@@ -1,0 +1,46 @@
+---
+// A display in a dark room (tools/typelab-hero): its still, and over the still's screen the app's film,
+// which is only that part of the picture. Where the screen is: films.py says, styles/typelab.css (.tlab-shot).
+//   <Screen name="dark-library" class="is-library" sizes="66vw" />
+//   tall: the still and film of a window taller than it is wide
+import { getImage } from 'astro:assets';
+import Film from '@/components/Film.astro';
+import { img } from '@/lib/media';
+
+interface Props {
+  name: string;
+  tall?: string;
+  sizes: string;
+  tallSizes?: string;
+  /** In the first screen: fetched before everything else. */
+  first?: boolean;
+  class?: string;
+}
+const { name, tall, sizes, tallSizes, first = false, class: className } = Astro.props;
+const TALL = '(max-aspect-ratio: 11/10)';
+const set = async (file: string, widths: number[], format: 'avif' | 'jpg') => {
+  const src = await img(`typelab/${file}.jpg`);
+  return getImage({ src, format, quality: format === 'avif' ? 62 : 82, widths: [...widths.filter((w) => w < src.width), src.width], width: src.width });
+};
+const wide = await set(name, [1200, 1800, 2400], 'avif');
+const plain = await set(name, [1800], 'jpg');
+const high = tall ? await set(tall, [800], 'avif') : undefined;
+---
+
+<div class:list={['tlab-shot', className]}>
+  <picture>
+    {high && <source media={TALL} srcset={high.srcSet.attribute} sizes={tallSizes} type="image/avif" />}
+    <source srcset={wide.srcSet.attribute} sizes={sizes} type="image/avif" />
+    <img
+      src={plain.src}
+      width={plain.attributes.width}
+      height={plain.attributes.height}
+      alt=""
+      loading={first ? 'eager' : 'lazy'}
+      fetchpriority={first ? 'high' : undefined}
+      decoding={first ? 'auto' : 'async'}
+    />
+  </picture>
+  <Film src={`typelab/${name}.mp4`} class={tall && 'is-wide'} />
+  {tall && <Film src={`typelab/${tall}.mp4`} class="is-tall" />}
+</div>

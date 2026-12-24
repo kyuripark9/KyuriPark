@@ -3,7 +3,7 @@
 // the facts, then the content's blocks in their order, the collection's pieces or the lock, and
 // the works on either side.
 import { getImage } from 'astro:assets';
-import TryIt from '@/components/bespoke/TryIt.astro';
+import TypeLab from '@/components/bespoke/TypeLab.astro';
 import Wait from '@/components/bespoke/Wait.astro';
 import Film from '@/components/Film.astro';
 import Lightbox from '@/components/Lightbox.astro';
@@ -31,22 +31,23 @@ const { project } = Astro.props;
 const share = project.og ?? project.cover;
 const og = share && (await getImage({ src: await img(mediaPath(project, share.src)), width: 1200, format: 'jpg' }));
 const { collection, hero } = project;
-/** The cover's still, asked for before anything else on the page. */
+/** TypeLab has a layout of its own (the user's Figma, 2026-12-22). */
+const own = project.slug === 'typelab';
+/** The cover's still, asked for before anything else on the page (TypeLab's own cover asks for its own: Screen.astro). */
 const first = hero?.type === 'stage' ? hero.loops[0]?.poster : hero?.type === 'video' ? hero.poster : undefined;
-const still = first && (await poster(mediaPath(project, first)));
-const firstNotes = project.blocks.find((block) => block.type === 'notes');
+const still = !own && first && (await poster(mediaPath(project, first)));
 ---
 
 <Base
   title={project.title}
   description={project.statement ?? project.intro}
   page="project"
-  mainClass={`${collection ? 'page-collection' : 'page-project'} is-cover`}
+  mainClass={own ? 'page-typelab' : `${collection ? 'page-collection' : 'page-project'} is-cover`}
   ogImage={og?.src}
   ogImageAlt={share?.alt}
 >
   {still && <link slot="head" rel="preload" as="image" type="image/avif" href={still} fetchpriority="high" />}
-  <article class:list={[collection ? 'collection' : 'project', 'is-sheets']}>
+  {own ? <TypeLab project={project} /> : <article class:list={[collection ? 'collection' : 'project', 'is-sheets']}>
     <Cover project={project} />
     {collection && <Gallery project={project} />}
     {
@@ -61,14 +62,7 @@ const firstNotes = project.blocks.find((block) => block.type === 'notes');
                   <Cells project={project} block={block} />
                 </Fragment>
               );
-            // TypeLab's Try it follows the words it shows: "Words, not numbers."
-            if (block.type === 'notes')
-              return (
-                <Fragment>
-                  <Notes items={block.items} />
-                  {project.slug === 'typelab' && block === firstNotes && <TryIt word={project.title} />}
-                </Fragment>
-              );
+            if (block.type === 'notes') return <Notes items={block.items} />;
             if (block.type === 'prototype') return <Prototype block={block} />;
             return (
               <figure class="media media-full has-head">
@@ -87,7 +81,7 @@ const firstNotes = project.blocks.find((block) => block.type === 'notes');
         </div>
       )
     }
-  </article>
+  </article>}
   <Neighbours slug={project.slug} />
   {(collection || project.locked) && <Lightbox slot="after" />}
 </Base>

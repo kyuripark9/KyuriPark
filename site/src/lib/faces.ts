@@ -34,8 +34,6 @@ export interface Axis {
   start: number;
   /** "log": equal steps of the slider are equal ratios of the axis (optical size changes most where it is small). */
   curve?: 'log';
-  /** The words at the two ends. */
-  ends: [string, string];
   /** The value in words: [slider position, word]. The nearest one is said. */
   words: [number, string][];
 }
@@ -58,8 +56,6 @@ export interface Face {
   axes: Axis[];
   /** The construction lines: ascender, cap height, x-height, baseline, descender. */
   lines: [Height, Height, Height, Height, Height];
-  /** The font-variation-settings at which a word sets widest: what the word's size is fitted to. */
-  widest: string;
 }
 
 /** The lines' names, as TypeLab writes them. */
@@ -83,7 +79,6 @@ export const FACES: Face[] = [
         min: 400,
         max: 900,
         start: 0,
-        ends: ['Regular', 'Black'],
         words: named(400, 900, [
           [400, 'Regular'],
           [500, 'Medium'],
@@ -102,7 +97,6 @@ export const FACES: Face[] = [
         max: 96,
         start: 100,
         curve: 'log',
-        ends: ['Low', 'High'],
         words: [
           [0, 'Low'],
           [25, 'Fairly low'],
@@ -113,7 +107,6 @@ export const FACES: Face[] = [
       },
     ],
     lines: [0.75, 0.75, 0.46, 0, -0.25],
-    widest: '"wght" 900, "opsz" 6',
   },
   {
     id: 'switzer',
@@ -129,7 +122,6 @@ export const FACES: Face[] = [
         min: 100,
         max: 900,
         start: 38,
-        ends: ['Thin', 'Black'],
         words: named(100, 900, [
           [100, 'Thin'],
           [200, 'Extralight'],
@@ -144,7 +136,6 @@ export const FACES: Face[] = [
       },
     ],
     lines: [0.72, 0.68, [0.523, 0.543], 0, -0.221],
-    widest: '"wght" 900',
   },
 ];
 

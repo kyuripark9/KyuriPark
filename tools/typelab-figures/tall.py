@@ -26,7 +26,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-TYPELAB = os.path.expanduser("~/Documents/Portfolio/Ai projects/TypeLab")
+TYPELAB = os.path.expanduser("~/Documents/Career/Portfolio/Ai projects/TypeLab")
 NODE = os.environ.get("NODE", os.path.join(TYPELAB, ".tools/node/bin/node"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PORT = int(os.environ.get("CDP_PORT", "9396"))

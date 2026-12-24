@@ -336,6 +336,11 @@
   .work-grid > li:not(:first-child) .tile-wide {
     display: none;
   }
+
+  /* Across a phone the computer is nearly as wide as the screen. */
+  .work-card[data-mark="typelab"] .tile-wide {
+    transform: scale(1.14);
+  }
 }
 
 @media (min-width: 768px) {
@@ -355,13 +360,8 @@
     display: none;
   }
 
-  /* The iMac fills its picture's width and the lamp less than half of its own, so side by side the
-     one looked wedged in and the other lost: both brought to seven tenths of the cell's height, on
-     one foot line (2026-12-21). */
-  .work-card[data-mark="typelab"] .tile-wide {
-    transform: scale(0.84);
-  }
-
+  /* The lamp takes less than half of its picture's width: brought to seven tenths of the cell's height,
+     as TypeLab's computer is in its own (tools/typelab-hero), on one foot line. */
   .work-card[data-mark="light-life"] .tile-wide {
     transform: translateY(-1%) scale(1.1);
   }

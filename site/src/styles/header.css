@@ -14,12 +14,12 @@
   transition: background-color var(--fade), border-color var(--fade);
 }
 
-.js body:has(.is-sheets > .cover, .about-film) .site-header:not(.is-past) {
+.js body:has(.is-sheets > .cover, .tlab-cover, .about-film) .site-header:not(.is-past) {
   border-bottom-color: transparent;
   background: none;
 }
 
-.js body:has(.cover-media.is-dark, .collection-opener, .about-film) .site-header:not(.is-past),
+.js body:has(.cover-media.is-dark, .tlab-cover, .collection-opener, .about-film) .site-header:not(.is-past),
 body:has(.page-not-found) .site-header {
   --ink: var(--color-bg);
   --ink-hover: rgb(var(--paper-rgb) / 0.62);

@@ -5,8 +5,8 @@
 // font-variation-settings reads: the letters change in the same frame, and nothing else on the
 // page is laid out again. Its value is said in words (aria-valuetext): Regular, SemiBold, Black.
 //
-// The word's size is fitted once per word and typeface, to the width it has at its widest
-// setting, so moving a slider never resizes it; the band's height does not depend on it at all.
+// The word is fitted to the band's width at every setting (the user's ask, 2026-12-23: fitted once, to
+// its widest, it left the band's right side empty); the band's height does not depend on it.
 //
 // The fonts are fetched when the piece comes within a window's height of the window (46 KB: there
 // before the visitor is), never before and on no other page: a FontFace handed to the document, display
@@ -27,14 +27,9 @@
 import { FACES, heightOf, valueOf, wordOf, type Axis, type Face } from '@/lib/faces';
 import { onPage, reducedMotion, saveData } from '@/scripts/lifecycle';
 
-/** The word's largest size, in hundredths of the band's width, and the share of the width it may fill. */
-const LARGEST = 17;
-const ROOM = 78;
-/** Of the five lines, the one whose name stands apart (faces.ts, LINES), and a name's height in px. */
-const CAP = 1;
-const NAME = 11;
-/** A band this wide or narrower has no room for a second column of names beside the word. */
-const NARROW = 640;
+/** The word's largest size, in hundredths of the band's width (a short word's), and the share of the width it fills. */
+const LARGEST = 27;
+const ROOM = 97; // (and the block after it)
 /** The tour: how far each slider goes toward its far end (of 100), and, in seconds, the way
     there, the hold, the way back, and the ring's lead before the sliders move and its stay after.
     Every slider moves at once. */
@@ -89,7 +84,7 @@ onPage(() => {
   let face = first;
   let live = true;
 
-  // The word again, out of sight, at 100 px and at the face's widest setting: its width there is
+  // The word again, out of sight, at 100 px, set as it is: its width there is
   // the word's width in hundredths of an em.
   const ruler = document.createElement('span');
   ruler.setAttribute('aria-hidden', 'true');
@@ -97,34 +92,34 @@ onPage(() => {
   word.append(ruler);
 
   let size = LARGEST;
-  const labels = [...root.querySelectorAll<HTMLElement>('.tl-name')];
-  const cap = labels[CAP];
-  const capText = cap?.querySelector<HTMLElement>('span');
-  /** The names, placed for the band as it is. They show while there is room for them between
-      their lines: the four at the band's right end need a name's height from one line to the
-      next. The cap height's name stands left of that column; on a narrow band, where the word
-      is in the way, at the start of its line and above it. */
-  const names = (): void => {
-    const width = word.parentElement?.clientWidth ?? 0;
-    const heights = face.lines.filter((_, index) => index !== CAP).map((height) => heightOf(height, 50));
-    const gap = Math.min(...heights.slice(1).map((height, index) => (heights[index] ?? 0) - height));
-    const fits = (gap * size * width) / 100 >= NAME;
-    for (const label of labels) label.style.visibility = fits ? '' : 'hidden';
-    if (!cap || !capText) return;
-    const narrow = width <= NARROW;
-    cap.style.right = narrow ? 'auto' : '';
-    cap.style.left = narrow ? '0' : '';
-    cap.style.alignItems = narrow ? 'end' : '';
-    capText.style.margin = narrow ? '0 0 3px' : '0 9em 0 0';
-    capText.style.paddingLeft = narrow ? '0' : '';
+  const field = root.querySelector<HTMLInputElement>('[type="text"]');
+  const caret = root.querySelector<HTMLElement>('.tl-caret');
+  /** The block that blinks where the next letter goes; all of the word is marked when all of it is picked. */
+  const mark = (): void => {
+    const letters = text.firstChild;
+    const typing = document.activeElement === field;
+    const from = typing ? (field?.selectionStart ?? 0) : Infinity;
+    const to = typing ? (field?.selectionEnd ?? 0) : Infinity;
+    root.toggleAttribute('data-tl-picked', typing && to > from);
+    if (!caret) return;
+    const length = letters?.textContent?.length ?? 0;
+    let left = 0;
+    if (letters && length) {
+      const range = document.createRange();
+      range.setStart(letters, 0);
+      range.setEnd(letters, Math.min(to, length));
+      left = range.getBoundingClientRect().width;
+    }
+    caret.style.setProperty('--x', `${left.toFixed(1)}px`);
   };
+
+  /** The word from side to side of the band, whatever the sliders say. */
   const fit = (): void => {
-    ruler.style.fontVariationSettings = face.widest;
     ruler.textContent = text.textContent;
     const em = ruler.getBoundingClientRect().width / 100;
     size = Math.min(LARGEST, ROOM / Math.max(em, 0.1));
     word.style.setProperty('--f', size.toFixed(2));
-    names();
+    mark();
   };
 
   const axisOf = (slider: HTMLInputElement): Axis | undefined => face.axes.find((axis) => axis.tag === slider.name);
@@ -136,11 +131,15 @@ onPage(() => {
       const axis = axisOf(slider);
       if (!axis) continue;
       const at = slider.valueAsNumber;
+      slider.style.setProperty('--at', String(at / 100));
       if (axis.tag === 'wght') weight = at;
       word.style.setProperty(`--${axis.tag}`, String(valueOf(axis, at)));
       slider.setAttribute('aria-valuetext', wordOf(axis, at));
+      const value = slider.parentElement?.querySelector('.tl-value');
+      if (value) value.textContent = wordOf(axis, at);
     }
     for (const line of lines) line.style.setProperty('--m', String(heightOf(face.lines[Number(line.dataset.tlLine)] ?? 0, weight)));
+    fit();
   };
 
   // ---- the tour ----
@@ -273,7 +272,7 @@ onPage(() => {
   };
 
   /** Another typeface: the settings it shares keep their values (unless the sliders already stand
-      as that typeface left them), and a slider it has no axis for steps aside. */
+      as that typeface left them), and a slider it has no axis for stands still, dimmed. */
   const choose = (id: string, carry = true): void => {
     const next = FACES.find((each) => each.id === id);
     if (!next || next === face) return;
@@ -282,20 +281,18 @@ onPage(() => {
       const to = next.axes.find((axis) => axis.tag === slider.name);
       const group = slider.closest<HTMLElement>('[data-tl-axis]');
       slider.disabled = !to;
-      if (group) group.style.visibility = to ? '' : 'hidden';
-      if (!to) continue;
+      group?.toggleAttribute('data-tl-off', !to);
+      if (!to) {
+        const value = group?.querySelector('.tl-value');
+        if (value) value.textContent = 'Fixed';
+        continue;
+      }
       if (from && carry) slider.value = String(positionOf(to, valueOf(from, slider.valueAsNumber)));
-      const ends = group?.querySelectorAll('.tl-ends span:not(.visually-hidden)');
-      to.ends.forEach((end, index) => {
-        const el = ends?.[index];
-        if (el) el.textContent = end;
-      });
     }
     face = next;
     loaded = false;
     word.style.fontFamily = `"${face.family}",var(${face.fallback})`;
     apply();
-    fit();
     fetched();
   };
 
@@ -306,14 +303,28 @@ onPage(() => {
       if (input.type === 'range') apply();
       else if (input.type === 'radio') choose(input.value);
       else if (input.type === 'text') {
-        text.textContent = input.value.trim() || root.dataset.tl || '';
+        text.textContent = input.value;
         fit();
       }
     },
     { signal },
   );
   // The field holds the word that is set: a press on it takes the whole word, ready to be typed over.
-  root.querySelector<HTMLInputElement>('[type="text"]')?.addEventListener('focus', (event) => (event.target as HTMLInputElement).select(), { signal });
+  // Left empty, it is the first word again.
+  field?.addEventListener('focus', () => field.select(), { signal });
+  field?.addEventListener('click', () => field.select(), { signal });
+  field?.addEventListener('keydown', (event) => event.key === 'Enter' && field.blur(), { signal });
+  field?.addEventListener(
+    'blur',
+    () => {
+      field.value = field.value.trim() || root.dataset.tl || '';
+      text.textContent = field.value;
+      fit();
+    },
+    { signal },
+  );
+  document.addEventListener('selectionchange', mark, { signal });
+  addEventListener('resize', mark, { signal });
 
   // The fonts: when the piece is near. With Save-Data, when the visitor first touches it.
   const begin = (): void => {
@@ -330,17 +341,11 @@ onPage(() => {
     { rootMargin: '100% 0px' },
   );
   near.observe(root);
-  // A band that changes width (a phone turned) changes the room between the lines.
-  const band = new ResizeObserver(names);
-  if (word.parentElement) band.observe(word.parentElement);
-
   // The controls may not stand as the page was written: a browser puts back what a visitor had
   // set when the page is reloaded.
-  const field = root.querySelector<HTMLInputElement>('[type="text"]');
   if (field?.value.trim()) text.textContent = field.value.trim();
   choose(root.querySelector<HTMLInputElement>('[type="radio"]:checked')?.value ?? '', false);
   apply();
-  fit();
 
   return () => {
     live = false;
@@ -349,7 +354,6 @@ onPage(() => {
     stop.abort();
     watch.disconnect();
     near.disconnect();
-    band.disconnect();
     ruler.remove();
   };
 });

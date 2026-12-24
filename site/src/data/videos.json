@@ -229,6 +229,56 @@
     "hasAudio": false,
     "av1Tried": true
   },
+  "typelab/dark-cover-tall.mp4": {
+    "src": "/v/typelab/dark-cover-tall.49b9438c.mp4",
+    "width": 1024,
+    "height": 622,
+    "duration": 6.0,
+    "bytes": 307593,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/dark-cover.mp4": {
+    "src": "/v/typelab/dark-cover.347a69bb.mp4",
+    "width": 1442,
+    "height": 884,
+    "duration": 6.0,
+    "bytes": 470830,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/dark-library.mp4": {
+    "src": "/v/typelab/dark-library.eabfa47a.mp4",
+    "width": 1192,
+    "height": 732,
+    "duration": 8.0,
+    "bytes": 1078810,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/dark-tile.mp4": {
+    "src": "/v/typelab/dark-tile.c31b6344.mp4",
+    "width": 2160,
+    "height": 2000,
+    "duration": 6.0,
+    "bytes": 1226799,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/demo-short.mp4": {
+    "src": "/v/typelab/demo-short.d1a02869.mp4",
+    "width": 1920,
+    "height": 1080,
+    "duration": 29.7,
+    "bytes": 4743540,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
   "typelab/demo.mp4": {
     "src": "/v/typelab/demo.7e893748.mp4",
     "width": 1920,
@@ -259,6 +309,16 @@
     "hasAudio": false,
     "av1Tried": true
   },
+  "typelab/stage-phone-points.mp4": {
+    "src": "/v/typelab/stage-phone-points.be756b55.mp4",
+    "width": 1080,
+    "height": 1500,
+    "duration": 6.0,
+    "bytes": 130226,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
   "typelab/stage.mp4": {
     "src": "/v/typelab/stage.4fc57a52.mp4",
     "width": 1382,
@@ -285,6 +345,16 @@
     "height": 1548,
     "duration": 5.8,
     "bytes": 128482,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "typelab/tall-weights.mp4": {
+    "src": "/v/typelab/tall-weights.e2489a1b.mp4",
+    "width": 1020,
+    "height": 1872,
+    "duration": 5.533,
+    "bytes": 150586,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

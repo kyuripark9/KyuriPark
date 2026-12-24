@@ -25,7 +25,7 @@ const SPECIAL = {
   // The globe turns once in 24 s and is fine metal on black: a little smaller, for its weight.
   'nbcuniversal/stage.mp4': { maxSide: 1780, crf: 32 },
   'light-life/sky.mp4': { maxSide: 2880, av1: { maxSide: 3200, crf: 34 } },
-  'typelab/stage-desktop.mp4': { maxSide: 2160 },
+  'typelab/dark-tile.mp4': { maxSide: 2160 },
   'clack/stage-page.mp4': { maxSide: 2160, crf: 25 },
   // Clack's laptops take two of the row's three columns: their small type is read at up to 2560 px.
   'clack/cell-panel.mp4': { maxSide: 2560, crf: 22 },
@@ -85,6 +85,8 @@ add('about/film.mp4');
 add('about/film-tall.mp4');
 // The laptop's screen in About's sentence, cut from clack/stage.mp4 by tools/about/words/screen.swift.
 add('about/word-clack.mp4');
+// TypeLab's page (bespoke/TypeLab.astro). Its demo is cut from demo.mp4 by tools/typelab-figures/demo-short.swift.
+for (const f of ['stage-desktop', 'stage-phone-circle', 'tall-weights', 'stage-phone-points', 'dark-cover', 'dark-cover-tall', 'dark-library', 'demo-short']) add(`typelab/${f}.mp4`);
 for (const e of extra) add(e);
 
 // ---- 2. helpers ----

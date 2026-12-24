@@ -54,6 +54,11 @@ TILES = {
     "typelab-page": dict(capture="typelab", dpr=2, device="desktop", glow="255,246,232", start=0,
                          loop_scale=3, still_scale=3, crop_h=2 / 3, crf=18,
                          out="assets/images/typelab/stage-desktop"),
+    # TypeLab's page, that iMac with My designs on it, its twelve fonts scrolled through (since 2026-12-23, the
+    # user's Figma frame: "My design desktop screen"). DESIGNS: the list's JSON, as typelab-figures/tall.py makes it.
+    "typelab-library": dict(capture=True, dpr=2, device="desktop", glow="255,246,232", start=0, frames=240,
+                            loop_scale=2, still_scale=2, crop_h=2 / 3, crf=19,
+                            out="assets/images/typelab/stage-library"),
     "clack": dict(capture=True, device="laptop", glow="60,95,210", start=90, crossfade=24,
                   loop_scale=2, out="assets/images/clack/stage"),  # its screen sharp too, the same day
     # Clack's page opens on that MacBook as its tile does (the user's ask, 2026-12-11: the first

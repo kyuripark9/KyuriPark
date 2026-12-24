@@ -35,11 +35,11 @@
     "statement": [
       { "say": "I'm Kyuri", "move": "smile", "image": "about/word-kyuri.png", "high": 1.2, "alt": "Kyuri, smiling, drawn in pixels", "then": "." },
       { "say": "I design" },
-      { "say": "objects", "move": "lamp", "image": "about/word-light-life-base.png", "high": 0.98, "alt": "Light Life", "href": "/work/light-life/", "then": "," },
-      { "say": "letters", "move": "letter", "high": 0.86, "alt": "TypeLab", "href": "/work/typelab/" },
+      { "say": "digital", "move": "clack", "image": "about/word-clack.png", "high": 0.82, "alt": "Clack", "href": "/work/clack/", "then": "," },
+      { "say": "living", "move": "lamp", "image": "about/word-light-life-base.png", "high": 0.98, "alt": "Light Life", "href": "/work/light-life/" },
       { "say": "and" },
-      { "say": "screens", "move": "clack", "image": "about/word-clack.png", "high": 0.82, "alt": "Clack", "href": "/work/clack/", "then": "," },
-      { "say": "*all for how people actually live.*" }
+      { "say": "brand", "move": "letter", "high": 0.86, "alt": "TypeLab", "href": "/work/typelab/" },
+      { "say": "experiences, *and I love connecting them.*" }
     ],
     "answers": [
       "I studied industrial design in Korea and designed UX at KTM Technology. Then came product concepts at [NBCUniversal](/work/nbcuniversal/) and the rebrand of Clayco.",

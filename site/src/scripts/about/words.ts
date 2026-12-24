@@ -2,9 +2,8 @@
 // turned up and set back down, and its base lights, as in its film on Home; TypeLab's a turns into other
 // typefaces' a, point by point; Clack's laptop plays its film from Home.
 //
-// Left alone they take turns, one at a time, in the order they are read. Under the pointer (or the
-// keyboard's focus) that one moves for as long as it is there, and the turns wait. A move always ends
-// where it began, so none is cut off. With reduced motion nothing moves.
+// All four move at once, over and over, with no pointer needed, for as long as the sentence is in view.
+// A move always ends where it began, so none is cut off. With reduced motion nothing moves.
 import letter from '@/data/letter.json';
 import { onPage, reducedMotion, saveData } from '../lifecycle';
 import { attach } from '../media';
@@ -12,14 +11,13 @@ import { attach } from '../media';
 type Move = 'smile' | 'lamp' | 'letter' | 'clack';
 type Part = (name: string) => HTMLElement;
 
-const REST = 1100; // between two turns
-const FIRST = 600; // before the first, and after the pointer leaves
+const REST = 350; // between a picture's move and its next
 const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
 
 const fade = (el: HTMLElement, ms: number, stops: [at: number, opacity: number][], easing = 'ease-in-out'): Animation =>
   el.animate(stops.map(([offset, opacity]) => ({ offset, opacity, easing })), ms);
 
-/** Something drawn at each frame, by an animation's own clock: it hurries, ends and stops as one does. */
+/** Something drawn at each frame, by an animation's own clock: it ends and stops as one does. */
 function clock(el: HTMLElement, ms: number, draw: (at: number) => void, end: () => void): Animation {
   const animation = el.animate([{}, {}], ms);
   const frame = (): void => {
@@ -109,9 +107,7 @@ const MOVES: Record<Move, (part: Part) => Animation[]> = {
     const animation = clock(
       screen,
       ms,
-      () => {
-        if (film.playbackRate !== animation.playbackRate) film.playbackRate = animation.playbackRate;
-      },
+      () => {},
       () => {
         film.pause();
         film.currentTime = 0;
@@ -127,81 +123,46 @@ onPage(() => {
   if (!heading || pics.length === 0) return;
 
   const stop = new AbortController();
-  const { signal } = stop;
   const moving = new Map<HTMLElement, Animation[]>();
-  let held: HTMLElement | null = null; // under the pointer or the focus
+  const resting = new Map<HTMLElement, number>();
   let inView = false;
-  let next = 0;
-  let timer = 0;
 
   const play = (pic: HTMLElement): void => {
-    if (moving.has(pic) || reducedMotion()) return;
+    if (moving.has(pic) || !inView || document.hidden || reducedMotion()) return;
+    clearTimeout(resting.get(pic));
     const part: Part = (name) => pic.querySelector<HTMLElement>(`[data-part="${name}"]`) as HTMLElement;
     const animations = MOVES[pic.dataset.move as Move](part);
+    if (animations.length === 0) return;
     moving.set(pic, animations);
     Promise.all(animations.map((animation) => animation.finished)).then(
       () => {
         moving.delete(pic);
-        if (held === pic) play(pic);
-        else if (!held) wait(REST);
+        resting.set(pic, window.setTimeout(() => play(pic), REST));
       },
       () => moving.delete(pic), // cancelled: the page is leaving
     );
   };
-
-  /** The next turn, after a rest; only when nothing is held, moving or out of sight. */
-  const wait = (ms: number): void => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      if (held || !inView || document.hidden || moving.size > 0) return;
-      const pic = pics[next % pics.length];
-      next += 1;
-      if (pic) play(pic);
-    }, ms);
-  };
-
-  const hold = (pic: HTMLElement): void => {
-    held = pic;
-    clearTimeout(timer);
-    next = pics.indexOf(pic) + 1;
-    // Another one in the middle of its turn hurries to its end, so that the eye has one to follow.
-    for (const [other, animations] of moving) {
-      for (const animation of animations) animation.updatePlaybackRate(other === pic ? 1 : 4);
-    }
-    play(pic);
-  };
-  const release = (pic: HTMLElement): void => {
-    if (held !== pic) return;
-    held = null;
-    if (moving.size === 0) wait(FIRST);
-  };
-
-  for (const pic of pics) {
-    pic.addEventListener('pointerenter', (event) => event.pointerType !== 'touch' && hold(pic), { signal });
-    pic.addEventListener('pointerleave', () => release(pic), { signal });
-    pic.addEventListener('focus', () => pic.matches(':focus-visible') && hold(pic), { signal });
-    pic.addEventListener('blur', () => release(pic), { signal });
-  }
+  const start = (): void => pics.forEach(play);
 
   const seen = new IntersectionObserver(
     ([entry]) => {
       inView = entry?.isIntersecting ?? false;
       const film = heading.querySelector('video');
       if (inView && film && !reducedMotion() && !saveData()) {
-        film.preload = 'auto'; // so that it starts at once when its turn comes
+        film.preload = 'auto'; // so that it starts with the others
         attach(film);
       }
-      if (inView && !held && moving.size === 0) wait(FIRST);
+      start();
     },
-    { threshold: 0.4 },
+    { threshold: 0.2 },
   );
   seen.observe(heading);
-  document.addEventListener('visibilitychange', () => !document.hidden && !held && moving.size === 0 && wait(FIRST), { signal });
+  document.addEventListener('visibilitychange', start, { signal: stop.signal });
 
   return () => {
     stop.abort();
-    clearTimeout(timer);
     seen.disconnect();
+    for (const timer of resting.values()) clearTimeout(timer);
     for (const animations of moving.values()) for (const animation of animations) animation.cancel();
   };
 });

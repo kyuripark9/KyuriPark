@@ -335,12 +335,29 @@
   }
 }
 
-@media (max-aspect-ratio: 11/10) {
+/* A low window (a phone on its side): the same, in what the header leaves. */
+@container (max-height: 600px) and (min-aspect-ratio: 11/10) {
   .nbc-globe video {
-    top: 44%;
-    width: 128cqw;
+    --left: calc(100cqh - 0.8 * var(--header-h));
+    top: calc(0.8 * var(--header-h) - 0.13 * var(--left));
+    height: calc(1.24 * var(--left));
+  }
+}
+
+/* Only where the globe's letters would run out at the sides is it measured by the cover's width, and never
+   so large that its top goes under the header. */
+@container (max-aspect-ratio: 3/4) {
+  .nbc-globe video {
+    top: 49%;
+    width: min(128cqw, 86cqh);
     height: auto;
     transform: translate(-50%, -50%);
+  }
+}
+
+@container (max-aspect-ratio: 3/5) {
+  .nbc-globe video {
+    top: 44%;
   }
 }
 

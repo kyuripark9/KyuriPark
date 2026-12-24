@@ -134,6 +134,27 @@ body:has(.tlab) .site-header.is-past {
   }
 }
 
+/* In a cover about square, the tall still by the cover's height, so the display's top clears the header. */
+@media (max-aspect-ratio: 11/10) {
+  @container (min-aspect-ratio: 1/1) {
+    .tlab-cover .tlab-shot {
+      width: 100cqh;
+      mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    }
+  }
+}
+
+/* A low window (a phone on its side): the header takes more of it, so the still stands under the header. */
+@media (min-aspect-ratio: 11/10) {
+  @container (max-height: 600px) {
+    .tlab-cover .tlab-shot {
+      top: calc(50% + 0.4 * var(--header-h));
+      width: calc((100cqh - 0.8 * var(--header-h)) * var(--ratio));
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    }
+  }
+}
+
 .tlab-title,
 .tlab-kind {
   position: absolute;

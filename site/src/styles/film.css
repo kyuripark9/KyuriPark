@@ -125,7 +125,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  color: rgb(238 238 232 / 0.32);
+  color: rgb(238 238 232 / 0.16); /* as faint as the logo over it while the film plays */
   transition: opacity 200ms var(--ease-out), color var(--fade);
 }
 
@@ -140,12 +140,18 @@
   transition: opacity 200ms var(--ease-out), visibility 0s 200ms;
 }
 
-html:has(.about-film) .site-header .site-logo {
+/* While it plays the page is the film's: the logo all but gone, the menu quiet but readable. Both
+   come back under the pointer or the keyboard, when it is held, and when it has played. */
+html:has(.about-film) .site-header :is(.site-logo, .site-menu) {
   transition: opacity 700ms var(--ease-out);
 }
 
 html.film-playing .site-header:not(:hover):not(:focus-within) .site-logo {
   opacity: 0.16;
+}
+
+html.film-playing .site-header:not(:hover):not(:focus-within) .site-menu {
+  opacity: 0.4;
 }
 
 .js .page-about.is-film .about-story {

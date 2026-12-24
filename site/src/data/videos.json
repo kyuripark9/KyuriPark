@@ -169,14 +169,14 @@
     "av1Bytes": 248330,
     "hasAudio": false
   },
-  "light-life/turn.mp4": {
-    "src": "/v/light-life/turn.d528885d.mp4",
-    "av1": "/v/light-life/turn.67561f36.av1.mp4",
-    "width": 920,
-    "height": 1150,
-    "duration": 8,
-    "bytes": 1042093,
-    "av1Bytes": 239922,
+  "light-life/two-lights.mp4": {
+    "src": "/v/light-life/two-lights.ef740f39.mp4",
+    "av1": "/v/light-life/two-lights.a2ef22a8.av1.mp4",
+    "width": 2200,
+    "height": 1100,
+    "duration": 12,
+    "bytes": 1776062,
+    "av1Bytes": 506224,
     "hasAudio": false
   },
   "nbcuniversal/stage.mp4": {

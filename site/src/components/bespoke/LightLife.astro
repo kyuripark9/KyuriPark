@@ -117,17 +117,31 @@ const row = Array.from({ length: 41 }, (_, i) => (29 + i * 2.15).toFixed(2));
 
   <div class="tlab-row is-two ll-lamps">
     <div class="tlab-cell ll-wide">
-      <Pic src="light-life/pair.webp" alt="Two Light Life lamps side by side: one from behind, one from the front, its ribbed glass base glowing yellow" sizes="(min-width: 640px) 75vw, 175vw" />
+      <Pic src="light-life/pair-smooth.webp" quality={88} alt="Two Light Life lamps side by side: one from behind, one from the front, its ribbed glass base glowing yellow" sizes="(min-width: 640px) 75vw, 175vw" />
     </div>
-    <div class="tlab-cell ll-turn" role="img" aria-label="The Light Life lamp in front of a wall: its head faces you with white light while its base turns round to the wall, and the wall goes from yellow to amber, rose and blue">
-      <Film src="light-life/turn.mp4" poster="light-life/turn.jpg" />
+    <div class="tlab-cell">
+      <Pic src="light-life/stack-yellow.webp" alt="Two Light Life lamps stacked on a warm yellow ground, the lower one on its side, its ribbed base glowing yellow" sizes="(min-width: 640px) 34vw, 100vw" />
     </div>
   </div>
+
+  <section class="ll-lights" aria-label="Two lights" data-lights>
+    <div class="ll-room" role="img" aria-label="The Light Life lamp in a dim room: its head turns to face you and its sunlight comes on, then its base turns to the wall and the whole room goes amber, rose and blue">
+      <Film src="light-life/two-lights.mp4" poster="light-life/two-lights.jpg" />
+    </div>
+    <div class="ll-light">
+      <h2>Sunlight, for you</h2>
+      <p class="tlab-say">It faces you, with the daylight that winter leaves out.</p>
+    </div>
+    <div class="ll-light">
+      <h2>Color light, for the room</h2>
+      <p class="tlab-say">It turns to the wall and fills the room, to change its mood.</p>
+    </div>
+  </section>
 
   <section class="tlab-words">
     <h2>How</h2>
     <div class="tlab-text">
-      <p class="tlab-say">The sunlight faces you with the daylight that winter leaves out, and the color light turns to the wall to change the mood of the room. The app knows your day and your city, and suggests the light you need.</p>
+      <p class="tlab-say">The app knows your day and your city, and suggests the light you need.</p>
     </div>
   </section>
 
@@ -182,6 +196,7 @@ const row = Array.from({ length: 41 }, (_, i) => (29 + i * 2.15).toFixed(2));
 
 <script>
   import '@/scripts/bespoke/day';
+  import '@/scripts/bespoke/lights';
   import '@/scripts/bespoke/watch';
   import '@/scripts/bespoke/poster';
 </script>

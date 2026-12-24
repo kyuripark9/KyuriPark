@@ -2,11 +2,12 @@
 facing you while its base turns its color to the wall; and the watch the app's dial is shown on.
 
     python room.py lamp DIR [size=920x1150] [n=36] [turns=0,90,180]   # DIR/a-000.exr (room and head), b-000.exr (base)
+    python room.py room DIR shots=HEAD:BASE,...  # the same room wide, the head turning too: a- (room), s- (its sunlight), b- (its color)
     python room.py watch OUT.png [size=1360x2496] [n=128]
 
 Needs Python 3.13 with bpy 5.3.1. One render at a time on this Mac (tools/typelab-hero/set.py's lock).
 The lamp is the 2024 one: its sizes from A-1.247/1.249/1.260, its window's ribs and light the render's own layers
-(assets/prototypes/light-life/lamp/off.webp, base.webp). lamp_turn.py makes the film,
+(assets/prototypes/light-life/lamp/off.webp, base.webp). lamp_turn.py and two_lights.py make the films,
 watch_tone.py the watch's picture."""
 import fcntl
 import math
@@ -32,10 +33,10 @@ for d in P.devices:
 sc.render.engine = "CYCLES"
 sc.cycles.device = "GPU"
 sc.cycles.use_denoising = True
-sc.cycles.samples = int(A.get("n", 36 if KIND == "lamp" else 128))
+sc.cycles.samples = int(A.get("n", 128 if KIND == "watch" else 36))
 sc.cycles.max_bounces = 6
 sc.render.use_persistent_data = True
-W, H = map(int, A.get("size", "920x1150" if KIND == "lamp" else "1360x2496").split("x"))
+W, H = map(int, A.get("size", {"lamp": "920x1150", "room": "2000x1000"}.get(KIND, "1360x2496")).split("x"))
 sc.render.resolution_x, sc.render.resolution_y = W, H
 
 
@@ -139,6 +140,47 @@ def picture(m, file, crop):
     return t, im
 
 
+def ball(head):
+    """The sun in the head: a globe half out of the plate (2026-12-24, the user: "입체 구 느낌이어야해"). It lights
+    the room evenly; the eye sees it bright in the middle, dimmer as it turns away."""
+    glow = bpy.data.materials.new("glow")
+    glow.use_nodes = True
+    t = glow.node_tree
+    t.nodes.clear()
+
+    def node(kind, *inputs, op=None):
+        n = t.nodes.new("ShaderNode" + kind)
+        if op:
+            n.operation = op
+        for i, v in enumerate(inputs):
+            if isinstance(v, bpy.types.NodeSocket):
+                t.links.new(v, n.inputs[i])
+            elif v is not None:
+                n.inputs[i].default_value = v
+        return n
+
+    def calc(op, *inputs):
+        return node("Math", *inputs, op=op).outputs[0]
+
+    path, geo = node("LightPath"), node("NewGeometry")
+    away = node("LayerWeight", .5).outputs["Facing"]  # 0 where it faces the eye, 1 at its edge
+    toward = calc("SUBTRACT", 1, away)
+    seen = calc("ADD", .24, calc("MULTIPLY", .76, calc("POWER", toward, 2)))
+    eye = path.outputs["Is Camera Ray"]
+    power = node("Value").outputs[0]
+    shade = calc("ADD", calc("MULTIPLY", eye, seen), calc("SUBTRACT", 1, eye))
+    light = node("Emission", (1, .985, .95, 1), calc("MULTIPLY", power, shade))
+    out = node("MixShader", geo.outputs["Backfacing"], light.outputs[0], node("BsdfTransparent").outputs[0])
+    t.links.new(out.outputs[0], node("OutputMaterial").inputs[0])
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=.87)
+    o = bpy.context.object
+    o.parent = head
+    for f in o.data.polygons:
+        f.use_smooth = True
+    o.data.materials.append(glow)
+    return power
+
+
 def lamp():
     silver = mat("silver", "#a9a8a5", .34, 1, grain=.04)
     inside = mat("inside", "#bdbdbd", .42, .9)
@@ -157,18 +199,9 @@ def lamp():
     head = obj("head", None, None, None, (0, 0, .73 + 1.0), (0, 0, turn))
     plate("tube", 2, 2, .36, 1.9, .012, silver, head, -.95, hole=.035)
     plate("lip", 2, 2, .36, .012, .004, rim, head, -.953, hole=.02)
-    plate("plate", 1.95, 1.95, .34, .05, .01, inside, head, -.35)
+    plate("plate", 1.95, 1.95, .34, .05, .01, inside, head, .02)
     plate("shut", 1.95, 1.95, .34, .03, .01, silver, head, .915)
-    glow = bpy.data.materials.new("glow")
-    glow.use_nodes = True
-    t = glow.node_tree
-    t.nodes.clear()
-    e, o = t.nodes.new("ShaderNodeEmission"), t.nodes.new("ShaderNodeOutputMaterial")
-    t.links.new(e.outputs[0], o.inputs[0])
-    e.inputs[0].default_value = (1, .985, .95, 1)
-    me = bpy.data.meshes.new("disc")
-    me.from_pydata([(.87 * math.cos(a), 0, .87 * math.sin(a)) for a in (2 * math.pi * i / 128 for i in range(128))], [], [tuple(range(128))])
-    obj("disc", me, glow, head, (0, -.37, 0))
+    e = ball(head)
 
     base = obj("base", None, None, None, (0, 0, .365), (0, 0, turn))
     plate("pill", 2, .73, .365, 1.9, .012, silver, base, -.95, hole=.035)
@@ -201,6 +234,22 @@ def lamp():
     sc.render.image_settings.file_format = "OPEN_EXR"
     sc.render.image_settings.color_depth = "16"
     os.makedirs(OUT, exist_ok=True)
+    if KIND == "room":
+        # the lamp stands right of the middle, the wall free on its left
+        camera((-1.75, -11.5, 2.25), (-1.75, 0, 1.8), float(A.get("lens", 40)))
+        for shot in A["shots"].split(","):
+            h, at = map(float, shot.split(":"))
+            head.rotation_euler[2], base.rotation_euler[2] = math.radians(h), turn + math.radians(at)
+            for part in "asb":
+                file = os.path.join(os.path.abspath(OUT), f"{part}-{round(h * 10)}-{round(at * 10)}.exr")
+                if os.path.exists(file) or (part == "b" and at == 0 and h != -10):
+                    continue
+                key.data.energy, side.data.energy, sky.default_value = (330, 90, .40) if part == "a" else (0, 0, 0)
+                e.default_value = 2.2 if part == "s" else 0
+                throw.data.energy, boost.inputs[1].default_value = (150, 3.2) if part == "b" else (0, 0)
+                sc.render.filepath = file
+                bpy.ops.render.render(write_still=True)
+        return
     for at in map(float, A["turns"].split(",")):
         base.rotation_euler[2] = turn + math.radians(at)
         for part in "ab":
@@ -209,7 +258,7 @@ def lamp():
             if os.path.exists(file):
                 continue
             key.data.energy, side.data.energy, sky.default_value = (330, 90, .40) if on else (0, 0, 0)
-            e.inputs[1].default_value = 2.2 if on else 0
+            e.default_value = 2.2 if on else 0
             throw.data.energy = 0 if on else 150
             boost.inputs[1].default_value = 0 if on else 3.2
             sc.render.filepath = file
@@ -280,4 +329,4 @@ def watch():
     Image.fromarray((rgb + .5).clip(0, 255).astype(np.uint8)).save(OUT)
 
 
-{"lamp": lamp, "watch": watch}[KIND]()
+{"lamp": lamp, "room": lamp, "watch": watch}[KIND]()

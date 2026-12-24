@@ -22,6 +22,8 @@ interface Props {
   fetchpriority?: 'high' | 'low' | 'auto';
   /** object-position, for a picture that is cropped by its frame. */
   position?: string;
+  /** Astro's own unless said: higher for a picture of smooth gradients, which would show steps. */
+  quality?: number;
   class?: string;
   style?: string;
   [data: `data-${string}`]: string | boolean | undefined;

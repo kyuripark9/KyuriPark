@@ -210,9 +210,47 @@
   object-fit: cover;
 }
 
-/* The lamp's two lights: its head faces you, its base turns its color to the wall (tools/light-life/lamp_turn.py). */
-.lightlife .ll-turn > video {
+/* The lamp's two lights: its head turns to you, its base to the wall, and the room takes its color
+   (tools/light-life/two_lights.py). Under the film, in the page's halves, what each is for, black while the
+   film shows it (scripts/bespoke/lights.ts). */
+.ll-lights {
+  display: grid;
+  gap: clamp(18px, 1.8vw, 32px) var(--gap);
+  padding-block: var(--air) 0;
+}
+
+.ll-room {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 2;
+  max-height: var(--room);
+  background: #5f5e59;
+}
+
+.ll-room > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: 74% 60%;
+}
+
+.ll-light {
+  transition: color 0.6s;
+}
+
+.ll-light.is-off {
+  color: #8a8883;
+}
+
+.ll-light h2 {
+  margin: 0 0 0.5em;
+  font-family: var(--font);
+  font-size: var(--label);
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 /* The app, in TypeLab's row of three: a phone, a watch (its picture tools/light-life/room.py's, its screen
@@ -340,12 +378,24 @@
     aspect-ratio: 3 / 2;
   }
 
+  .ll-room {
+    aspect-ratio: 4 / 5;
+  }
+
   .lightlife .is-two > :not(.ll-wide) {
     aspect-ratio: 4 / 5;
   }
 }
 
 @media (min-width: 640px) {
+  .ll-lights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ll-room {
+    grid-column: 1 / -1;
+  }
+
   .ll-pair {
     grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
     max-height: 58vw;

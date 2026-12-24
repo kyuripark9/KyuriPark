@@ -120,13 +120,13 @@
     "av1Tried": true
   },
   "opening/opening.mp4": {
-    "src": "/v/opening/opening.b6bc0a7a.mp4",
-    "av1": "/v/opening/opening.8da7d46e.av1.mp4",
+    "src": "/v/opening/opening.dcf24955.mp4",
+    "av1": "/v/opening/opening.2c6ec990.av1.mp4",
     "width": 1920,
     "height": 1200,
-    "duration": 5.5,
-    "bytes": 883668,
-    "av1Bytes": 921445,
+    "duration": 6.46,
+    "bytes": 906882,
+    "av1Bytes": 1300488,
     "hasAudio": false
   },
   "pieces/editorial-1-still.mp4": {

@@ -2,6 +2,17 @@
 
 The site's opening, as a film. Since 2026-12-13 it plays over Home the first time Home opens in a browser tab: `assets/images/opening/opening.mp4` (3600x2250, 24 fps, 5.5 s, 2.2 MB), cut by `cine.py --web` up to the white and drawn as pixels by `pixels.py`, and the site's `assets/js/opening.js` develops the page itself out of that white (see the main README, Motion, "Home intro"). It fills the whole frame, with no bars (the user's ask of 2026-12-13: "위아래 검은 띠 잘리는 건 없애줘"; it was shot in scope, 2.39:1, before; the first draft, `opening-draft.mp4`, with the bars and a screenshot of Home at its end, is in git history at 0ecd740).
 
+## Since 2026-12-23: `star.py`
+
+The site's film is drawn by `star.py`, in the look of About's film (`tools/about/shot.py`): crisp dots, the glow only on the magpie as it lights up, the closing fruit and the star. The story, the words and the times up to the burst are those below; the burst is now the fruit closing to a point and a four-pointed star of white dots that fills the frame. 6.5 s.
+
+```sh
+python3 -W ignore tools/opening/star.py make FRAMES_DIR       # the film and opening.json, about a minute
+python3 -W ignore tools/opening/star.py at DIR 1.4,3.6,4.9    # single frames
+```
+
+Then encode it for the site (`site/scripts/encode-video.mjs`). What follows is the film before it, whose figures and times it still uses.
+
 ## The scene
 
 1. Black. The magpie's dots light up one by one while out of focus, then the focus pulls in. Subtitle: *Hi, I'm Kyuri*.

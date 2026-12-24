@@ -173,3 +173,8 @@ html.film-playing:not(.film-popping) .site-header:not(:hover):not(:focus-within)
 html.js:has(.page-about.is-film) {
   scroll-snap-type: none;
 }
+
+/* Its still comes by script (components/Film.astro, later): without scripts another stands in its place. */
+html:not(.js) video[data-poster] {
+  display: none;
+}

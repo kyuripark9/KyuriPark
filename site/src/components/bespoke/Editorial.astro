@@ -134,7 +134,7 @@ const works: Work[] = [
             <li class:list={['tlab-cell', item.class]}>
               <button class="ed-open" type="button" data-item aria-haspopup="dialog" aria-label={`${item.name}: ${item.alt}`}>
                 {item.motion
-                  ? <Film src={mediaPath(project, item.motion)} poster={src} />
+                  ? <Film later src={mediaPath(project, item.motion)} poster={src} />
                   : <Pic src={src} alt="" sizes={item.sizes ?? '(min-width: 640px) 33vw, 100vw'} />}
               </button>
               <span hidden data-lightbox-name>{item.name}</span>

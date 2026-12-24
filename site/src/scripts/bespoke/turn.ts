@@ -32,6 +32,17 @@ const MEANT = 8;
 
 /** From Clack going gray to the answer in front. */
 const FRONT = 900;
+/** A page's first AudioContext holds it for a tenth of a second, which showed as the cursor came over Clack; those
+    after it cost nothing. So one is made as the page arrives, never used and never heard. */
+let primed: AudioContext | undefined;
+const prime = (): void => {
+  try {
+    primed ??= new AudioContext({ latencyHint: 'interactive' });
+    if (primed.state === 'running') void primed.suspend();
+  } catch {
+    // no sound here: the playable says so itself
+  }
+};
 
 type State = 'rest' | 'load' | 'live' | 'letgo' | 'gone';
 
@@ -171,19 +182,22 @@ onPage(() => {
     frame.append(page);
   };
 
+  const makeAudio = (): AudioContext | undefined => {
+    if (audio) return audio;
+    try {
+      audio = new AudioContext({ latencyHint: 'interactive' });
+      if (ready) inner()?.__clack?.initAudio(audio);
+    } catch {
+      audio = undefined; // the playable makes its own at the first key or press inside it
+    }
+    return audio;
+  };
   /** The sound, on or off. On, it needs a press behind it. */
   const sound = (on: boolean): void => {
     muted = !on;
     mute.toggleAttribute('data-muted', muted);
     mute.setAttribute('aria-label', muted ? 'Turn the sound on' : 'Turn the sound off');
-    if (on && !audio) {
-      try {
-        audio = new AudioContext({ latencyHint: 'interactive' });
-        if (ready) inner()?.__clack?.initAudio(audio);
-      } catch {
-        audio = undefined; // the playable makes its own at the first key or press inside it
-      }
-    }
+    if (on) makeAudio();
     if (on) void audio?.resume();
     inner()?.__clack?.set({ muted });
   };
@@ -359,7 +373,13 @@ onPage(() => {
     { rootMargin: '60% 0px' },
   );
   watch.observe(root.querySelector('.clk-screen') ?? frame);
-  approach.observe(root.querySelector('.clk-screen') ?? frame);
+  // Once the page has loaded: the cover comes first.
+  const reach = (): void => {
+    prime();
+    approach.observe(root.querySelector('.clk-screen') ?? frame);
+  };
+  if (document.readyState === 'complete') reach();
+  else addEventListener('load', reach, { once: true, signal });
   show('rest');
 
   return () => {

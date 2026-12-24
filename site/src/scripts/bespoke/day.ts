@@ -12,7 +12,8 @@ import { load, type Live } from './live';
 const DAY = 18000; // ms for the day, first light to night
 const NIGHT = 1200; // ms at its end before it begins again
 const AFTER = 1600; // ms after the sun is let go before the day goes on
-const REST = 1500; // ms without a scroll or a move of the pointer before the two are loaded
+const REST = 700; // ms without a scroll or a move of the pointer before the two are loaded
+const CALM = 120; // ms without a scroll before they are loaded as the page nears them
 const STEP = 1000 / 30; // the app redraws its whole screen: 30 times a second is smooth and leaves room
 
 onPage(() => {
@@ -177,9 +178,20 @@ onPage(() => {
       () => signal.aborted || demo(),
     );
   };
-  const near = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && begin(), {
-    rootMargin: '50% 0px',
-  });
+  // Starting them shows in a scroll, so a scroll on its way past or to them ends first.
+  let close = false;
+  let calm = 0;
+  const settle = (): void => {
+    clearTimeout(calm);
+    if (close && !asked) calm = window.setTimeout(begin, CALM);
+  };
+  const near = new IntersectionObserver(
+    (entries) => {
+      close = entries.at(-1)?.isIntersecting ?? false;
+      settle();
+    },
+    { rootMargin: '50% 0px' },
+  );
   near.observe(band);
   /** Once the page has loaded and rested. */
   const rest = (): void => {
@@ -192,6 +204,7 @@ onPage(() => {
     'scroll',
     () => {
       if (idle) rest();
+      settle();
     },
     { passive: true, signal },
   );
@@ -213,6 +226,7 @@ onPage(() => {
     near.disconnect();
     seen.disconnect();
     clearTimeout(idle);
+    clearTimeout(calm);
     cancelAnimationFrame(raf);
     live?.stop();
   };

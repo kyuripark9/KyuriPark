@@ -39,7 +39,7 @@ const years = [...new Set(items.map((item) => item.date))].sort((a, b) => Number
                       alt={item.alt}
                       sizes={item.across ? '(min-width: 768px) 65vw, 97vw' : '(min-width: 768px) 32vw, 48vw'}
                       widths={[360, 480, 640, 860, 1000, 1280, 1600, 2048]}
-                      quality={82}
+                      quality={70}
                       loading={item.first ? 'eager' : 'lazy'}
                       fetchpriority={item.first ? 'high' : undefined}
                     />

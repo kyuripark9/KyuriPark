@@ -14,15 +14,20 @@ interface Props {
   poster?: string;
   /** For a player: the still shown where it will not start by itself. */
   still?: string;
+  /** Below the first screen: its still waits until the page has loaded, and leaves the line to the cover. */
+  later?: boolean;
+  /** How wide its still is made, 1920 px unless said: a heavy one that has to come first is made smaller. */
+  stillWidth?: number;
   mode?: 'loop' | 'autoplay' | 'still';
   alt?: string;
   class?: string;
   style?: string;
 }
 
-const { src, poster, still, mode = 'loop', alt, class: className, style } = Astro.props;
+const { src, poster, still, later = false, stillWidth, mode = 'loop', alt, class: className, style } = Astro.props;
 const film = video(src);
 const player = mode === 'autoplay';
+const first = poster && (await posterOf(poster, stillWidth));
 ---
 
 <video
@@ -33,7 +38,8 @@ const player = mode === 'autoplay';
   data-av1={film.av1}
   data-autoplay={player ? '' : undefined}
   data-still={still && (await posterOf(still))}
-  poster={poster && (await posterOf(poster))}
+  poster={later ? undefined : first}
+  data-poster={later ? first : undefined}
   width={film.width}
   height={film.height}
   muted
@@ -44,3 +50,5 @@ const player = mode === 'autoplay';
   aria-label={alt}
   aria-hidden={alt ? undefined : 'true'}
   tabindex={player ? undefined : '-1'}></video>
+{/* Without scripts it stands on its still (film.css hides the one above). */}
+{later && <noscript><video class={className} style={style} poster={first} width={film.width} height={film.height} preload="none" aria-hidden="true"></video></noscript>}

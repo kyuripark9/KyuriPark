@@ -219,6 +219,7 @@ body {
   mix-blend-mode: screen;
   mix-blend-mode: plus-lighter;
   pointer-events: none;
+  will-change: opacity;   /* a layer of its own: Safari blurred it anew at every frame, 15 a second */
 }
 
 .bloom .head {

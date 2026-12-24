@@ -43,9 +43,9 @@ export async function img(path: string): Promise<ImageMetadata> {
  * A film's still as its poster: one AVIF, as a <video> takes one file for every screen. It stands for
  * the second or so before the film itself, so it is made light to come first.
  */
-export async function poster(path: string): Promise<string> {
+export async function poster(path: string, width = 1920): Promise<string> {
   const picture = await img(path);
-  return (await getImage({ src: picture, width: Math.min(picture.width, 1920), format: 'avif', quality: 50 })).src;
+  return (await getImage({ src: picture, width: Math.min(picture.width, width), format: 'avif', quality: 50 })).src;
 }
 
 /** True when assets/images holds this picture. */

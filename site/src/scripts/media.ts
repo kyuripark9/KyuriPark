@@ -42,13 +42,34 @@ onPage(() => {
   const films = [...document.querySelectorAll<HTMLVideoElement>('video[data-film]')];
   const watchers: IntersectionObserver[] = [];
 
+  // The stills further down the page, once it has loaded, well before they are come to.
+  const stills = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        const film = target as HTMLVideoElement;
+        film.poster = film.dataset.poster ?? '';
+        stills.unobserve(film);
+      }
+    },
+    { rootMargin: '250% 0px' },
+  );
+  const waiting = document.querySelectorAll<HTMLVideoElement>('video[data-poster]');
+  const show = (): void => waiting.forEach((film) => stills.observe(film));
+  if (document.readyState === 'complete') show();
+  else addEventListener('load', show, { once: true });
+  const drop = (): void => {
+    removeEventListener('load', show);
+    stills.disconnect();
+  };
+
   if (still) {
     for (const film of films) {
       if (film.dataset.film !== 'autoplay') continue;
       if (film.dataset.still) film.poster = film.dataset.still;
       attach(film); // preload="none": nothing is fetched before Play is pressed
     }
-    return;
+    return drop;
   }
 
   // A film of the first screen starts at once; the others once within a window of it.
@@ -130,6 +151,7 @@ onPage(() => {
 
   return () => {
     left = true;
+    drop();
     removeEventListener('load', roll);
     for (const watcher of watchers) watcher.disconnect();
     for (const film of films) film.pause();

@@ -10,7 +10,7 @@ onPage(() => {
   const header = document.querySelector<HTMLElement>('.site-header');
   const opening = document.querySelector<HTMLElement>('.is-sheets > .cover, .tlab-cover, .about-film');
   if (!header || !opening) return;
-  const dark = opening.matches('.tlab-cover, .about-film') || !!opening.querySelector('.cover-media.is-dark, .collection-opener');
+  const dark = opening.matches('.tlab-cover:not(.is-sky), .about-film') || !!opening.querySelector('.cover-media.is-dark, .collection-opener');
   let asked = 0;
   const read = (): void => {
     asked = 0;

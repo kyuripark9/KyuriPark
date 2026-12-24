@@ -1,0 +1,187 @@
+---
+// Light Life's page, on TypeLab's system (components/bespoke/TypeLab.astro, styles/typelab.css): the cover,
+// short words in the page's halves, and pictures in rows of three, two and one-and-two. What is Light
+// Life's own: its sky (tools/light-life/front.py), and the day to play (scripts/bespoke/day.ts). Styles: styles/light-life.css.
+import Dots from '@/components/Dots.astro';
+import Film from '@/components/Film.astro';
+import Pic from '@/components/Pic.astro';
+import { mediaPath, type Project } from '@/lib/content';
+import { assetUrl } from '@/lib/media';
+import phoneHealth from '../../../../assets/images/light-life/phone-health.svg?url';
+import phoneMake from '../../../../assets/images/light-life/phone-make.svg?url';
+import phoneRoutine from '../../../../assets/images/light-life/phone-routine.svg?url';
+import { clock, FIRST, LAST, START } from '@/scripts/bespoke/hours';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const day = project.blocks.find((block) => block.type === 'prototype');
+if (!day) throw new Error('Light Life: content/projects.json has no prototype');
+
+const facts = [
+  ['Project', `Team of three, ${project.timeline}`],
+  ['Role', 'CDO: lamp, art direction and app'],
+  ['Team', 'Allison Chu, CEO, and Jun Ho Hong, COO'],
+];
+const base = `${assetUrl(day.src)}/`;
+const frames = [
+  { src: `${base}${day.lamp}`, demo: `${base}${day.lamp}`, title: day.lampTitle },
+  { src: `${base}index.html?stage`, demo: `${base}?demo&stage`, title: day.title },
+];
+const place = (t: number): string => `${(((t - FIRST) / (LAST - FIRST)) * 100).toFixed(3)}%`;
+const named = Array.from({ length: (LAST - FIRST) / 60 + 1 }, (_, i) => FIRST + i * 60).filter((t) => t % 180 === 0 || t === LAST);
+
+/** The words for each picture are content/projects.json's. */
+const cells = project.blocks.flatMap((block) => (block.type === 'cells' ? block.items : []));
+const alt = (src: string): string => {
+  const found = cells.find((item) => item.src === src);
+  if (!found) throw new Error(`Light Life: content/projects.json has no ${src}`);
+  return found.alt;
+};
+/** Every ten minutes of the day, a tick; every third hour a longer one. */
+const ticks = Array.from({ length: (LAST - FIRST) / 10 + 1 }, (_, i) => FIRST + i * 10);
+/** The app's dial and slider, as the app draws them (tools/light-life/screens/light.js), on the watch. */
+const ring = Array.from({ length: 101 }, (_, i) => (-135 + i * 2.7).toFixed(1));
+const row = Array.from({ length: 41 }, (_, i) => (29 + i * 2.15).toFixed(2));
+---
+
+<article class="tlab lightlife">
+  <header class="tlab-cover is-sky ll-cover" data-morph={project.slug}>
+    <div role="img" aria-label="The Light Life lamp from the front in a light blue sky: its light goes out, its head tips up and settles, and its colors come back">
+      <Film class="is-wide" src="light-life/front.mp4" poster="light-life/front.jpg" />
+      <Film class="is-tall" src="light-life/front-tall.mp4" poster="light-life/front-tall.jpg" />
+    </div>
+    <h1 class="tlab-title">{project.title}</h1>
+    <p class="tlab-kind"><span>{project.type}</span><span>{project.timeline}</span></p>
+  </header>
+
+  <section class="tlab-words is-first">
+    <h2 class="visually-hidden">What</h2>
+    <dl class="tlab-facts">
+      {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+    </dl>
+    <div class="tlab-text">
+      <p class="tlab-say">A lamp that brings the rhythm of sunlight indoors, and an app that plans your light.</p>
+    </div>
+  </section>
+
+  <section class="ll-day" aria-label="Play a day of light" data-day>
+    <div class="ll-pair" data-day-field>
+      {
+        frames.map(({ src, demo, title }) => (
+          <div class="ll-live" data-ll-src={src} data-ll-demo={demo} data-ll-title={title}>
+            <noscript>
+              <iframe src={demo} title={title} loading="lazy" tabindex="-1" />
+            </noscript>
+          </div>
+        ))
+      }
+    </div>
+    <div class="day" hidden>
+      <div class="ll-now">
+        <button class="day-play" type="button" aria-label="Pause the day" data-playing>
+          <Dots mark="pause" class="is-pause" />
+          <Dots mark="play" class="is-play" />
+        </button>
+        <p class="day-time" data-day-time>{clock(START)}</p>
+      </div>
+      <div
+        class="day-line"
+        role="slider"
+        tabindex="0"
+        aria-label="Time of day"
+        aria-valuemin={FIRST}
+        aria-valuemax={LAST}
+        aria-valuenow={START}
+        aria-valuetext={clock(START)}
+        style={`--at: ${place(START)}`}
+      >
+        {['is-ahead', 'is-gone'].map((part) => (
+          <svg class={`ll-ticks ${part}`} aria-hidden="true">
+            {ticks.map((t) => <line x1={place(t)} x2={place(t)} y1={t % 180 === 0 || t === LAST ? 0 : 7} y2="21" />)}
+          </svg>
+        ))}
+        {named.map((t) => <span class="day-hour" aria-hidden="true" style={`left: ${place(t)}`}>{clock(t).replace(':00', '')}</span>)}
+        <b class="day-sun"></b>
+      </div>
+    </div>
+  </section>
+
+  <section class="tlab-words">
+    <h2>Why</h2>
+    <div class="tlab-text">
+      <p class="tlab-say">About one in twenty American adults has seasonal affective disorder (SAD). In dark winters and dim rooms, it is hard to wake up and to wind down.</p>
+    </div>
+  </section>
+
+  <div class="tlab-row is-two ll-lamps">
+    <div class="tlab-cell ll-wide">
+      <Pic src="light-life/pair.webp" alt="Two Light Life lamps side by side: one from behind, one from the front, its ribbed glass base glowing yellow" sizes="(min-width: 640px) 75vw, 175vw" />
+    </div>
+    <div class="tlab-cell ll-turn" role="img" aria-label="The Light Life lamp in front of a wall: its head faces you with white light while its base turns round to the wall, and the wall goes from yellow to amber, rose and blue">
+      <Film src="light-life/turn.mp4" poster="light-life/turn.jpg" />
+    </div>
+  </div>
+
+  <section class="tlab-words">
+    <h2>How</h2>
+    <div class="tlab-text">
+      <p class="tlab-say">The sunlight faces you with the daylight that winter leaves out, and the color light turns to the wall to change the mood of the room. The app knows your day and your city, and suggests the light you need.</p>
+    </div>
+  </section>
+
+  <div class="tlab-row ll-app">
+    <div class="tlab-cell">
+      <img src={phoneMake} alt={alt('phone-make.jpg')} width="1200" height="1500" loading="lazy" decoding="async" />
+    </div>
+    <div class="tlab-cell ll-watch" role="img" aria-label="The Light Life app on a watch: the lamp’s round light a dial, its base a slider of color, turned up to 6,000 and 70" data-watch>
+      <Pic src="light-life/watch-glass.webp" alt="" sizes="(min-width: 640px) 34vw, 100vw" />
+      <svg viewBox="0 0 300 550.6" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="ll-glass"><stop offset="0.3" stop-color="#fff" /><stop offset="1" stop-color="#d9d7cf" /></radialGradient>
+          <linearGradient id="ll-base"><stop stop-color="#f5a94a" /><stop offset="0.5" stop-color="#ee8a00" /><stop offset="1" stop-color="#f5a94a" /></linearGradient>
+        </defs>
+        <g transform="translate(150 275.3) scale(0.95) translate(-72 -92.5)">
+          <circle cx="72" cy="67" r="65" fill="url(#ll-glass)" />
+          <g class="ll-ring">{ring.map((turn) => <line x1="72" y1="22" x2="72" y2="10" transform={`rotate(${turn} 72 67)`} />)}</g>
+          <line class="ll-needle" x1="72" y1="20" x2="72" y2="4.5" />
+          <text class="ll-lux" x="72" y="78">6,000</text>
+          <rect x="7" y="138" width="130" height="45" rx="22.5" fill="url(#ll-base)" />
+          <text class="ll-color" x="72" y="155">70</text>
+          <g class="ll-row">{row.map((x) => <line x1={x} x2={x} y1="162" y2="172" />)}</g>
+          <line class="ll-mark" x1="29" x2="29" y1="160" y2="174" />
+        </g>
+      </svg>
+    </div>
+    <div class="tlab-cell">
+      <img src={phoneHealth} alt={alt('phone-health.jpg')} width="1200" height="1500" loading="lazy" decoding="async" />
+      <img class="is-next" src={phoneRoutine} alt={alt('phone-routine.jpg')} width="1200" height="1500" loading="lazy" decoding="async" />
+    </div>
+  </div>
+
+  <section class="tlab-words">
+    <h2>Result</h2>
+    <div class="tlab-text">
+      <p class="tlab-say">Our lamp won a business competition at Temple University in 2023. I redesigned it for my graduation show in 2024, and rebuilt the app for the phone in 2026.</p>
+    </div>
+  </section>
+
+  <div class="tlab-row is-two is-last">
+    <div class="tlab-cell ll-wide">
+      <Pic src="light-life/three-wide.webp" alt={alt('lamp-three.webp')} sizes="(min-width: 640px) 67vw, 160vw" />
+    </div>
+    <div class="tlab-cell ll-poster" role="img" aria-label="The Light Life poster: The rhythm of sunlight, indoors. A dark room, then a yellow light comes in from the corner and the name takes the sentence’s place" data-poster>
+      <Pic src="light-life/poster-light.webp" alt="" sizes="(min-width: 640px) 34vw, 100vw" />
+      <canvas aria-hidden="true"></canvas>
+      <p class="ll-poster-say" aria-hidden="true">The rhythm<br />of sunlight,<br />indoors.</p>
+      <p class="ll-poster-name" aria-hidden="true">Light<br />Life</p>
+    </div>
+  </div>
+</article>
+
+<script>
+  import '@/scripts/bespoke/day';
+  import '@/scripts/bespoke/watch';
+  import '@/scripts/bespoke/poster';
+</script>

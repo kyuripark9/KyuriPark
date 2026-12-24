@@ -119,6 +119,26 @@
     "hasAudio": false,
     "av1Tried": true
   },
+  "light-life/front-tall.mp4": {
+    "src": "/v/light-life/front-tall.f234fcc9.mp4",
+    "av1": "/v/light-life/front-tall.1d7bf0d4.av1.mp4",
+    "width": 1170,
+    "height": 2532,
+    "duration": 6,
+    "bytes": 455076,
+    "av1Bytes": 168787,
+    "hasAudio": false
+  },
+  "light-life/front.mp4": {
+    "src": "/v/light-life/front.8230a404.mp4",
+    "av1": "/v/light-life/front.97aae680.av1.mp4",
+    "width": 2880,
+    "height": 1620,
+    "duration": 6,
+    "bytes": 485297,
+    "av1Bytes": 300224,
+    "hasAudio": false
+  },
   "light-life/sky.mp4": {
     "src": "/v/light-life/sky.bcbd8e04.mp4",
     "av1": "/v/light-life/sky.ac5a974b.av1.mp4",
@@ -147,6 +167,16 @@
     "duration": 6,
     "bytes": 459638,
     "av1Bytes": 248330,
+    "hasAudio": false
+  },
+  "light-life/turn.mp4": {
+    "src": "/v/light-life/turn.d528885d.mp4",
+    "av1": "/v/light-life/turn.67561f36.av1.mp4",
+    "width": 920,
+    "height": 1150,
+    "duration": 8,
+    "bytes": 1042093,
+    "av1Bytes": 239922,
     "hasAudio": false
   },
   "nbcuniversal/stage.mp4": {

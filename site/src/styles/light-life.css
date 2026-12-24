@@ -1,0 +1,345 @@
+/* Light Life's page (components/bespoke/LightLife.astro): TypeLab's sheet (typelab.css) holds its layout;
+   here is only what differs. Its sun stands where TypeLab's yellow does. */
+.lightlife {
+  --sun: #ffd35c;
+}
+
+/* The cover: the lamp from the front, moving, in a light sky; the words on it, and the header's, in black.
+   The header is clear until the page moves (scripts/header.ts), then the page's paper. */
+.lightlife > .ll-cover {
+  background: #bfdaf1;
+  color: #161616;
+}
+
+.lightlife .ll-cover::after {
+  content: none;
+}
+
+.js body:has(.lightlife > .ll-cover) .site-header:not(.is-past) {
+  --ink: #161616;
+  --ink-hover: rgb(22 22 22 / 0.62);
+  background: none;
+}
+
+.ll-cover video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.lightlife .ll-cover .is-tall {
+  display: none;
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .lightlife .ll-cover .is-tall {
+    display: block;
+  }
+
+  .lightlife .ll-cover .is-wide {
+    display: none;
+  }
+}
+
+/* The day to play: the lamp and the app in the page's halves, and under them the hour and the day in fine
+   ticks, as on the app's own dial, those gone by in black; the one thing in color is the sun on them. It
+   moves by itself first, and is taken along by the sun, the ticks or the pictures. All of it is seen at once. */
+.ll-day {
+  --row: clamp(72px, 6vw, 104px);
+}
+
+.ll-pair {
+  display: grid;
+  grid-template-rows: 38fr 62fr;
+  gap: var(--gap);
+  height: calc(var(--room) - var(--row) - 1rem);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+}
+
+.ll-live {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  background: #000;
+}
+
+.ll-live iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.ll-day > .day {
+  display: grid;
+  gap: 0 var(--gap);
+  padding-top: clamp(14px, 1.5vw, 26px);
+  font-size: var(--label);
+  line-height: 1.25;
+}
+
+.ll-day > .day[hidden] {
+  display: none;
+}
+
+.ll-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+}
+
+.ll-now .day-time {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ll-day .day-line {
+  --knob: 22px;
+  height: calc(var(--row) - 8px);
+  margin-inline: calc(var(--knob) / 2);
+  cursor: grab;
+}
+
+.ll-day .day-line.is-held {
+  cursor: grabbing;
+}
+
+.ll-day .day-line::before {
+  content: none;
+}
+
+.ll-ticks {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  overflow: visible;
+  width: 100%;
+  height: 21px;
+  stroke: #161616;
+  stroke-width: 1px;
+}
+
+.ll-ticks.is-ahead {
+  stroke: #c6c4bf;
+}
+
+.ll-ticks.is-gone {
+  clip-path: inset(0 calc(100% - var(--at)) 0 -1px);
+}
+
+.ll-day .day-hour {
+  top: 36px;
+  color: #666;
+}
+
+/* The first and the last begin and end where the ticks do. */
+.ll-day .day-hour:first-of-type {
+  transform: none;
+}
+
+.ll-day .day-hour:last-of-type {
+  transform: translateX(-100%);
+}
+
+.ll-day .day-sun,
+.ll-day .day-line.is-night .day-sun {
+  top: 17px;
+  border: 0;
+  background: #f7c948;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+.ll-day .day-line:focus-visible .day-sun {
+  outline-offset: 5px;
+}
+
+.ll-day .day-line.is-held .day-sun {
+  scale: 1.25;
+}
+
+@media (hover: hover) {
+  .ll-pair:hover + .day .day-sun,
+  .ll-day .day-line:hover .day-sun {
+    scale: 1.25;
+  }
+}
+
+/* The pictures. */
+.lightlife .tlab-cell picture {
+  display: contents;
+}
+
+.lightlife .tlab-cell img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The lamp's two lights: its head faces you, its base turns its color to the wall (tools/light-life/lamp_turn.py). */
+.lightlife .ll-turn > video {
+  object-fit: cover;
+}
+
+/* The app, in TypeLab's row of three: a phone, a watch (its picture tools/light-life/room.py's, its screen
+   drawn on it and moved by scripts/bespoke/watch.ts), a phone, all on black. The second phone goes from one of
+   its screens to the other. */
+.ll-watch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ll-watch line {
+  stroke-width: 0.8;
+}
+
+.ll-ring line {
+  stroke: rgb(14 14 15 / 0.16);
+}
+
+.ll-ring .is-on,
+.ll-watch .ll-needle {
+  stroke: #0e0e0f;
+}
+
+.ll-row line {
+  stroke: rgb(14 14 15 / 0.2);
+}
+
+.ll-row .is-on,
+.ll-watch .ll-mark {
+  stroke: #fff;
+}
+
+.ll-watch :is(.ll-needle, .ll-mark) {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ll-watch text {
+  fill: #0e0e0f;
+  font-family: var(--font-display);
+  font-size: 33px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-anchor: middle;
+}
+
+.ll-watch .ll-color {
+  fill: #fff;
+  font-size: 14px;
+}
+
+.ll-app .is-next {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ll-app .is-next {
+    animation: ll-next 5.2s infinite;
+  }
+}
+
+@keyframes ll-next {
+  0%,
+  44% {
+    opacity: 0;
+    animation-timing-function: ease-in-out;
+  }
+
+  50%,
+  94% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The poster, drawn (scripts/bespoke/poster.ts). */
+.ll-poster {
+  container-type: size;
+}
+
+.ll-poster canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The sentence, then the name, in the same place and the same hand. */
+.ll-poster p {
+  position: absolute;
+  bottom: 7.5cqw;
+  left: 7.5cqw;
+  margin: 0;
+  color: #fff;
+  font-size: 11.4cqw;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  opacity: 0;
+}
+
+@media (max-width: 639px) {
+  .ll-day {
+    --row: 124px;
+  }
+
+  .ll-now {
+    margin-bottom: 12px;
+  }
+
+  .ll-day .day-line {
+    height: 64px;
+  }
+
+  .ll-day .day-hour:nth-of-type(even) {
+    display: none;
+  }
+
+  .lightlife .is-two > .ll-wide {
+    aspect-ratio: 3 / 2;
+  }
+
+  .lightlife .is-two > :not(.ll-wide) {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (min-width: 640px) {
+  .ll-pair {
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    max-height: 58vw;
+  }
+
+  .ll-day > .day {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ll-day .day-line {
+    grid-column: span 2;
+  }
+
+  .lightlife .is-two > .ll-wide {
+    grid-column: span 2;
+  }
+}

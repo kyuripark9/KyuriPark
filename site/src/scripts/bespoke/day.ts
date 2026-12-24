@@ -100,7 +100,27 @@ onPage(() => {
     { signal },
   );
   line.addEventListener('pointermove', (e) => held && follow(e), { signal });
+  // Light Life's own page: the lamp and the app are taken along too, from where they are pressed.
+  const field = band.querySelector<HTMLElement>('[data-day-field]');
+  let from: { x: number; at: number } | undefined;
+  field?.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button) return;
+      from = { x: e.clientX, at };
+      held = true;
+      field.setPointerCapture(e.pointerId);
+      line.classList.add('is-held');
+    },
+    { signal },
+  );
+  field?.addEventListener(
+    'pointermove',
+    (e) => from && put(from.at + ((e.clientX - from.x) / line.clientWidth) * (LAST - FIRST)),
+    { signal },
+  );
   const letGo = (): void => {
+    from = undefined;
     if (!held) return;
     held = false;
     line.classList.remove('is-held');
@@ -109,6 +129,8 @@ onPage(() => {
   };
   line.addEventListener('pointerup', letGo, { signal });
   line.addEventListener('pointercancel', letGo, { signal });
+  field?.addEventListener('pointerup', letGo, { signal });
+  field?.addEventListener('pointercancel', letGo, { signal });
   line.addEventListener(
     'keydown',
     (e) => {

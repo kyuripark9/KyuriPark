@@ -5,6 +5,7 @@
 import { getImage } from 'astro:assets';
 import Clack from '@/components/bespoke/Clack.astro';
 import Editorial from '@/components/bespoke/Editorial.astro';
+import LightLife from '@/components/bespoke/LightLife.astro';
 import NBCUniversal from '@/components/bespoke/NBCUniversal.astro';
 import TypeLab from '@/components/bespoke/TypeLab.astro';
 import Wait from '@/components/bespoke/Wait.astro';
@@ -34,8 +35,8 @@ const { project } = Astro.props;
 const share = project.og ?? project.cover;
 const og = share && (await getImage({ src: await img(mediaPath(project, share.src)), width: 1200, format: 'jpg' }));
 const { collection, hero } = project;
-/** TypeLab has a layout of its own (the user's Figma, 2026-12-22), and Clack, NBCUniversal and Editorial Collection stand on the same system. */
-const own = ['typelab', 'clack', 'nbcuniversal', 'editorial'].includes(project.slug);
+/** TypeLab has a layout of its own (the user's Figma, 2026-12-22), and Clack, Light Life, NBCUniversal and Editorial Collection stand on the same system. */
+const own = ['typelab', 'clack', 'light-life', 'nbcuniversal', 'editorial'].includes(project.slug);
 /** The cover's still, asked for before anything else on the page (TypeLab's own cover asks for its own: Screen.astro). */
 const first = hero?.type === 'stage' ? hero.loops[0]?.poster : hero?.type === 'video' ? hero.poster : undefined;
 const still = project.slug === 'editorial' ? await poster('pieces/editorial-book.jpg') : (!own || project.slug === 'nbcuniversal') && first && (await poster(mediaPath(project, first)));
@@ -50,7 +51,7 @@ const still = project.slug === 'editorial' ? await poster('pieces/editorial-book
   ogImageAlt={share?.alt}
 >
   {still && <link slot="head" rel="preload" as="image" type="image/avif" href={still} fetchpriority="high" />}
-  {project.slug === 'clack' ? <Clack project={project} /> : project.slug === 'nbcuniversal' ? <NBCUniversal project={project} /> : project.slug === 'editorial' ? <Editorial project={project} /> : own ? <TypeLab project={project} /> : <article class:list={[collection ? 'collection' : 'project', 'is-sheets']}>
+  {project.slug === 'clack' ? <Clack project={project} /> : project.slug === 'light-life' ? <LightLife project={project} /> : project.slug === 'nbcuniversal' ? <NBCUniversal project={project} /> : project.slug === 'editorial' ? <Editorial project={project} /> : own ? <TypeLab project={project} /> : <article class:list={[collection ? 'collection' : 'project', 'is-sheets']}>
     <Cover project={project} />
     {collection && <Gallery project={project} />}
     {

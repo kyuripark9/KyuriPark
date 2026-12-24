@@ -24,6 +24,8 @@ const SPECIAL = {
   // 1920 px: these keep their source's own size, or near it.
   // The globe turns once in 24 s and is fine metal on black: a little smaller, for its weight.
   'nbcuniversal/stage.mp4': { maxSide: 1780, crf: 32 },
+  'light-life/front.mp4': { maxSide: 2880, av1: { maxSide: 3200, crf: 34 } },
+  'light-life/front-tall.mp4': { maxSide: 2532 },
   'light-life/sky.mp4': { maxSide: 2880, av1: { maxSide: 3200, crf: 34 } },
   'typelab/dark-tile.mp4': { maxSide: 2160 },
   'clack/stage-page.mp4': { maxSide: 2160, crf: 25 },
@@ -90,6 +92,9 @@ add('about/word-clack.mp4');
 for (const f of ['stage-desktop', 'stage-phone-circle', 'tall-weights', 'stage-phone-points', 'dark-cover', 'dark-cover-tall', 'dark-library', 'demo-short']) add(`typelab/${f}.mp4`);
 // Clack's page (bespoke/Clack.astro): its chat film on a laptop, and its two places.
 for (const f of ['chat-laptop', 'use-menubar', 'use-panel']) add(`clack/${f}.mp4`);
+// Light Life's cover (bespoke/LightLife.astro), made by tools/light-life/front.py.
+// Its lamp turning its color to the wall: lamp_turn.py, there.
+for (const f of ['front', 'front-tall', 'turn']) add(`light-life/${f}.mp4`);
 for (const e of extra) add(e);
 
 // ---- 2. helpers ----

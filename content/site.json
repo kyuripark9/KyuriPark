@@ -32,6 +32,29 @@
   },
 
   "about": {
+    "statement": [
+      { "say": "I'm Kyuri", "move": "smile", "image": "about/word-kyuri.png", "high": 1.2, "alt": "Kyuri, smiling, drawn in pixels", "then": "." },
+      { "say": "I design" },
+      { "say": "objects", "move": "lamp", "image": "about/word-light-life-base.png", "high": 0.98, "alt": "Light Life", "href": "/work/light-life/", "then": "," },
+      { "say": "letters", "move": "letter", "high": 0.86, "alt": "TypeLab", "href": "/work/typelab/" },
+      { "say": "and" },
+      { "say": "screens", "move": "clack", "image": "about/word-clack.png", "high": 0.82, "alt": "Clack", "href": "/work/clack/", "then": "," },
+      { "say": "*all for how people actually live.*" }
+    ],
+    "answers": [
+      {
+        "label": "What I do",
+        "text": "I studied industrial design in Korea and designed UX at KTM Technology. Then came product concepts at [NBCUniversal](/work/nbcuniversal/) and the rebrand of Clayco."
+      },
+      {
+        "label": "How I use AI",
+        "text": "To make real things, sooner. I designed and built [TypeLab](/work/typelab/) in one month with Claude Code, then tested it until broken designs fell from 149 to 1."
+      },
+      {
+        "label": "What's next",
+        "text": "A design role where digital meets real lives and real spaces. I finish my M.S. in HCI at DePaul in March 2027, and I'd move to any city for the right work."
+      }
+    ],
     "headline": ["*Design*", "was the dream."],
     "portrait": "assets/images/about/kyuri-photo.jpg",
     "portraitAlt": "Kyuri Park as a small character drawn in dots: a big smile, dark hair tied back, bow earrings and a woolly coat, looking to one side",

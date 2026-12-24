@@ -1,32 +1,67 @@
 ---
-// Kyuri, in the logo's dots at the logo's own size (assets/about/kyuri-portrait.json), and beside her
-// what she says: a headline and the questions. On wide screens she stays, standing
-// on the window's edge, while her words go by, and ends on the footer's line. Under the pointer the dots
-// grow into her photo; she blinks now and then, and smiles with her eyes as a question opens
-// (scripts/about/portrait.ts). Without scripts, or before them, the same drawing as a picture.
-import { getImage } from 'astro:assets';
-import Qa from '@/components/about/Qa.astro';
+// Kyuri in one sentence, with their face and three works cut out and standing on its line as words do,
+// each work's picture a link to it; then what they do, how they use AI and what's next, all open to read.
+// The pictures move one at a time, and under the pointer (scripts/about/words.ts).
+import Letter from '@/components/about/Letter.astro';
+import Film from '@/components/Film.astro';
+import Pic from '@/components/Pic.astro';
 import { getSite } from '@/lib/content';
-import { img } from '@/lib/media';
 import { rich } from '@/lib/rich';
 
 const { about } = await getSite();
-const dots = await getImage({ src: await img('about/kyuri-dots.png'), width: 1067, format: 'webp', quality: 80 });
-const photo = await getImage({ src: await img(about.portrait), width: 1067, format: 'webp', quality: 90 });
+const pic = { sizes: '(min-width: 768px) 8vw, 60px', widths: [120, 240, 360] };
+/** What lies over each one's own picture: its other states, unseen (or seen, on) until it moves. */
+const layers = {
+  smile: [{ src: 'about/word-kyuri-smile.png', part: 'smile' }],
+  lamp: [
+    { src: 'about/word-light-life-amber.png', part: 'amber' },
+    { src: 'about/word-light-life-lit.png', part: 'lit', on: true },
+    { src: 'about/word-light-life-head.png', part: 'head', on: true },
+  ],
+  letter: [],
+  clack: [],
+} satisfies Record<string, { src: string; part: string; on?: boolean }[]>;
 ---
 
 <section id="me" class="about-me" aria-labelledby="me-heading">
-  <div class="me-portrait" data-photo={photo.src}>
-    <img class="me-still" src={dots.src} width="533" height="667" alt={about.portraitAlt} loading="lazy" decoding="async" />
-    <canvas class="me-canvas" aria-hidden="true"></canvas>
+  <h2 id="me-heading" class="me-heading">
+    {
+      about.statement.map(({ say, move, image, high, alt = '', href, then }) => {
+        if (!move) return <Fragment><Fragment set:html={rich(say)} />{' '}</Fragment>;
+        const Tag = href ? 'a' : 'span';
+        return (
+          <Fragment>
+            <span class="me-word">
+              <Fragment set:html={rich(say)} />{' '}
+              <Tag class:list={['me-pic', !href && 'is-face']} style={`--high: ${high ?? 0.9}em`} href={href} data-move={move}>
+                <span class="me-stand">
+                  {image ? <Pic src={image} alt={alt} {...pic} /> : <Letter alt={alt} />}
+                  {layers[move].map(({ src, part, ...rest }) => (
+                    <span class:list={['me-layer', 'on' in rest && 'is-on']} data-part={part}><Pic src={src} alt="" {...pic} /></span>
+                  ))}
+                  {move === 'clack' && (
+                    <span class="me-layer is-screen" data-part="screen"><Film src="about/word-clack.mp4" mode="still" /></span>
+                  )}
+                </span>
+              </Tag>{then}
+            </span>{' '}
+          </Fragment>
+        );
+      })
+    }
+  </h2>
+  <div class="me-answers">
+    {
+      about.answers.map(({ label, text }) => (
+        <div>
+          <h3 class="me-label">{label}</h3>
+          <p set:html={rich(text)} />
+        </div>
+      ))
+    }
   </div>
-  <div class="me-words">
-    <h2 id="me-heading" class="me-heading">
-      {about.headline.map((line) => <span set:html={rich(line)} />)}
-    </h2>
-  </div>
-  <Qa />
 </section>
+
 <script>
-  import '@/scripts/about/portrait';
+  import '@/scripts/about/words';
 </script>

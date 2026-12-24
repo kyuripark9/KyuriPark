@@ -33,7 +33,7 @@ const VISIBLE = 0.25;
 // scrolling, its transitions) only as often as they do, 30 times a second. A few hundredths apart in
 // pace, too little to see, they are not.
 const PACES = [1, 1.03, 0.97, 1.06, 0.94];
-const RISE = '.project-blocks .media, details.qa-item';
+const RISE = '.project-blocks .media';
 
 onPage(() => {
   const still = reducedMotion() || saveData();

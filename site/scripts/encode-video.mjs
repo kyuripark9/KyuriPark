@@ -83,6 +83,8 @@ for (const a of archive) {
 add('opening/opening.mp4');
 add('about/film.mp4');
 add('about/film-tall.mp4');
+// The laptop's screen in About's sentence, cut from clack/stage.mp4 by tools/about/words/screen.swift.
+add('about/word-clack.mp4');
 for (const e of extra) add(e);
 
 // ---- 2. helpers ----

@@ -19,6 +19,16 @@
     "av1Bytes": 5213167,
     "hasAudio": false
   },
+  "about/word-clack.mp4": {
+    "src": "/v/about/word-clack.4a5b10ed.mp4",
+    "width": 480,
+    "height": 294,
+    "duration": 6,
+    "bytes": 543949,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
   "clack/cell-materials.mp4": {
     "src": "/v/clack/cell-materials.c23f12af.mp4",
     "width": 2560,

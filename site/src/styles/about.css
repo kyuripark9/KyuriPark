@@ -1,4 +1,4 @@
-/* About: her portrait in dots and the words beside it, then the Q&A. */
+/* About, after its film: Kyuri in one sentence, pictures among its words, then three answers. */
 
 .page-about {
   padding-top: 0;
@@ -22,98 +22,8 @@
   }
 }
 
-.qa {
-  padding-inline: var(--step-3) var(--gutter);
-}
-
-@media (min-width: 768px) {
-  .qa {
-    padding-left: var(--gutter);
-  }
-}
-
-.qa {
-  margin-top: calc(var(--step-2) * -1 + 4px);
-}
-
-.qa-item + .qa-item {
-  border-top: var(--trace-rule);
-}
-
-.qa-q {
-  display: flex;
-  align-items: baseline;
-  gap: var(--step-3);
-  padding-block: var(--step-2);
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  font-weight: var(--weight-display);
-  line-height: 1.2;
-  letter-spacing: 0;
-  text-transform: none;
-  list-style: none;
-  cursor: pointer;
-  transition: color var(--fade);
-}
-
-.qa-q::-webkit-details-marker {
-  display: none;
-}
-
-.qa-q::after {
-  content: "+";
-  margin-left: auto;
-  padding-left: var(--step-2);
-  color: var(--color-subtle);
-  font-family: var(--font);
-  font-size: var(--size-label);
-}
-
-.qa-item[open] > .qa-q::after {
-  content: "\2212";
-}
-
-.qa-q:hover {
-  color: var(--color-muted);
-}
-
-.qa-a {
-  max-width: var(--measure-lead);
-  padding-block: 0 var(--step-3);
-  font-family: var(--font);
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
-  letter-spacing: var(--tracking-body);
-  text-transform: none;
-  text-wrap: pretty;
-}
-
-.qa-a > * + * {
-  margin-top: var(--step-1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .qa-item[open] > .qa-a {
-    animation: qa-fade var(--fade);
-  }
-}
-
-@keyframes qa-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-/* She keeps the left column and stays while her words and answers go by on the right, standing on the
-   window's lower edge (or under the header, where the window is low), then on the footer's line. 160
-   of the logo's dots across, never scaled: with less room the frame closes in on her face instead. */
 .about-me {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  grid-template-columns: 1fr 1fr;
-  column-gap: var(--col-gap);
-  margin-inline: var(--gutter);
-  padding-top: var(--space-3);
+  padding: var(--space-3) var(--gutter);
   scroll-margin-top: calc(var(--header-h) - var(--story-words-top-root, var(--header-h))); /* the root's own padding is the story's */
 }
 
@@ -121,73 +31,148 @@
   margin-top: 0;
 }
 
-.me-portrait {
-  --dot-cell: calc(10px / 3);
-  --wide: calc(160 * var(--dot-cell));
-  --high: calc(200 * var(--dot-cell));
-  --crop-top: calc(8 * var(--dot-cell));
-  --tall: calc(var(--high) - var(--crop-top));
-  position: sticky;
-  top: max(var(--header-h), 100svh - var(--tall));
-  grid-row: 1 / span 2;
-  width: min(100%, var(--wide));
-  height: var(--tall);
-  overflow: hidden;
-  container-type: inline-size;
+.me-heading {
+  max-width: 17.3em;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.55vw, 6rem);
+  font-weight: var(--weight-display);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
-.me-portrait > * {
-  position: absolute;
-  top: calc(var(--crop-top) * -1);
-  left: calc((100cqw - var(--wide)) * 0.5);
-  display: block;
-  width: var(--wide);
-  max-width: none;
+/* A word, its picture and the mark after it never part at a line's end. */
+.me-word {
+  white-space: nowrap;
+}
+
+/* Cut out, it stands on the line; what is taller than the letters does not push the lines apart. */
+.me-pic {
+  display: inline-block;
   height: var(--high);
+  margin: -0.5em 0.03em 0;
+  vertical-align: -0.03em;
 }
 
-.me-portrait.is-live .me-still {
+.me-pic.is-face {
+  margin-right: 0.02em;
+  vertical-align: 0;
+}
+
+.me-stand {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.me-pic picture {
+  display: block;
+  height: 100%;
+}
+
+.me-pic img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+
+/* A picture's other states, laid over it. */
+.me-layer {
+  position: absolute;
+  inset: 0;
   opacity: 0;
 }
 
-.me-words {
-  padding-bottom: var(--step-6);
+.me-layer.is-on {
+  opacity: 1;
 }
 
-.me-heading {
-  font-family: var(--font-display);
-  font-size: var(--size-display);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
+/* The lamp's head turns on its lower right corner, whose round stays on the base. */
+.me-layer[data-part="head"] {
+  transform-origin: 83.7% 61.3%;
 }
 
-.me-heading span {
+/* The laptop's screen, in its picture's own measures. */
+.me-layer.is-screen {
+  inset: 3% 10.4% 14.2% 10.5%;
+  overflow: hidden;
+  border-radius: 0.006em;
+}
+
+.me-layer.is-screen video {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 
-.about-me > .about-faq {
-  grid-column: 2;
-  padding-bottom: var(--step-8);
+.me-letter {
+  display: block;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 480 / 440;
+  overflow: visible;
 }
 
-/* One column: her words, then she, standing on the first question's line. */
+.me-letter :is(rect, path) {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 7px;
+}
+
+.me-letter .corner {
+  fill: #fff;
+}
+
+.me-letter .glyph {
+  fill: #f7f681;
+  fill-rule: evenodd;
+  stroke-width: 14px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.me-letter .points {
+  fill: #fff;
+  opacity: 0;
+}
+
+.me-answers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--step-5) var(--col-gap);
+  margin-top: var(--space-3);
+}
+
+.me-label {
+  margin-bottom: 12px;
+  color: var(--color-subtle);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-label);
+}
+
+.me-answers p {
+  max-width: 26em;
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+.me-answers a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
 @media (max-width: 767px) {
   .about-me {
-    display: flex;
-    flex-direction: column;
-    padding-top: var(--step-8);
+    padding-block: var(--step-8);
   }
 
-  .me-words {
-    order: -1;
-  }
-
-  .me-portrait {
-    --tall: calc(160 * var(--dot-cell));
-    position: relative;
-    top: 0;
-    flex: none;
-    align-self: center;
+  .me-answers {
+    grid-template-columns: 1fr;
+    margin-top: var(--step-8);
   }
 }

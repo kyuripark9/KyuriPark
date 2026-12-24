@@ -112,39 +112,6 @@ html:has(.page-about.is-story) {
   color: var(--color-muted);
 }
 
-.about-faq .qa {
-  margin-top: 0;
-  padding-inline: 0;
-  border-bottom: 1px solid var(--color-rule);
-}
-
-.about-faq .qa-item {
-  border-top: 1px solid var(--color-rule);
-}
-
-.about-faq .qa-q {
-  align-items: baseline;
-  padding-block: var(--step-3);
-  font-family: var(--font-display);
-  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
-  font-weight: var(--weight-display);
-  line-height: 1.25;
-  letter-spacing: var(--tracking-title);
-}
-
-.about-faq .qa-q::after {
-  font-size: 1.25rem;
-  line-height: 1;
-  color: var(--color-text);
-}
-
-.about-faq .qa-a {
-  max-width: 34em;
-  padding-bottom: var(--step-4);
-  color: var(--color-text);
-  font-size: clamp(1rem, 1.25vw, 1.125rem);
-}
-
 @media (max-width: 767px) {
   .about-story {
     grid-template-columns: 1fr;

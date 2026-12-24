@@ -237,6 +237,22 @@ const site = defineCollection({
     home: z.strictObject({ lead: text, snowName: text, snow: z.array(text) }),
     work: z.strictObject({ statement: text, pop: text, positioning: text }),
     about: z.strictObject({
+      statement: z
+        .array(
+          z.strictObject({
+            say: text,
+            /** The picture after the words, by how it moves (scripts/about/words.ts). "letter" is drawn (Letter.astro). */
+            move: z.enum(['smile', 'lamp', 'letter', 'clack']).optional(),
+            image: text.optional(),
+            /** The picture's height, in the sentence's own ems. */
+            high: z.number().positive().optional(),
+            alt: text.optional(),
+            href: text.optional(),
+            then: text.optional(),
+          }),
+        )
+        .min(1),
+      answers: z.array(z.strictObject({ label: text, text })).min(1),
       headline: z.array(text).min(1),
       portrait: text,
       portraitAlt: text,

@@ -60,11 +60,11 @@ onPage(() => {
     clearTimeout(timer);
     cancelAnimationFrame(raf);
     video.pause();
-    const faq = document.querySelector('.about-faq');
-    const before = faq && scrollY > 0 ? faq.getBoundingClientRect().top : null;
+    const me = document.querySelector('.about-me');
+    const before = me && scrollY > 0 ? me.getBoundingClientRect().top : null;
     film.remove();
     main.classList.remove('is-film');
-    if (faq && before !== null) scrollBy({ top: faq.getBoundingClientRect().top - before, behavior: 'instant' });
+    if (me && before !== null) scrollBy({ top: me.getBoundingClientRect().top - before, behavior: 'instant' });
     void steps();
   };
 

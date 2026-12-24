@@ -1,6 +1,6 @@
 ---
-// TypeLab, to be tried: a word set in a variable font, with TypeLab's own kind of controls (sliders
-// whose values are words) on its construction lines. The word always runs from side to side and is
+// TypeLab, to be tried: a word set in a variable font, with TypeLab's own kind of controls (sliders,
+// their values said only to a screen reader: the user's ask, 2026-12-24) on its construction lines. The word always runs from side to side and is
 // itself the text field: a field with nothing to be seen in it lies over it, and a yellow block blinks
 // where the next letter goes. The sliders play once by themselves when the
 // piece is reached, then are the visitor's (scripts/bespoke/specimen.ts, version 2's). What the two
@@ -62,7 +62,6 @@ const setting = face.axes.map((axis) => `--${axis.tag}:${valueOf(axis, axis.star
           <label class="try-label" for={`tl-${axis.tag}`}>
             {axis.name}
           </label>
-          <span class="tl-value" aria-hidden="true">{wordOf(axis, axis.start)}</span>
           <input
             type="range"
             id={`tl-${axis.tag}`}

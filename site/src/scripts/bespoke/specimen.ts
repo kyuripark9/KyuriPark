@@ -135,8 +135,6 @@ onPage(() => {
       if (axis.tag === 'wght') weight = at;
       word.style.setProperty(`--${axis.tag}`, String(valueOf(axis, at)));
       slider.setAttribute('aria-valuetext', wordOf(axis, at));
-      const value = slider.parentElement?.querySelector('.tl-value');
-      if (value) value.textContent = wordOf(axis, at);
     }
     for (const line of lines) line.style.setProperty('--m', String(heightOf(face.lines[Number(line.dataset.tlLine)] ?? 0, weight)));
     fit();
@@ -282,11 +280,7 @@ onPage(() => {
       const group = slider.closest<HTMLElement>('[data-tl-axis]');
       slider.disabled = !to;
       group?.toggleAttribute('data-tl-off', !to);
-      if (!to) {
-        const value = group?.querySelector('.tl-value');
-        if (value) value.textContent = 'Fixed';
-        continue;
-      }
+      if (!to) continue;
       if (from && carry) slider.value = String(positionOf(to, valueOf(from, slider.valueAsNumber)));
     }
     face = next;

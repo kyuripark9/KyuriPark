@@ -328,11 +328,6 @@ body:has(.tlab) {
   color: inherit;
 }
 
-/* What it is set to stands right after its name: at the far end it would read as the next one's. */
-.tl-value {
-  color: #666;
-}
-
 /* A typeface without this setting. */
 .try-control[data-tl-off] {
   opacity: 0.35;

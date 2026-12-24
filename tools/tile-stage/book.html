@@ -81,10 +81,18 @@
     // square every time (the same day, the user's ask: "너무 방향을 비뚤빼뚤하게 바뀌게 하지
     // 말아줘": turned this way, then that, the wide book read crooked); still moved a little,
     // nearer or further, opened at another place, as the font book.
-    pattern: { W: 1440, H: 1000, T: 10, PH: 410, ratio: 841 / 595, pages: 42, seed: 3, turn: 0,
+    pattern: { W: 1440, H: 1000, T: 11, leaf: [15, 16], leafTime: 3, PH: 410, ratio: 841 / 595, pages: 42, seed: 3, turn: 0,
       dir: '', file: n => `${n}.png`, insert: 210 / 841,
-      spreads: [[17, 18], [9, 10], [37, 38], [13, 14, [15, null]], [13, 14, [null, 16], 'hold'],
+      spreads: [[17, 18], [9, 10], [37, 38], [13, 14, 'leaf'],
                 [31, 32], [27, 28], [29, 30], [7, 8], [39, 40]] },
+    // Editorial's page: the font book open on a pale table, square to the frame (stills): the concept,
+    // the grid of the A, the A drawn and finished.
+    'wave-concept': { W: 1240, H: 1000, T: 1, PH: 730, ratio: 1749 / 2481, pages: 80, seed: 5, turn: 0, still: true, ground: '#e6e6e4',
+      dir: '', file: n => `19011868유영인 19011863 박규리_page-${String(n).padStart(4, '0')}.jpg`, spreads: [[8, 9]] },
+    'wave-grid': { W: 1240, H: 1000, T: 1, PH: 730, ratio: 1749 / 2481, pages: 80, seed: 5, turn: 0, still: true, ground: '#e6e6e4',
+      dir: '', file: n => `19011868유영인 19011863 박규리_page-${String(n).padStart(4, '0')}.jpg`, spreads: [[14, 15]] },
+    'wave-a': { W: 1400, H: 740, T: 1, PH: 610, ratio: 1749 / 2481, pages: 80, seed: 5, turn: 0, still: true, ground: '#e6e6e4',
+      dir: '', file: n => `19011868유영인 19011863 박규리_page-${String(n).padStart(4, '0')}.jpg`, spreads: [[22, 23]] },
   };
   const q = new URLSearchParams(location.search), S = SETUPS[q.get('setup') || 'editorial'];
   if (q.get('pages')) S.dir = q.get('pages').replace(/\/?$/, '/');  // a folder of its pages
@@ -103,6 +111,11 @@
   stage.style.width = px(S.W); stage.style.height = px(S.H);
   const el = (cls, style, parent = stage) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, style); parent.append(e); return e; };
 
+  if (S.ground) {
+    // a pale table: the same light falling on it, and a soft shadow under the book
+    stage.style.background = `radial-gradient(80% 90% at 40% 30%, rgba(255,255,255,.5), transparent 75%), ${S.ground}`;
+    document.head.insertAdjacentHTML('beforeend', '<style>.pool{display:none}.grain{opacity:.1!important}.foot{box-shadow:1px 2px 3px rgba(40,38,34,.22),6px 10px 18px rgba(40,38,34,.16),16px 30px 60px rgba(40,38,34,.2)!important}</style>');
+  }
   // the pool as wide as before, but only as tall as the frame (PH * 1.9 before, past its top and
   // bottom, cut off there): an ellipse, its light gone at the frame's top and bottom edges
   el('pool', { left: px(CX - PW * 1.35), top: px(0), width: px(PW * 2.7), height: px(S.H) });
@@ -150,17 +163,12 @@
   const OW = PW * (S.insert || 0), SW = 12;
   const SHADE_R = 'linear-gradient(to right, rgba(0,0,0,.2), rgba(0,0,0,.07) 35%, transparent)';
   const SHADE_L = 'linear-gradient(to left, rgba(0,0,0,.1), rgba(0,0,0,.03) 35%, transparent)';
-  const layers = (n, side, x, from, b0, b1, gutter, o) => {
-    const at0 = side === 'right' ? 0 : PW - OW;  // where the insert's half starts on the page
-    const over = o ? {
-      img: [css(o), side === 'right' ? SHADE_R : SHADE_L],
-      size: [`${OW}px ${PH}px`, `${SW}px ${PH}px`],
-      pos: [`${at0 - from}px 0`, `${(side === 'right' ? OW : PW - OW - SW) - from}px 0`],
-    } : { img: [], size: [], pos: [] };
+  const layers = (n, side, x, from, b0, b1, gutter, shade) => {
+    const over = shade ? [shade] : [];
     return {
-      backgroundImage: [tone(side, b0, b1), LIGHT_V, LIGHT_R, gutter, ...over.img, css(n)].join(', '),
-      backgroundSize: ['auto', 'auto', `${2 * PW}px ${PH}px`, `${PW}px ${PH}px`, ...over.size, `${PW}px ${PH}px`].join(', '),
-      backgroundPosition: ['0 0', '0 0', `${-(x + from)}px 0`, `${-from}px 0`, ...over.pos, `${-from}px 0`].join(', '),
+      backgroundImage: [tone(side, b0, b1), LIGHT_V, LIGHT_R, gutter, ...over, css(n)].join(', '),
+      backgroundSize: ['auto', 'auto', `${2 * PW}px ${PH}px`, `${PW}px ${PH}px`, ...over.map(() => `${PW}px ${PH}px`), `${PW}px ${PH}px`].join(', '),
+      backgroundPosition: ['0 0', '0 0', `${-(x + from)}px 0`, `${-from}px 0`, ...over.map(() => `${-from}px 0`), `${-from}px 0`].join(', '),
     };
   };
   // how bright a face is, against one lying flat; nx: its normal's lean toward +x
@@ -175,6 +183,41 @@
     const swell = u < 1.8 ? Math.sin(Math.PI * u / 1.8) ** 2 : 0;
     return o.h * climb + o.bump * swell;
   };
+  // The insert: a short leaf of its own, bound in the fold and standing over the page it lies on, its
+  // outer edge lifted, its two faces printed; u: how far it is turned, 0 on the left to 1 on the
+  // right, its outer edge a little behind (the user's ask, 2026-12-23: that it be seen for the small
+  // page it is). Returns its shadow on each page.
+  const M = 48, lw = OW / M, LIFT = 34;
+  const leaf = S.leaf ? [...Array(M)].map((_, i) => ({ i, f: S.leaf.map(() => el('strip', { left: px(CX), top: px(TOP), width: px(lw + 1), height: px(PH), transformOrigin: '0 50% 0' }, pages)) })) : [];
+  const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  const turnLeaf = (u, c) => {
+    const rest = (s, o) => height(s, o) + 1.5 + LIFT * Math.pow(s / OW, 1.7);
+    const slope = (s, o) => Math.atan((rest(s + lw, o) - rest(s, o)) / lw);
+    let x = 0, z = 1.5, top = 0;
+    for (const { i, f } of leaf) {
+      const s = i * lw, m = ease(u * 1.3 - 0.3 * i / M);
+      const phi = (1 - m) * (Math.PI - slope(s, c.l)) + m * slope(s, c.r);
+      const up = phi < Math.PI / 2, nx = -Math.sin(phi) * (up ? 1 : -1), nz = Math.abs(Math.cos(phi));
+      const b = lit(nx, nz), fold = 0.2 * Math.exp(-s / 6) + 0.1 * Math.exp(-s / 26), rim = i === M - 1 ? 0.1 : 0;
+      f.forEach((e, k) => {  // 0: the face up on the left; 1: the one up on the right
+        const at = `translate3d(${x}px, 0, ${z}px) rotateY(${-phi}rad)`;
+        e.style.transform = k ? at : `${at} translateX(${lw + 1}px) rotateY(180deg)`;
+        e.style.backgroundImage = `linear-gradient(rgba(0,0,0,${fold + rim}), rgba(0,0,0,${fold + rim})), linear-gradient(${shadeOf(b)}, ${shadeOf(b)}), ${LIGHT_V}, ${css(S.leaf[k])}`;
+        e.style.backgroundSize = `auto, auto, auto, ${OW}px ${PH}px`;
+        e.style.backgroundPosition = `0 0, 0 0, 0 0, ${k ? -s : -(OW - s - lw)}px 0`;
+      });
+      x += lw * Math.cos(phi); z += lw * Math.sin(phi);
+    }
+    const cast = side => {
+      const reach = (side === 'right' ? x : -x) + (side === 'right' ? 0.3 : 0.05) * z;  // the light comes from the left
+      if (reach < 2) return null;
+      const soft = 8 + z * 0.55, dark = 0.5 / (1 + z / 90), stops = [`rgba(0,0,0,${dark}) 0`];
+      for (let j = 0; j <= 10; j++) stops.push(`rgba(0,0,0,${(dark * (1 - ease(j / 10))).toFixed(4)}) ${Math.max(0, reach - soft * 0.35 + soft * 1.35 * j / 10).toFixed(1)}px`);
+      return `linear-gradient(to ${side}, ${stops.join(', ')})`;
+    };
+    return { l: cast('left'), r: cast('right') };
+  };
+
   // where a point `x` px off the spine at height `z` shows, from above
   const seen = (x, z) => x * P / (P - z);
 
@@ -203,7 +246,7 @@
       depth: between(0.9, 1.1) * (0.75 + deep / 40),
       light: between(-0.025, 0.025),
     };
-  }).map((c, k, all) => c.sp[3] === 'hold' && k ? { ...all[k - 1], sp: c.sp } : c);
+  });
 
   // lays a page's strips out along its rise; returns where its outer edge stands and how high
   const lay = (strips, o, n, side, depth, ins) => {
@@ -240,17 +283,22 @@
     return { top, h };
   };
 
-  const ready = Promise.all([...new Set(S.spreads.flat(2).filter(Number.isFinite))].map(n => { const i = new Image(); i.src = url(n); return i.decode(); }));
+  const ready = Promise.all([...new Set([...S.spreads.flat(2), ...(S.leaf || [])].filter(Number.isFinite))].map(n => { const i = new Image(); i.src = url(n); return i.decode(); }));
 
   // the book at time t (seconds): the copy of the spread for that moment
   window.at = async (t) => {
     await ready;
-    const n = copies.length, L = S.T / n, tt = ((t % S.T) + S.T) % S.T;
-    const c = copies[Math.floor(tt / L) % n];
+    // a second a spread, more for the one whose leaf turns
+    const extra = S.leafTime ? S.leafTime - 1 : 0, L = (S.T - extra) / copies.length;
+    let tt = ((t % S.T) + S.T) % S.T + 1e-6, c, into = 0;
+    for (c of copies) { const d = L + (c.sp[2] ? extra : 0); if (tt < d) { into = tt; break; } tt -= d; }
+    if (S.still) Object.assign(c, { dx: 0, dy: 0, rot: 0, scale: 1 });
     book.style.transform = `translate(${c.dx}px, ${c.dy}px) rotate(${c.rot}deg) scale(${c.scale})`;
     book.style.filter = `brightness(${1 + c.light})`;
-    const ins = c.sp[2] || [];  // an insert open in its fold: its left page, its right
-    const R = lay(right, c.r, c.sp[1], 'right', c.depth, ins[1]), Lf = lay(left, c.l, c.sp[0], 'left', c.depth, ins[0]);
+    // lying on the left, then turned over to the right, and read there
+    for (const { f } of leaf) for (const e of f) e.style.visibility = c.sp[2] ? 'visible' : 'hidden';
+    const cast = c.sp[2] ? turnLeaf(ease((into - 0.6) / 1.1), c) : {};
+    const R = lay(right, c.r, c.sp[1], 'right', c.depth, cast.r), Lf = lay(left, c.l, c.sp[0], 'left', c.depth, cast.l);
     const er = edge(edgeR, 'right', R.x, R.z, c.fanR), el_ = edge(edgeL, 'left', Lf.x, Lf.z, c.fanL);
     const x0 = CX - seen(Lf.x, Lf.z) - c.fanL, x1 = CX + seen(R.x, R.z) + c.fanR;
     Object.assign(foot.style, { left: px(x0 + 2), width: px(x1 - x0 - 4), top: px(Math.min(er.top, el_.top) + 4), height: px(Math.max(er.h, el_.h) - 6) });

@@ -1,0 +1,157 @@
+---
+// Editorial Collection's page, on TypeLab's system (components/bespoke/TypeLab.astro, styles/typelab.css):
+// the cover, short words in the page's halves, and pictures in rows of two, three, one-and-two and one. Each
+// work has its name, a sentence and its row; every picture opens in the lightbox. Styles: styles/editorial.css.
+import Film from '@/components/Film.astro';
+import Pic from '@/components/Pic.astro';
+import { mediaPath, type Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const film = project.opener?.motion;
+if (!film) throw new Error('Editorial: content/projects.json has no film for the cover');
+
+const facts = [
+  ['Project', 'Posters, books and brands'],
+  ['Role', 'Type, layout and motion'],
+  ['Years', project.timeline],
+];
+
+interface Piece {
+  name: string;
+  src: string;
+  alt: string;
+  /** The film it plays, over its still. */
+  motion?: string;
+  /** The film the lightbox plays, where the page shows a still. */
+  whole?: string;
+  sizes?: string;
+  class?: string;
+}
+/** A piece of content/projects.json's gallery, by its still. */
+const piece = (src: string, more: Partial<Piece> = {}): Piece => {
+  const found = project.gallery.find((item) => item.src === src);
+  if (!found) throw new Error(`Editorial: content/projects.json has no ${src}`);
+  return { name: found.caption, src, alt: found.alt, motion: found.motion, ...more };
+};
+const mock = piece('editorial-mock-proper.jpg');
+
+interface Work {
+  name: string;
+  /** What it is, in the lightbox's line. */
+  kind: string;
+  says: string;
+  row: string;
+  pieces: Piece[];
+}
+const works: Work[] = [
+  {
+    name: 'Posters',
+    kind: 'Poster',
+    says: 'Regine Schumann’s light and Just Jerk’s sharp, synchronized dance, turned into type.',
+    row: 'ed-posters',
+    pieces: [
+      piece('editorial-2.webp', { name: 'Regine Schumann', class: 'is-small' }),
+      piece('editorial-1-still.jpg', { name: 'Just Jerk, in red and blue', class: 'is-inset' }),
+      piece('editorial-3-still.jpg', { name: 'Just Jerk, in yellow', class: 'is-small is-framed' }),
+    ],
+  },
+  {
+    name: 'Museum of Scale',
+    kind: 'Branding',
+    says: 'A museum’s branding, drawn from the rings that widen when a stone drops into water.',
+    row: 'is-two',
+    pieces: [
+      piece('editorial-dots.jpg', { name: 'Museum of Scale, in motion', src: 'editorial-dots-cell.jpg', motion: 'editorial-dots-cell.mp4' }),
+      piece('editorial-scale.jpg', { name: 'Museum of Scale, two posters', class: 'ed-wide', sizes: '(min-width: 640px) 66vw, 100vw' }),
+    ],
+  },
+  {
+    name: 'Wave Length',
+    kind: 'Typeface and font book',
+    says: 'A typeface drawn on a grid of wavelengths, and a font book printed in mixes of RGB.',
+    row: 'ed-spreads',
+    pieces: [
+      { name: 'Wave Length, the letter Q', src: 'editorial-wave-q.jpg', alt: 'A spread of the Wave Length book: the letter Q as a thin magenta outline on its grid, and beside it the finished letter in deep blue, edged in cyan and magenta', sizes: '(min-width: 640px) 45vw, 90vw' },
+      { name: 'Wave Length, the alphabet', src: 'editorial-wave-az.jpg', alt: 'A spread of the Wave Length book: the whole alphabet in deep blue on white', sizes: '(min-width: 640px) 45vw, 90vw' },
+    ],
+  },
+  {
+    name: 'Pattern Book',
+    kind: 'Pattern and book design',
+    says: 'Seoul’s subway map, matched to human feelings and turned into patterns for a printed book.',
+    row: 'ed-book',
+    pieces: [piece('editorial-pattern-book.jpg', { name: 'Pattern Book' })],
+  },
+  {
+    name: 'Mock & Proper',
+    kind: 'Logo and branding, 2025',
+    says: 'Mocktail branding for formal places and casual moods, joined by an & tied like a ribbon.',
+    row: 'ed-mock is-last',
+    pieces: [
+      { name: 'Mock & Proper', src: 'editorial-mock-table.jpg', alt: 'A long meeting table set with bottles and glasses among the notepads, the red Mock & Proper wordmark over it', whole: mock.motion },
+      { name: 'Mock & Proper, Impeccably Improper', src: 'editorial-mock-couple.jpg', alt: 'A couple in silver with drinks, under the words Impeccably Improper and the red ribbon' },
+      { name: 'Mock & Proper, the ribbon', src: 'editorial-mock-hands.jpg', alt: 'Two hands in gray wool sleeves touching glasses over a pale table, the red ribbon under them' },
+    ],
+  },
+];
+---
+
+<article class="tlab edit">
+  <header class="tlab-cover ed-cover" data-morph={project.slug}>
+    <div role="img" aria-label="The Wave Length book lying open on black, its spreads turning: letters on their grids, and the letters finished">
+      <Film src={mediaPath(project, film.src)} poster={mediaPath(project, 'editorial-book.jpg')} />
+    </div>
+    <h1 class="tlab-title">{project.title}</h1>
+    <p class="tlab-kind"><span>{project.type}</span><span>{project.timeline}</span></p>
+  </header>
+
+  <section class="tlab-words is-first">
+    <h2 class="visually-hidden">What</h2>
+    <dl class="tlab-facts">
+      {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+    </dl>
+    <div class="tlab-text">
+      <p class="tlab-say">Graphic work drawn from movement: light, dance, water, a subway line.</p>
+    </div>
+  </section>
+
+  {works.map(({ name, kind, says, row, pieces }, i) => (
+    <Fragment>
+      <section class:list={['tlab-words', i === 0 && 'ed-first']}>
+        <h2>{name}</h2>
+        <div class="tlab-text">
+          <p class="tlab-say">{says}</p>
+        </div>
+      </section>
+      <ul class:list={['tlab-row', row]}>
+        {pieces.map((item) => {
+          const src = mediaPath(project, item.src);
+          const opens = item.whole ?? item.motion;
+          return (
+            <li class:list={['tlab-cell', item.class]}>
+              <button class="ed-open" type="button" data-item aria-haspopup="dialog" aria-label={`${item.name}: ${item.alt}`}>
+                {item.motion
+                  ? <Film src={mediaPath(project, item.motion)} poster={src} />
+                  : <Pic src={src} alt="" sizes={item.sizes ?? '(min-width: 640px) 33vw, 100vw'} />}
+              </button>
+              <span hidden data-lightbox-name>{item.name}</span>
+              <span hidden data-lightbox-meta>{kind}</span>
+              {opens && (
+                <template>
+                  <Film mode="still" src={mediaPath(project, opens)} poster={item.whole ? mediaPath(project, mock.src) : src} alt={item.alt} />
+                </template>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Fragment>
+  ))}
+</article>
+
+<script>
+  import '@/scripts/bespoke/poster-pace';
+</script>

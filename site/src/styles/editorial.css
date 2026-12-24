@@ -1,0 +1,161 @@
+/* Editorial Collection's page (components/bespoke/Editorial.astro): TypeLab's sheet (typelab.css) holds its
+   layout; here is only what differs. */
+
+/* The book whole in what the name leaves free (--free), at any window; its film's own black runs into the
+   cover's. The book itself is 0.72 of the film's height, which is the width over 1.44. */
+.ed-cover video {
+  --free: calc(100cqh - var(--header-h) - clamp(24px, 3vw, 48px) - var(--name) - 24px);
+  position: absolute;
+  top: calc(var(--header-h) + 12px + var(--free) / 2);
+  left: 50%;
+  width: min(125cqw, 1.9 * var(--free));
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.edit .tlab-row {
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edit .tlab-row.is-last {
+  margin-bottom: var(--air);
+}
+
+.ed-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ed-open:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff;
+  outline-offset: -6px;
+}
+
+.edit .ed-open picture {
+  display: contents;
+}
+
+.edit .ed-open :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The font book's spreads, whole, on its own two colors. */
+.edit .ed-spreads > .tlab-cell {
+  aspect-ratio: 2560 / 2064;
+  background: #e6007e;
+}
+
+.edit .ed-spreads > :last-child {
+  background: #2e3192;
+}
+
+.edit .ed-spreads img {
+  width: 84%;
+  height: auto;
+  margin: auto;
+}
+
+/* One air between the first words and the first work's, not two. */
+.edit .ed-first {
+  padding-top: 0;
+}
+
+/* The posters whole, edge to edge: two of the films have black round theirs, which is left outside. */
+.edit .ed-posters > .tlab-cell {
+  aspect-ratio: 1080 / 1527;
+}
+
+.edit .ed-posters video {
+  inset: -0.4%;
+  width: 100.8%;
+  height: 100.8%;
+}
+
+.edit .ed-posters > .is-inset video {
+  inset: -15.955% auto auto -17.167%;
+  width: 134.333%; /* a hair over the poster's own edge, so no black shows at it */
+  height: 131.976%;
+  max-width: none;
+}
+
+/* The middle poster fills its place; the two beside it stand a little smaller on black, which quiets the row. */
+.edit .ed-posters > .is-small {
+  background: #000;
+}
+
+.edit .ed-posters > .is-small video {
+  inset: 0;
+  width: 80%;
+  height: auto;
+  margin: auto;
+  aspect-ratio: 1080 / 1527;
+}
+
+.edit .ed-posters > .is-framed video {
+  inset: -3.334%;
+  width: 106.667%; /* its film has black of its own */
+  max-width: none;
+  aspect-ratio: 1440 / 2000;
+}
+
+/* The pattern book lying open: only the black round it is cut. */
+.edit .ed-book > .tlab-cell {
+  aspect-ratio: 1400 / 740;
+}
+
+.edit .ed-mock > .tlab-cell {
+  aspect-ratio: 1840 / 2304;
+}
+
+@media (max-width: 639px) {
+  .edit .tlab-row:is(.ed-posters, .ed-mock) > .tlab-cell {
+    max-height: none;
+  }
+
+  .edit .ed-book > .tlab-cell {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Both posters in it whole. */
+  .edit .is-two > .ed-wide {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (min-width: 640px) {
+  .edit .ed-book {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edit .ed-spreads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .edit .is-two > .ed-wide {
+    grid-column: span 2;
+  }
+
+  /* A poster is never cut: in a low window the row narrows with its height. */
+  .edit :is(.ed-posters, .ed-mock) {
+    --shape: calc(1080 / 1527);
+    width: min(100%, calc(3 * var(--room) * var(--shape) + 2 * var(--gap)));
+    margin-inline: auto;
+  }
+
+  .edit .ed-mock {
+    --shape: calc(1840 / 2304);
+  }
+}

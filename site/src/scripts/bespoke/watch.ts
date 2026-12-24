@@ -4,6 +4,7 @@
 import { onPage, reducedMotion } from '../lifecycle';
 
 const ROUND = 7; // seconds
+const FROM = 0.55; // where it begins once seen: the needle already on its way, so it is moving at once
 const ease = (t: number, from: number, to: number): number => {
   const x = Math.min(1, Math.max(0, (t - from) / (to - from)));
   return x * x * (3 - 2 * x);
@@ -41,14 +42,14 @@ onPage(() => {
     draw(at);
     frame = requestAnimationFrame(step);
   };
-  draw(0);
+  draw(FROM);
   const eye = new IntersectionObserver((entries) => {
     cancelAnimationFrame(frame);
     if (!entries.at(-1)?.isIntersecting) return;
-    at = 0;
+    at = FROM;
     last = performance.now();
     frame = requestAnimationFrame(step);
-  }, { threshold: 0.3 });
+  }, { threshold: 0.15 });
   eye.observe(cell);
   return () => {
     cancelAnimationFrame(frame);

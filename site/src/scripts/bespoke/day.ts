@@ -12,7 +12,6 @@ import { load, type Live } from './live';
 const DAY = 18000; // ms for the day, first light to night
 const NIGHT = 1200; // ms at its end before it begins again
 const AFTER = 1600; // ms after the sun is let go before the day goes on
-const STILL = 150; // ms without a scroll before the day moves: a scroll has the browser to itself
 const REST = 1500; // ms without a scroll or a move of the pointer before the two are loaded
 const STEP = 1000 / 30; // the app redraws its whole screen: 30 times a second is smooth and leaves room
 
@@ -35,7 +34,6 @@ onPage(() => {
   let resume = 0; // the day waits until then
   let raf = 0;
   let last = 0;
-  let scrolled = 0;
   let idle = 0;
 
   row.hidden = false;
@@ -57,7 +55,7 @@ onPage(() => {
     const passed = now - last;
     if (passed < STEP - 2) return;
     last = now;
-    if (held || now < resume || now - scrolled < STILL) return;
+    if (held || now < resume) return;
     if (at >= LAST) return put(FIRST);
     put(at + (Math.min(passed, 100) / DAY) * (LAST - FIRST));
     if (at >= LAST) resume = now + NIGHT;
@@ -193,7 +191,6 @@ onPage(() => {
   addEventListener(
     'scroll',
     () => {
-      scrolled = performance.now();
       if (idle) rest();
     },
     { passive: true, signal },
@@ -207,7 +204,7 @@ onPage(() => {
       inView = entry?.isIntersecting === true;
       if (inView) go();
     },
-    { threshold: 0.3 },
+    { threshold: 0.15 },
   );
   seen.observe(band);
 

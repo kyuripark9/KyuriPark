@@ -225,8 +225,8 @@ onPage(() => {
   };
   for (const type of ['pointerdown', 'keydown', 'focusin']) root.addEventListener(type, takeOver, { signal });
 
-  // In view: the word and the sliders under it, nearly all of them or, where they are taller than
-  // the window, most of the window. The two are watched, not the section: the empty paper under
+  // In view: half of the word and the sliders under it or, where they are taller than the window,
+  // half of the window. The two are watched, not the section: the empty paper under
   // the sliders is part of its height, and waiting for that held the tour back. Out of view: most
   // of them gone (a margin between, so a piece at the edge does not start and stop).
   const parts = new Map<Element, IntersectionObserverEntry>();
@@ -240,8 +240,8 @@ onPage(() => {
         visible += entry.intersectionRect.height;
       }
       const share = visible / Math.max(1, Math.min(height, window.innerHeight));
-      const shown = share >= 0.85;
-      const gone = share < 0.4;
+      const shown = share >= 0.5;
+      const gone = share < 0.2;
       if (shown && !seen) {
         seen = true;
         clearTimeout(wait);

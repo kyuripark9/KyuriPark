@@ -1,7 +1,9 @@
 // Every film on a page (components/Film.astro) and the figures that rise in as they are reached.
 //
 // A film has no address until it is wanted: a loop when it nears the window, so a visit downloads
-// only what it comes to. It plays while a quarter of it is in view and holds its frame otherwise.
+// only what it comes to. It plays from the moment its edge is in view, so it is seen at once to be a
+// film, and holds its frame otherwise; a loop gone from the window starts again from its beginning,
+// which moves (its still start is cut: LEAD in scripts/encode-video.mjs).
 //   data-film="loop"      muted, over its still
 //   data-film="autoplay"  a player that starts by itself, muted, with the browser's controls; one the
 //                         visitor paused stays paused
@@ -28,7 +30,7 @@ export function attach(video: HTMLVideoElement): void {
   video.load();
 }
 
-const VISIBLE = 0.25;
+const VISIBLE = 0.1;
 // Chrome takes two films playing at one frame rate for a video call, and draws the whole page (its
 // scrolling, its transitions) only as often as they do, 30 times a second. A few hundredths apart in
 // pace, too little to see, they are not.
@@ -49,7 +51,7 @@ onPage(() => {
     return;
   }
 
-  // A film of the first screen starts at once; the others once within half a window of it.
+  // A film of the first screen starts at once; the others once within a window of it.
   const near = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -58,14 +60,14 @@ onPage(() => {
         near.unobserve(target);
       }
     },
-    { rootMargin: '50% 0px' },
+    { rootMargin: '100% 0px' },
   );
   const wanted = new WeakSet<HTMLVideoElement>(films);
   const seen = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries) {
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
         const film = target as HTMLVideoElement;
-        if (isIntersecting) {
+        if (isIntersecting && intersectionRatio >= VISIBLE) {
           attach(film);
           if (wanted.has(film)) {
             film.play().catch((error: DOMException) => {
@@ -73,14 +75,19 @@ onPage(() => {
             });
           }
         } else if (film.played.length > 0) {
-          // A player the visitor paused is not started again when it comes back.
-          if (film.dataset.film === 'autoplay' && film.paused) wanted.delete(film);
-          else wanted.add(film);
-          film.pause();
+          if (film.dataset.film === 'loop') {
+            film.pause();
+            if (!isIntersecting) film.currentTime = 0;
+          } else if (!isIntersecting) {
+            // A player the visitor paused is not started again when it comes back.
+            if (film.paused) wanted.delete(film);
+            else wanted.add(film);
+            film.pause();
+          }
         }
       }
     },
-    { threshold: VISIBLE },
+    { threshold: [0, VISIBLE] },
   );
   // The stills first: a film's megabytes wait until the page itself has loaded, and it moves once the
   // page has arrived (while films play Chrome draws 30 times a second, the transition's end too).

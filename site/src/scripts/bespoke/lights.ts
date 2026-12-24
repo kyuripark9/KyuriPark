@@ -1,9 +1,10 @@
 // Light Life's two lights: under the film, each light's words are black while the film shows that light, and
-// quiet before and after. The times are tools/light-life/two_lights.py's. Without the film (reduced motion,
+// quiet before and after. The times are tools/light-life/two_lights.py's, less the still 0.4 s
+// that the film's encode moves to its end (LEAD in scripts/encode-video.mjs). Without the film (reduced motion,
 // Save-Data) both stay black.
 import { onPage } from '../lifecycle';
 
-const ON = [[0.9, 10.5], [3.3, 10]] as const; // seconds: the sunlight, the color light
+const ON = [[0.5, 10.1], [2.9, 9.6]] as const; // seconds: the sunlight, the color light
 
 onPage(() => {
   const box = document.querySelector<HTMLElement>('[data-lights]');

@@ -133,7 +133,7 @@ onPage(() => {
     seen = !!entry?.isIntersecting;
     last = performance.now();
     run();
-  }, { threshold: 0.4 });
+  }, { threshold: 0.2 });
   eye.observe(poster);
   still.addEventListener('change', () => (draw(), run()), { signal: abort.signal });
   poster.classList.add('is-live');

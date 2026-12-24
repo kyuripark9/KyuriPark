@@ -128,7 +128,7 @@ function fill(canvas: HTMLCanvasElement): () => void {
       last = 0;
       if (entries.at(-1)?.isIntersecting) frame = requestAnimationFrame(step);
     },
-    { threshold: 0.2 },
+    { threshold: 0.1 },
   );
   let gone = false;
   face ??= (() => {

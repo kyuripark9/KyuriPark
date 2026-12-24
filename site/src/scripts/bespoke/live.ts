@@ -145,9 +145,30 @@ function page(frame: HTMLElement): Promise<HTMLIFrameElement> {
   });
 }
 
+/** The app lights up only once half of it is in the window, and takes two seconds. Loaded ahead of the
+    visitor, it stands in the window's corner meanwhile, tiny and clear, at its own size inside: it is lit,
+    and its day can go by, by the time it is come to. Returns the way back to its place. */
+function wakeAhead(app: HTMLIFrameElement, frame: HTMLElement): () => void {
+  const { top, bottom, width, height } = frame.getBoundingClientRect();
+  if (top < innerHeight && bottom > 0) return () => {}; // there already: it lights up in its place
+  app.style.cssText = `position:fixed;inset:0 auto auto 0;width:${width}px;height:${height}px;opacity:0;pointer-events:none;transform:scale(0.1);transform-origin:0 0`;
+  let away = true;
+  const back = (): void => {
+    if (!away) return;
+    away = false;
+    eye.disconnect();
+    app.style.cssText = '';
+  };
+  const eye = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && back());
+  eye.observe(frame);
+  return back;
+}
+
 export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
   const made: HTMLIFrameElement[] = [];
+  let settle = (): void => {};
   const stop = (): void => {
+    settle();
     for (const el of made) el.remove();
     made.length = 0;
   };
@@ -178,13 +199,14 @@ export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
     if (!lamp || !app) throw new Error('light-life: two frames are needed');
 
     const { show, agrees } = drive(app);
+    settle = wakeAhead(app, frames[1] ?? app);
     const doc = app.contentDocument;
     const screen = doc?.getElementById('screen');
     const weather = doc?.getElementById('weather-use');
     if (!screen) throw new Error('light-life: the app is not as expected');
     show(at());
 
-    // Ready when the app has lit up (it does the first time half of it is in view), the lamp
+    // Ready when the app has lit up (it does the first time half of it is in view: wakeAhead), the lamp
     // has come up out of its black (a second after the app first speaks to it), and the forecast
     // has come or is not coming: then what the stills give way to is already standing still.
     const began = performance.now();
@@ -201,6 +223,7 @@ export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
     if (!agrees()) throw new Error('light-life: the app does not follow');
     await wait(60); // one more frame for the lamp, which hears of it by message
     check();
+    settle();
     return { show, stop };
   } catch (error) {
     stop();

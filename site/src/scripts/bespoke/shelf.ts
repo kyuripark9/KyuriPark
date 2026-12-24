@@ -4,6 +4,7 @@
 import { onPage, reducedMotion } from '../lifecycle';
 
 const STAY = 4200; // ms
+const FIRST = 900; // ms after it is come to, its first change: soon, so it is seen to move by itself
 
 onPage(() => {
   const stop = new AbortController();
@@ -19,6 +20,7 @@ onPage(() => {
     let at = 0;
     let seen = false;
     let held = false;
+    let chosen = false;
 
     const show = (next: number): void => {
       if (next === at) return;
@@ -38,25 +40,38 @@ onPage(() => {
 
     names.forEach((name, i) =>
       name.addEventListener('change', () => {
-        clearInterval(timer);
+        chosen = true;
+        clearTimeout(timer);
         show(i);
       }, { signal }),
     );
     if (reducedMotion()) return;
     shelf.addEventListener('pointerenter', (e) => (held = e.pointerType === 'mouse'), { signal });
     shelf.addEventListener('pointerleave', () => (held = false), { signal });
-    watch = new IntersectionObserver(([entry]) => (seen = !!entry?.isIntersecting), { threshold: 0.4 });
-    watch.observe(shelf);
-    timer = window.setInterval(() => {
+    const later = (ms: number): void => {
+      clearTimeout(timer);
+      if (seen && !chosen) timer = window.setTimeout(turn, ms);
+    };
+    /** The next set; a moment later if it cannot be yet. */
+    const turn = (): void => {
       const next = (at + 1) % sets.length;
-      if (seen && !held && !document.hidden && !shelf.contains(document.activeElement) && ready(next)) show(next);
-    }, STAY);
+      const free = !held && !document.hidden && !shelf.contains(document.activeElement) && ready(next);
+      if (free) show(next);
+      later(free ? STAY : 300);
+    };
+    watch = new IntersectionObserver(([entry]) => {
+      const now = !!entry?.isIntersecting;
+      if (now === seen) return;
+      seen = now;
+      later(FIRST);
+    }, { threshold: 0.25 });
+    watch.observe(shelf);
   };
 
   document.addEventListener('lock:opened', start, { signal });
   return () => {
     stop.abort();
-    clearInterval(timer);
+    clearTimeout(timer);
     watch?.disconnect();
   };
 });

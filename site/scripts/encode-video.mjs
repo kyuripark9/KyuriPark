@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Re-encodes every video the site uses into site/public/v/ and writes src/data/videos.json.
 // Usage: node scripts/encode-video.mjs [extra paths relative to assets/images, e.g. clack/loop.mp4] [--force]
+//        node scripts/encode-video.mjs --only typelab/stage.mp4 ...   just these, made again; every other film stays
 // Resumable: an output newer than its source is skipped. Needs ffmpeg and ffprobe on the PATH.
 // A file's name carries a hash of its content (stage.3fa9c1d2.mp4): /v/* is cached for a year as
 // immutable (netlify.toml), so a changed film must have a new address. videos.json holds the names;
@@ -29,6 +30,9 @@ const SPECIAL = {
   'light-life/two-lights.mp4': { maxSide: 2200, av1: { maxSide: 2200, crf: 34 } }, // the page's whole width; its wall would band in 8 bits
   'light-life/sky.mp4': { maxSide: 2880, av1: { maxSide: 3200, crf: 34 } },
   'typelab/dark-tile.mp4': { maxSide: 2160 },
+  'typelab/dark-library.mp4': { av1: false }, // a dark room: its soft light would band
+  'typelab/demo-short.mp4': { crf: 20 }, // small type
+  'pieces/editorial-pattern-book.mp4': { crf: 21 }, // fine lines
   'clack/stage-page.mp4': { maxSide: 2160, crf: 25 },
   // Clack's laptops take two of the row's three columns: their small type is read at up to 2560 px.
   'clack/chat-laptop.mp4': { maxSide: 2800 }, // the page's whole width
@@ -47,8 +51,25 @@ const SPECIAL = {
   'about/film.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
   'about/film-tall.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
 };
+// Loops that stand still at first, and for how long (seconds, just short of their first movement): a
+// visitor must see at once that a film is a film, so the still part is played last, not first. The
+// loop itself is the same, and its first picture too, so its still image is as before.
+const LEAD = {
+  'light-life/front.mp4': 0.63, 'light-life/front-tall.mp4': 0.63,
+  'light-life/stage.mp4': 0.63, 'light-life/stage-wide.mp4': 0.63,
+  'light-life/two-lights.mp4': 0.4, // the words' times in src/scripts/bespoke/lights.ts are from here
+  'typelab/dark-cover.mp4': 0.7, 'typelab/dark-cover-tall.mp4': 0.7,
+  'typelab/stage.mp4': 0.77, 'typelab/dark-tile.mp4': 0.77, 'typelab/dark-library.mp4': 1.4,
+  'typelab/demo-short.mp4': 0.53, 'typelab/tall-weights.mp4': 0.5,
+  'typelab/stage-phone-circle.mp4': 0.6, 'typelab/stage-phone-points.mp4': 0.87,
+  'pieces/editorial-1-still.mp4': 0.7, 'pieces/editorial-3-still.mp4': 2.45,
+  'pieces/editorial-posters.mp4': 1.16, 'pieces/editorial-book.mp4': 0.96,
+  'pieces/editorial-pattern-book.mp4': 0.96, 'pieces/editorial-mock-proper.mp4': 1.56,
+  'pieces/editorial-dots.mp4': 0.56, 'pieces/editorial-dots-cell.mp4': 0.56,
+};
 const args = process.argv.slice(2);
-const force = args.includes('--force');
+const only = args.includes('--only');
+const force = only || args.includes('--force');
 const extra = args.filter((a) => !a.startsWith('--')).map((a) => a.replace(/^.*assets\/images\//, ''));
 
 // ---- 1. which videos, and which of them are players (keep audio) ----
@@ -96,7 +117,7 @@ for (const f of ['chat-laptop', 'use-menubar', 'use-panel']) add(`clack/${f}.mp4
 // Light Life's cover (bespoke/LightLife.astro), made by tools/light-life/front.py.
 // Its two lights, for you and for the room: two_lights.py, there.
 for (const f of ['front', 'front-tall', 'two-lights']) add(`light-life/${f}.mp4`);
-for (const e of extra) add(e);
+for (const e of extra) if (!only || !wanted.has(e)) add(e);
 
 // ---- 2. helpers ----
 const probe = (file) => {
@@ -137,7 +158,8 @@ const state = existsSync(DATA) ? JSON.parse(readFileSync(DATA, 'utf8')) : {};
 const result = {};
 const rows = [];
 mkdirSync(OUT, { recursive: true });
-const keys = [...wanted.keys()].sort();
+const keys = only ? extra : [...wanted.keys()].sort();
+if (only) Object.assign(result, state);
 const problems = [];
 for (const key of keys) {
   const { loop, poster } = wanted.get(key);
@@ -160,18 +182,22 @@ for (const key of keys) {
     const needsScale = f < 1 || w % 2 || h % 2;
     const needsFps = info.fps > MAX_FPS + 0.5;
     const keepAudio = !loop && info.hasAudio;
+    const lead = LEAD[key] ? Math.round(LEAD[key] * info.fps) : 0; // in frames
+    const turned = lead && `split[a][b];[a]trim=start_frame=${lead},setpts=PTS-STARTPTS[c];[b]trim=end_frame=${lead},setpts=PTS-STARTPTS[d];[c][d]concat=n=2:v=1,fps=${info.fps}`;
     const upToDate = !force && f264 !== null && newer(f264, src);
 
     if (!upToDate) {
       const tmp = join(OUT, `${stem}.tmp.mp4`);
       const audio = keepAudio ? ['-c:a', 'aac', '-b:a', '128k'] : ['-an'];
-      const vf = [crop, needsScale && `scale=${even(w)}:${even(h)}:flags=lanczos`, needsFps && `fps=${MAX_FPS}`, 'format=yuv420p'].filter(Boolean).join(',');
-      const canRemux = info.codec === 'h264' && info.pix === 'yuv420p' && !crop && !needsScale && !needsFps;
+      const vf = [turned, crop, needsScale && `scale=${even(w)}:${even(h)}:flags=lanczos`, needsFps && `fps=${MAX_FPS}`, 'format=yuv420p'].filter(Boolean).join(',');
+      const canRemux = info.codec === 'h264' && info.pix === 'yuv420p' && !crop && !needsScale && !needsFps && !lead;
+      // One that would have been copied as it is, but for its start: made again as near to it as can be.
+      const near = lead && info.codec === 'h264' && !crop && !needsScale && !needsFps && info.bytes < 1.3e6;
       // A grainy source can come out bigger than it went in: raise the CRF in steps (to 33) until it is not.
-      for (let crf = special.crf ?? CRF; ; crf += 3) {
+      for (let crf = special.crf ?? (near ? 19 : CRF); ; crf += 3) {
         run('ffmpeg', ['-y', '-v', 'error', '-i', src, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0'] : []), '-vf', vf,
           '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-profile:v', 'high', ...audio, '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
-        if (canRemux || statSync(tmp).size <= info.bytes * 0.9 || crf >= 33) break;
+        if (canRemux || near || statSync(tmp).size <= info.bytes * 0.9 || crf >= 33) break;
       }
       if (canRemux && statSync(tmp).size > info.bytes * 0.9) {
         run('ffmpeg', ['-y', '-v', 'error', '-i', src, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0'] : []), '-c', 'copy', ...(keepAudio ? [] : ['-an']), '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
@@ -184,12 +210,12 @@ for (const key of keys) {
     const hash = hashOf(f264);
     // AV1, only where it pays (20 percent under the H.264 file)
     const tried = prev && upToDate && (prev.av1 || prev.av1Tried);
-    if (!fav1 && !tried) {
+    if (!fav1 && !tried && special.av1 !== false) {
       const tmp = join(OUT, `${stem}.tmp.av1.mp4`);
       const own = special.av1; // from the source, larger and in 10 bits: kept whatever its size
       const scale = own && Math.min(1, own.maxSide / Math.max(info.width, info.height));
       run('ffmpeg', ['-y', '-v', 'error', '-i', own ? src : f264, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0', '-c:a', 'copy'] : ['-an']),
-        ...(own ? ['-vf', `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`, '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1' : ''}`] : []),
+        ...(own ? ['-vf', [turned, `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`].filter(Boolean).join(','), '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1' : ''}`] : []),
         '-c:v', 'libsvtav1', '-preset', String(AV1_PRESET), '-crf', String(own?.crf ?? AV1_CRF), '-pix_fmt', own ? 'yuv420p10le' : 'yuv420p', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
       if (own || statSync(tmp).size <= statSync(f264).size * 0.8) fav1 = tmp; else rmSync(tmp);
     }
@@ -228,7 +254,7 @@ const sweep = (dir) => {
     else if (/\.(mp4|jpg)$/.test(entry.name) && !keep.has(full)) { rmSync(full); console.log(`removed ${urlOf(full)} (no entry names it)`); }
   }
 };
-sweep(OUT);
+if (!only) sweep(OUT);
 
 // ---- 4. table ----
 const pad = Math.max(...rows.map((r) => r[0].length), 4);

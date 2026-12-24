@@ -197,6 +197,15 @@
   }
 }
 
+/* Where the Why's facts are from. */
+.ll-sources {
+  margin: 1.25em 0 0;
+  color: #666;
+  font-size: var(--label);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
 /* The pictures. */
 .lightlife .tlab-cell picture {
   display: contents;
@@ -211,16 +220,17 @@
 }
 
 /* The lamp's two lights: its head turns to you, its base to the wall, and the room takes its color
-   (tools/light-life/two_lights.py). Under the film, in the page's halves, what each is for, black while the
-   film shows it (scripts/bespoke/lights.ts). */
+   (tools/light-life/two_lights.py). On the film's empty left half a few words, in the poster's hand: the
+   sunlight's at its top, the color light's at its foot, white in the dim room and black in the colored one
+   (scripts/bespoke/lights.ts). A phone's film is empty only over the lamp: there they are two lines at its top. */
 .ll-lights {
   display: grid;
-  gap: clamp(18px, 1.8vw, 32px) var(--gap);
-  padding-block: var(--air) 0;
+  grid-template: auto auto 1fr / minmax(0, 1fr);
 }
 
 .ll-room {
   position: relative;
+  grid-area: 1 / 1 / -1 / -1;
   overflow: hidden;
   width: 100%;
   aspect-ratio: 2;
@@ -238,19 +248,28 @@
 }
 
 .ll-light {
+  position: relative;
+  grid-area: 2 / 1;
+  margin: 0;
+  padding: 0 16px;
+  color: #fff;
+  font-size: clamp(1.5rem, 7vw, 2.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
   transition: color 0.6s;
 }
 
-.ll-light.is-off {
-  color: #8a8883;
+.ll-room + .ll-light {
+  grid-row: 1;
+  padding-top: 16px;
 }
 
-.ll-light h2 {
-  margin: 0 0 0.5em;
-  font-family: var(--font);
-  font-size: var(--label);
-  font-weight: 400;
-  line-height: 1.25;
+.ll-light.is-off {
+  color: rgb(255 255 255 / 0.5);
+}
+
+.is-colored > .ll-light {
+  color: #161616;
 }
 
 /* The app, in TypeLab's row of three: a phone, a watch (its picture tools/light-life/room.py's, its screen
@@ -383,18 +402,25 @@
     aspect-ratio: 4 / 5;
   }
 
+  .ll-light br {
+    display: none;
+  }
+
   .lightlife .is-two > :not(.ll-wide) {
     aspect-ratio: 4 / 5;
   }
 }
 
 @media (min-width: 640px) {
-  .ll-lights {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ll-lights > .ll-light {
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: start;
+    padding: clamp(18px, 2.2vw, 40px);
+    font-size: clamp(2.25rem, 5vw, 6rem);
   }
 
-  .ll-room {
-    grid-column: 1 / -1;
+  .ll-lights > .ll-light:last-child {
+    align-self: end;
   }
 
   .ll-pair {

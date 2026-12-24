@@ -1,0 +1,203 @@
+---
+// Clack's page, on TypeLab's system (components/bespoke/TypeLab.astro, styles/typelab.css): the cover, short
+// words in the page's halves, and pictures in rows of three, one and one-and-two. What is Clack's own: its
+// blue, Try it (scripts/bespoke/turn.ts) and what stands on the panels. Styles: styles/clack.css.
+import { Picture } from 'astro:assets';
+import Dots from '@/components/Dots.astro';
+import Film from '@/components/Film.astro';
+import Pic from '@/components/Pic.astro';
+import { type Project } from '@/lib/content';
+import { assetUrl, img, video } from '@/lib/media';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { link, hero } = project;
+const facts = [
+  ['Project', `Personal, ${project.timeline}`],
+  ['Role', 'Concept, interaction, visuals and sound'],
+  ['Build', 'With Claude Code'],
+];
+const playable = `${assetUrl('assets/prototypes/clack')}/index.html?agent=panel`;
+const wide = await img('clack/try-wide.jpg');
+const tall = await img('clack/try-tall.jpg');
+const stills = [
+  { src: wide, widths: [960, 1440, wide.width], sizes: '100vw', of: 'is-desk' },
+  { src: tall, widths: [480, 800, tall.width], sizes: '100vw', of: 'is-hand' },
+];
+/** One stroke across three of the ten materials (tools/clack/waves.mjs), and Clack's own words for one wait. */
+const waves = [
+  { name: 'wave-1', alt: 'Soap Cutting: a cream path shaved through pink halftone', says: ['Claude.ai writing', '0:07'] },
+  { name: 'wave-2', alt: 'Cyanotype: the same stroke going on in white dots on cobalt', says: ['Clack let go', 'Your answer is waiting'] },
+  { name: 'wave-3', alt: 'Sugar Slime: the stroke’s end, three blue lines raked in lime', says: ['Back in 6s'] },
+];
+const ambient = video('clack/ambient.mp4');
+---
+
+<article class="tlab clk">
+  <header class="tlab-cover" data-morph={project.slug}>
+    <div class="clk-stage" role="img" aria-label={hero?.alt}>
+      <Film src="clack/stage-page.mp4" poster="clack/stage-page.jpg" />
+    </div>
+    <h1 class="tlab-title">{project.title}</h1>
+    <p class="tlab-kind"><span>{project.type}</span><span>{project.timeline}</span></p>
+  </header>
+
+  <section class="tlab-words is-first">
+    <h2 class="visually-hidden">What</h2>
+    <dl class="tlab-facts">
+      {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+      {link && (
+        <div>
+          <dt>Live</dt>
+          <dd><a href={link.url} target="_blank" rel="noopener"><span class="link-end">{link.label}</span><span class="visually-hidden"> (opens in a new tab)</span></a></dd>
+        </div>
+      )}
+    </dl>
+    <div class="tlab-text">
+      <p class="tlab-say">A browser extension for the wait while AI writes. Every move of your cursor clicks, pops or squishes.</p>
+    </div>
+  </section>
+
+  <section class="try clk-try" aria-label="Try it" data-wait={playable} data-state="rest" data-mode="browser">
+    <div class="clk-from" role="radiogroup" aria-label="Where Clack opens">
+      <label><input class="visually-hidden" type="radio" name="clk-mode" value="browser" checked /><span>In the browser</span></label>
+      <label><input class="visually-hidden" type="radio" name="clk-mode" value="menubar" /><span>In the menu bar</span></label>
+    </div>
+    <div class="clk-screen">
+      <div class="clk-strip" aria-hidden="true">
+        <span class="clk-lights"><i /><i /><i /></span>
+        <span class="is-browser">claude.ai</span>
+        <span class="is-menubar"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span></span>
+        <svg class="clk-ring" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9" /><circle class="clk-dot" cx="9" cy="9" r="2.4" fill="currentColor" /></svg>
+      </div>
+      <div class="wait-frame" data-wait-frame>
+        {
+          stills.map(({ src, widths, sizes, of }) => (
+            <Picture src={src} widths={widths} sizes={sizes} formats={['avif', 'webp']} fallbackFormat="jpeg" alt="" loading="lazy" class={of} />
+          ))
+        }
+        <p class="clk-hint" id="wait-how" data-wait-line data-touch="Drag your finger here">Move your cursor here</p>
+        <button class="wait-tab wait-mute" type="button" data-wait-mute aria-label="Mute" hidden>
+          <Dots mark="sound" class="is-sound" /><Dots mark="mute" class="is-muted" />
+        </button>
+      </div>
+      <div class="clk-work">
+        <div class="clk-chat">
+          <p class="clk-asked is-browser">What should I do while you write?</p>
+          <p class="clk-asked is-menubar">&gt; Esc should close Clack while I’m playing in it</p>
+          <div class="clk-answer is-browser" data-wait-answer>
+            <p>Stay right here. Move your cursor across Clack: every step clicks, pops or squishes, and draws its own picture.</p>
+            <p>The moment I’m done, it fades to gray and the sound stops. That’s your cue to come back and read this.</p>
+          </div>
+          <div class="clk-answer is-menubar" data-wait-answer>
+            <p>I’ll find where the popover takes its keys.</p>
+            <p><b>Read</b> clack-menubar.swift</p>
+            <p><b>Update</b> clack-menubar.swift with 7 additions and 1 removal</p>
+            <p>Esc now closes Clack while you’re playing in it, as it would a menu.</p>
+          </div>
+          <p class="clk-lead">Send this, then play<br />until your answer is ready.</p>
+          <div class="clk-field">
+            <button class="clk-send" type="button" data-wait-play aria-describedby="wait-how" hidden>
+              <span class="is-browser">What should I do while you write?</span>
+              <span class="is-menubar">&gt; Esc should close Clack while I’m playing in it</span>
+              <span class="clk-go">Send<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
+            </button>
+            <button class="clk-send" type="button" data-wait-again hidden>
+              <span>Ask it again</span>
+              <span class="clk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ol class="clk-steps" aria-label="How it goes">
+      <li>1<span>Send the question</span></li>
+      <li>2<span>Play while Claude writes</span></li>
+      <li>3<span>Read your answer</span></li>
+    </ol>
+      <span
+        class="visually-hidden"
+        role="status"
+        data-wait-say
+        data-rest=""
+        data-load="Loading…"
+        data-live="Claude is writing…"
+        data-gone="Your answer is ready"></span>
+    <span data-wait-time hidden></span>
+    {link && (
+      <a class="try-go" href={link.url} target="_blank" rel="noopener">
+        <span>Play all ten materials</span>
+        <span class="link-end">{link.label}</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    )}
+  </section>
+
+  <section class="tlab-words">
+    <h2>Why</h2>
+    <div class="tlab-text">
+      <p class="tlab-say">While an AI writes an answer, it’s easy to drift off to another tab and lose your focus.</p>
+    </div>
+  </section>
+
+  <div class="tlab-row clk-waves">
+    {waves.map(({ name, alt, says }) => (
+      <figure class="tlab-cell">
+        <Pic src={`clack/${name}.jpg`} alt={alt} sizes="33vw" />
+        <figcaption>{says.map((words) => <span>{words}</span>)}</figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <section class="tlab-words">
+    <h2>How</h2>
+    <div class="tlab-text">
+      <p class="tlab-say">Clack keeps you beside the chat, by sound and touch. When the answer is ready, it fades to gray and lets you go.</p>
+    </div>
+  </section>
+
+  <div class="tlab-film clk-film" role="img" aria-label="One wait in Chrome: a question sent to claude.ai, Clack played in the side panel while the answer is written, then gone gray when it is ready">
+    <video class="clk-ambient" src={ambient.src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <div class="clk-window"><Film src="clack/chat.mp4" poster="clack/chat-poster.jpg" /></div>
+  </div>
+
+  <section class="tlab-words clk-places">
+    <h2 class="visually-hidden">Where it lives</h2>
+    <p class="tlab-say">It began as a Mac app, in the menu bar over Claude Code.</p>
+    <p class="tlab-say">Now it’s a Chrome extension, in the side panel beside the chat.</p>
+  </section>
+
+  <div class="tlab-row clk-pair">
+    <div class="tlab-cell" role="img" aria-label="The Mac app in use: while Claude Code thinks in Terminal, Clack is opened from its ring in the menu bar and played; when the change is made it fades to gray, and is shut">
+      <Film src="clack/use-menubar.mp4" poster="clack/use-menubar.jpg" />
+    </div>
+    <div class="tlab-cell" role="img" aria-label="The extension in use: while claude.ai writes an answer, Clack is opened from Chrome's toolbar and played in the side panel; when the answer is done it fades to gray, and is shut">
+      <Film src="clack/use-panel.mp4" poster="clack/use-panel.jpg" />
+    </div>
+  </div>
+
+  <section class="tlab-words">
+    <h2>Result</h2>
+    <div class="tlab-text">
+      <p class="tlab-say">I built seventeen materials and kept ten. Clack has been on the Chrome Web Store since November 2026.</p>
+    </div>
+  </section>
+
+  <div class="tlab-row is-two is-last">
+    <figure class="tlab-cell clk-poster">
+      <Pic src="clack/wait-sugar.jpg" alt="A poster: an hourglass drawn in one stroke of Clack's cursor, three blue lines raked in lime Sugar Slime" sizes="(min-width: 640px) 33vw, 100vw" />
+      <figcaption>Play the wait</figcaption>
+    </figure>
+    <div class="tlab-cell is-mac" role="img" aria-label="Clack's web version on a laptop: a stroke across each of its ten materials in turn">
+      <Film src="clack/cell-materials.mp4" poster="clack/cell-materials-wide.jpg" />
+    </div>
+  </div>
+</article>
+
+<script>
+  import '@/scripts/bespoke/turn';
+  import '@/scripts/bespoke/ambient';
+  import '@/scripts/bespoke/pair';
+</script>

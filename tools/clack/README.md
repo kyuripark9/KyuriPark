@@ -89,3 +89,11 @@ cd ~/Documents/Portfolio/"Ai projects/TypeLab" && CDP_PORT=9391 sh tools/browser
   poster `cell-*-wide.jpg`. `CLACK_CELLS=laptops` makes these three alone,
   `CLACK_CELLS=cell-menubar` one. The menu bar's Terminal fills the screen (the user's ask), the loop 11.8 s.
 - **try-still.mjs**: the two stills of version 3's Try it (`try-wide.jpg`, `try-tall.jpg`), from the playable itself.
+- **waves.mjs** (version 3, 2026-12-23): the row of three on Clack's page (`wave-1..3.jpg`), one stroke across Soap Cutting,
+  Cyanotype and Sugar Slime. `ambient.mp4`, the color behind the page's chat film, is that film's side panel made tiny and soft:
+  `ffmpeg -i chat.mp4 -vf "crop=680:960:2120:420,scale=160:84:flags=area,gblur=sigma=9,scale=480:254:flags=bicubic,eq=saturation=1.12" -an -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart ambient.mp4`
+- **use.py, shape.mjs** (version 3, 2026-12-23): `use-menubar.mp4` and `use-panel.mp4`, Clack's two places, are one 12 s plan
+  (`CELL_PLAN`, in both pages of `clack-chat/`), captured by `capture.mjs laptop` at 880 x 710 and 2x from
+  `menubar.html?demo&cell&sound=cyano` and `index.html?mac&cell&demo=open&panel=312&sound=cyano` into `use-NAME/`, then
+  `use.py NAME 4.6` (the loop begun with Clack open). On the page `pair.ts` keeps them at the same moment.
+  `shape.mjs glass sugar` draws the poster's hourglass (`wait-sugar.jpg`). Both scripts hold their session's own paths.

@@ -61,6 +61,21 @@ svg { display: block; }
 .pop .box { position: absolute; inset: 0; border-radius: 11px; overflow: hidden; background: #2a2a2c;
   box-shadow: 0 0 0 .5px rgba(0,0,0,.7), inset 0 0 0 .5px rgba(255,255,255,.2), 0 18px 50px rgba(0,0,0,.5); }
 .pop iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* ?cell: a Mac's desktop, one window on it, and little in it but what is used */
+.cell body { background: url(sky-1.jpg) center / 100% 100%; }
+.cell .menubar { height: 30px; background: rgba(249,248,245,.42); color: #1f1e1c; }
+.cell .menubar > span:nth-of-type(n+4):nth-of-type(-n+6), .cell .menubar > span:nth-of-type(n+11):nth-of-type(-n+12) { display: none; }
+.cell .mi.ring.on { background: rgba(31,30,28,.14); }
+.cell #ringc { stroke: #1f1e1c; } .cell #ringd { fill: #1f1e1c; }
+.cell .term { inset: 104px 236px 126px 40px; border-radius: 12px; background: #f9f8f5; box-shadow: 0 24px 60px rgba(20,28,64,.34); }
+.cell .term .tb { height: 42px; background: #202124; color: #a9a8a3; }
+.cell .term .tb::after { display: none; }
+.cell .lights { top: 15px; left: 16px; }
+.cell .tty { padding: 26px 24px; font: 15.5px/26px var(--mono); color: #1f1e1c; }
+.cell .tty .dim { color: #8d8a81; } .cell .tty .or { color: #c4633f; } .cell .tty .gr { color: #3f9a58; } .cell .tty .you { color: #75736c; }
+.cell .pop { top: 40px; width: 388px; height: 610px; }
+.cell .pop .arrow path { fill: #3a5ab0; stroke: none; }
+.cell .pop .box { border-radius: 14px; box-shadow: 0 28px 70px rgba(16,30,88,.38); }
 </style>
 </head>
 <body>
@@ -109,15 +124,28 @@ svg { display: block; }
 <script>
 (() => {
   const qs = new URLSearchParams(location.search), DEMO = qs.has('demo');
-  const $ = id => document.getElementById(id), frame = $('clack'), pop = $('pop'), ring = $('ring'), ringc = $('ringc'), spin = $('spin');
-  const ringd = $('ringd'), work = $('work');
+  const $ = id => document.getElementById(id), frame = $('clack'), pop = $('pop'), ring = $('ring'), ringc = $('ringc');
+  const ringd = $('ringd');
   const SOUND = qs.get('sound') || 'sugar';
   let since = Date.now(), ready = false, open = false, anim = null, t0 = null, doneAt = null, ringAtDone = 1;
   // the popover under the ring, its arrow at the ring's middle, kept 8 px from the screen's edge
+  const POP = qs.has('cell') ? [388, 40, 610] : [420, 31, 640];
   function place() {
     const r = ring.getBoundingClientRect(), cx = r.x + r.width / 2;
-    const left = Math.min(innerWidth - 8 - 420, Math.max(8, cx - 210));
+    const left = Math.min(innerWidth - 8 - POP[0], Math.max(8, cx - POP[0] / 2));
     pop.style.left = left + 'px'; pop.style.setProperty('--ax', (cx - left) + 'px');
+  }
+  // ?cell: a screen in the shape of the project page's cell: Terminal light, one ask and its answer clear of the popover
+  const CELL = qs.has('cell');
+  if (CELL) {
+    document.documentElement.classList.add('cell');
+    document.querySelector('.tb').lastChild.textContent = 'Keyboard — claude';
+    document.querySelector('.tty').innerHTML = `<span class="you">&gt; Make Esc close the clack popover</span>
+
+<span class="g gr">⏺</span> <b>Read</b>(clack-menubar.swift)
+  <span class="g dim">⎿</span><span class="dim">  398 lines</span>
+
+<span id="work"><span class="or"><span class="g" id="spin">✻</span> Thinking…</span></span>`;
   }
   place(); addEventListener('resize', place);
 
@@ -128,7 +156,7 @@ svg { display: block; }
   }
   addEventListener('message', m => {
     if (m.source !== frame.contentWindow || !m.data || m.data.clack !== 'ready') return;
-    try { frame.contentWindow.__clack.set(DEMO ? { sound: SOUND, count: 1206 } : { sound: SOUND }); } catch (e) {}
+    try { frame.contentWindow.__clack.set(DEMO ? { sound: SOUND, count: CELL ? 214 : 1206 } : { sound: SOUND }); } catch (e) {}
     tell('hello', { phase: 'wait' });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { ready = true; }, 1200));
   });
@@ -150,7 +178,7 @@ svg { display: block; }
     if (doneAt == null) {
       const p = (now / 1000) % 2.8;
       ringc.setAttribute('stroke-opacity', (0.3 + 0.7 * (0.5 + 0.5 * Math.cos(2 * Math.PI * p / 2.8))).toFixed(3));
-      spin.textContent = GLYPHS[Math.floor(now / 120) % GLYPHS.length];
+      $('spin').textContent = GLYPHS[Math.floor(now / 120) % GLYPHS.length];
     } else {
       const e = 1 - Math.pow(1 - Math.min(1, (now - doneAt) / 600), 3);
       ringc.setAttribute('stroke-opacity', (ringAtDone + (1 - ringAtDone) * e).toFixed(3));
@@ -166,10 +194,14 @@ svg { display: block; }
   }
   // Claude Code done at 6 s: its change and its word, as cc26be4 made it, in place of the spinner; Clack told by the
   // Stop hook, as the bridge told it
-  const DONE = 6000;
+  const DONE = CELL ? 6500 : 6000;
   function finish(now) {
     doneAt = now; ringAtDone = +ringc.getAttribute('stroke-opacity') || 1;
-    work.innerHTML = `<span class="g gr">⏺</span> <b>Update</b>(menubar/clack-menubar.swift)
+    if (CELL) $('work').innerHTML = `<span class="g gr">⏺</span> <b>Update</b>(clack-menubar.swift)
+  <span class="g dim">⎿</span><span class="dim">  7 additions, 1 removal</span>
+
+<span class="g">⏺</span> Done. Esc closes it now.`;
+    else $('work').innerHTML = `<span class="g gr">⏺</span> <b>Update</b>(menubar/clack-menubar.swift)
   <span class="g dim">⎿</span><span class="dim">  Updated menubar/clack-menubar.swift with 7 additions and 1 removal</span>
 
 <span class="g">⏺</span> Esc now closes the clack popover while you're playing in it, as it would a menu,
@@ -179,11 +211,18 @@ svg { display: block; }
   window.demo = { begin() { since = Date.now(); t0 = performance.now(); tell('start', { reason: 'UserPromptSubmit' }); } };
   // the cell's loop (capture.mjs laptop): to the ring, a click, into clack, played on past Claude Code's done into
   // Clack's letting go, back to the ring, a click, back in Terminal at the answer; in CSS px
+  const CELL_PLAN = (at, open, shut, box, rest) => ({ T: 12, hide: [[1.8, 9.9, box]], clicks: [1.7, 2.9, 9.9], legs: [
+    [0.5, 1.6, [rest, [open[0] - 120, open[1] + 170], open]],
+    [2.0, 2.9, [open, [open[0] - 10, open[1] + 90], at(0.5, 0.26)]],
+    [2.9, 9.1, [at(0.5, 0.26), at(0.76, 0.36), at(0.78, 0.56), at(0.5, 0.68), at(0.24, 0.56), at(0.26, 0.36), at(0.52, 0.28), at(0.74, 0.42), at(0.68, 0.6), at(0.46, 0.6), at(0.4, 0.46), at(0.54, 0.42)]],
+    [9.2, 9.8, [at(0.54, 0.42), [shut[0] - 20, shut[1] + 120], shut]],
+    [10.2, 11.4, [shut, [shut[0] - 160, shut[1] + 200], rest]]] });
   window.plan = () => {
     place();
     const r = ring.getBoundingClientRect(), rc = [r.x + r.width / 2, r.y + r.height / 2], b = pop.getBoundingClientRect();
-    const box = { x: parseFloat(pop.style.left), y: 31, w: 420, h: 640 };
+    const box = { x: parseFloat(pop.style.left), y: POP[1], w: POP[0], h: POP[2] };
     const at = (u, v) => [box.x + u * box.w, box.y + v * box.h], rest = [470, 470];
+    if (CELL) return CELL_PLAN(at, rc, rc, box, [300, 500]);
     return { T: 11.8, hide: [[2.3, 9.4, box]], clicks: [2.3, 3.15, 9.4], legs: [
       [1.3, 2.2, [rest, [rc[0] - 240, 160], rc]],
       [2.5, 3.1, [rc, [rc[0] - 40, 180], at(0.36, 0.42)]],

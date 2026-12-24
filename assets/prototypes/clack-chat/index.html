@@ -120,6 +120,23 @@ svg { display: block; }
 .mac .side { width: 0; padding: 0 0 8px; overflow: hidden; justify-content: flex-start; }
 .mac .card { flex: none; width: calc(var(--panel, 360px) - 16px); margin-left: 8px; }
 .mac .ib.ring-b { cursor: default; }
+/* ?cell: a screen in the shape of the project page's cell, edge to edge */
+.cell .menubar span:nth-of-type(n+7):nth-of-type(-n+9) { display: none; }
+.cell.mac .win { margin: 34px 36px 40px; border-radius: 13px; box-shadow: 0 24px 60px rgba(20,28,64,.34); }
+.cell .win::after { display: none; }
+.cell.mac body { background: url(sky-2.jpg) center / 100% 100%; }
+.cell .menubar { height: 30px !important; background: rgba(249,248,245,.42) !important; color: #1f1e1c !important; }
+.cell .menubar span:nth-of-type(n+4):nth-of-type(-n+10), .cell .menubar .mi:nth-of-type(n+14) { display: none !important; }
+.cell .tsearch, .cell .newtab, .cell .omni .star, .cell .sep, .cell .bar > .ib:last-child, .cell .tools-x { display: none; }
+.cell .tabs { padding-left: 84px; }
+.cell.mac .side { background: var(--bar); }
+.cell .page { flex: none; width: 100%; } /* as wide open as shut: nothing on it moves, the panel slides over */
+.cell .side { position: absolute; right: 0; top: 0; bottom: 0; }
+.cell .body { position: relative; }
+.cell .thread, .cell .foot { width: 496px; margin: 0; padding-inline: 28px; }
+.cell .q { background: #efece5; font-size: 15.5px; }
+.cell .a p { font-size: 16px; line-height: 1.6; margin-bottom: 16px; }
+.cell .box { box-shadow: 0 0 0 1px #e3e0d8; }
 
 /* on a phone: the chat over the side panel */
 @media (max-width: 640px) {
@@ -200,6 +217,7 @@ svg { display: block; }
   const qs = new URLSearchParams(location.search);
   const MAC = qs.has('mac');
   if (MAC) document.documentElement.classList.add('mac');
+  if (qs.has('cell')) document.documentElement.classList.add('cell');
   const DEMO = qs.has('demo'), OPEN = qs.get('demo') === 'open';
   if (qs.get('panel')) document.documentElement.style.setProperty('--panel', +qs.get('panel') + 'px');
   const SOUND = qs.get('sound') || 'soap';
@@ -217,7 +235,9 @@ svg { display: block; }
   ];
   const $ = id => document.getElementById(id);
   const scroll = $('scroll'), thread = $('thread'), input = $('in'), go = $('go'), chips = $('chips'), frame = $('clack');
-  const PAUSE = 1500; // the extension counts an answer done once its stop button has been gone this long (panel.js)
+  const CELL = qs.has('cell');
+  if (CELL) QA[0] = { q: 'Why is there no score?', title: 'No score, no streak', a: ['So nothing keeps you there. Clack has no score and no streak, only a quiet count of your clacks.', 'There are ten materials to play, each with its own sound and picture.'] };
+  const PAUSE = CELL ? 150 : 1500; // the extension counts an answer done once its stop button has been gone this long (panel.js)
   let typing = null, writing = null, pending = null, since = null, asked = new Set(), titled = false;
 
   // told in the extension panel's words: how many are at work, since when, on which site
@@ -343,7 +363,7 @@ svg { display: block; }
     if (OPEN) {
       since = Date.now(); tell('start', { reason: 'UserPromptSubmit' });
       // the answer written from 1 s to 4 s, so Clack is told it's done at 5.5 s (the stop button gone PAUSE)
-      Object.assign(writing, { t0: demo.t0, think: 1000, wps: writing.total / 3 });
+      Object.assign(writing, { t0: demo.t0, think: 1000, wps: writing.total / (CELL ? 5.45 : 3) });
     }
   } };
 
@@ -369,13 +389,22 @@ svg { display: block; }
   // px; the take's last half second dissolves into its first (make.py cells), the chat being another by then
   if (OPEN) {
     demo.plan = [];
+    if (CELL) { titled = true; $('title').textContent = QA[0].title; $('path').textContent = '/chat'; send(0, { think: 1e9 }); }
     const a = QA[0];
+    if (!CELL) {
     thread.appendChild(el('p', 'q', a.q));
     const d = el('div', 'a'); a.a.forEach(t => d.appendChild(el('p', '', t))); thread.appendChild(d);
     $('title').textContent = a.title; $('path').textContent = '/chat'; titled = true;
     send(1, { think: 1e9 });  // its dot only until demo.begin()
+    }
     asked = new Set([0, 1, 2]);
   }
+  const CELL_PLAN = (at, open, shut, box, rest) => ({ T: 12, hide: [[1.8, 9.9, box]], clicks: [1.7, 2.9, 9.9], legs: [
+    [0.5, 1.6, [rest, [open[0] - 120, open[1] + 170], open]],
+    [2.0, 2.9, [open, [open[0] - 10, open[1] + 90], at(0.5, 0.26)]],
+    [2.9, 9.1, [at(0.5, 0.26), at(0.76, 0.36), at(0.78, 0.56), at(0.5, 0.68), at(0.24, 0.56), at(0.26, 0.36), at(0.52, 0.28), at(0.74, 0.42), at(0.68, 0.6), at(0.46, 0.6), at(0.4, 0.46), at(0.54, 0.42)]],
+    [9.2, 9.8, [at(0.54, 0.42), [shut[0] - 20, shut[1] + 120], shut]],
+    [10.2, 11.4, [shut, [shut[0] - 160, shut[1] + 200], rest]]] });
   window.plan = () => {
     const r = e => { const b = (typeof e === 'string' ? document.querySelector(e) : e).getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
     const ring = r('#ringb'), W = innerWidth, top = r('.body').y;
@@ -387,6 +416,7 @@ svg { display: block; }
     const rest = [W * 0.47, top + (innerHeight - top) * 0.46], ringc = [ring.x + ring.w / 2, ring.y + ring.h / 2];
     // opened at 1.3 s; the answer done at 4 s and Clack told at 5.5; played on into its letting go until 7.9, shut at
     // 8.7; 11 s
+    if (CELL) return CELL_PLAN(at, ringc, ringc, card, [300, 500]);
     return { T: 11.0, hide: [[1.4, 8.7, card]], clicks: [1.3, 2.45, 8.7], legs: [
       [0.3, 1.2, [rest, [ringc[0] - 160, ringc[1] + 70], ringc]],
       [1.75, 2.4, [ringc, [ringc[0] + 40, ringc[1] + 160], at(0.42, 0.44)]],

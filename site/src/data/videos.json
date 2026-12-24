@@ -29,6 +29,16 @@
     "hasAudio": false,
     "av1Tried": true
   },
+  "clack/ambient.mp4": {
+    "src": "/v/clack/ambient.11607fd3.mp4",
+    "width": 480,
+    "height": 254,
+    "duration": 22.5,
+    "bytes": 353405,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
   "clack/cell-materials.mp4": {
     "src": "/v/clack/cell-materials.c23f12af.mp4",
     "width": 2560,
@@ -85,6 +95,26 @@
     "height": 1920,
     "duration": 6,
     "bytes": 935204,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/use-menubar.mp4": {
+    "src": "/v/clack/use-menubar.1396e40f.mp4",
+    "width": 1760,
+    "height": 1420,
+    "duration": 11.5,
+    "bytes": 4431786,
+    "av1Bytes": 0,
+    "hasAudio": false,
+    "av1Tried": true
+  },
+  "clack/use-panel.mp4": {
+    "src": "/v/clack/use-panel.95670c7d.mp4",
+    "width": 1760,
+    "height": 1420,
+    "duration": 11.5,
+    "bytes": 2930166,
     "av1Bytes": 0,
     "hasAudio": false,
     "av1Tried": true

@@ -1,9 +1,9 @@
 // The end both films share. Each burns out to white; then what is under it develops like a
 // photograph, coming into focus and settling back while the white goes to black in "lighten", so
 // the darks come last.
-const WHITE = 950; // ms, the white layer to black
-const BLUR = [8, 850] as const; // px out of focus at first, ms to come in
-const CLOSE = [1.06, 1050] as const; // how close at first, ms to settle
+const WHITE = 700; // ms, the white layer to black
+const BLUR = [8, 620] as const; // px out of focus at first, ms to come in
+const CLOSE = [1.06, 780] as const; // how close at first, ms to settle
 
 /** What develops: scaled and in focus over its time. */
 export const settleIn = (el: Element): Animation[] => [

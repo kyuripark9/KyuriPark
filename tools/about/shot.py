@@ -10,7 +10,7 @@ own spin (tools/opening/video.py's), and nothing else changing but what is quiet
     17.7  four signs, each the look of one work and its colour, come beside it in a row; it swells
     19.4  the four are drawn into it along the grid, and it closes to a point, held a breath
     19.9  and pops: a four-pointed star of white dots, out at once, then held while "Pop!" is read
-    20.6  it fills in, dot by dot, to the page's white; "Pop!" stays on the white, and goes from 22.1
+    20.3  it fills in, dot by dot, to the page's white; "Pop!" stays on the white a moment, and goes from 21.1
 
 Two cuts: wide, and tall for phones, where the works stand two over two (assets/images/about/film.mp4
 and film-tall.mp4, and the still the page opens on, film-first.jpg).
@@ -176,7 +176,7 @@ def products(out, t):
 BJ, BI = np.mgrid[-106:113, -168:169].astype(float)                          # past every edge of the picture
 DRAW, CLOSE = .50, .30                                                       # s before the burst: the four set off; the fruit closes
 POINT = .09                                                                  # s it is held as a point
-STAR, FILL = .72, .62                                                        # s after the burst the star starts to fill the frame; how long it takes
+STAR, FILL = .42, .48                                                        # s after the burst the star starts to fill the frame; how long it takes
 B8 = np.array([[0]])
 for _ in range(3): B8 = np.block([[4 * B8, 4 * B8 + 2], [4 * B8 + 3, 4 * B8 + 1]])
 DITHER = ((B8 + .5) / 64)[BJ.astype(int) % 8, BI.astype(int) % 8]            # the order the dots of every 8 x 8 come on in

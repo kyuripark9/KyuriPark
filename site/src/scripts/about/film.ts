@@ -7,6 +7,7 @@ import { attach } from '../media';
 
 const SEEN = 0.5; // it plays while this much of it is in the window
 const TALL = '(max-aspect-ratio: 3/4)'; // the window its tall cut is for
+const LIFT = 0.15; // of the window: scrolled further than this, it does not lift
 const WAIT = 4000; // ms at most for it to start once seen
 const STALL = 6000; // ms at most for it to load more while playing
 
@@ -24,7 +25,7 @@ onPage(() => {
   };
   const leave = (): void => {
     stop.abort();
-    root.classList.remove('film-playing');
+    root.classList.remove('film-playing', 'film-popping');
   };
 
   const film = main.querySelector<HTMLElement>('.about-film');
@@ -38,9 +39,11 @@ onPage(() => {
   const say = subtitles(film);
   const length = Number(film.dataset.length);
   const still = Number(film.dataset.still);
+  const burst = Number(film.querySelector<HTMLElement>('.is-pop')?.dataset.at ?? length);
   let state: 'unseen' | 'loading' | 'on' | 'off' = 'unseen';
   let held = false; // paused by the visitor
   let rest = false; // played to its end: resting on the still
+  let settled = false; // and that still has come up
   let inView = false;
   let timer = 0;
   let raf = 0;
@@ -56,7 +59,7 @@ onPage(() => {
   const off = (): void => {
     if (state === 'off' || signal.aborted) return;
     state = 'off';
-    root.classList.remove('film-playing');
+    root.classList.remove('film-playing', 'film-popping');
     clearTimeout(timer);
     cancelAnimationFrame(raf);
     video.pause();
@@ -68,7 +71,12 @@ onPage(() => {
     void steps();
   };
 
-  const show = (): void => say(rest ? length : video.currentTime);
+  /** From the burst until the still is up: the frame is white, and the page is on its way. */
+  const popping = (): boolean => (rest ? !settled : state === 'on' && video.currentTime >= burst);
+  const show = (): void => {
+    say(rest ? length : video.currentTime);
+    root.classList.toggle('film-popping', popping());
+  };
   const tick = (): void => {
     show();
     raf = video.paused || signal.aborted ? 0 : requestAnimationFrame(tick);
@@ -76,7 +84,7 @@ onPage(() => {
   const label = (): void => {
     button.dataset.state = rest ? 'replay' : 'play';
     button.setAttribute('aria-label', rest ? 'Replay' : 'Play');
-    film.classList.toggle('is-controls', state === 'on' && (rest || held));
+    film.classList.toggle('is-controls', state === 'on' && (rest ? settled : held));
     root.classList.toggle('film-playing', state === 'on' && !video.paused && !rest);
   };
   const wants = (): boolean => state === 'on' && !held && !rest && inView;
@@ -103,9 +111,15 @@ onPage(() => {
     settling = [];
     light.remove();
   };
+  /** It lifts, the page under it coming into view; not while the visitor has scrolled to that page
+      already, or what they read would move. */
+  const lift = (): void => {
+    if (rest && scrollY < innerHeight * LIFT) film.classList.add('is-peek');
+  };
   const toRest = (): void => {
     if (rest) return;
     rest = true;
+    settled = false;
     held = false;
     film.classList.add('is-rest');
     label();
@@ -116,10 +130,13 @@ onPage(() => {
       () => {
         if (!rest) return;
         settling = [whiteOut(light), ...settleIn(video)];
+        lift(); // as it develops
         void Promise.allSettled(settling.map((a) => a.finished)).then(() => {
           if (!rest || signal.aborted) return;
           unsettle();
-          film.classList.add('is-peek'); // it lifts, the page under it coming into view
+          settled = true;
+          label();
+          show();
           dispatchEvent(new Event('scroll'));
         });
       },
@@ -128,7 +145,7 @@ onPage(() => {
     video.currentTime = still;
   };
   const toggle = (): void => {
-    if (state !== 'on') return;
+    if (state !== 'on' || popping()) return; // a click in the pop would hold it on white, or start it all again
     if (rest) {
       rest = false;
       film.classList.remove('is-rest', 'is-peek');
@@ -179,6 +196,7 @@ onPage(() => {
     { signal },
   );
   video.addEventListener('ended', toRest, { signal });
+  addEventListener('scroll', lift, { passive: true, signal }); // back at the top
 
   if (saveData()) {
     off();

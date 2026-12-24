@@ -4,7 +4,7 @@ The site's opening, as a film. Since 2026-12-13 it plays over Home the first tim
 
 ## Since 2026-12-23: `star.py`
 
-The site's film is drawn by `star.py`, in the look of About's film (`tools/about/shot.py`): crisp dots, the glow only on the magpie as it lights up, the closing fruit and the star. The story, the words and the times up to the burst are those below; the burst is now the fruit closing to a point and a four-pointed star of white dots that fills the frame. 6.5 s.
+The site's film is drawn by `star.py`, in the look of About's film (`tools/about/shot.py`): crisp dots, the glow only on the magpie as it lights up, the closing fruit and the star. The story, the words and the times up to the burst are those below; the burst is now the fruit closing to a point and a four-pointed star of white dots that fills the frame. 5.9 s.
 
 ```sh
 python3 -W ignore tools/opening/star.py make FRAMES_DIR       # the film and opening.json, about a minute

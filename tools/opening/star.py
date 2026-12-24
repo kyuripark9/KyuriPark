@@ -12,9 +12,9 @@ sys.path.insert(0, ROOT + "/tools/about")
 import shot as A
 V, C, F, M = A.V, A.C if hasattr(A, "C") else A.M.C, A.F, A.M
 
-A.STAR, A.FILL = .55, .55                                # s: quicker than About's, as this one is the way in
-WHITE = (1.02, .30)                                      # s after the burst: the star's last gaps close, and how long they take
-POP = (1.40, .35)                                        # s after the burst: "Pop!" starts to go, and how long it takes
+A.STAR, A.FILL = .38, .42                                # s: quicker than About's, as this one is the way in
+WHITE = (.76, .20)                                       # s after the burst: the star's last gaps close, and how long they take
+POP = (.92, .26)                                         # s after the burst: "Pop!" starts to go, and how long it takes
 C.BURN = (V.BURST + WHITE[0], WHITE[1])
 FRAMES = math.ceil((V.BURST + sum(POP) + .05) * C.FPS)
 

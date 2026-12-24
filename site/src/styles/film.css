@@ -13,7 +13,7 @@
   overflow: hidden;
   background: #000;
   color: #eeeee8;
-  transition: height 1100ms cubic-bezier(.3, 0, .2, 1);
+  transition: height 850ms cubic-bezier(.3, 0, .2, 1);
 }
 
 .about-film.is-peek {
@@ -134,23 +134,30 @@
   color: #eeeee8;
 }
 
-.about-film:is(.is-controls, .is-rest) .film-down {
+.about-film:is(.is-controls, .is-rest) .film-down,
+.film-popping .film-down {
   opacity: 0;
   visibility: hidden;
   transition: opacity 200ms var(--ease-out), visibility 0s 200ms;
 }
 
+/* In the pop the header is the picture's too: its black drops out, and its words are the opposite
+   of what is under them, as "Pop!" is. */
+html.film-popping .site-header:not(.is-past) {
+  mix-blend-mode: difference;
+}
+
 /* While it plays the page is the film's: the logo all but gone, the menu quiet but readable. Both
-   come back under the pointer or the keyboard, when it is held, and when it has played. */
+   come back with the pop, under the pointer or the keyboard, when it is held, and when it has played. */
 html:has(.about-film) .site-header :is(.site-logo, .site-menu) {
   transition: opacity 700ms var(--ease-out);
 }
 
-html.film-playing .site-header:not(:hover):not(:focus-within) .site-logo {
+html.film-playing:not(.film-popping) .site-header:not(:hover):not(:focus-within) .site-logo {
   opacity: 0.16;
 }
 
-html.film-playing .site-header:not(:hover):not(:focus-within) .site-menu {
+html.film-playing:not(.film-popping) .site-header:not(:hover):not(:focus-within) .site-menu {
   opacity: 0.4;
 }
 

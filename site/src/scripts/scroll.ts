@@ -8,7 +8,7 @@
 //
 // What it keeps out of:
 //   - a locked page (the lightbox: overflow hidden on <html> or <body>);
-//     it stops for as long as the lock holds;
+//     it takes no wheel for as long as the lock holds;
 //   - anything that scrolls by itself (a dialog, a list with its own overflow), and anything
 //     marked data-lenis-prevent: the wheel is theirs;
 //   - iframes (the prototypes): a wheel inside one never reaches this window;
@@ -40,9 +40,9 @@ onPage(() => {
       lenis = new Smooth({
         autoRaf: true, // its frames run only while the page is moving
         lerp: 0.2, // quick to answer the wheel: it settles in about a third of a second
-        autoToggle: true, // stops while <html> is overflow hidden, starts again after
+        // No autoToggle: made while the opening holds the page, it stopped and never started again.
         allowNestedScroll: true,
-        virtualScroll: () => !root.classList.contains('opening-on') && !locked(),
+        virtualScroll: () => !locked(),
       });
     });
   };

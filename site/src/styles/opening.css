@@ -8,8 +8,8 @@
   visibility: hidden;
 }
 
-.opening-on,
-.opening-on body {
+.opening-on:not(.opening-developing),
+.opening-on:not(.opening-developing) body {
   overflow: hidden;
 }
 

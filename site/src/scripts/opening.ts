@@ -1,7 +1,8 @@
 // Home's opening: the magpie, the persimmon, the pop; it burns out to white and Work develops in
 // its place. Once a visit (Opening.astro decides; ?opening plays it again). Any click, key, wheel or
 // touch cuts it short: the film goes to just before the burst and runs quicker, so a visitor in a
-// hurry still sees how the page comes.
+// hurry still sees how the page comes. As it develops the page is theirs already: it scrolls, and
+// its links work; the header is in its place, only the work coming into focus.
 import { attach } from './media';
 import { onPage } from './lifecycle';
 import { settleIn, SETTLE_MS, subtitles, whiteOut } from './develop';
@@ -48,7 +49,7 @@ onPage(() => {
       document.body.append(light);
     }
     root.classList.add('opening-developing');
-    const page = [...document.querySelectorAll<HTMLElement>('.site-header, main')];
+    const page = [...document.querySelectorAll<HTMLElement>('main')];
     const moves = page.flatMap((el) => {
       el.style.transformOrigin = `50% ${innerHeight / 2 - el.getBoundingClientRect().top}px`;
       return settleIn(el);

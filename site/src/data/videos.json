@@ -1,22 +1,22 @@
 {
   "about/film-tall.mp4": {
-    "src": "/v/about/film-tall.c2f20129.mp4",
-    "av1": "/v/about/film-tall.eea97173.av1.mp4",
+    "src": "/v/about/film-tall.346911bf.mp4",
+    "av1": "/v/about/film-tall.dfcbf42f.av1.mp4",
     "width": 1450,
     "height": 1920,
-    "duration": 22.63,
-    "bytes": 3084959,
-    "av1Bytes": 5093924,
+    "duration": 21.42,
+    "bytes": 2931476,
+    "av1Bytes": 4864195,
     "hasAudio": false
   },
   "about/film.mp4": {
-    "src": "/v/about/film.e007de7d.mp4",
-    "av1": "/v/about/film.0d645a02.av1.mp4",
+    "src": "/v/about/film.8daaad78.mp4",
+    "av1": "/v/about/film.c70054fc.av1.mp4",
     "width": 1920,
     "height": 1200,
-    "duration": 22.63,
-    "bytes": 2344314,
-    "av1Bytes": 5183118,
+    "duration": 21.42,
+    "bytes": 2197959,
+    "av1Bytes": 4968494,
     "hasAudio": false
   },
   "about/word-clack.mp4": {
@@ -190,13 +190,13 @@
     "av1Tried": true
   },
   "opening/opening.mp4": {
-    "src": "/v/opening/opening.dcf24955.mp4",
-    "av1": "/v/opening/opening.2c6ec990.av1.mp4",
+    "src": "/v/opening/opening.77273ed5.mp4",
+    "av1": "/v/opening/opening.0792f53a.av1.mp4",
     "width": 1920,
     "height": 1200,
-    "duration": 6.46,
-    "bytes": 906882,
-    "av1Bytes": 1300488,
+    "duration": 5.92,
+    "bytes": 867446,
+    "av1Bytes": 1129535,
     "hasAudio": false
   },
   "pieces/editorial-1-still.mp4": {

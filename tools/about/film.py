@@ -56,10 +56,11 @@ PLACE = False        # the place's name ("Kkachiul, Korea") small in the frame's
                      # first step plays; off since later on 2026-12-13 (the user's ask: "이 글자
                      # 없애줘"); the steps' page still says it
 SWELLS = 1.35        # s the persimmon swells before it bursts
-WHITE = (1.30, 0.35) # s after the burst: the star's last gaps start to close, and how long they take
-POP = (2.20, 0.45)   # s after the burst: "Pop!" starts to go, and how long it takes. It is up whole
+WHITE = (0.86, 0.22) # s after the burst: the star's last gaps start to close, and how long they take
+POP = (1.15, 0.30)   # s after the burst: "Pop!" starts to go, and how long it takes. It is up whole
                      # while the star opens, holds and fills the frame, and a while on the white
-                     # (the user's ask of 2026-12-22: longer, so the burst is taken in)
+                     # (the user's ask of 2026-12-24: the page comes soon after the
+                     # pop, so a visitor stays; it was 2.65 s, and 0.8 before that, too short)
 HOLD = -0.25         # the last line of a step may be cut this much short to meet the wings: it
                      # stays on till the spin, so it is up at least its time less this
 

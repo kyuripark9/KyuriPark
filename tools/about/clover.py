@@ -19,10 +19,11 @@ def clover(solid, reach=18., look="pied", fold=.36, stem=True):
         T, U = np.meshgrid(ts, us); C = solid.grid_tris(np.stack([T, U, 0 * T], -1)).mean(1); t, u = C[:, 0], C[:, 1]
         col = np.tile(W, (len(tris), 1))
         if look == "pied": col[t > 0] = B * 1.15                              # one half white, one black, as the magpie
+        if look == "calyx": col[:] = np.where((t > 0)[:, None], B, B + (W - B) * .4)   # one half the persimmon's calyx's gray, one between it and white
         if look == "mark":
             m = abs(u - .56 + .16 * abs(t)) < .085; col[m] = B * 1.1
         if look == "orange": col[:] = (255, 124, 50)
-        if look != "pied": col[abs(t) < .05] *= .55
+        if look not in ("pied", "calyx"): col[abs(t) < .05] *= .55
         parts.append((tris, col, None, ("leaf", k)))
     if stem:
         q = np.linspace(0, 1, 26)[:, None]

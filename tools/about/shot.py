@@ -4,7 +4,7 @@ One thing in the middle all through, magpie, clover, persimmon, each turning int
 own spin (tools/opening/video.py's), and nothing else changing but what is quietly round it:
 
     2.3   other magpies fly in beside it, and on ahead
-    5.9   it spins into the clover (clover.py: a solid, half black half white, as the magpie)
+    5.9   it spins into the clover (clover.py: a solid, half the gray of the persimmon's calyx, half a lighter one)
     8.3   the clover spins into the persimmon, which stays, turning slowly; magpies pass behind it and before it
     16.1  a cursor draws its selection
     17.7  four signs, each the look of one work and its colour, come beside it in a row; it swells
@@ -35,7 +35,7 @@ TALL = False
 
 TURN = (7 + V.LEVEL) * V.BEAT                                                # as its wings pass level
 REST = math.radians(66)                                                      # the clover's face, a little up from us
-LEAF = clover(solid, reach=15.)
+LEAF = clover(solid, reach=15., look="calyx")                                # half the gray of the persimmon's calyx, half a lighter one
 
 
 def clover_cells(roll, yaw):

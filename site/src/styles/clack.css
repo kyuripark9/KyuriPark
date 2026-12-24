@@ -347,7 +347,8 @@
   display: none;
 }
 
-[data-mode='menubar']:is([data-state='rest'], [data-front]) .wait-frame {
+/* Once open it stays: when the time is up it is gray, beside the answer. */
+[data-mode='menubar'][data-state='rest'] .wait-frame {
   opacity: 0;
   transform: scale(0.9);
   pointer-events: none;
@@ -613,6 +614,15 @@ html:not(.js) .clk-from {
     width: 78cqw;
     height: 66%;
     bottom: auto;
+  }
+
+  /* No room beside the answer: gray, it draws up to its ring and the answer stands under it. */
+  [data-mode='menubar'][data-front] .wait-frame {
+    transform: scale(0.55);
+  }
+
+  [data-mode='menubar'][data-front] .clk-chat {
+    top: calc(36.3% + 6px + var(--pad));
   }
 
   .clk-strip .is-menubar > span {

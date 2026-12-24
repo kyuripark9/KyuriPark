@@ -6,8 +6,8 @@
 //   load    it is sent: an AudioContext is made at once (the click lets it sound), the playable put in an iframe.
 //   live    the playable is ready and told that an answer is being written.
 //   letgo   it is told the answer is done, and goes gray.
-//   gone    FRONT later: the answer comes over it, and the question can be asked again at once. Clack's sound
-//           has the rest of its own five seconds to fade in.
+//   gone    FRONT later: the answer comes over it (in the menu bar, beside it: Clack stays open, gray), and the
+//           question can be asked again at once. Clack's sound has the rest of its own five seconds to fade in.
 //
 // data-mode: "browser" (the extension's side panel) or "menubar" (the Mac app it first was).
 // Changing it, Esc, scrolling it out of view and leaving the page take the iframe away and close the sound.

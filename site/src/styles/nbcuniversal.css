@@ -16,6 +16,11 @@
   mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
 
+/* The projects, then the events: two paragraphs. */
+.nbc > .tlab-words .tlab-say + .tlab-say {
+  margin-top: 0.7em;
+}
+
 /* The way in: one bar from side to side, as TypeLab's and Clack's (.try-go), typed into where it stands.
    Its lock gives way to Open once there is something to open with. */
 .nbc-lock {

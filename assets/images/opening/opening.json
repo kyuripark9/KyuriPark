@@ -1,25 +1,25 @@
 {
- "duration": 5.917,
- "burst": 4.646,
+ "duration": 6.333,
+ "burst": 5.063,
  "burn": [
-  5.566,
-  5.826
+  5.983,
+  6.243
  ],
  "lines": [
   {
    "text": "Hi, I’m Kyuri",
-   "at": 0.65,
-   "to": 1.856
+   "at": 0.42,
+   "to": 2.36
   },
   {
    "text": "I’ll make your products",
-   "at": 2.846,
-   "to": 4.646
+   "at": 3.4,
+   "to": 5.063
   },
   {
    "text": "Pop!",
-   "at": 4.646,
-   "to": 5.826,
+   "at": 5.063,
+   "to": 6.243,
    "pop": true
   }
  ]

@@ -34,6 +34,32 @@
   object-fit: cover;
 }
 
+/* Its words are set as a cover's title: large, in the serif, at the foot. */
+.opening .film-subtitles {
+  bottom: calc(var(--gutter) + 4px);
+}
+
+.opening .film-line {
+  max-width: none;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 9.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  text-align: left;
+  text-shadow: none;
+  transition: none;
+}
+
+.opening .film-line.is-pop {
+  bottom: 0.17em;
+  font-size: clamp(9rem, 27vw, 32rem);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
 .opening-developing .opening {
   pointer-events: none;
 }

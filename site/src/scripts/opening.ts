@@ -7,7 +7,8 @@ import { attach } from './media';
 import { onPage } from './lifecycle';
 import { settleIn, SETTLE_MS, subtitles, whiteOut } from './develop';
 
-const JUMP = 0.2; // s before the burst a cut lands, at the swell's height
+const TALL = '(max-aspect-ratio: 3/4)'; // the window its tall cut is for
+const JUMP = 0.2; // s before the burst a cut lands, in the dark just before it
 const QUICK = 1.4; // the end's speed when cut short
 const WAIT = 3500; // ms at most for the film to start
 const STALL = 2500; // ms at most for it to load more once started
@@ -99,6 +100,12 @@ onPage(() => {
   video.addEventListener('ended', develop, { signal });
   scrollTo(0, 0);
   video.muted = true;
+  const { tallSrc, tallAv1 } = video.dataset;
+  if (tallSrc && matchMedia(TALL).matches) {
+    video.dataset.src = tallSrc;
+    if (tallAv1) video.dataset.av1 = tallAv1;
+    else delete video.dataset.av1;
+  }
   attach(video);
   // The last <source> failing is the film failing.
   video.lastElementChild?.addEventListener('error', develop, { signal });

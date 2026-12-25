@@ -47,7 +47,8 @@ const SPECIAL = {
   // for the same picture): with frames out of order, Safari holds the whole page still for a second
   // the first time it needs the picture of a film it has sought in (to read its colors, or for the
   // page's transition).
-  'opening/opening.mp4': { av1: { maxSide: 2880, crf: 34 } },
+  'opening/opening.mp4': { crf: 27, av1: { maxSide: 2880, crf: 43 } }, // metal: looks its source's equal at this, and it is the first thing to load
+  'opening/opening-tall.mp4': { crf: 27, av1: { maxSide: 2250, crf: 41 } },
   'about/film.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
   'about/film-tall.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
 };
@@ -106,6 +107,7 @@ for (const a of archive) {
 }
 // The films the pages name themselves (Opening.astro, about/Film.astro).
 add('opening/opening.mp4');
+add('opening/opening-tall.mp4');
 add('about/film.mp4');
 add('about/film-tall.mp4');
 // The laptop's screen in About's sentence, cut from clack/stage.mp4 by tools/about/words/screen.swift.

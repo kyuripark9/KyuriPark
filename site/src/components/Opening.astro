@@ -6,6 +6,7 @@ import cues from '../../../assets/images/opening/opening.json';
 import { video } from '@/lib/media';
 
 const film = video('opening/opening.mp4');
+const tall = video('opening/opening-tall.mp4'); // for phones: framed for a tall window, not cut from the wide one
 ---
 
 <div class="opening" aria-hidden="true" data-burst={cues.burst} data-burn={cues.burn.join()}>
@@ -13,6 +14,8 @@ const film = video('opening/opening.mp4');
     class="opening-film"
     data-src={film.src}
     data-av1={film.av1}
+    data-tall-src={tall.src}
+    data-tall-av1={tall.av1}
     muted
     playsinline
     preload="auto"

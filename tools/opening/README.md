@@ -2,7 +2,26 @@
 
 The site's opening, as a film. Since 2026-12-13 it plays over Home the first time Home opens in a browser tab: `assets/images/opening/opening.mp4` (3600x2250, 24 fps, 5.5 s, 2.2 MB), cut by `cine.py --web` up to the white and drawn as pixels by `pixels.py`, and the site's `assets/js/opening.js` develops the page itself out of that white (see the main README, Motion, "Home intro"). It fills the whole frame, with no bars (the user's ask of 2026-12-13: "위아래 검은 띠 잘리는 건 없애줘"; it was shot in scope, 2.39:1, before; the first draft, `opening-draft.mp4`, with the bars and a screenshot of Home at its end, is in git history at 0ecd740).
 
-## Since 2026-12-23: `star.py`
+## Since 2026-12-24: `machine/`
+
+The site's film is a 3D one: the magpie and the persimmon as machines. Two cuts, `opening.mp4` (2880x1800) and `opening-tall.mp4` (1040x2250, for windows up to 3/4 wide, with its own framing), both without words; the page sets them (`site/src/styles/opening.css`), at the times in `opening.json`, which is now kept by hand. The burst is at 5.063 s; the star after it is still `star.py`'s.
+
+- **`model.py`**, **`mech.py`**: the materials and lights; the machines' parts and how they move (gears, a solved four-bar linkage, hinged shells).
+- **`drama.py`**: the cut, its times and its camera. Needs Python with `bpy`. One render at a time on this Mac.
+- **`film.py`**: the frames, the exposures left behind, the lamp's glow and the star, as one film.
+
+```sh
+cd tools/opening/machine; export TIMES=$(cat times.txt)
+python drama.py out=S/fin-wide w=2880 h=1800 n=48      # about 15 minutes
+python drama.py out=S/fin-tall w=1040 h=2250 n=48      # about 7
+# S/star-hi/112.png to 141.png: the star's frames, 3600x2250, from star.py (numbered as it numbers them)
+python film.py S wide ../../../assets/images/opening/opening.mp4
+python film.py S tall ../../../assets/images/opening/opening-tall.mp4
+```
+
+Then encode both (`site/scripts/encode-video.mjs --only opening/opening.mp4 opening/opening-tall.mp4`). `star.py make` writes the film before this one over `opening.mp4` and `opening.json`: do not run it for the site.
+
+## From 2026-12-23: `star.py`
 
 The site's film is drawn by `star.py`, in the look of About's film (`tools/about/shot.py`): crisp dots, the glow only on the magpie as it lights up, the closing fruit and the star. The story, the words and the times up to the burst are those below; the burst is now the fruit closing to a point and a four-pointed star of white dots that fills the frame. 5.9 s.
 

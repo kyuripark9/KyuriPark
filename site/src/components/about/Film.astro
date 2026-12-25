@@ -1,5 +1,5 @@
 ---
-// About's film: the story in lit dots, a window tall, its words as subtitles at the times it was made
+// About's film: the story told by the opening's machines, a window tall, its words as titles at the times it was made
 // with (assets/about/film.json). Picture and subtitles are hidden from screen readers, which read
 // the story's steps (Story.astro) instead; those are also what shows where the film cannot play.
 import cues from '../../../../assets/about/film.json';
@@ -7,10 +7,11 @@ import Dots from '@/components/Dots.astro';
 import { poster, video } from '@/lib/media';
 
 const film = video('about/film.mp4');
-const tall = video('about/film-tall.mp4'); // for phones: the works two over two, not in a row
-const FIRST = 0.6; // s into the film: where it starts, the magpie just lit; film-first.jpg is this frame
+const tall = video('about/film-tall.mp4'); // for phones: framed for a tall window, not cut from the wide one
+const FIRST = 0.42; // s into the film: where it starts, the magpie just lit; film-first.jpg and film-first-tall.jpg are this frame
 const first = await poster('about/film-first.jpg');
-const STILL = 3.3; // s into the film: the frame it rests on once played, the magpie's wings up
+const firstTall = await poster('about/film-first-tall.jpg');
+const STILL = 0.55; // s into the film: the frame it rests on once played, the magpie's wings up
 ---
 
 <section
@@ -28,6 +29,7 @@ const STILL = 3.3; // s into the film: the frame it rests on once played, the ma
     data-tall-src={tall.src}
     data-tall-av1={tall.av1}
     poster={first}
+    data-tall-poster={firstTall}
     muted
     playsinline
     preload="auto"
@@ -59,6 +61,10 @@ const STILL = 3.3; // s into the film: the frame it rests on once played, the ma
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelector('.about-film')?.remove();
     document.querySelector('.page-about')?.classList.remove('is-film');
+  } else if (matchMedia('(max-aspect-ratio: 3/4)').matches) {
+    // a phone's still is its own cut's, or the picture would jump as the film starts
+    const video = document.querySelector('.about-film video');
+    if (video) video.poster = video.dataset.tallPoster;
   }
 </script>
 <script>

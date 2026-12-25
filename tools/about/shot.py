@@ -1,4 +1,6 @@
-"""About's film since 2026-12-22: one calm shot, the glow only where something gives light (glows()).
+"""Not the site's film since 2026-12-24: that is machine/about.py's and machine/film.py's, and running this would write over it.
+
+About's film from 2026-12-22 to then: one calm shot, the glow only where something gives light (glows()).
 Its times, grid and light are film.py's; flock.py and clover.py hold the birds and the clover.
 One thing in the middle all through, magpie, clover, persimmon, each turning into the next by the film's
 own spin (tools/opening/video.py's), and nothing else changing but what is quietly round it:

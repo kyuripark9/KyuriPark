@@ -32,27 +32,23 @@
 .film-subtitles {
   position: absolute;
   inset-inline: var(--gutter);
-  bottom: 21%;
+  bottom: calc(var(--gutter) + 4px);
 }
 
-.film-line {
-  opacity: 0;
-  transition: opacity 80ms linear;
-}
-
+/* Its words are set as a cover's title, as the opening's are: large, in the serif, at the foot. */
 .film-line {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  max-width: 34em;
-  margin-inline: auto;
-  font-size: clamp(1rem, 1.65vw, 1.75rem);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.023em;
-  text-align: center;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.55vw, 6.5rem); /* on a phone, "That's how I design." stays clear of the arrow */
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.012em;
   text-wrap: balance;
-  text-shadow: 1px 2px 4px rgb(0 0 0 / 0.86);
+  opacity: 0;
 }
 
 .film-line.is-on {
@@ -61,8 +57,10 @@
 
 /* Over the star, which turns the frame from black to white: the opposite of what is under it. */
 .film-line.is-pop {
-  color: #fff;
-  text-shadow: none;
+  bottom: 0.17em;
+  font-size: clamp(9rem, 27vw, 32rem);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
   mix-blend-mode: difference;
 }
 
@@ -76,9 +74,8 @@
 
 .film-controls {
   position: absolute;
-  left: 50%;
+  right: var(--gutter);
   bottom: var(--gutter);
-  translate: -50% 0;
   opacity: 0;
   visibility: hidden;
   transition: opacity 400ms var(--ease-out), visibility 0s 400ms;
@@ -118,9 +115,8 @@
 
 .film-down {
   position: absolute;
-  left: 50%;
+  right: var(--gutter);
   bottom: var(--gutter);
-  translate: -50% 0;
   display: grid;
   place-items: center;
   width: 44px;
@@ -139,6 +135,11 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 200ms var(--ease-out), visibility 0s 200ms;
+}
+
+/* Wings and light rise behind the header: its black fades out downwards, or it would cut them off in a line. */
+html.js body:has(.page-about .about-film) .site-header:not(.is-past) {
+  background: linear-gradient(#000 20%, rgb(0 0 0 / 0.74) 50%, rgb(0 0 0 / 0.26) 78%, transparent) border-box;
 }
 
 /* In the pop the header is the picture's too: its black drops out, and its words are the opposite

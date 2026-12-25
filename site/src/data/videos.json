@@ -1,22 +1,22 @@
 {
   "about/film-tall.mp4": {
-    "src": "/v/about/film-tall.346911bf.mp4",
-    "av1": "/v/about/film-tall.dfcbf42f.av1.mp4",
-    "width": 1450,
+    "src": "/v/about/film-tall.39e4ab88.mp4",
+    "av1": "/v/about/film-tall.9a420176.av1.mp4",
+    "width": 888,
     "height": 1920,
-    "duration": 21.42,
-    "bytes": 2931476,
-    "av1Bytes": 4864195,
+    "duration": 15.63,
+    "bytes": 2829664,
+    "av1Bytes": 3699988,
     "hasAudio": false
   },
   "about/film.mp4": {
-    "src": "/v/about/film.8daaad78.mp4",
-    "av1": "/v/about/film.c70054fc.av1.mp4",
+    "src": "/v/about/film.633a2382.mp4",
+    "av1": "/v/about/film.f5f45a1e.av1.mp4",
     "width": 1920,
     "height": 1200,
-    "duration": 21.42,
-    "bytes": 2197959,
-    "av1Bytes": 4968494,
+    "duration": 15.63,
+    "bytes": 4255987,
+    "av1Bytes": 6400986,
     "hasAudio": false
   },
   "about/word-clack.mp4": {

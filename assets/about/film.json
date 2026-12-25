@@ -1,9 +1,9 @@
 {
- "duration": 21.417,
- "burst": 19.914,
+ "duration": 15.625,
+ "burst": 14.35,
  "burn": [
-  21.064,
-  21.364
+  15.27,
+  15.53
  ],
  "scenes": [
   {
@@ -11,54 +11,58 @@
    "at": 0
   },
   {
+   "figure": "clover",
+   "at": 3.8
+  },
+  {
    "figure": "persimmon",
-   "at": 8.256
+   "at": 5.85
   },
   {
    "figure": "pop",
-   "at": 17.814
+   "at": 12.76
   }
  ],
  "lines": [
   {
    "text": "Hi, I'm Kyuri.",
-   "at": 0.65,
-   "to": 2.15
+   "at": 0.35,
+   "to": 1.5
   },
   {
    "text": "I grew up in a village full of magpies.",
-   "at": 2.27,
-   "to": 5.422
+   "at": 1.74,
+   "to": 3.72
   },
   {
    "text": "Back home, they bring good luck.",
-   "at": 5.542,
-   "to": 8.256
+   "at": 3.95,
+   "to": 5.62
   },
   {
    "text": "Every fall, we left the last persimmons on the tree for them.",
-   "at": 9.246,
-   "to": 12.974
+   "at": 5.85,
+   "to": 8.76
   },
   {
    "text": "Something sweet, saved for someone else.",
-   "at": 13.094,
-   "to": 15.814
+   "at": 8.9,
+   "to": 10.72
   },
   {
    "text": "That's how I design.",
-   "at": 15.934,
-   "to": 17.694
+   "at": 10.86,
+   "to": 12.62
   },
   {
    "text": "I'll make your products",
-   "at": 17.814,
-   "to": 19.914
+   "at": 12.76,
+   "to": 14.35
   },
   {
    "text": "Pop!",
-   "at": 19.914,
-   "to": 21.364,
+   "at": 14.35,
+   "to": 15.53,
    "pop": true
   }
  ],

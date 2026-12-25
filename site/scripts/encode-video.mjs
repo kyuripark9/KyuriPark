@@ -46,11 +46,12 @@ const SPECIAL = {
   // About's is sought into by the page, so its frames are kept in order (inOrder; half as heavy again
   // for the same picture): with frames out of order, Safari holds the whole page still for a second
   // the first time it needs the picture of a film it has sought in (to read its colors, or for the
-  // page's transition).
+  // page's transition). In order, the encoder's temporal filter leaves square blocks on whatever
+  // moves fast (the magpies' wings), one frame in four: it is off (enable-tf=0), at the same weight.
   'opening/opening.mp4': { crf: 27, av1: { maxSide: 2880, crf: 43 } }, // metal: looks its source's equal at this, and it is the first thing to load
   'opening/opening-tall.mp4': { crf: 27, av1: { maxSide: 2250, crf: 41 } },
-  'about/film.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
-  'about/film-tall.mp4': { av1: { maxSide: 2880, crf: 34, inOrder: true } },
+  'about/film.mp4': { crf: 27, av1: { maxSide: 2880, crf: 41, inOrder: true } },
+  'about/film-tall.mp4': { crf: 27, av1: { maxSide: 2250, crf: 40, inOrder: true } },
 };
 // Loops that stand still at first, and for how long (seconds, just short of their first movement): a
 // visitor must see at once that a film is a film, so the still part is played last, not first. The
@@ -217,7 +218,7 @@ for (const key of keys) {
       const own = special.av1; // from the source, larger and in 10 bits: kept whatever its size
       const scale = own && Math.min(1, own.maxSide / Math.max(info.width, info.height));
       run('ffmpeg', ['-y', '-v', 'error', '-i', own ? src : f264, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0', '-c:a', 'copy'] : ['-an']),
-        ...(own ? ['-vf', [turned, `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`].filter(Boolean).join(','), '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1' : ''}`] : []),
+        ...(own ? ['-vf', [turned, `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`].filter(Boolean).join(','), '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1:enable-tf=0' : ''}`] : []),
         '-c:v', 'libsvtav1', '-preset', String(AV1_PRESET), '-crf', String(own?.crf ?? AV1_CRF), '-pix_fmt', own ? 'yuv420p10le' : 'yuv420p', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
       if (own || statSync(tmp).size <= statSync(f264).size * 0.8) fav1 = tmp; else rmSync(tmp);
     }

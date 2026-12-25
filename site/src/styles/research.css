@@ -1,0 +1,251 @@
+/* The research on TypeLab's, Light Life's and Clack's pages, on TypeLab's sheet (typelab.css): one line
+   and one picture each. */
+/* TypeLab: a line of a type specimen, on the paper. The guides run through all three samples: the capitals' height,
+   the baseline and the lowest line. */
+@font-face {
+  font-family: 'Research Bodoni';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/bodoni-moda-var.woff2') format('woff2');
+}
+
+.rs-line {
+  --size: 40vw;
+  display: grid;
+  gap: 48px var(--gap);
+}
+
+.rs-line figure {
+  margin: 0;
+}
+
+.rs-line figcaption {
+  padding-top: clamp(14px, 1.4vw, 26px);
+  font-size: clamp(1.125rem, 1.4vw, 1.625rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.rs-sample {
+  position: relative;
+  height: 1em;
+  color: #161616;
+  font: 400 var(--size) / 1 'Research Bodoni', var(--font-display);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  background:
+    linear-gradient(rgb(22 22 22 / 0.22) 0 0) 0 0 / 100% 1px no-repeat,
+    linear-gradient(#161616 0 0) 0 75% / 100% 1px no-repeat,
+    linear-gradient(rgb(22 22 22 / 0.22) 0 0) 0 100% / 100% 1px no-repeat;
+}
+
+.rs-count span,
+.rs-faces svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+/* Bodoni Moda's baseline is 0.8625em down a line 1em high (1.125 up, 0.4 down); the guide is at 0.75. */
+.rs-count span,
+.rs-scope span {
+  line-height: 1;
+  translate: 0 -0.1125em;
+}
+
+.rs-faces svg {
+  width: auto;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.rs-count span:last-child,
+.rs-faces svg:first-child {
+  opacity: 1;
+}
+
+.rs-scope span {
+  position: relative;
+  display: inline-block;
+}
+
+.rs-scope span::before {
+  position: absolute;
+  inset: 0.1125em 0 -0.1125em;
+  z-index: -1;
+  background: #f7f680;
+  content: '';
+}
+
+.rs-scope {
+  isolation: isolate;
+}
+
+.rs-scope span:first-child::before {
+  opacity: 0;
+}
+
+.rs-scope span:last-child {
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Twelve rounds, the last held for five turns. */
+  .rs-count span {
+    animation: rs-round 11.2s calc(var(--i) * 0.7s - 11.2s) step-end infinite;
+  }
+
+  .rs-count span:last-child {
+    animation-name: rs-last;
+  }
+
+  .rs-faces svg {
+    animation: rs-face 11s calc(var(--i) * 0.5s - 11s) step-end infinite;
+  }
+
+  .rs-scope span:first-child {
+    animation: rs-all 8s ease-in-out infinite;
+  }
+
+  .rs-scope span:last-child {
+    animation: rs-both 8s ease-in-out infinite;
+  }
+
+  .rs-scope span:first-child::before {
+    animation: rs-picked 8s step-end infinite;
+  }
+}
+
+@keyframes rs-round {
+  0% { opacity: 1; }
+  6.25%, 100% { opacity: 0; }
+}
+
+@keyframes rs-last {
+  0% { opacity: 1; }
+  31.25%, 100% { opacity: 0; }
+}
+
+@keyframes rs-face {
+  0% { opacity: 1; }
+  4.5454%, 100% { opacity: 0; }
+}
+
+@keyframes rs-all {
+  0%, 50%, 100% { font-weight: 400; }
+  18%, 32% { font-weight: 900; }
+}
+
+@keyframes rs-both {
+  0%, 50%, 100% { font-weight: 400; }
+  18%, 32%, 68%, 82% { font-weight: 900; }
+}
+
+@keyframes rs-picked {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* A finding in a panel: the conclusion, what shows it, and the figures, in the page's two sizes of type only (its
+   paragraphs' and its labels'). */
+.rs-panel {
+  display: grid;
+  gap: clamp(28px, 2.8vw, 54px);
+  padding: clamp(16px, 1.4vw, 26px);
+  background: #000;
+  color: #fff;
+}
+
+.rs-panel :is(h3, li) {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.rs-panel :is(p, small) {
+  display: block;
+  margin: 0;
+  color: rgb(255 255 255 / 0.7);
+  font-size: var(--label);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.rs-days svg {
+  display: block;
+  width: 100%;
+  height: clamp(90px, 10vw, 190px);
+  overflow: visible;
+  fill: none;
+}
+
+.rs-days path {
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.rs-days path:last-child {
+  stroke: var(--sun);
+}
+
+.rs-days ul {
+  display: grid;
+  gap: 16px var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-days li:last-child {
+  color: var(--sun);
+}
+
+.rs-days small {
+  margin-top: 0.3em;
+}
+
+.rs-tasks {
+  background: var(--blue);
+}
+
+.rs-tasks div {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: clamp(3px, 0.35vw, 7px);
+}
+
+.rs-tasks i {
+  aspect-ratio: 1;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.rs-tasks .is-lit {
+  background: #fff;
+}
+
+@media (min-width: 640px) {
+  .rs-line {
+    --size: 15.5vw;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* One line through the gaps as well. */
+  .rs-line figure:not(:last-child) .rs-sample {
+    margin-right: calc(-1 * var(--gap));
+  }
+
+  /* The second figure starts where the page's words do, at its middle. */
+  .rs-days ul {
+    grid-template-columns: calc(50% - var(--gap) / 2) minmax(0, 1fr);
+  }
+
+  .rs-tasks div {
+    grid-template-columns: repeat(50, minmax(0, 1fr));
+  }
+}

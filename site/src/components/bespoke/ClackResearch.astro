@@ -1,0 +1,11 @@
+---
+// Under Clack's Why: a hundred interrupted tasks, and the 27 that took more than two hours to resume (Iqbal and
+// Horvitz, Disruption and Recovery of Computing Tasks, CHI 2007).
+import '@/styles/research.css';
+---
+
+<section class="rs-panel rs-tasks">
+  <h3>27% of interrupted tasks waited over two hours</h3>
+  <div role="img" aria-label="27 of 100 squares are lit">{Array.from({ length: 100 }, (_, i) => <i class:list={{ 'is-lit': i < 27 }} />)}</div>
+  <p>Iqbal and Horvitz, CHI 2007</p>
+</section>

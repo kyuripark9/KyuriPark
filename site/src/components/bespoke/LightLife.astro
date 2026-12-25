@@ -5,6 +5,7 @@
 import Dots from '@/components/Dots.astro';
 import Film from '@/components/Film.astro';
 import Pic from '@/components/Pic.astro';
+import LightLifeResearch from '@/components/bespoke/LightLifeResearch.astro';
 import { mediaPath, type Project } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
 import phoneHealth from '../../../../assets/images/light-life/phone-health.svg?url';
@@ -115,9 +116,11 @@ const row = Array.from({ length: 41 }, (_, i) => (29 + i * 2.15).toFixed(2));
     <h2>Why</h2>
     <div class="tlab-text">
       <p class="tlab-say">When winter takes the sun away, Light Life faces you with bright light each day. In clinical trials, light therapy eased seasonal affective disorder (SAD), which is linked to low serotonin.</p>
-      <p class="ll-sources">Sources: National Institute of Mental Health; Journal of Affective Disorders, 2024</p>
+      <p class="ll-sources">Sources: National Institute of Mental Health; Journal of Affective Disorders, 2024; Psychiatry, 2005</p>
     </div>
   </section>
+
+  <LightLifeResearch />
 
   <div class="tlab-row is-two ll-lamps">
     <div class="tlab-cell ll-wide">

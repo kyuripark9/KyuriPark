@@ -3,10 +3,11 @@
 // a letter being filled, a phone), the demo, and a row of two (the Export window, My designs on a
 // desktop), each after the words it shows; the words all one way, a name at the page's left edge and its
 // paragraph from the middle. The words are content/projects.json's: the intro
-// (What) and the notes (Why, How, Result). Styles: styles/typelab.css.
+// (What) and the notes (Why, How, Testing, Result). Styles: styles/typelab.css.
 import Film from '@/components/Film.astro';
 import Screen from '@/components/bespoke/Screen.astro';
 import TryIt from '@/components/bespoke/TryIt.astro';
+import TypeLabTests from '@/components/bespoke/TypeLabTests.astro';
 import { lines, type Project } from '@/lib/content';
 
 interface Props {
@@ -26,7 +27,7 @@ const facts = [
   ['Role', 'Concept and design'],
   ['Build', 'One month, with Claude Code'],
 ];
-const [why, how, result] = [note('Why'), note('How'), note('Result')];
+const [why, how, testing, result] = [note('Why'), note('How'), note('Testing'), note('Result')];
 ---
 
 <article class="tlab">
@@ -85,6 +86,15 @@ const [why, how, result] = [note('Why'), note('How'), note('Result')];
   <div class="tlab-film" role="img" aria-label="One font made in TypeLab, from picking a starting style to installing it on a laptop">
     <Film src="typelab/demo-short.mp4" later poster="typelab/demo-start.jpg" />
   </div>
+
+  <section class="tlab-words">
+    <h2>{testing.label}</h2>
+    <div class="tlab-text">
+      {testing.body.map((text) => <p class="tlab-say">{text}</p>)}
+    </div>
+  </section>
+
+  <TypeLabTests />
 
   <section class="tlab-words">
     <h2>{result.label}</h2>

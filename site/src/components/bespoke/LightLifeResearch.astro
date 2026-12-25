@@ -1,0 +1,31 @@
+---
+// Under Light Life's Why: a year of daylight in two states, and how many had seasonal affective disorder in each
+// (U.S. community surveys, in Psychiatry, 2005; the latitudes are Sarasota's and Nashua's, Rosen et al., 1990).
+import '@/styles/research.css';
+/** Hours from sunrise to sunset, the sun's upper edge at the horizon. */
+const day = (lat: number, n: number) => {
+  const r = Math.PI / 180, d = 0.4093 * Math.sin((2 * Math.PI * (n - 80.5)) / 365);
+  return (2 / 15 / r) * Math.acos((Math.sin(-0.833 * r) - Math.sin(lat * r) * Math.sin(d)) / (Math.cos(lat * r) * Math.cos(d)));
+};
+/** July to June, so that winter is in the middle. */
+const curve = (lat: number) =>
+  Array.from({ length: 74 }, (_, i) => i * 5).map((n, i) => `${i ? 'L' : 'M'}${((n / 365) * 1000).toFixed(1)} ${(15.4 - day(lat, n + 182)).toFixed(3)}`).join('');
+const least = (lat: number) => {
+  const m = Math.round(day(lat, 355) * 60);
+  return `${Math.floor(m / 60)} h ${m % 60} min`;
+};
+const places = [
+  { name: 'Florida', lat: 27.34, sad: '1.4%' },
+  { name: 'New Hampshire', lat: 42.77, sad: '9.7%' },
+];
+---
+
+<section class="rs-panel rs-days">
+  <h3>Shorter winter days, more SAD</h3>
+  <svg viewBox="0 0 1000 6.5" preserveAspectRatio="none" role="img" aria-label="Hours of daylight from July to June: in winter New Hampshire's fall well below Florida's">
+    {places.map(({ lat }) => <path d={curve(lat)} />)}
+  </svg>
+  <ul>
+    {places.map(({ name, lat, sad }) => <li>{sad} in {name}<small>Shortest day {least(lat)}</small></li>)}
+  </ul>
+</section>

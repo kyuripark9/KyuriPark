@@ -1,0 +1,31 @@
+---
+// TypeLab's Testing: the three problems it changed for, as one line of a type specimen on the page's own guides
+// (as Try it's), a large sample and a few words to each. The counts are the repository's own twelve rounds of about
+// 5,000 random mixes (npm run breaks -- --mixed, November 2026); the last sample is in TypeLab's 22 fonts.
+import '@/styles/research.css';
+import faces from './letters.json';
+const rounds = [149, 19, 9, 2, 8, 1, 7, 4, 0, 1, 4, 1];
+---
+
+<div class="rs-line">
+  <figure>
+    <div class="rs-sample rs-count" role="img" aria-label={`Broken designs in each of twelve rounds: ${rounds.join(', ')}`}>
+      {rounds.map((n, i) => <span style={`--i: ${i}`}>{n}</span>)}
+    </div>
+    <figcaption>Broken designs, from 149 to 1</figcaption>
+  </figure>
+  <figure>
+    <div class="rs-sample rs-scope" role="img" aria-label="The letters A and g grow bold together, then the g alone"><span>A</span><span>g</span></div>
+    <figcaption>Change every letter, or only one</figcaption>
+  </figure>
+  <figure>
+    <div class="rs-sample rs-faces" role="img" aria-label="The letters A and g in TypeLab's 22 typefaces, one after another">
+      {faces.map(({ cap, w, at, A, g }, i) => (
+        <svg viewBox={`0 -750 ${Math.ceil((w * 750) / cap)} 1000`} style={`--i: ${i}`}>
+          <g transform={`scale(${(750 / cap).toFixed(4)})`}><path d={A} /><path transform={`translate(${at} 0)`} d={g} /></g>
+        </svg>
+      ))}
+    </div>
+    <figcaption>22 typefaces, free to use</figcaption>
+  </figure>
+</div>

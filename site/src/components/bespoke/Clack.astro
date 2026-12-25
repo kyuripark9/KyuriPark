@@ -5,6 +5,7 @@
 import Dots from '@/components/Dots.astro';
 import Film from '@/components/Film.astro';
 import Pic from '@/components/Pic.astro';
+import ClackResearch from '@/components/bespoke/ClackResearch.astro';
 import { type Project } from '@/lib/content';
 import { assetUrl } from '@/lib/media';
 
@@ -114,6 +115,8 @@ const waves = [
       <p class="tlab-say">While an AI writes an answer, it’s easy to drift off to another tab and lose your focus.</p>
     </div>
   </section>
+
+  <ClackResearch />
 
   <div class="tlab-row clk-waves">
     {waves.map(({ name, alt, says }) => (

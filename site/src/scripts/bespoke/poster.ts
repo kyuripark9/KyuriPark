@@ -63,7 +63,7 @@ const ease = (t: number, from: number, to: number): number => {
 };
 
 onPage(() => {
-  const poster = document.querySelector<HTMLElement>('[data-poster]');
+  const poster = document.querySelector<HTMLElement>('[data-ll-poster]');
   const canvas = poster?.querySelector('canvas');
   const say = poster?.querySelector<HTMLElement>('.ll-poster-say');
   const name = poster?.querySelector<HTMLElement>('.ll-poster-name');

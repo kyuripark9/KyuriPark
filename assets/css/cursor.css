@@ -167,6 +167,12 @@ html.site-cursor a[data-mark="a032"] {
   cursor: image-set(url("/assets/cursors/a032-light.png") 1x, url("/assets/cursors/a032-light@2x.png") 2x) 15 15, pointer;
 }
 
+html.site-cursor a[data-mark="a036"] {
+  cursor: url("/assets/cursors/a036-light.png") 15 22, pointer;
+  cursor: -webkit-image-set(url("/assets/cursors/a036-light.png") 1x, url("/assets/cursors/a036-light@2x.png") 2x) 15 22, pointer;
+  cursor: image-set(url("/assets/cursors/a036-light.png") 1x, url("/assets/cursors/a036-light@2x.png") 2x) 15 22, pointer;
+}
+
 html.site-cursor .is-collection a.archive-tile {
   cursor: url("/assets/cursors/cview-light.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/assets/cursors/cview-light.png") 1x, url("/assets/cursors/cview-light@2x.png") 2x) 15 15, pointer;
@@ -381,6 +387,12 @@ html.site-cursor.cursor-dark a[data-mark="a032"] {
   cursor: url("/assets/cursors/a032-dark.png") 15 15, pointer;
   cursor: -webkit-image-set(url("/assets/cursors/a032-dark.png") 1x, url("/assets/cursors/a032-dark@2x.png") 2x) 15 15, pointer;
   cursor: image-set(url("/assets/cursors/a032-dark.png") 1x, url("/assets/cursors/a032-dark@2x.png") 2x) 15 15, pointer;
+}
+
+html.site-cursor.cursor-dark a[data-mark="a036"] {
+  cursor: url("/assets/cursors/a036-dark.png") 15 22, pointer;
+  cursor: -webkit-image-set(url("/assets/cursors/a036-dark.png") 1x, url("/assets/cursors/a036-dark@2x.png") 2x) 15 22, pointer;
+  cursor: image-set(url("/assets/cursors/a036-dark.png") 1x, url("/assets/cursors/a036-dark@2x.png") 2x) 15 22, pointer;
 }
 
 html.site-cursor.cursor-dark .is-collection a.archive-tile {

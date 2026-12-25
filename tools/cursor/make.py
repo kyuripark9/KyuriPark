@@ -7,7 +7,7 @@ ink, or in white where white stands out more (html.cursor-dark, which cursor.js 
   text     an I, 9 dots tall, over words (over a letter's own box only, .cursor-text, cursor.js)
   close    an x, 7 dots across, over the lightbox's paper
   a work   its own mark, over every link to it (data-mark="<name>"): the five works' on Home and at
-           a work's end, and the Archive's fifteen
+           a work's end, and the Archive's sixteen
   a doing  a link's corners round what a press does (DOES): view, before, next, drag, unlock.
            Not over the mail: it hid the big letters, and the sign beside them says it already
 

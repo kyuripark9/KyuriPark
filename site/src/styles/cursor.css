@@ -191,6 +191,13 @@ html.site-cursor a[data-mark="a032"] {
   cursor: image-set(url("/cursors/a032-light.png") 1x, url("/cursors/a032-light@2x.png") 2x) 15 15, pointer;
 }
 
+html.site-cursor a[data-mark="a036"] {
+  --mark: a036 15 22;
+  cursor: url("/cursors/a036-light.png") 15 22, pointer;
+  cursor: -webkit-image-set(url("/cursors/a036-light.png") 1x, url("/cursors/a036-light@2x.png") 2x) 15 22, pointer;
+  cursor: image-set(url("/cursors/a036-light.png") 1x, url("/cursors/a036-light@2x.png") 2x) 15 22, pointer;
+}
+
 html.site-cursor .is-collection a.archive-tile {
   --mark: cview 15 15;
   cursor: url("/cursors/cview-light.png") 15 15, pointer;

@@ -20,9 +20,8 @@
 //
 // What is read from the app's page, all by id: #play, #wake-text and #bed-text (the day's two
 // ends, for the played day's span: first light is 30 minutes before wake-up, its end an hour after
-// lights out), #playhead-time (to check that the app shows the time it was given), #screen (its
-// is-intro class: the app lights up the first time it is seen) and #weather-use (a pin until the
-// forecast has come). If any of that is not as expected, load() fails and the prototype's own demo plays instead.
+// lights out) and #playhead-time (to check that the app shows the time it was given). If any of
+// that is not as expected, load() fails and the prototype's own demo plays instead.
 
 const PLAY_MS = 12000; // the app's played day, in its own milliseconds
 const FADE = 30; // minutes of first light before wake-up
@@ -130,7 +129,7 @@ export function drive(app: HTMLIFrameElement): Driven {
   };
 }
 
-function page(frame: HTMLElement): Promise<HTMLIFrameElement> {
+function page(frame: HTMLElement, made: HTMLIFrameElement[]): Promise<HTMLIFrameElement> {
   return new Promise((done, fail) => {
     const el = document.createElement('iframe');
     el.title = frame.dataset.llTitle ?? '';
@@ -142,33 +141,13 @@ function page(frame: HTMLElement): Promise<HTMLIFrameElement> {
     el.addEventListener('error', () => fail(new Error('light-life: a page did not load')), { once: true });
     el.src = frame.dataset.llSrc ?? '';
     frame.prepend(el);
+    made.push(el);
   });
-}
-
-/** The app lights up only once half of it is in the window, and takes two seconds. Loaded ahead of the
-    visitor, it stands in the window's corner meanwhile, tiny and clear, at its own size inside: it is lit,
-    and its day can go by, by the time it is come to. Returns the way back to its place. */
-function wakeAhead(app: HTMLIFrameElement, frame: HTMLElement): () => void {
-  const { top, bottom, width, height } = frame.getBoundingClientRect();
-  if (top < innerHeight && bottom > 0) return () => {}; // there already: it lights up in its place
-  app.style.cssText = `position:fixed;inset:0 auto auto 0;width:${width}px;height:${height}px;opacity:0;pointer-events:none;transform:scale(0.1);transform-origin:0 0`;
-  let away = true;
-  const back = (): void => {
-    if (!away) return;
-    away = false;
-    eye.disconnect();
-    app.style.cssText = '';
-  };
-  const eye = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && back());
-  eye.observe(frame);
-  return back;
 }
 
 export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
   const made: HTMLIFrameElement[] = [];
-  let settle = (): void => {};
   const stop = (): void => {
-    settle();
     for (const el of made) el.remove();
     made.length = 0;
   };
@@ -177,18 +156,7 @@ export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
   };
   try {
     const pages = await Promise.race([
-      // One after the other: starting both at once holds the page up twice as long.
-      (async () => {
-        const all: HTMLIFrameElement[] = [];
-        for (const frame of frames) {
-          check();
-          const el = await page(frame);
-          made.push(el);
-          all.push(el);
-          await wait(60);
-        }
-        return all;
-      })(),
+      Promise.all(frames.map((frame) => page(frame, made))),
       wait(20000).then(() => {
         throw new Error('light-life: the pages took too long');
       }),
@@ -199,31 +167,18 @@ export async function load({ frames, at, signal }: LoadOptions): Promise<Live> {
     if (!lamp || !app) throw new Error('light-life: two frames are needed');
 
     const { show, agrees } = drive(app);
-    settle = wakeAhead(app, frames[1] ?? app);
-    const doc = app.contentDocument;
-    const screen = doc?.getElementById('screen');
-    const weather = doc?.getElementById('weather-use');
-    if (!screen) throw new Error('light-life: the app is not as expected');
-    show(at());
-
-    // Ready when the app has lit up (it does the first time half of it is in view: wakeAhead), the lamp
-    // has come up out of its black (a second after the app first speaks to it), and the forecast
-    // has come or is not coming: then what the stills give way to is already standing still.
-    const began = performance.now();
-    for (;;) {
-      await wait(120);
-      check();
-      const waited = performance.now() - began;
-      const lit = !screen.classList.contains('is-intro') && !screen.classList.contains('is-waking');
-      const forecast = weather?.getAttribute('href') !== '#i-pin' || waited > 2600;
-      if (lit && forecast && waited > 1200) break;
-    }
+    // Neither lights up slowly: the stills under them (LightLife.astro) are already lit, and they take their
+    // place as they are. The app has no first lighting here (app.js, ?stage), and the lamp and the black over it change at once.
+    const dark = lamp.contentDocument;
+    if (!dark) throw new Error('light-life: the lamp is not as expected');
+    const style = dark.createElement('style');
+    style.textContent = '.scene, .scene::after { transition: none }';
+    dark.head.append(style);
     show(at());
     // The app must now say the time it was given, or it is not being driven at all.
     if (!agrees()) throw new Error('light-life: the app does not follow');
-    await wait(60); // one more frame for the lamp, which hears of it by message
+    await wait(50); // a frame or two for the lamp, which hears of it by message
     check();
-    settle();
     return { show, stop };
   } catch (error) {
     stop();

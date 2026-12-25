@@ -90,6 +90,35 @@
   background: #000;
 }
 
+/* The still of each, as tall as its frame, as the lamp and the phone themselves are; over its own sky. */
+.ll-live:first-child {
+  background: linear-gradient(#3a414b, #73787c);
+}
+
+.ll-live > picture {
+  display: contents;
+}
+
+.ll-live img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  translate: -50% 0;
+}
+
+/* Over its still once it shows what the still shows (scripts/bespoke/day.ts). */
+.ll-live > iframe {
+  z-index: 1;
+  opacity: 0;
+}
+
+.ll-live.is-live > iframe {
+  opacity: 1;
+}
+
 .ll-live iframe {
   position: absolute;
   inset: 0;
@@ -256,7 +285,7 @@
   font-size: clamp(1.5rem, 7vw, 2.5rem);
   line-height: 1.06;
   letter-spacing: -0.04em;
-  transition: color 0.6s;
+  transition: color 0.3s;
 }
 
 .ll-room + .ll-light {

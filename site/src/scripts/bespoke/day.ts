@@ -1,6 +1,7 @@
 // Light Life's day (components/work/Prototype.astro). The lamp and the app load once the page has and
 // the visitor rests, neither scrolling nor pointing (starting them takes a fifth of a second, which
-// either would show), or as the page nears them. The day plays by itself, over and over, while they
+// either would show), as the page nears them, or, whatever the visitor does, once they are in the window.
+// Until then their stills stand in their place, at the hour the day starts from. The day plays by itself, over and over, while they
 // are in view. The sun can be taken at any time, by pointer or keyboard: the day waits on it and goes
 // on a moment after it is let go. The button holds it. With reduced motion it does not start by
 // itself. If the app cannot be driven (live.ts), its own demo plays in its place and the line is not
@@ -159,6 +160,7 @@ onPage(() => {
       el.title = frame.dataset.llTitle ?? '';
       el.tabIndex = -1;
       el.src = frame.dataset.llDemo ?? '';
+      frame.classList.add('is-live');
       frame.prepend(el);
     }
   };
@@ -173,6 +175,7 @@ onPage(() => {
         if (signal.aborted) return ready.stop();
         live = ready;
         live.show(at);
+        for (const frame of frames) frame.classList.add('is-live');
         go();
       },
       () => signal.aborted || demo(),
@@ -190,7 +193,7 @@ onPage(() => {
       close = entries.at(-1)?.isIntersecting ?? false;
       settle();
     },
-    { rootMargin: '50% 0px' },
+    { rootMargin: '150% 0px' },
   );
   near.observe(band);
   /** Once the page has loaded and rested. */
@@ -220,11 +223,15 @@ onPage(() => {
     { threshold: 0.15 },
   );
   seen.observe(band);
+  // Come to before they were loaded: now, in a scroll or not.
+  const come = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && begin());
+  come.observe(band);
 
   return () => {
     stop.abort();
     near.disconnect();
     seen.disconnect();
+    come.disconnect();
     clearTimeout(idle);
     clearTimeout(calm);
     cancelAnimationFrame(raf);

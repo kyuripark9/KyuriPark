@@ -170,13 +170,13 @@
     "hasAudio": false
   },
   "light-life/two-lights.mp4": {
-    "src": "/v/light-life/two-lights.147c1fa6.mp4",
-    "av1": "/v/light-life/two-lights.cce83142.av1.mp4",
+    "src": "/v/light-life/two-lights.85e184eb.mp4",
+    "av1": "/v/light-life/two-lights.a446e557.av1.mp4",
     "width": 2200,
     "height": 1100,
-    "duration": 12,
-    "bytes": 1770181,
-    "av1Bytes": 509688,
+    "duration": 6.5,
+    "bytes": 1106036,
+    "av1Bytes": 284131,
     "hasAudio": false
   },
   "nbcuniversal/stage.mp4": {

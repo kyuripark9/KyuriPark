@@ -1215,8 +1215,9 @@
     requestAnimationFrame(step);
   }
   // On Light Life's page it plays a day by itself instead (above).
+  // Beside the lamp there (?stage) it is lit from the start: it takes the place of a still of itself.
   if (DEMO) watchDemo();
-  else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  else if (!STAGE && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     screen.classList.add("is-intro");
     sweep = 0;   // the playhead waits at the day's start
     render();

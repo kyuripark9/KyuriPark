@@ -59,7 +59,6 @@ const SPECIAL = {
 const LEAD = {
   'light-life/front.mp4': 0.63, 'light-life/front-tall.mp4': 0.63,
   'light-life/stage.mp4': 0.63, 'light-life/stage-wide.mp4': 0.63,
-  'light-life/two-lights.mp4': 0.4, // the words' times in src/scripts/bespoke/lights.ts are from here
   'typelab/dark-cover.mp4': 0.7, 'typelab/dark-cover-tall.mp4': 0.7,
   'typelab/stage.mp4': 0.77, 'typelab/dark-tile.mp4': 0.77, 'typelab/dark-library.mp4': 1.4,
   'typelab/demo-short.mp4': 0.53, 'typelab/tall-weights.mp4': 0.5,

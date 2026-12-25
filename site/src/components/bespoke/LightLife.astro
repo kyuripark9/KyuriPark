@@ -29,6 +29,8 @@ const frames = [
   { src: `${base}${day.lamp}`, demo: `${base}${day.lamp}`, title: day.lampTitle },
   { src: `${base}index.html?stage`, demo: `${base}?demo&stage`, title: day.title },
 ];
+/** What the two stand on until they have loaded: themselves at START (tools/light-life/day_stills.mjs). */
+const stills = ['light-life/day-lamp.webp', 'light-life/day-app.webp'];
 const place = (t: number): string => `${(((t - FIRST) / (LAST - FIRST)) * 100).toFixed(3)}%`;
 const named = Array.from({ length: (LAST - FIRST) / 60 + 1 }, (_, i) => FIRST + i * 60).filter((t) => t % 180 === 0 || t === LAST);
 
@@ -69,8 +71,9 @@ const row = Array.from({ length: 41 }, (_, i) => (29 + i * 2.15).toFixed(2));
   <section class="ll-day" aria-label="Play a day of light" data-day>
     <div class="ll-pair" data-day-field>
       {
-        frames.map(({ src, demo, title }) => (
+        frames.map(({ src, demo, title }, i) => (
           <div class="ll-live" data-ll-src={src} data-ll-demo={demo} data-ll-title={title}>
+            <Pic src={stills[i] ?? ''} alt="" loading="eager" fetchpriority="low" quality={88} sizes={i ? '(min-width: 640px) 45vh, 35vh' : '(min-width: 640px) 125vh, 60vh'} />
             <noscript>
               <iframe src={demo} title={title} loading="lazy" tabindex="-1" />
             </noscript>

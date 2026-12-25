@@ -330,7 +330,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* From just before its first change, once it is seen (scripts/bespoke/phone.ts). */
   .ll-app .is-seen .is-next {
-    animation: ll-next 5.2s -2.2s infinite;
+    animation: ll-next 5.2s -2.28s infinite;
   }
 }
 

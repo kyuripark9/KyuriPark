@@ -7,6 +7,7 @@ import { attach } from '../media';
 
 const SEEN = 0.5; // it plays while this much of it is in the window
 const TALL = '(max-aspect-ratio: 3/4)'; // the window its tall cut is for
+const FADE = 40; // px under the header over which its words and marks fade out
 const LIFT = 0.15; // of the window: scrolled further than this, it does not lift
 const WAIT = 4000; // ms at most for it to start once seen
 const STALL = 6000; // ms at most for it to load more while playing
@@ -155,6 +156,23 @@ onPage(() => {
     } else held = !held;
     sync();
   };
+
+  /** Its words and marks are gone before they reach the header's own (.is-under, film.css). */
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const over = [...film.querySelectorAll<HTMLElement>('.film-line, .film-controls, .film-down')];
+  const under = (): void => {
+    if (!header || state === 'off') return;
+    const foot = header.getBoundingClientRect().bottom;
+    const gone = over.map((el) => foot - el.getBoundingClientRect().top);
+    over.forEach((el, i) => {
+      const px = gone[i] ?? 0;
+      el.classList.toggle('is-under', px > -FADE);
+      if (px > -FADE) el.style.setProperty('--gone', `${px.toFixed(1)}px`);
+    });
+  };
+  under();
+  for (const type of ['scroll', 'glide', 'resize']) addEventListener(type, under, { passive: true, signal });
+  film.style.setProperty('--gone-fade', `${FADE}px`);
 
   film.addEventListener(
     'click',

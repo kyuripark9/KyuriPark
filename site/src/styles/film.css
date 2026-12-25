@@ -55,6 +55,18 @@
   opacity: 1;
 }
 
+/* Scrolled up to the header, its words and marks fade out under it (scripts/about/film.ts). The lines'
+   room over and under keeps the mask, which ends with their box, off their tails. */
+.about-film .film-line {
+  margin-block: -0.25em;
+  padding-block: 0.25em;
+}
+
+.about-film .is-under {
+  -webkit-mask-image: linear-gradient(transparent var(--gone), #000 calc(var(--gone) + var(--gone-fade)));
+  mask-image: linear-gradient(transparent var(--gone), #000 calc(var(--gone) + var(--gone-fade)));
+}
+
 /* Over the star, which turns the frame from black to white: the opposite of what is under it. */
 .film-line.is-pop {
   bottom: 0.17em;

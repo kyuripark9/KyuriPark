@@ -1,40 +1,20 @@
 <!doctype html><meta charset="utf-8"><title>Self-checkout: waiting for help, still scanning</title>
-<!-- The project's own final prototype (Usability test, pp. 27 to 29) in two planes: the cart, and its "2nd in Line" with the
-     process bar, so scanning goes on beside the wait. The item staff will check is a yellow band, the color of a call for help
-     in the project's light system, and runs into the black it is about. -->
+<!-- The project's own "2nd in Line" with its process bar, and the item staff will check, in two planes and nothing else (the user's
+     ask, 2026-12-24: fewer words and numbers, to sit with Archive's other pictures). Yellow is a call for help in the project's
+     light system. The full cart is in this file's history. -->
 <style>
 @font-face{font-family:I;src:url(/Users/kaylapark/photocraft/assets/fonts/Inter-Regular.ttf);font-weight:400}
 @font-face{font-family:I;src:url(/Users/kaylapark/photocraft/assets/fonts/Inter-Medium.ttf);font-weight:500}
 *{margin:0;padding:0;box-sizing:border-box}
-body{--red:#e8233b;--ink:#141312;--sub:#7b7770;--m:72px;width:1940px;height:1388px;background:#fbf9f4;color:var(--ink);font:400 58px/1 I;letter-spacing:-.03em;font-feature-settings:"tnum";overflow:hidden}
-svg{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
-.cart{position:absolute;left:0;top:0;width:1220px;height:100%}
-.cart>*{position:absolute;left:0;right:0;padding:0 var(--m)}
-.top{top:76px;display:flex;justify-content:space-between;align-items:baseline}
-.top b{font-weight:500}.top span{color:var(--sub);font-size:46px}
-.r{height:150px;display:grid;grid-template-columns:1fr 220px 190px;align-items:center}
-.r>:first-child{display:flex;align-items:center;gap:30px}
-.r>:nth-child(2){color:var(--sub)}.r>:nth-child(3){text-align:right}
-.w{background:#ffd95e;font-weight:500}.w>:nth-child(2){color:inherit}
-.t{top:1018px;display:flex;justify-content:space-between;font-size:132px;font-weight:500;letter-spacing:-.06em}
-.b{bottom:76px;display:flex;justify-content:space-between;align-items:center;font-size:50px;font-weight:500;height:112px}
-.off{color:#b9b4aa}
+body{--red:#e8233b;--ink:#141312;--m:84px;width:1940px;height:1388px;background:#fbf9f4;color:var(--ink);font:500 104px/1 I;letter-spacing:-.05em;overflow:hidden}
+.item svg{margin-top:-4px}
+svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block}
+.item{position:absolute;left:0;width:1220px;padding:0 var(--m);background:#ffd95e;display:flex;align-items:flex-start;gap:40px;top:0;height:100%;padding-top:800px}
 .wait{position:absolute;right:0;top:0;width:720px;height:100%;background:var(--ink);color:#fbf9f4}
 .wait>*{position:absolute;left:var(--m);right:var(--m)}
-.set{top:72px;display:flex;justify-content:flex-end;gap:48px}
-.n{top:236px;font-size:352px;font-weight:500;letter-spacing:-.075em;line-height:.8;margin-left:-20px;white-space:nowrap}
-.l{top:566px;font-size:104px;letter-spacing:-.05em}
-.p{top:752px;height:10px;border-radius:9px;background:#ffffff30}.p i{display:block;width:62%;height:100%;border-radius:9px;background:var(--red)}
-.s{top:808px;line-height:1.28}
-.x{bottom:76px;height:112px;border-radius:99px;background:#ffffff1f;display:grid;place-items:center;font-size:50px;font-weight:500}
+.n{top:484px;font-size:340px;letter-spacing:-.075em;line-height:.8;margin-left:-20px;white-space:nowrap}
+.l{top:800px;font-weight:400}
+.p{top:972px;height:12px;border-radius:9px;background:#ffffff30}.p i{display:block;width:62%;height:100%;border-radius:9px;background:var(--red)}
 </style>
-<div class="cart"><p class="top"><b>Your cart</b><span>Keep scanning</span></p>
-<div class="r" style="top:186px"><span>Milk</span><span>1 gal</span><span>$3.49</span></div>
-<div class="r" style="top:336px"><span>Oranges</span><span>4</span><span>$3.20</span></div>
-<div class="r w" style="top:486px"><span><svg width="50" height="56" viewBox="0 0 36 40"><path d="M6 29V17a12 12 0 0 1 24 0v12l3 3H3zM14 37h8"/></svg>Yogurt</span><span>3 packs</span><span>$4.50</span></div>
-<div class="r" style="top:636px"><span>Lemons</span><span>3</span><span>$1.80</span></div>
-<div class="r" style="top:786px"><span>Bananas</span><span>2 lb</span><span>$1.18</span></div>
-<p class="t"><span>Total</span><span>$14.49</span></p>
-<p class="b"><span>Cancel order</span><span>Remove item</span><span class="off">Pay now</span></p></div>
-<div class="wait"><div class="set"><svg width="58" height="51" viewBox="0 0 50 44"><path d="M4 16v12h9l12 10V6L13 16zM34 14a11 11 0 0 1 0 16M41 7a21 21 0 0 1 0 30"/></svg><svg width="54" height="54" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19"/><path d="M4 23h38M23 4c12 11 12 27 0 38M23 4c-12 11-12 27 0 38"/></svg></div>
-<p class="n">2nd</p><p class="l">in line</p><div class="p"><i></i></div><p class="s">Staff will check your yogurt in about 2 min.</p><span class="x">Cancel call</span></div>
+<div class="item"><svg width="92" height="102" viewBox="0 0 36 40"><path d="M6 29V17a12 12 0 0 1 24 0v12l3 3H3zM14 37h8"/></svg>Yogurt</div>
+<div class="wait"><p class="n">2nd</p><p class="l">in line</p><div class="p"><i></i></div></div>

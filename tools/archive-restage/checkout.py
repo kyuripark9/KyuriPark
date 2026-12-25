@@ -48,7 +48,7 @@ G=2.6
 for v in([(-40,-40,0),(40,-40,0),(40,G,0),(-40,G,0)],[(-40,G,0),(40,G,0),(40,G,40),(-40,G,40)]):
     me=bpy.data.meshes.new('g');me.from_pydata(v,[],[(0,1,2,3)]);link('g',me,st)
 wl=bpy.data.worlds.new('w');sc.world=wl;wl.use_nodes=True;wl.node_tree.nodes['Background'].inputs[0].default_value=lin(A.get('air','#e6d6c4'));wl.node_tree.nodes['Background'].inputs[1].default_value=float(A.get('sky',.42))
-l=bpy.data.lights.new('sun','SUN');l.energy=float(A.get('sun',3.4));l.angle=math.radians(.6);l.color=(1,.93,.84);o=link('sun',l);d=V('sundir','1,.95,-.95').normalized();o.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
+l=bpy.data.lights.new('sun','SUN');l.energy=float(A.get('sun',3.4));l.angle=math.radians(.6);l.color=V('suncol','1,.93,.84');o=link('sun',l);d=V('sundir','1,.95,-.95').normalized();o.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
 if A.get('win'):
     q=d.to_track_quat('-Z','Y');X,Y=q@Vector((1,0,0)),q@Vector((0,1,0));C=V('winat','0,-.6,1.4')-d*9;bl=mat('card','#000000',1);W,H2,nx,bar=[float(x) for x in A['win'].split(',')];B=40
     def card(x0,x1,y0,y1):

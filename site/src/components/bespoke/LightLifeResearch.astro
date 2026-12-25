@@ -20,12 +20,11 @@ const places = [
 ];
 ---
 
-<section class="rs-panel rs-days">
-  <h3>Shorter winter days, more SAD</h3>
+<section class="rs-find rs-days" aria-label="Research">
   <svg viewBox="0 0 1000 6.5" preserveAspectRatio="none" role="img" aria-label="Hours of daylight from July to June: in winter New Hampshire's fall well below Florida's">
     {places.map(({ lat }) => <path d={curve(lat)} />)}
   </svg>
   <ul>
-    {places.map(({ name, lat, sad }) => <li>{sad} in {name}<small>Shortest day {least(lat)}</small></li>)}
+    {places.map(({ name, lat, sad }) => <li>{sad} had SAD<small>{name}, shortest day {least(lat)}</small></li>)}
   </ul>
 </section>

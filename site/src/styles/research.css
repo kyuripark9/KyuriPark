@@ -149,28 +149,27 @@
   50%, 100% { opacity: 0; }
 }
 
-/* A finding in a panel: the conclusion, what shows it, and the figures, in the page's two sizes of type only (its
-   paragraphs' and its labels'). */
-.rs-panel {
+/* A finding under the Why it backs: a small graph on the paper, in the words' own half and in the page's two
+   sizes of type (the user's choice, 2026-12-24: a panel of color was one more on top of the pictures). */
+.rs-find {
   display: grid;
-  gap: clamp(28px, 2.8vw, 54px);
-  padding: clamp(16px, 1.4vw, 26px);
-  background: #000;
-  color: #fff;
+  gap: clamp(14px, 1.6vw, 28px) var(--gap);
+  margin-top: calc(var(--air) * -0.45); /* nearer to its words than to the pictures */
+  padding-bottom: var(--air);
 }
 
-.rs-panel :is(h3, li) {
+.rs-find :is(p, li) {
   margin: 0;
   font-size: clamp(1.5rem, 2.25vw, 2.75rem);
-  font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.22;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.rs-panel :is(p, small) {
+.rs-find small {
   display: block;
-  margin: 0;
-  color: rgb(255 255 255 / 0.7);
+  margin-top: 0.45em;
+  color: #666;
   font-size: var(--label);
   line-height: 1.35;
   letter-spacing: 0;
@@ -179,54 +178,48 @@
 .rs-days svg {
   display: block;
   width: 100%;
-  height: clamp(90px, 10vw, 190px);
+  height: clamp(80px, 8vw, 150px);
   overflow: visible;
   fill: none;
+  stroke: #161616;
+  stroke-width: 2;
 }
 
 .rs-days path {
-  stroke: #fff;
-  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
-.rs-days path:last-child {
-  stroke: var(--sun);
+.rs-days path:first-child {
+  stroke: #a3a3a3;
+  stroke-width: 1.5;
 }
 
 .rs-days ul {
   display: grid;
-  gap: 16px var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.rs-days li:last-child {
-  color: var(--sun);
-}
-
-.rs-days small {
-  margin-top: 0.3em;
-}
-
-.rs-tasks {
-  background: var(--blue);
+.rs-days li:first-child {
+  color: #757575;
 }
 
 .rs-tasks div {
   display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: clamp(3px, 0.35vw, 7px);
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: clamp(3px, 0.37vw, 7px);
 }
 
 .rs-tasks i {
   aspect-ratio: 1;
-  background: rgb(255 255 255 / 0.22);
+  background: rgb(22 22 22 / 0.13);
 }
 
 .rs-tasks .is-lit {
-  background: #fff;
+  background: #161616;
 }
 
 @media (min-width: 640px) {
@@ -240,12 +233,11 @@
     margin-right: calc(-1 * var(--gap));
   }
 
-  /* The second figure starts where the page's words do, at its middle. */
-  .rs-days ul {
-    grid-template-columns: calc(50% - var(--gap) / 2) minmax(0, 1fr);
+  .rs-find {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .rs-tasks div {
-    grid-template-columns: repeat(50, minmax(0, 1fr));
+  .rs-find > * {
+    grid-column: 2;
   }
 }

@@ -4,8 +4,7 @@
 import '@/styles/research.css';
 ---
 
-<section class="rs-panel rs-tasks">
-  <h3>27% of interrupted tasks waited over two hours</h3>
-  <div role="img" aria-label="27 of 100 squares are lit">{Array.from({ length: 100 }, (_, i) => <i class:list={{ 'is-lit': i < 27 }} />)}</div>
-  <p>Iqbal and Horvitz, CHI 2007</p>
+<section class="rs-find rs-tasks" aria-label="Research">
+  <div role="img" aria-label="27 of 100 squares are filled">{Array.from({ length: 100 }, (_, i) => <i class:list={{ 'is-lit': i < 27 }} />)}</div>
+  <p>27% of interrupted tasks waited over two hours<small>Iqbal and Horvitz, CHI 2007</small></p>
 </section>

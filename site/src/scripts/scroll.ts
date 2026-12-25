@@ -49,6 +49,8 @@ onPage(() => {
         allowNestedScroll: true,
         virtualScroll: () => !locked(),
       });
+      // In the frame it moves the page; the browser's own "scroll" comes in the next (header.ts).
+      lenis.on('scroll', () => dispatchEvent(new Event('glide')));
     });
   };
   // After the first paint, when the browser has nothing else to do. Later pages have the module

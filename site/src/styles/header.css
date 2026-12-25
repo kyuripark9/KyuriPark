@@ -171,6 +171,12 @@ body:has(.page-not-found) .site-header {
   color: var(--ink, inherit);
 }
 
+/* At a black picture's edge it turns at once (scripts/header.ts). */
+.site-header.is-turning,
+.site-header.is-turning :is(.identity, .site-menu a) {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .js .site-header .identity:has(.site-logo:is([data-flap], [data-peck])):is(:hover, .is-hover) {
     color: var(--ink, inherit);

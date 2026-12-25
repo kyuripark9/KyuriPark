@@ -222,9 +222,9 @@ body {
   will-change: opacity;   /* a layer of its own: Safari blurred it anew at every frame, 15 a second */
 }
 
-.bloom .head {
-  filter: brightness(.556) contrast(9);   /* .8 to black, white to white */
-}
+/* Its head is lamp/head-bright.webp: head.webp through brightness(.556) contrast(9) (.8 to black, white to
+   white), made once and kept as a picture. As a filter here Safari worked it out anew at every frame,
+   and scrolled past the lamp at 44 a second, not 60. */
 
 .bloom.is-near {
   filter: blur(calc(var(--lh) * .014));

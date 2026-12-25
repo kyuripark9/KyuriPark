@@ -1,4 +1,5 @@
 // @ts-check
+import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,6 +104,64 @@ function mediaSrc(req, res, next) {
   stream.pipe(res);
 }
 
+const MADE = { avif: 'image/avif', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+const madeDir = path.join(root, 'node_modules', '.cache', 'dev-images');
+
+/**
+ * In dev Astro encodes a picture anew each time it is asked for (0.1 to 0.7 s each). This keeps what it
+ * made, by its address and its original's size and time, so a picture that is changed is made again.
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {() => void} next
+ */
+function keepImages(req, res, next) {
+  const url = new URL(req.originalUrl ?? req.url ?? '/', 'http://localhost');
+  const type = MADE[/** @type {keyof typeof MADE} */ (url.searchParams.get('f') ?? '')];
+  const href = url.searchParams.get('href') ?? '';
+  if (req.method !== 'GET' || !type || !href.startsWith('/@fs/')) return next();
+  let file;
+  try {
+    const stat = fs.statSync(decodeURIComponent(href.slice('/@fs'.length).split('?')[0] ?? ''));
+    const key = `${url.search} ${stat.size} ${stat.mtimeMs}`;
+    file = path.join(madeDir, createHash('sha1').update(key).digest('hex'));
+  } catch {
+    return next();
+  }
+  const kept = file;
+  if (fs.existsSync(kept)) {
+    res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.end(fs.readFileSync(kept));
+  }
+  /** @type {Buffer[]} */
+  const chunks = [];
+  const { write, end } = res;
+  /** @param {unknown} chunk */
+  const take = (chunk) => {
+    if (typeof chunk === 'string' || chunk instanceof Uint8Array) chunks.push(Buffer.from(chunk));
+  };
+  res.write = /** @type {typeof res.write} */ (
+    (/** @type {any[]} */ ...args) => (take(args[0]), Reflect.apply(write, res, args))
+  );
+  res.end = /** @type {typeof res.end} */ (
+    (/** @type {any[]} */ ...args) => {
+      take(args[0]);
+      if (res.statusCode === 200 && chunks.length > 0) {
+        try {
+          fs.mkdirSync(madeDir, { recursive: true });
+          const part = `${kept}.${randomUUID()}`; // whole or not at all
+          fs.writeFileSync(part, Buffer.concat(chunks));
+          fs.renameSync(part, kept);
+        } catch {
+          // not kept: it is made again next time
+        }
+      }
+      return Reflect.apply(end, res, args);
+    }
+  );
+  next();
+}
+
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg', '.tiff']);
 const TEXT_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.xml', '.txt', '.webmanifest']);
 
@@ -160,6 +219,7 @@ function kyuri() {
     hooks: {
       'astro:server:setup': ({ server }) => {
         server.middlewares.use('/media-src', mediaSrc);
+        server.middlewares.use('/_image', keepImages);
       },
       'astro:build:done': ({ dir, logger }) => {
         const { removed, bytes, kept } = pruneUnusedImages(fileURLToPath(dir));

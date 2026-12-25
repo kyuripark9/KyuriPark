@@ -27,7 +27,8 @@ const layers = {
   <h2 id="me-heading" class="me-heading">
     {
       about.statement.map(({ say, move, image, high, alt = '', href, then }) => {
-        if (!move) return <Fragment><Fragment set:html={rich(say)} />{' '}</Fragment>;
+        // its last two words stay on one line: Safari has no text-wrap: pretty
+        if (!move) return <Fragment><Fragment set:html={rich(say.replace(/ (\S+)$/, '\u00a0$1'))} />{' '}</Fragment>;
         const Tag = href ? 'a' : 'span';
         return (
           <Fragment>
@@ -51,7 +52,8 @@ const layers = {
     }
   </h2>
   <div class="me-answers">
-    {about.answers.map((text) => <p set:html={rich(text)} />)}
+    {/* the last two words stay on one line: Safari has no text-wrap: pretty */}
+    {about.answers.map((text) => <p set:html={rich(text.replace(/ (\S+)$/, '\u00a0$1'))} />)}
   </div>
 </section>
 

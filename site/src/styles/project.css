@@ -716,7 +716,7 @@ details[open] > summary > .deck-go > .is-close {
 }
 
 .project-facts a {
-  text-decoration: underline;
+  text-decoration-line: underline; /* in parts: the build would join them, and Safari not read them */
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }

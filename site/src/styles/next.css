@@ -65,7 +65,9 @@
   font-family: var(--font-display);
   font-size: var(--size-title);
   line-height: 1.1;
-  text-decoration: underline transparent 1px;
+  text-decoration-line: underline; /* in parts: Safari reads no shorthand with a color or a thickness */
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
   transition: text-decoration-color var(--fade);
 }

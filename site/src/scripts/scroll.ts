@@ -13,12 +13,17 @@
 //     marked data-lenis-prevent: the wheel is theirs;
 //   - iframes (the prototypes): a wheel inside one never reaches this window;
 //   - the opening, which takes the first wheel for itself;
+//   - Safari: it draws what a script moves 60 times a second and its own scrolling as often as the
+//     screen can, 120 on a MacBook Pro, so Lenis made it coarser there, not smoother;
 //   - the keyboard, find-in-page and the scrollbar: those are the browser's, and Lenis follows.
 import type Lenis from 'lenis';
 import { finePointer, onPage, reducedMotion, saveData } from './lifecycle';
 
 const root = document.documentElement;
 let lenis: Lenis | undefined;
+
+/** Where Lenis scrolls: a mouse or a trackpad, motion not reduced, no Save-Data, and not Safari. */
+const eases = (): boolean => finePointer() && !reducedMotion() && !saveData() && !navigator.vendor.startsWith('Apple');
 
 /** The page is held still by something over it. */
 const locked = (): boolean =>
@@ -34,9 +39,9 @@ onPage(() => {
     lenis = undefined;
   };
   const begin = (): void => {
-    if (signal.aborted || lenis || !finePointer() || reducedMotion() || saveData()) return;
+    if (signal.aborted || lenis || !eases()) return;
     void import('lenis').then(({ default: Smooth }) => {
-      if (signal.aborted || lenis || !finePointer() || reducedMotion() || saveData()) return;
+      if (signal.aborted || lenis || !eases()) return;
       lenis = new Smooth({
         autoRaf: true, // its frames run only while the page is moving
         lerp: 0.2, // quick to answer the wheel: it settles in about a third of a second
@@ -62,7 +67,7 @@ onPage(() => {
     matchMedia(media).addEventListener(
       'change',
       () => {
-        if (finePointer() && !reducedMotion()) begin();
+        if (eases()) begin();
         else end();
       },
       { signal },

@@ -50,8 +50,10 @@ const SPECIAL = {
   // moves fast (the magpies' wings), one frame in four: it is off (enable-tf=0), at the same weight.
   'opening/opening.mp4': { crf: 27, av1: { maxSide: 2880, crf: 43 } }, // metal: looks its source's equal at this, and it is the first thing to load
   'opening/opening-tall.mp4': { crf: 27, av1: { maxSide: 2250, crf: 41 } },
-  'about/film.mp4': { crf: 27, av1: { maxSide: 2880, crf: 41, inOrder: true } },
-  'about/film-tall.mp4': { crf: 27, av1: { maxSide: 2250, crf: 40, inOrder: true } },
+  // About's is only its story (since 2026-12-25): the greeting before it is Home's sentence, and the pop after
+  // it the opening's. cut: the source's frames [first, the one after the last], at 24 a second.
+  'about/film.mp4': { cut: [33, 311], crf: 27, av1: { maxSide: 2880, crf: 41, inOrder: true } },
+  'about/film-tall.mp4': { cut: [33, 311], crf: 27, av1: { maxSide: 2250, crf: 40, inOrder: true } },
 };
 // Loops that stand still at first, and for how long (seconds, just short of their first movement): a
 // visitor must see at once that a film is a film, so the still part is played last, not first. The
@@ -64,7 +66,7 @@ const LEAD = {
   'typelab/demo-short.mp4': 0.53, 'typelab/tall-weights.mp4': 0.5,
   'typelab/stage-phone-circle.mp4': 0.6, 'typelab/stage-phone-points.mp4': 0.87,
   'pieces/editorial-1-still.mp4': 0.7, 'pieces/editorial-3-still.mp4': 2.45,
-  'pieces/editorial-posters.mp4': 1.16, 'pieces/editorial-book.mp4': 0.96,
+  'pieces/editorial-posters.mp4': 1.16, 'pieces/editorial-posters-wide.mp4': 2.4, 'pieces/editorial-book.mp4': 0.96,
   'pieces/editorial-pattern-book.mp4': 0.96, 'pieces/editorial-mock-proper.mp4': 1.56,
   'pieces/editorial-dots.mp4': 0.56, 'pieces/editorial-dots-cell.mp4': 0.56,
 };
@@ -110,7 +112,7 @@ add('opening/opening.mp4');
 add('opening/opening-tall.mp4');
 add('about/film.mp4');
 add('about/film-tall.mp4');
-// The laptop's screen in About's sentence, cut from clack/stage.mp4 by tools/about/words/screen.swift.
+// The laptop's screen in Home's sentence, cut from clack/stage.mp4 by tools/home/words/screen.swift.
 add('about/word-clack.mp4');
 // TypeLab's page (bespoke/TypeLab.astro). Its demo is cut from demo.mp4 by tools/typelab-figures/demo-short.swift.
 for (const f of ['stage-desktop', 'stage-phone-circle', 'tall-weights', 'stage-phone-points', 'dark-cover', 'dark-cover-tall', 'dark-library', 'demo-short']) add(`typelab/${f}.mp4`);
@@ -186,13 +188,14 @@ for (const key of keys) {
     const keepAudio = !loop && info.hasAudio;
     const lead = LEAD[key] ? Math.round(LEAD[key] * info.fps) : 0; // in frames
     const turned = lead && `split[a][b];[a]trim=start_frame=${lead},setpts=PTS-STARTPTS[c];[b]trim=end_frame=${lead},setpts=PTS-STARTPTS[d];[c][d]concat=n=2:v=1,fps=${info.fps}`;
+    const cut = special.cut && `trim=start_frame=${special.cut[0]}:end_frame=${special.cut[1]},setpts=PTS-STARTPTS,fps=${info.fps}`;
     const upToDate = !force && f264 !== null && newer(f264, src);
 
     if (!upToDate) {
       const tmp = join(OUT, `${stem}.tmp.mp4`);
       const audio = keepAudio ? ['-c:a', 'aac', '-b:a', '128k'] : ['-an'];
-      const vf = [turned, crop, needsScale && `scale=${even(w)}:${even(h)}:flags=lanczos`, needsFps && `fps=${MAX_FPS}`, 'format=yuv420p'].filter(Boolean).join(',');
-      const canRemux = info.codec === 'h264' && info.pix === 'yuv420p' && !crop && !needsScale && !needsFps && !lead;
+      const vf = [cut, turned, crop, needsScale && `scale=${even(w)}:${even(h)}:flags=lanczos`, needsFps && `fps=${MAX_FPS}`, 'format=yuv420p'].filter(Boolean).join(',');
+      const canRemux = info.codec === 'h264' && info.pix === 'yuv420p' && !crop && !needsScale && !needsFps && !lead && !cut;
       // One that would have been copied as it is, but for its start: made again as near to it as can be.
       const near = lead && info.codec === 'h264' && !crop && !needsScale && !needsFps && info.bytes < 1.3e6;
       // A grainy source can come out bigger than it went in: raise the CRF in steps (to 33) until it is not.
@@ -217,7 +220,7 @@ for (const key of keys) {
       const own = special.av1; // from the source, larger and in 10 bits: kept whatever its size
       const scale = own && Math.min(1, own.maxSide / Math.max(info.width, info.height));
       run('ffmpeg', ['-y', '-v', 'error', '-i', own ? src : f264, '-map', '0:v:0', ...(keepAudio ? ['-map', '0:a:0', '-c:a', 'copy'] : ['-an']),
-        ...(own ? ['-vf', [turned, `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`].filter(Boolean).join(','), '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1:enable-tf=0' : ''}`] : []),
+        ...(own ? ['-vf', [cut, turned, `scale=${even(info.width * scale)}:${even(info.height * scale)}:flags=lanczos`].filter(Boolean).join(','), '-svtav1-params', `tune=0${own.inOrder ? ':pred-struct=1:enable-tf=0' : ''}`] : []),
         '-c:v', 'libsvtav1', '-preset', String(AV1_PRESET), '-crf', String(own?.crf ?? AV1_CRF), '-pix_fmt', own ? 'yuv420p10le' : 'yuv420p', '-movflags', '+faststart', '-map_metadata', '-1', tmp]);
       if (own || statSync(tmp).size <= statSync(f264).size * 0.8) fav1 = tmp; else rmSync(tmp);
     }

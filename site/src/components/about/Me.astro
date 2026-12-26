@@ -1,67 +1,13 @@
 ---
-// Kyuri in one sentence, with their face and three works cut out and standing on its line as words do,
-// each work's picture a link to it; then before, now, with AI and next, all open to read.
-// The pictures all move, at once, for as long as they are in view (scripts/about/words.ts).
-import Letter from '@/components/about/Letter.astro';
-import Film from '@/components/Film.astro';
-import Pic from '@/components/Pic.astro';
+// Kyuri, in one text that reads on from the film: before, now, with AI, and what's next in italics.
 import { getSite } from '@/lib/content';
 import { rich } from '@/lib/rich';
 
 const { about } = await getSite();
-const pic = { sizes: '(min-width: 768px) 8vw, 60px', widths: [120, 240, 360] };
-/** What lies over each one's own picture: its other states, unseen (or seen, on) until it moves. */
-const layers = {
-  smile: [{ src: 'about/word-kyuri-smile.png', part: 'smile' }],
-  lamp: [
-    { src: 'about/word-light-life-amber.png', part: 'amber' },
-    { src: 'about/word-light-life-lit.png', part: 'lit', on: true },
-    { src: 'about/word-light-life-head.png', part: 'head', on: true },
-  ],
-  letter: [],
-  clack: [],
-} satisfies Record<string, { src: string; part: string; on?: boolean }[]>;
 ---
 
 <section id="me" class="about-me" aria-labelledby="me-heading">
-  <h2 id="me-heading" class="me-heading">
-    {
-      about.statement.map(({ say, move, image, high, alt = '', href, then }) => {
-        // its last two words stay on one line: Safari has no text-wrap: pretty
-        if (!move) return <Fragment><Fragment set:html={rich(say.replace(/ (\S+)$/, '\u00a0$1'))} />{' '}</Fragment>;
-        const Tag = href ? 'a' : 'span';
-        return (
-          <Fragment>
-            <span class="me-word">
-              <Fragment set:html={rich(say)} />{' '}
-              <Tag class:list={['me-pic', !href && 'is-face']} style={`--high: ${high ?? 0.9}em`} href={href} data-move={move}>
-                <span class="me-stand">
-                  {image ? <Pic src={image} alt={alt} {...pic} /> : <Letter alt={alt} />}
-                  {layers[move].map(({ src, part, ...rest }) => (
-                    <span class:list={['me-layer', 'on' in rest && 'is-on']} data-part={part}><Pic src={src} alt="" {...pic} /></span>
-                  ))}
-                  {move === 'clack' && (
-                    <span class="me-layer is-screen" data-part="screen"><Film src="about/word-clack.mp4" mode="still" /></span>
-                  )}
-                </span>
-              </Tag>{then}
-            </span>{' '}
-          </Fragment>
-        );
-      })
-    }
-  </h2>
-  <div class="me-answers">
-    {/* the last two words stay on one line: Safari has no text-wrap: pretty */}
-    {about.answers.map(({ name, text }) => (
-      <section>
-        <h3>{name}</h3>
-        <p set:html={rich(text.replace(/ (\S+)$/, '\u00a0$1'))} />
-      </section>
-    ))}
-  </div>
+  <h2 id="me-heading" class="visually-hidden">About me</h2>
+  {/* the last two words stay on one line: Safari has no text-wrap: pretty */}
+  <p class="me-words" set:html={rich(about.words.join(' ').replace(/ (\S+)$/, '\u00a0$1'))} />
 </section>
-
-<script>
-  import '@/scripts/about/words';
-</script>

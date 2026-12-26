@@ -8,19 +8,15 @@ import { poster, video } from '@/lib/media';
 
 const film = video('about/film.mp4');
 const tall = video('about/film-tall.mp4'); // for phones: framed for a tall window, not cut from the wide one
-const FIRST = 0.42; // s into the film: where it starts, the magpie just lit; film-first.jpg and film-first-tall.jpg are this frame
+// film-first.jpg and film-first-tall.jpg are its first frame.
 const first = await poster('about/film-first.jpg');
 const firstTall = await poster('about/film-first-tall.jpg');
-const STILL = 0.55; // s into the film: the frame it rests on once played, the magpie's wings up
 ---
 
 <section
   class="about-film"
   aria-label="The story, as a film"
-  data-burn={cues.burn.join()}
   data-length={cues.duration}
-  data-still={STILL}
-  data-first={FIRST}
 >
   <video
     class="film-video"
@@ -40,7 +36,7 @@ const STILL = 0.55; // s into the film: the frame it rests on once played, the m
   <div class="film-subtitles" aria-hidden="true">
     {
       cues.lines.map((line) => (
-        <p class:list={['film-line', { 'is-pop': line.pop }]} data-at={line.at} data-to={line.to}>
+        <p class="film-line" data-at={line.at} data-to={line.to}>
           {line.text}
         </p>
       ))

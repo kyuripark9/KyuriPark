@@ -526,6 +526,10 @@
     "motion": {
       "src": "editorial-posters.mp4"
     },
+    "wide": {
+      "src": "editorial-posters-wide.jpg",
+      "motion": "editorial-posters-wide.mp4"
+    },
     "opener": {
       "detail": [
         { "src": "editorial-book-left.jpg" },

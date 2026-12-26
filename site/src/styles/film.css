@@ -43,7 +43,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5.55vw, 6.5rem); /* on a phone, "That's how I design." stays clear of the arrow */
+  font-size: var(--size-say); /* on a phone, "That's how I design." stays clear of the arrow */
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.012em;
@@ -65,23 +65,6 @@
 .about-film .is-under {
   -webkit-mask-image: linear-gradient(transparent var(--gone), #000 calc(var(--gone) + var(--gone-fade)));
   mask-image: linear-gradient(transparent var(--gone), #000 calc(var(--gone) + var(--gone-fade)));
-}
-
-/* Over the star, which turns the frame from black to white: the opposite of what is under it. */
-.film-line.is-pop {
-  bottom: 0.17em;
-  font-size: clamp(9rem, 27vw, 32rem);
-  line-height: 0.8;
-  letter-spacing: -0.03em;
-  mix-blend-mode: difference;
-}
-
-.film-light {
-  position: absolute;
-  inset: 0;
-  background: var(--color-bg);
-  mix-blend-mode: lighten;
-  pointer-events: none;
 }
 
 .film-controls {
@@ -142,8 +125,7 @@
   color: #eeeee8;
 }
 
-.about-film:is(.is-controls, .is-rest) .film-down,
-.film-popping .film-down {
+.about-film:is(.is-controls, .is-rest) .film-down {
   opacity: 0;
   visibility: hidden;
   transition: opacity 200ms var(--ease-out), visibility 0s 200ms;
@@ -154,23 +136,17 @@ html.js body:has(.page-about .about-film) .site-header:not(.is-past) {
   background: linear-gradient(#000 20%, rgb(0 0 0 / 0.74) 50%, rgb(0 0 0 / 0.26) 78%, transparent) border-box;
 }
 
-/* In the pop the header is the picture's too: its black drops out, and its words are the opposite
-   of what is under them, as "Pop!" is. */
-html.film-popping .site-header:not(.is-past) {
-  mix-blend-mode: difference;
-}
-
 /* While it plays the page is the film's: the logo all but gone, the menu quiet but readable. Both
-   come back with the pop, under the pointer or the keyboard, when it is held, and when it has played. */
+   come back under the pointer or the keyboard, when it is held, and when it has played. */
 html:has(.about-film) .site-header :is(.site-logo, .site-menu) {
   transition: opacity 700ms var(--ease-out);
 }
 
-html.film-playing:not(.film-popping) .site-header:not(:hover):not(:focus-within) .site-logo {
+html.film-playing .site-header:not(:hover):not(:focus-within) .site-logo {
   opacity: 0.16;
 }
 
-html.film-playing:not(.film-popping) .site-header:not(:hover):not(:focus-within) .site-menu {
+html.film-playing .site-header:not(:hover):not(:focus-within) .site-menu {
   opacity: 0.4;
 }
 

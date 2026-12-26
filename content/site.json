@@ -1,12 +1,12 @@
 {
   "name": "Kyuri Park",
-  "role": "Product Designer",
-  "title": "Kyuri Park, Product Designer",
-  "description": "Kyuri Park designs digital experiences and brands. Open to new roles in any city.",
+  "role": "Designer",
+  "title": "Kyuri Park, Designer",
+  "description": "Kyuri Park designs digital, living and brand experiences. Open to new roles in any city.",
   "siteUrl": "",
   "ogImage": {
     "src": "assets/images/og.png",
-    "alt": "Kyuri Park, Product Designer"
+    "alt": "I'm Kyuri. I design digital, living and brand experiences, and I love connecting them."
   },
 
   "email": "kyuripark9@gmail.com",
@@ -16,6 +16,15 @@
   "copyright": "",
 
   "home": {
+    "statement": [
+      { "say": "I'm Kyuri", "move": "smile", "image": "about/word-kyuri.png", "high": 1.2, "alt": "Kyuri, smiling, drawn in pixels", "then": "." },
+      { "say": "I design" },
+      { "say": "digital", "move": "clack", "image": "about/word-clack.png", "high": 0.82, "alt": "Clack", "works": ["typelab", "light-life", "clack"], "then": "," },
+      { "say": "living", "move": "lamp", "image": "about/word-light-life-base.png", "high": 0.98, "alt": "Light Life", "works": ["light-life", "nbcuniversal"] },
+      { "say": "and" },
+      { "say": "brand", "move": "posters", "image": "pieces/editorial-2.webp", "high": 0.98, "alt": "Editorial Collection", "works": ["editorial", "nbcuniversal"] },
+      { "say": "experiences, *and I\u00a0love connecting them.*" }
+    ],
     "lead": "I'm Kyuri, a designer working where digital meets everyday life.",
     "snowName": "Kyuri",
     "snow": [
@@ -32,32 +41,11 @@
   },
 
   "about": {
-    "statement": [
-      { "say": "I'm Kyuri", "move": "smile", "image": "about/word-kyuri.png", "high": 1.2, "alt": "Kyuri, smiling, drawn in pixels", "then": "." },
-      { "say": "I design" },
-      { "say": "digital", "move": "clack", "image": "about/word-clack.png", "high": 0.82, "alt": "Clack", "href": "/work/clack/", "then": "," },
-      { "say": "living", "move": "lamp", "image": "about/word-light-life-base.png", "high": 0.98, "alt": "Light Life", "href": "/work/light-life/" },
-      { "say": "and" },
-      { "say": "brand", "move": "letter", "high": 0.86, "alt": "TypeLab", "href": "/work/typelab/" },
-      { "say": "experiences, *and I love connecting them.*" }
-    ],
-    "answers": [
-      {
-        "name": "Before",
-        "text": "I studied industrial design in Korea and designed UX at KTM Technology. Then came product concepts at [NBCUniversal](/work/nbcuniversal/) and the rebrand of Clayco."
-      },
-      {
-        "name": "Now",
-        "text": "I'm finishing an M.S. in Human-Computer Interaction at DePaul, in March 2027. As a research assistant there, I run user research and usability tests."
-      },
-      {
-        "name": "With AI",
-        "text": "I use AI to make real things sooner. I designed and built [TypeLab](/work/typelab/) in one month with Claude Code, then tested it until broken designs fell from 149 to 1."
-      },
-      {
-        "name": "Next",
-        "text": "I'm looking for a design role where digital meets real lives and real spaces, and I'd move to any city for it."
-      }
+    "words": [
+      "I studied industrial design in Korea and designed UX at KTM Technology. Then came product concepts at [NBCUniversal](/work/nbcuniversal/) and the rebrand of Clayco.",
+      "I'm finishing an M.S. in Human-Computer Interaction at DePaul, in March 2027. As a research assistant there, I run user research and usability tests.",
+      "I use AI to make real things sooner. I designed and built [TypeLab](/work/typelab/) in one month with Claude Code, then tested it until broken designs fell from 149 to 1.",
+      "*I'm looking for a design role where digital meets real lives and real spaces, and I'd move to any city for it.*"
     ],
     "headline": ["*Design*", "was the dream."],
     "portrait": "assets/images/about/kyuri-photo.jpg",
@@ -65,19 +53,13 @@
     "story": [
       {
         "figure": "magpie",
-        "lead": "Hi, I'm Kyuri. I grew up in a village full of magpies.",
+        "lead": "I grew up in a village full of magpies.",
         "text": "Back home, they bring good luck."
       },
       {
         "figure": "persimmon",
         "lead": "Every fall, we left the last persimmons on the tree for them.",
         "text": "Something sweet, saved for someone else. That's how I design."
-      },
-      {
-        "figure": "pop",
-        "lead": "I'll make your products",
-        "said": "POP!",
-        "text": "[See my work →](/)"
       }
     ],
     "qa": [

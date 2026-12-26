@@ -1,5 +1,5 @@
 // word-clack.mp4: the screen alone of Clack's film on Home (clack/stage.mp4), small, for the laptop in
-// About's sentence. It starts where the film is at its calmest, just before the wave comes in, and ends there.
+// Home's sentence. It starts where the film is at its calmest, just before the wave comes in, and ends there.
 //   swiftc -O screen.swift -o /tmp/screen && /tmp/screen stage.mp4 word-clack.mp4
 // The film says nothing of its colors, and AVFoundation's own scaling guesses them (its blue came out violet,
 // then dark): so its planes are cut and made small as they are, and called what browsers take them for, 709.

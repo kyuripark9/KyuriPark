@@ -1,5 +1,5 @@
-# The pictures About's sentence moves with (scripts/about/words.ts). Run from the repository's root:
-#   python3 tools/about/words/moves.py FRAMES
+# The pictures Home's sentence moves with (scripts/home/pictures.ts). Run from the repository's root:
+#   python3 tools/home/words/moves.py FRAMES
 # FRAMES is a folder of stills, 1440 x 2000: lamp-off.png, lamp-amber.png, lamp-up.png are light-life/stage.mp4
 # at 3.3, 5.6 and 2.4 s; clack.png is clack/stage.mp4 at 3.8 s.
 #   word-kyuri-smile.png          Kyuri's eyes shut in a smile, only the cells round them (over word-kyuri.png)

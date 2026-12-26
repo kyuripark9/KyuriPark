@@ -1,17 +1,17 @@
-// The pictures in About's sentence move: Kyuri smiles with their eyes; the head of Light Life's lamp is
-// turned up and set back down, and its base lights, as in its film on Home; TypeLab's a turns into other
-// typefaces' a, point by point; Clack's laptop plays its film from Home.
+// The pictures in Home's sentence move: Kyuri smiles with their eyes; the head of Light Life's lamp is
+// turned up and set back down, and its base lights, as in its film below; Editorial's poster gives way to
+// the next, as on its tile; Clack's laptop plays its film.
 //
-// All four move at once, over and over, with no pointer needed, for as long as the sentence is in view.
+// As the sentence comes into view they move one after another, Kyuri first, each word's as its underline darkens
+// (hero.css): together they hid it. After that each moves once whenever its word is pointed at.
 // A move always ends where it began, so none is cut off. With reduced motion nothing moves.
-import letter from '@/data/letter.json';
 import { onPage, reducedMotion, saveData } from '../lifecycle';
 import { attach } from '../media';
 
-type Move = 'smile' | 'lamp' | 'letter' | 'clack';
+type Move = 'smile' | 'lamp' | 'posters' | 'clack';
 type Part = (name: string) => HTMLElement;
 
-const REST = 350; // between a picture's move and its next
+const TURN = 900; // ms from one picture's first move to the next one's; the underlines' in hero.css
 const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
 
 const fade = (el: HTMLElement, ms: number, stops: [at: number, opacity: number][], easing = 'ease-in-out'): Animation =>
@@ -29,12 +29,6 @@ function clock(el: HTMLElement, ms: number, draw: (at: number) => void, end: () 
   animation.finished.then(end, end);
   return animation;
 }
-
-const TURN = 620; // one letter into the next
-const STAY = 480; // and as it is
-const POINTS = 9; // shown on the outline on the way, about so many
-const HALF = 10; // of a point's side
-const LETTER = letter.steps.length * (TURN + STAY) - STAY;
 
 /** One picture's move, once. Every animation of a move is as long as the move. */
 const MOVES: Record<Move, (part: Part) => Animation[]> = {
@@ -62,37 +56,11 @@ const MOVES: Record<Move, (part: Part) => Animation[]> = {
     ];
   },
 
-  // Each letter's outline travels to the next one's, some of its points showing on the way, and stays there a little.
-  letter(part) {
-    const glyph = part('glyph');
-    const points = part('points');
-    const draw = (time: number): void => {
-      const n = Math.min(letter.steps.length - 1, Math.floor(time / (TURN + STAY)));
-      const t = Math.min(1, (time - n * (TURN + STAY)) / TURN);
-      const go = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-      let outline = '';
-      let squares = '';
-      letter.steps[n]?.forEach(([from = [], to = []], contour) => {
-        const count = from.length / 2;
-        const every = Math.round(count / (contour === 0 ? POINTS : POINTS / 2));
-        for (let i = 0; i < count; i += 1) {
-          const x = Math.round((from[2 * i] ?? 0) * (1 - go) + (to[2 * i] ?? 0) * go);
-          const y = Math.round((from[2 * i + 1] ?? 0) * (1 - go) + (to[2 * i + 1] ?? 0) * go);
-          outline += `${i ? 'L' : 'M'}${x} ${y}`;
-          if (i % every === 0 && count - i > every / 2) squares += `M${x - HALF} ${y - HALF}h${2 * HALF}v${2 * HALF}h${-2 * HALF}z`;
-        }
-        outline += 'Z';
-      });
-      glyph.setAttribute('d', outline);
-      points.setAttribute('d', squares);
-      points.style.opacity = String(Math.min(1, 6 * t, 6 * (1 - t)));
-    };
-    const rest = (): void => {
-      glyph.setAttribute('d', letter.d);
-      points.style.opacity = '0';
-    };
-    return [clock(glyph, LETTER, draw, rest)];
-  },
+  // The next poster, the third, and the first again, each fading in over the last, as on Editorial's wide tile.
+  posters: (part) => [
+    fade(part('second'), 3600, [[0, 0], [0.1, 1], [0.5, 1], [0.501, 0], [1, 0]]),
+    fade(part('third'), 3600, [[0, 0], [0.4, 0], [0.5, 1], [0.88, 1], [1, 0]]),
+  ],
 
   // The film, once round: it starts and ends on the picture under it.
   clack(part) {
@@ -118,38 +86,41 @@ const MOVES: Record<Move, (part: Part) => Animation[]> = {
 };
 
 onPage(() => {
-  const heading = document.querySelector<HTMLElement>('.me-heading');
+  const heading = document.querySelector<HTMLElement>('.hero-say');
   const pics = [...(heading?.querySelectorAll<HTMLElement>('[data-move]') ?? [])];
   if (!heading || pics.length === 0) return;
 
   const stop = new AbortController();
   const moving = new Map<HTMLElement, Animation[]>();
-  const resting = new Map<HTMLElement, number>();
+  const turns: number[] = [];
+  const played = new Set<HTMLElement>();
   let inView = false;
 
   const play = (pic: HTMLElement): void => {
     if (moving.has(pic) || !inView || document.hidden || reducedMotion()) return;
-    clearTimeout(resting.get(pic));
+    if (document.documentElement.classList.contains('opening-on')) return; // the opening is over it
+    played.add(pic);
     const part: Part = (name) => pic.querySelector<HTMLElement>(`[data-part="${name}"]`) as HTMLElement;
     const animations = MOVES[pic.dataset.move as Move](part);
     if (animations.length === 0) return;
     moving.set(pic, animations);
     Promise.all(animations.map((animation) => animation.finished)).then(
-      () => {
-        moving.delete(pic);
-        resting.set(pic, window.setTimeout(() => play(pic), REST));
-      },
+      () => moving.delete(pic),
       () => moving.delete(pic), // cancelled: the page is leaving
     );
   };
-  const start = (): void => pics.forEach(play);
+  /** The first time it is seen: each in its turn, but one the visitor has moved already. */
+  const start = (): void => {
+    if (turns.length > 0 || !inView || document.hidden || document.documentElement.classList.contains('opening-on')) return;
+    pics.forEach((pic, n) => turns.push(window.setTimeout(() => played.has(pic) || play(pic), n * TURN)));
+  };
 
   const seen = new IntersectionObserver(
     ([entry]) => {
       inView = entry?.isIntersecting ?? false;
       const film = heading.querySelector('video');
       if (inView && film && !reducedMotion() && !saveData()) {
-        film.preload = 'auto'; // so that it starts with the others
+        film.preload = 'auto'; // so that it starts in its turn
         attach(film);
       }
       start();
@@ -158,11 +129,15 @@ onPage(() => {
   );
   seen.observe(heading);
   document.addEventListener('visibilitychange', start, { signal: stop.signal });
+  const opened = new MutationObserver(start);
+  opened.observe(document.documentElement, { attributeFilter: ['class'] });
+  for (const pic of pics) pic.closest('.hero-word')?.addEventListener('pointerenter', () => play(pic), { signal: stop.signal });
 
   return () => {
     stop.abort();
     seen.disconnect();
-    for (const timer of resting.values()) clearTimeout(timer);
+    opened.disconnect();
+    for (const timer of turns) clearTimeout(timer);
     for (const animations of moving.values()) for (const animation of animations) animation.cancel();
   };
 });

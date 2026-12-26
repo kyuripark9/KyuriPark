@@ -1,7 +1,6 @@
 // About's film. It plays while half of it is in the window; a click or K holds it. Played, it
-// burns to white and develops into the magpie with its wings up, then lifts to let the page under
-// it be seen. Where it cannot play, the story's steps take its place (story.js).
-import { settleIn, subtitles, whiteOut } from '../develop';
+// rests on its last frame, the persimmon whole, and lifts to let the page under it be seen. Where it cannot play, the story's steps take its place (story.js).
+import { subtitles } from '../develop';
 import { onPage, saveData } from '../lifecycle';
 import { attach } from '../media';
 
@@ -26,7 +25,7 @@ onPage(() => {
   };
   const leave = (): void => {
     stop.abort();
-    root.classList.remove('film-playing', 'film-popping');
+    root.classList.remove('film-playing');
   };
 
   const film = main.querySelector<HTMLElement>('.about-film');
@@ -39,18 +38,12 @@ onPage(() => {
 
   const say = subtitles(film);
   const length = Number(film.dataset.length);
-  const still = Number(film.dataset.still);
-  const burst = Number(film.querySelector<HTMLElement>('.is-pop')?.dataset.at ?? length);
   let state: 'unseen' | 'loading' | 'on' | 'off' = 'unseen';
   let held = false; // paused by the visitor
-  let rest = false; // played to its end: resting on the still
-  let settled = false; // and that still has come up
+  let rest = false; // played to its end: resting on its last frame
   let inView = false;
   let timer = 0;
   let raf = 0;
-  let settling: Animation[] = [];
-  const light = document.createElement('div');
-  light.className = 'film-light';
   const later = (ms: number, fn: () => void): void => {
     clearTimeout(timer);
     timer = window.setTimeout(fn, ms);
@@ -60,7 +53,7 @@ onPage(() => {
   const off = (): void => {
     if (state === 'off' || signal.aborted) return;
     state = 'off';
-    root.classList.remove('film-playing', 'film-popping');
+    root.classList.remove('film-playing');
     clearTimeout(timer);
     cancelAnimationFrame(raf);
     video.pause();
@@ -72,12 +65,7 @@ onPage(() => {
     void steps();
   };
 
-  /** From the burst until the still is up: the frame is white, and the page is on its way. */
-  const popping = (): boolean => (rest ? !settled : state === 'on' && video.currentTime >= burst);
-  const show = (): void => {
-    say(rest ? length : video.currentTime);
-    root.classList.toggle('film-popping', popping());
-  };
+  const show = (): void => say(rest ? length : video.currentTime);
   const tick = (): void => {
     show();
     raf = video.paused || signal.aborted ? 0 : requestAnimationFrame(tick);
@@ -85,7 +73,7 @@ onPage(() => {
   const label = (): void => {
     button.dataset.state = rest ? 'replay' : 'play';
     button.setAttribute('aria-label', rest ? 'Replay' : 'Play');
-    film.classList.toggle('is-controls', state === 'on' && (rest ? settled : held));
+    film.classList.toggle('is-controls', state === 'on' && (rest || held));
     root.classList.toggle('film-playing', state === 'on' && !video.paused && !rest);
   };
   const wants = (): boolean => state === 'on' && !held && !rest && inView;
@@ -107,11 +95,6 @@ onPage(() => {
     label();
   };
 
-  const unsettle = (): void => {
-    for (const move of settling) move.cancel();
-    settling = [];
-    light.remove();
-  };
   /** It lifts, the page under it coming into view; not while the visitor has scrolled to that page
       already, or what they read would move. */
   const lift = (): void => {
@@ -120,37 +103,18 @@ onPage(() => {
   const toRest = (): void => {
     if (rest) return;
     rest = true;
-    settled = false;
     held = false;
     film.classList.add('is-rest');
     label();
     show();
-    video.after(light);
-    video.addEventListener(
-      'seeked',
-      () => {
-        if (!rest) return;
-        settling = [whiteOut(light), ...settleIn(video)];
-        lift(); // as it develops
-        void Promise.allSettled(settling.map((a) => a.finished)).then(() => {
-          if (!rest || signal.aborted) return;
-          unsettle();
-          settled = true;
-          label();
-          show();
-          dispatchEvent(new Event('scroll'));
-        });
-      },
-      { once: true, signal },
-    );
-    video.currentTime = still;
+    lift();
+    dispatchEvent(new Event('scroll')); // the header reads the page again
   };
   const toggle = (): void => {
-    if (state !== 'on' || popping()) return; // a click in the pop would hold it on white, or start it all again
+    if (state !== 'on') return;
     if (rest) {
       rest = false;
       film.classList.remove('is-rest', 'is-peek');
-      unsettle();
       video.currentTime = 0;
       show();
     } else held = !held;
@@ -235,7 +199,6 @@ onPage(() => {
           else delete video.dataset.av1;
         }
         attach(video);
-        video.currentTime = Number(film.dataset.first); // its still is this frame: the picture does not jump
         video.lastElementChild?.addEventListener('error', off, { signal });
         later(WAIT, off);
         play();

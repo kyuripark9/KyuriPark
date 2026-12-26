@@ -234,34 +234,40 @@ const site = defineCollection({
     github: z.url(),
     resume: text,
     copyright: z.string(),
-    home: z.strictObject({ lead: text, snowName: text, snow: z.array(text) }),
-    work: z.strictObject({ statement: text, pop: text, positioning: text }),
-    about: z.strictObject({
+    home: z.strictObject({
+      /** Home's sentence (components/Hero.astro). */
       statement: z
         .array(
           z.strictObject({
             say: text,
-            /** The picture after the words, by how it moves (scripts/about/words.ts). "letter" is drawn (Letter.astro). */
-            move: z.enum(['smile', 'lamp', 'letter', 'clack']).optional(),
+            /** The picture after the words, by how it moves (scripts/home/pictures.ts). */
+            move: z.enum(['smile', 'lamp', 'posters', 'clack']).optional(),
             image: text.optional(),
             /** The picture's height, in the sentence's own ems. */
             high: z.number().positive().optional(),
             alt: text.optional(),
-            href: text.optional(),
+            /** The works the word stands for, in their order in the first row (scripts/home/order.ts). */
+            works: z.array(text).min(2).max(3).optional(),
             then: text.optional(),
           }),
         )
         .min(1),
-      answers: z.array(z.strictObject({ name: text, text })).min(1),
+      lead: text,
+      snowName: text,
+      snow: z.array(text),
+    }),
+    work: z.strictObject({ statement: text, pop: text, positioning: text }),
+    about: z.strictObject({
+      /** Read on as one text (components/about/Me.astro). */
+      words: z.array(text).min(1),
       headline: z.array(text).min(1),
       portrait: text,
       portraitAlt: text,
       story: z
         .array(
           z.strictObject({
-            figure: z.enum(['magpie', 'persimmon', 'pop']),
+            figure: z.enum(['magpie', 'persimmon']),
             lead: text,
-            said: text.optional(),
             text: textOrLines,
           }),
         )

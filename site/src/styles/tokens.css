@@ -28,6 +28,8 @@
   --weight-display: 400;
   --size-display: min(2.5625rem, 12vw);
   --size-title: min(1.125rem, 5.5vw);
+  /* What is said, in the large serif: Home's sentence, About's film. */
+  --size-say: clamp(2.25rem, 5.55vw, 6rem);
   --size-body: 1rem;
   --size-name: 0.8125rem;
   --size-label: 0.8125rem;

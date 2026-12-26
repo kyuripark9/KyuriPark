@@ -4,7 +4,6 @@
 import { getSite, lines } from '@/lib/content';
 import magpie from '../../../../assets/about/magpie-pied.json?url&no-inline';
 import persimmon from '../../../../assets/about/persimmon-dots.json?url&no-inline';
-import pop from '../../../../assets/about/pop-dots.json?url&no-inline';
 
 const { about } = await getSite();
 const LINK = /^\[(.+)\s(\S+)\s→\]\((\S+)\)$/; // "[See my work →](/)": the arrow is drawn, not typed
@@ -12,7 +11,7 @@ const LINK = /^\[(.+)\s(\S+)\s→\]\((\S+)\)$/; // "[See my work →](/)": the a
 
 <section class="about-story">
   <div class="story-stage" aria-hidden="true">
-    <canvas class="story-canvas" data-figures={JSON.stringify({ magpie, persimmon, pop })}></canvas>
+    <canvas class="story-canvas" data-figures={JSON.stringify({ magpie, persimmon })}></canvas>
   </div>
   <div class="story-steps">
     {
@@ -21,10 +20,7 @@ const LINK = /^\[(.+)\s(\S+)\s→\]\((\S+)\)$/; // "[See my work →](/)": the a
         return (
           <div class="story-step" data-figure={step.figure}>
             <div class="story-words">
-              <Lead class="story-lead">
-                {step.lead}
-                {step.said && <span class="visually-hidden"> {step.said}</span>}
-              </Lead>
+              <Lead class="story-lead">{step.lead}</Lead>
               {lines(step.text).map((text) => {
                 const link = LINK.exec(text);
                 return (

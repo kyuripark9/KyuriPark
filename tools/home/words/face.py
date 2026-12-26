@@ -1,4 +1,4 @@
-# The face in About's sentence: Kyuri's portrait in dots (assets/about/kyuri-portrait.json, drawn by
+# The face in Home's sentence: Kyuri's portrait in dots (assets/about/kyuri-portrait.json, drawn by
 # tools/about/kyuri/portrait.py), cut at the shoulders, with nothing behind it. So small, round dots would
 # only grey it, so each cell is a full square. Run from the repository's root.
 import json

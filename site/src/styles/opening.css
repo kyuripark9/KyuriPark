@@ -58,6 +58,7 @@
   font-size: clamp(9rem, 27vw, 32rem);
   line-height: 0.8;
   letter-spacing: -0.03em;
+  mix-blend-mode: difference; /* over the star, which turns the frame from black to white */
 }
 
 .opening-developing .opening {

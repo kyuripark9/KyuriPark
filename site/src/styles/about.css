@@ -1,4 +1,4 @@
-/* About, after its film: Kyuri in one sentence, pictures among its words, then four short answers. */
+/* About, after its film: Kyuri in one text. Their sentence is on Home (hero.css). */
 
 .page-about {
   padding-top: 0;
@@ -31,147 +31,19 @@
   margin-top: 0;
 }
 
-.me-heading {
-  max-width: 17.3em;
+/* One text in the serif, as Home's sentence is, from margin to margin (the user's choice, 2026-12-25:
+   redesign/about-answers, E; four named blocks looked like a table under the film). */
+.me-words {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5.55vw, 6rem);
+  font-size: clamp(1.625rem, 3.35vw, 4.25rem);
   font-weight: var(--weight-display);
-  line-height: 1.16;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: -0.008em;
   text-wrap: pretty;
 }
 
-/* A word, its picture and the mark after it never part at a line's end. */
-.me-word {
-  white-space: nowrap;
-}
-
-/* Cut out, it stands on the line; what is taller than the letters does not push the lines apart. */
-.me-pic {
-  display: inline-block;
-  height: var(--high);
-  margin: -0.5em 0.03em 0;
-  vertical-align: -0.03em;
-}
-
-.me-pic.is-face {
-  margin-right: 0.02em;
-  vertical-align: 0;
-}
-
-.me-stand {
-  position: relative;
-  display: block;
-  height: 100%;
-}
-
-.me-pic picture {
-  display: block;
-  height: 100%;
-}
-
-.me-pic img {
-  display: block;
-  width: auto;
-  max-width: none;
-  height: 100%;
-}
-
-/* A picture's other states, laid over it. */
-.me-layer {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.me-layer.is-on {
-  opacity: 1;
-}
-
-/* The lamp's head turns on its lower right corner, whose round stays on the base. */
-.me-layer[data-part="head"] {
-  transform-origin: 83.7% 61.3%;
-}
-
-/* The laptop's screen, in its picture's own measures. */
-.me-layer.is-screen {
-  inset: 3% 10.4% 14.2% 10.5%;
-  overflow: hidden;
-  border-radius: 0.006em;
-}
-
-.me-layer.is-screen video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-}
-
-.me-letter {
-  display: block;
-  width: auto;
-  height: 100%;
-  aspect-ratio: 480 / 440;
-  overflow: visible;
-}
-
-.me-letter :is(rect, path) {
-  fill: none;
-  stroke: var(--color-text);
-  stroke-width: 7px;
-}
-
-.me-letter .corner {
-  fill: #fff;
-}
-
-.me-letter .glyph {
-  fill: #f7f681;
-  fill-rule: evenodd;
-  stroke-width: 14px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-
-.me-letter .points {
-  fill: #fff;
-  opacity: 0;
-}
-
-/* Two by two on the project pages' halves, under serif names (the user's choice, 2026-12-25:
-   redesign/about-answers, C2; four in a row looked packed). */
-.me-answers {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--air) var(--gap);
-  margin-top: var(--air);
-}
-
-.me-answers h3 {
-  margin: 0 0 0.7em;
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  font-weight: var(--weight-display);
-  line-height: 1.1;
-}
-
-.me-answers p {
-  max-width: 25em;
-  font-size: clamp(1.0625rem, 1.4vw, 1.625rem);
-  line-height: 1.4;
-  letter-spacing: -0.015em;
-  text-wrap: pretty;
-}
-
-.me-answers a {
+.me-words a {
   text-decoration-line: underline; /* in parts: the build would join them, and Safari not read them */
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-@media (max-width: 639px) {
-  .me-answers {
-    grid-template-columns: 1fr;
-    row-gap: var(--step-8);
-  }
+  text-decoration-thickness: 0.035em;
+  text-underline-offset: 0.13em;
 }

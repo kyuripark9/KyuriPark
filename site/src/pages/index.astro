@@ -1,8 +1,9 @@
 ---
-// Home is Work: the opening, then the five works in panels --gap apart: two wide, then three, all of one
+// Home is Work: the opening, Kyuri's sentence, then the five works in panels --gap apart: two wide, then three, all of one
 // height (a phone: the first across, then two by two). The first two stand in pictures made for a
 // wide cell, their objects as tall as each other on one foot line (grid.css); on a phone only the
 // first is wide, so the second has both.
+import Hero from '@/components/Hero.astro';
 import Opening from '@/components/Opening.astro';
 import Tile from '@/components/Tile.astro';
 import Base from '@/layouts/Base.astro';
@@ -13,8 +14,8 @@ const projects = await getProjects();
 
 <Base page="work" mainClass="page-work">
   <Opening />
-  <h1 class="visually-hidden">Work</h1>
-  <section class="work-panel" id="work-panel">
+  <Hero />
+  <section class="work-panel" id="work-panel" aria-label="Work">
     <ol class="work-grid">
       {
         projects.map((project, n) => (
@@ -44,7 +45,7 @@ const projects = await getProjects();
                       image={project.tile.image}
                       film={project.tile.film}
                       alt=""
-                      sizes="(min-width: 768px) 33vw, 50vw"
+                      sizes="50vw"
                       eager={n === 2}
                     />
                   </span>

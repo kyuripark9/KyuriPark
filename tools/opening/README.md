@@ -19,6 +19,15 @@ python film.py S wide ../../../assets/images/opening/opening.mp4
 python film.py S tall ../../../assets/images/opening/opening-tall.mp4
 ```
 
+- **`land.py`**, **`land_pack.py`** (2026-12-25): the magpie by itself, on nothing, for its landing: it comes out of the pop and turns into the header's logo in the browser (`site/src/scripts/home/land.ts`). Render, then pack:
+
+```sh
+python land.py out=S/land n=20 w=800 h=800 lens=140    # about a minute
+python3 land_pack.py S/land
+```
+
+The words are one sentence over the whole film since 2026-12-25 (*I'll make* / *your products* / *Pop!*): Home's own sentence says who it is.
+
 Then encode both (`site/scripts/encode-video.mjs --only opening/opening.mp4 opening/opening-tall.mp4`). `star.py make` writes the film before this one over `opening.mp4` and `opening.json`: do not run it for the site.
 
 ## From 2026-12-23: `star.py`

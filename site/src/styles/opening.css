@@ -73,3 +73,13 @@
   mix-blend-mode: lighten;
   pointer-events: none;
 }
+
+/* The magpie on its way to the header (scripts/home/land.ts), over the film. */
+.magpie-lands {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

@@ -1,9 +1,10 @@
-// Home's opening: the magpie, the persimmon, the pop; it burns out to white and Work develops in
-// its place. Once a visit (Opening.astro decides; ?opening plays it again). Any click, key, wheel or
+// Home's opening: the magpie, the persimmon, the pop; the magpie comes out of it and lands as the logo
+// (home/land.ts), and it burns out to white and Work develops in its place. Once a visit (Opening.astro decides; ?opening plays it again). Any click, key, wheel or
 // touch cuts it short: the film goes to just before the burst and runs quicker, so a visitor in a
 // hurry still sees how the page comes. As it develops the page is theirs already: it scrolls, and
 // its links work; the header is in its place, only the work coming into focus.
 import { attach } from './media';
+import { hatch, land, LEAVES } from './home/land';
 import { onPage } from './lifecycle';
 import { settleIn, SETTLE_MS, subtitles, whiteOut } from './develop';
 
@@ -32,8 +33,13 @@ onPage(() => {
     clearTimeout(timer);
     timer = window.setTimeout(fn, ms);
   };
+  let magpie: Awaited<ReturnType<typeof hatch>> = null;
   const words = (): void => {
     say(video.currentTime);
+    if (magpie && video.currentTime >= LEAVES) {
+      land(magpie, video.playbackRate, signal);
+      magpie = null;
+    }
     raf = requestAnimationFrame(words);
   };
 
@@ -92,7 +98,9 @@ onPage(() => {
     () => {
       if (state === 'waiting') state = 'playing';
       clearTimeout(timer);
-      if (!raf) words();
+      if (raf) return;
+      words();
+      void hatch(signal).then((it) => (magpie = it)); // the film's own start comes first
     },
     { signal },
   );

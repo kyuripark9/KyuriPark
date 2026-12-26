@@ -169,7 +169,7 @@
 .rs-find small {
   display: block;
   margin-top: 0.45em;
-  color: #666;
+  color: var(--color-subtle);
   font-size: var(--label);
   line-height: 1.35;
   letter-spacing: 0;
@@ -204,7 +204,7 @@
 }
 
 .rs-days li:first-child {
-  color: #757575;
+  color: var(--color-subtle);
 }
 
 .rs-tasks div {

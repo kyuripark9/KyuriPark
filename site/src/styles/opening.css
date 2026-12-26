@@ -44,7 +44,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 8vw, 9.5rem);
+  font-size: max(3.5rem, var(--size-cover));
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.012em;

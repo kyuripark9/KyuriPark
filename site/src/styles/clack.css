@@ -320,7 +320,7 @@ html:not(.js) .clk-from {
 }
 
 .clk-from span {
-  color: #8a8a8a;
+  color: var(--color-subtle);
   text-decoration-line: underline; /* in parts: Safari reads no shorthand with a color or a thickness */
   text-decoration-color: transparent;
   text-decoration-thickness: 1.5px;

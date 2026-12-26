@@ -95,7 +95,7 @@
     "title": "Clack",
     "oneLiner": "While AI works",
     "type": "Browser extension",
-    "kind": "Extension",
+    "kind": "Browser extension",
     "roles": [
       "Concept",
       "Interaction design",
@@ -246,7 +246,7 @@
     "title": "NBCUniversal",
     "oneLiner": "IP product concepts",
     "type": "Product design internship",
-    "kind": "Internship",
+    "kind": "Product concepts",
     "roles": [
       "Trend research",
       "IP product concepts",

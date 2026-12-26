@@ -206,7 +206,7 @@ body:has(.tlab) {
 }
 
 .tlab-facts dt {
-  color: #666;
+  color: var(--color-subtle);
 }
 
 .tlab-facts dd {

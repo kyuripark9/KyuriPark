@@ -500,7 +500,6 @@ details[open] > summary > .deck-go > .is-close {
 
 .is-cover {
   --beat-gap: clamp(6rem, 11vw, 11rem);
-  --size-cover: clamp(2.75rem, 8vw, 9rem);
   --dark-text: var(--color-bg);
 }
 
@@ -1484,7 +1483,7 @@ main.is-cover + .site-footer {
 }
 
 .js .is-sheets {
-  --size-cover-sheets: clamp(2.75rem, 8vw, 9rem);
+  --size-cover-sheets: var(--size-cover);
   --cover-bar-est: calc(var(--step-1) + var(--size-cover-sheets) * 0.92 + var(--step-2) + 2 * var(--size-label) * var(--leading-name) + var(--step-3));
   --cover-bar: var(--cover-bar-h, var(--cover-bar-est));
 }
@@ -1542,7 +1541,6 @@ main.is-cover + .site-footer {
 
 .is-sheets .cover-paper > .cover-bar {
   padding-top: var(--step-1);
-  --size-cover: var(--size-cover-sheets, clamp(2.75rem, 8vw, 9rem));
 }
 
 .is-sheets .cover-sheet .project-intro {

@@ -28,8 +28,11 @@
   --weight-display: 400;
   --size-display: min(2.5625rem, 12vw);
   --size-title: min(1.125rem, 5.5vw);
-  /* What is said, in the large serif: Home's sentence, About's film. */
+  /* The large serif, in three steps on every page (2026-12-25): what is said (Home's sentence, About's
+     film, the next work), a cover's title, Archive's years. */
   --size-say: clamp(2.25rem, 5.55vw, 6rem);
+  --size-cover: clamp(2.75rem, 8vw, 9rem);
+  --size-year: clamp(3.5rem, 9vw, 10rem);
   --size-body: 1rem;
   --size-name: 0.8125rem;
   --size-label: 0.8125rem;

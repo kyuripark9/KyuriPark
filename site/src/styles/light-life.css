@@ -191,7 +191,7 @@
 
 .ll-day .day-hour {
   top: 36px;
-  color: #666;
+  color: var(--color-subtle);
 }
 
 /* The first and the last begin and end where the ticks do. */
@@ -229,7 +229,7 @@
 /* Where the Why's facts are from. */
 .ll-sources {
   margin: 1.25em 0 0;
-  color: #666;
+  color: var(--color-subtle);
   font-size: var(--label);
   line-height: 1.35;
   text-wrap: balance;

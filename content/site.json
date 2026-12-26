@@ -42,9 +42,22 @@
       { "say": "experiences, *and I love connecting them.*" }
     ],
     "answers": [
-      "I studied industrial design in Korea and designed UX at KTM Technology. Then came product concepts at [NBCUniversal](/work/nbcuniversal/) and the rebrand of Clayco.",
-      "I use AI to make real things sooner. I designed and built [TypeLab](/work/typelab/) in one month with Claude Code, then tested it until broken designs fell from 149 to 1.",
-      "I'm finishing an M.S. in Human-Computer Interaction at DePaul, in March 2027. As a research assistant there, I run user research and usability tests. I'm looking for a design role where digital meets real lives and real spaces, and I'd move to any city for it."
+      {
+        "name": "Before",
+        "text": "I studied industrial design in Korea and designed UX at KTM Technology. Then came product concepts at [NBCUniversal](/work/nbcuniversal/) and the rebrand of Clayco."
+      },
+      {
+        "name": "Now",
+        "text": "I'm finishing an M.S. in Human-Computer Interaction at DePaul, in March 2027. As a research assistant there, I run user research and usability tests."
+      },
+      {
+        "name": "With AI",
+        "text": "I use AI to make real things sooner. I designed and built [TypeLab](/work/typelab/) in one month with Claude Code, then tested it until broken designs fell from 149 to 1."
+      },
+      {
+        "name": "Next",
+        "text": "I'm looking for a design role where digital meets real lives and real spaces, and I'd move to any city for it."
+      }
     ],
     "headline": ["*Design*", "was the dream."],
     "portrait": "assets/images/about/kyuri-photo.jpg",

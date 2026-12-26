@@ -252,7 +252,7 @@ const site = defineCollection({
           }),
         )
         .min(1),
-      answers: z.array(text).min(1),
+      answers: z.array(z.strictObject({ name: text, text })).min(1),
       headline: z.array(text).min(1),
       portrait: text,
       portraitAlt: text,

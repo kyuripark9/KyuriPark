@@ -1,4 +1,4 @@
-/* About, after its film: Kyuri in one sentence, pictures among its words, then three answers. */
+/* About, after its film: Kyuri in one sentence, pictures among its words, then four short answers. */
 
 .page-about {
   padding-top: 0;
@@ -138,17 +138,27 @@
   opacity: 0;
 }
 
+/* Two by two on the project pages' halves, under serif names (the user's choice, 2026-12-25:
+   redesign/about-answers, C2; four in a row looked packed). */
 .me-answers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); /* the project pages' three columns */
-  gap: var(--step-5) var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--air) var(--gap);
   margin-top: var(--air);
 }
 
+.me-answers h3 {
+  margin: 0 0 0.7em;
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--weight-display);
+  line-height: 1.1;
+}
+
 .me-answers p {
-  max-width: 23em;
-  font-size: clamp(1.125rem, 1.4vw, 1.625rem);
-  line-height: 1.35;
+  max-width: 25em;
+  font-size: clamp(1.0625rem, 1.4vw, 1.625rem);
+  line-height: 1.4;
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
@@ -159,8 +169,9 @@
   text-underline-offset: 0.2em;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .me-answers {
     grid-template-columns: 1fr;
+    row-gap: var(--step-8);
   }
 }
